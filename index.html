@@ -1906,7 +1906,10 @@ function recordMatch(rank,score){const before=save.life||0;save.matches++;if(ran
   const t0=performance.now()+900,D=1500;const step=now=>{const u=clamp((now-t0)/D,0,1),e=1-Math.pow(1-u,3);fillMapCard('em',before+(save.life-before)*e);if(u<1)requestAnimationFrame(step);else if(news.length){ulQ=news.slice();setTimeout(showUnlock,350)}};requestAnimationFrame(step);menuUI()}
 // home-screen app: iOS reports the page one status bar short, so size the stage from the screen
 const PWA=!!(navigator.standalone||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)));
-function fitApp(){if(!PWA)return;const h=Math.max(window.innerHeight,(window.screen&&screen.height)||0,document.documentElement.clientHeight);app.style.top='0';app.style.bottom='auto';app.style.height=h+'px'}
+// iOS draws fixed-position layers only inside a viewport that is one status bar short; size the page itself
+// to the physical screen and place the game absolutely inside it so it paints all the way down
+function fitApp(){if(!PWA)return;const h=Math.max(window.innerHeight,(window.screen&&screen.height)||0,document.documentElement.clientHeight),de=document.documentElement;de.classList.add('pwa');
+  for(const el of[de,document.body]){el.style.height=h+'px';el.style.minHeight=h+'px'}app.style.position='absolute';app.style.top='0';app.style.bottom='auto';app.style.height=h+'px';window.scrollTo(0,0)}
 fitApp();addEventListener('resize',()=>{fitApp();resize()});
 
 /* ================= flow ================= */
