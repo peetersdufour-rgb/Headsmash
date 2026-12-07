@@ -3,7 +3,7 @@
   "short_name": "Head Smash",
   "start_url": "./",
   "scope": "./",
-  "display": "fullscreen",
+  "display": "standalone",
   "orientation": "portrait",
   "background_color": "#1d2340",
   "theme_color": "#1d2340",
