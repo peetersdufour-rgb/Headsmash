@@ -1938,7 +1938,9 @@ function introCard(){}
 function introEnd(){if(introGone)return;introGone=true;intro.classList.add('out');setTimeout(()=>intro.remove(),650)}
 const introTick=setInterval(()=>{const t=performance.now()-introT0,ok=figAll();if(ok)intro.classList.add('ready');
   if((ok&&t>2600)||t>11000){clearInterval(introTick);setTimeout(introEnd,ok?500:0)}},150);
-intro.addEventListener('pointerdown',()=>{if(performance.now()-introT0>900&&(figAll()||performance.now()-introT0>4000)){initAudio();boom(6);introEnd()}});
+// a tap that skips the intro must not also press the Play button underneath it
+let introBlock=0;addEventListener('click',e=>{if(performance.now()<introBlock){e.stopPropagation();e.preventDefault()}},true);
+intro.addEventListener('pointerdown',e=>{e.preventDefault();introBlock=performance.now()+700;if(performance.now()-introT0>900&&(figAll()||performance.now()-introT0>4000)){initAudio();boom(6);introEnd()}});
 figOnReady=id=>{const sk=SK.filter(k=>k.id===id);if(sk.length)makeThumbs(sk);heroUI();if(!$('panel').classList.contains('hide'))renderGrid();introCard(id);
   if(figAll()&&state==='menu'&&!heads.length){try{spawnHeads(false)}catch(e){showErr(e,'heads')}}};
 for(const [n,f] of[['figs',figPreload],['thumbs',()=>makeThumbs()],['world',()=>buildWorld(save.map)],['heads',()=>{if(figAll())spawnHeads(false)}],['ui',()=>{coinsUI();heroUI();updGfx();updHapt();menuUI()}]]){try{f()}catch(e){showErr(e,n);renderer.setScissorTest(false);resize()}}
