@@ -1910,7 +1910,12 @@ const PWA=!!(navigator.standalone||(window.matchMedia&&(matchMedia('(display-mod
 // to the physical screen and place the game absolutely inside it so it paints all the way down
 function fitApp(){if(!PWA)return;const h=Math.max(window.innerHeight,(window.screen&&screen.height)||0,document.documentElement.clientHeight),de=document.documentElement;de.classList.add('pwa');
   for(const el of[de,document.body]){el.style.height=h+'px';el.style.minHeight=h+'px'}app.style.position='absolute';app.style.top='0';app.style.bottom='auto';app.style.height=h+'px';window.scrollTo(0,0)}
+// iOS settles the web app's viewport at different moments on each launch/resume, so re-fit whenever it might have changed
+let fitH=0;function refit(){if(!PWA)return;fitApp();if(app.clientHeight!==fitH){fitH=app.clientHeight;try{resize()}catch(e){}}if(window.scrollY||document.documentElement.scrollTop)window.scrollTo(0,0)}
 fitApp();addEventListener('resize',()=>{fitApp();resize()});
+if(PWA){for(const t of[50,250,600,1200,2500,5000])setTimeout(refit,t);for(const ev of['pageshow','orientationchange','focus'])addEventListener(ev,()=>{refit();setTimeout(refit,300)});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){refit();setTimeout(refit,300);setTimeout(refit,1000)}});addEventListener('scroll',()=>window.scrollTo(0,0),{passive:true});
+  if(window.visualViewport){visualViewport.addEventListener('resize',refit);visualViewport.addEventListener('scroll',refit)}setInterval(refit,2000)}
 
 /* ================= flow ================= */
 function clearFx(){for(const I of[IB,IT,IG])for(const q of I.p)q.l=0;PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]=-1;pAll=true;for(const d of RG){d.l=0;d.m.visible=false}}
