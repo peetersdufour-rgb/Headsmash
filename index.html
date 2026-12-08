@@ -3073,6 +3073,14 @@ let pfN=0,pfT=0,pfW=0;function perfTick(rdt){if(!save.perf)return;pfN++;pfT+=rdt
 function glCheck(){try{for(const p of renderer.info.programs){if(p.diagnostics&&p.diagnostics.runnable===false){showErr(new Error('shader '+p.name+': '+(p.diagnostics.fragmentShader.log||p.diagnostics.vertexShader.log||p.diagnostics.programLog).slice(0,160)),'gl');if(bMat.onBeforeCompile){bMat.onBeforeCompile=()=>{};bMat.customProgramCacheKey=()=>'plain';bMat.needsUpdate=true}}}}catch(e){}}
 function loopBody(now){const c0=performance.now(),rdt=(now-last)/1000;const dt=Math.min(.05,rdt);last=now;if(paused){if(pauseDraw>0){pauseDraw--;renderFrame(T)}return}T+=dt;update(dt,T);updateCamera(dt,T);lobbyUpdate(dt);occUpdate(dt);renderObjs();pFlush(T);updateOverlay(dt);fc++;if(fc===20||fc===200)glCheck();
   renderer.shadowMap.autoUpdate=state!=='menu';if(state==='menu'&&fc%15===0)renderer.shadowMap.needsUpdate=true;cloudIM.position.x=((T*2.5)%300)-150;renderFrame(T);if(rdt>0&&rdt<.5)adaptRes(rdt,(performance.now()-c0)/1000);perfTick(rdt)}
+// a Home Screen copy can keep running an old cached page: on launch and whenever the app comes back, fetch the page fresh and,
+// if it has changed, reload (only from the lobby, never mid-match; at most once a minute so a stale cache can never loop)
+let updAt=0;function checkUpdate(force){const now=Date.now();if(state!=='menu'||(!force&&now-updAt<120000)||navigator.onLine===false)return;updAt=now;
+  fetch(location.pathname+'?check='+now,{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{if(!t||state!=='menu'||t.indexOf('<canvas id="c">')<0)return;
+    if([...document.querySelectorAll('script:not([src])')].every(sc=>t.includes(sc.textContent)))return;
+    let last=0;try{last=+localStorage.getItem('headsmash-upd')||0;localStorage.setItem('headsmash-upd',String(now))}catch(e){}if(now-last<60000)return;
+    location.replace(location.pathname+'?v='+now)}).catch(()=>{})}
+setTimeout(()=>checkUpdate(true),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkUpdate,600)});addEventListener('pageshow',e=>{if(e.persisted)setTimeout(()=>checkUpdate(true),600)});
 requestAnimationFrame(loop);
 }
 </script>
