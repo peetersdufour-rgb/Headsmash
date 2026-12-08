@@ -109,8 +109,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
 #dead p{margin:0;font-size:22px}#dead b{display:block;font-size:110px;line-height:1;color:var(--y);font-weight:400}
 </style>
 <div id="hud" class="hide">
-  <div class="card"><div id="sc" class="lil">0</div><div id="nx">Next: trees</div><div class="bar"><i id="bar"></i></div></div>
-  <div id="tm" class="lil">3:00</div>
+  <div class="hl"><div class="card"><div id="sc" class="lil">0</div><div id="nx">Next: trees</div><div class="bar"><i id="bar"></i></div></div><button class="gb" id="pauseBtn" aria-label="Pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button></div>
+  <div id="tm" class="lil">2:00</div>
   <div id="lb" class="card"></div>
 </div>
 <canvas id="mini" class="hide" width="336" height="336"></canvas>
@@ -118,6 +118,18 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
 <div id="joy"><div id="knob"></div></div>
 <div id="dead" class="hide lil out"><p id="deadBy">Smashed!</p><b id="deadN">5</b><p>Recovering…</p></div>
 <div id="toast" class="lil out"></div>
+<div id="pause" class="hide" role="dialog" aria-modal="true" aria-labelledby="pzTitle">
+  <div class="pzbox">
+    <h2 class="pztitle" id="pzTitle"><span class="w"><i>PAUSED</i><b>PAUSED</b></span></h2>
+    <div class="pzinfo"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b id="pzScore">0</b></span><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><b id="pzTime">2:00</b></span></div>
+    <button class="gb green" id="pzResume"><svg class="pi" aria-hidden="true"><use href="#i-play"/></svg>Resume</button>
+    <button class="gb" id="pzLeave"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Return to Lobby</button>
+  </div>
+  <div class="pzconfirm hide" id="pzConfirm" role="alertdialog" aria-modal="true" aria-labelledby="pzQh" aria-describedby="pzQ">
+    <div class="pzcard"><h3 id="pzQh">Leave match?</h3><p id="pzQ">Are you sure you want to leave? Your current match progress will be lost.</p>
+      <div class="pzrow"><button class="gb white" id="pzNo">Cancel</button><button class="gb red" id="pzYes">Leave</button></div></div>
+  </div>
+</div>
 <div id="perf" class="hide"></div>
 <div id="err" style="position:absolute;left:8px;right:8px;bottom:8px;z-index:99;background:#b00020ee;color:#fff;font:800 12px/1.35 Nunito,system-ui;padding:8px 10px;border-radius:10px;display:none;white-space:pre-wrap;word-break:break-word"></div>
 
@@ -254,7 +266,34 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .coins .ic{font-size:24px;margin:-3px 0 -3px -2px}.it button .ic{font-size:19px}
 .gb.gold{--c1:#ffe878;--c2:#ffbe1e;--lip:#c98600;--edge:#6b3f00;color:#4a2a00;text-shadow:0 1px 0 #fff3b0}
 .gb.big{width:100%;min-height:64px;font-size:30px;border-radius:24px;letter-spacing:1px;text-shadow:0 3px 0 var(--edge),2px 0 0 var(--edge),-2px 0 0 var(--edge),0 -2px 0 var(--edge),2px 2px 0 var(--edge),-2px 2px 0 var(--edge),2px 3px 0 var(--edge),-2px 3px 0 var(--edge)}
-.sbtn.gb{font-size:19px;padding:9px 14px 11px}.ph .sbtn.gb{font-size:17px;padding:7px 15px 10px;border-radius:16px}
+.sbtn.gb{font-size:19px;padding:9px 14px 11px}
+/* ---- in-match pause: HUD button, pause menu and leave confirmation, same family as the lobby ---- */
+.hl{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0}.hl>.card{align-self:stretch}
+#pauseBtn{pointer-events:auto;width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
+#pauseBtn .ic{font-size:27px;filter:drop-shadow(0 2px 0 #24186e)}#pauseBtn::before{left:6px;right:6px;top:4px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%}
+#pause{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));
+  background:radial-gradient(circle at 50% 40%,#232c62b8,#0b1030eb 72%);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);transition:opacity .18s}
+#pause.hide{opacity:0;pointer-events:none}
+.pzbox{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:stretch;gap:14px;transition:transform .24s cubic-bezier(.3,1.6,.5,1)}
+#pause.hide .pzbox{transform:translateY(16px) scale(.92)}
+.pztitle{margin:0 0 2px;text-align:center;font:400 clamp(46px,14vw,60px)/.9 'Lilita One',Nunito,sans-serif;letter-spacing:1px;transform:rotate(-2deg)}
+.pztitle .w{display:inline-block;position:relative}.pztitle .w i{display:block;font-style:normal;color:#2a1250;-webkit-text-stroke:.2em #2a1250;text-shadow:0 .1em 0 #2a1250,0 .19em .14em #0b0f2e80}
+.pztitle .w b{position:absolute;left:0;right:0;top:0;font-weight:400;background:linear-gradient(#ffffff 30%,#dfe3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pzinfo{display:flex;justify-content:center;gap:10px;margin:0 0 6px}
+.pzinfo .pill{height:38px;font-size:19px;padding-right:14px}.pzinfo .pill>.ic{font-size:33px;margin:-4px 0 -4px -5px}
+#pzResume{min-height:72px;font-size:36px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:12px;letter-spacing:1px;
+  text-shadow:0 4px 0 #0f5424,2px 0 0 #0f5424,-2px 0 0 #0f5424,0 -2px 0 #0f5424,2px 2px 0 #0f5424,-2px 2px 0 #0f5424,2px 4px 0 #0f5424,-2px 4px 0 #0f5424}
+#pzResume .pi{width:38px;height:38px;filter:drop-shadow(0 3px 0 #0f5424)}
+#pzLeave{min-height:60px;font-size:21px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px}#pzLeave .ic{font-size:33px;filter:drop-shadow(0 3px 0 #24186e)}
+.pzconfirm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b10309e;transition:opacity .16s}
+.pzconfirm.hide{opacity:0;pointer-events:none}
+.pzcard{width:100%;max-width:330px;background:linear-gradient(#ffffff,#eceffb);border-radius:24px;padding:20px 16px 16px;text-align:center;
+  box-shadow:inset 0 0 0 2.5px #24186e,inset 0 -5px 0 2px #d3d9f2,0 6px 0 #24186e,0 18px 34px #0b0f2e99;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.pzconfirm.hide .pzcard{transform:scale(.9)}
+.pzcard h3{font:400 27px 'Lilita One',Nunito,sans-serif;color:#1d2152;margin:0 0 6px;letter-spacing:.5px}
+.pzcard p{font:800 15.5px/1.4 Nunito,sans-serif;color:#4a4f86;margin:0 6px 18px}
+.pzrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pzrow .gb{min-height:52px;font-size:19px;border-radius:18px}
+.gb.red{--c1:#ff8f8f;--c2:#ec3d4c;--lip:#b11f2e;--edge:#5e0b16}.ph .sbtn.gb{font-size:17px;padding:7px 15px 10px;border-radius:16px}
 @media (max-height:720px){.logo{font-size:clamp(28px,8.4vw,40px)}#start.screen{gap:4px}#nextMap.nextmap{padding:4px 8px 6px 4px;gap:9px}.nextmap .thumb{width:66px;height:44px;border-radius:11px}.nextmap .nmt b{font-size:16px}.nextmap .nbar{height:13px}.nextmap .lk{width:38px;height:38px;font-size:24px}
   #play.gb{height:60px}#play .pt b{font-size:34px}#start .row4 .gb{min-height:60px;font-size:12.5px;padding:5px 2px 7px}#start .row4 .gb .ic{font-size:32px}#start .bottom{gap:10px}.pill{height:38px}.pill>.ic{font-size:36px}#gearBtn{width:42px;height:42px}#heroName{height:34px;font-size:16px}}
 </style>
@@ -353,6 +392,13 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <!-- map: royal -->
 <symbol id="i-m-royal" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><path d="M8 20h8v22H8zM32 20h8v22h-8z" fill="url(#gWhite)"/><path d="M15 24h18v18H15z" fill="url(#gSteel)"/>
 <path d="M6.5 21L12 9l5.5 12zM30.5 21L36 9l5.5 12z" fill="url(#gBlue)"/><path d="M21 42v-8a3 3 0 0 1 6 0v8z" fill="#7a4a26"/></g><path d="M12 9V4l5 2-5 2" fill="#e2343f" stroke="#20184a" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 24h3v-3h3v3h3v-3h3v3h3v-3h3v3" fill="none" stroke="#20184a" stroke-width="2.2" stroke-linejoin="round"/></symbol>
+<!-- pause -->
+<symbol id="i-pause" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.8" stroke-linejoin="round"><rect x="11.5" y="8.5" width="10" height="31" rx="4" fill="url(#gWhite)"/><rect x="26.5" y="8.5" width="10" height="31" rx="4" fill="url(#gWhite)"/></g><path d="M15 12.5v9M30 12.5v9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".9"/></symbol>
+<!-- home -->
+<symbol id="i-home" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><path d="M11 22v16.5a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3V22" fill="url(#gWhite)"/>
+<path d="M5.7 24.3L24 8.2l18.3 16.1a2.5 2.5 0 0 1-3.3 3.8L24 14.9 9 28.1a2.5 2.5 0 0 1-3.3-3.8z" fill="url(#gRed)"/><path d="M19.5 41.5V32a4.5 4.5 0 0 1 9 0v9.5z" fill="url(#gOrange)"/></g><path d="M14.5 25.5v10" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/></symbol>
+<!-- clock -->
+<symbol id="i-clock" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><rect x="19.5" y="3.5" width="9" height="6.5" rx="2.2" fill="url(#gRed)"/><circle cx="24" cy="26.5" r="16.5" fill="url(#gWhite)"/></g><path d="M24 26.5v-9.5M24 26.5l6.5 4.2" stroke="#20184a" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="26.5" r="2.6" fill="#20184a"/><path d="M13 21a12 12 0 0 1 6-6" stroke="#5a4bd8" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/></symbol>
 </svg>
 <div id="start" class="screen">
   <div class="topbar"><div class="pill" id="winsPill"><svg class="ic" aria-hidden="true"><use href="#i-trophy"/></svg><b id="winsN">0</b><small>Wins</small></div>
@@ -1550,23 +1596,23 @@ function umbrella(x,z){const c=pick(['#ff4f8b','#2f63d8','#ffd23f','#25b866','#f
 /* ================= maps: five themes on the planned city layout ================= */
 const C3=h=>{const c=new THREE.Color(h);return[c.r*255|0,c.g*255|0,c.b*255|0]};
 const MAPS={
-  city:{n:'Suburban City',req:0,time:90,city:true,ic:'i-m-city',T:{skyTop:'#3d8ef0',skyHor:'#bfe3ff',sun:'#ffe4bd',sunI:2.25,hemiS:'#cfe6ff',hemiG:'#4f7a3a',hemiI:.42,envI:.5,expo:.95,bloom:.2,
+  city:{n:'Suburban City',req:0,time:120,city:true,ic:'i-m-city',T:{skyTop:'#3d8ef0',skyHor:'#bfe3ff',sun:'#ffe4bd',sunI:2.25,hemiS:'#cfe6ff',hemiG:'#4f7a3a',hemiI:.42,envI:.5,expo:.95,bloom:.2,
     DC:['#b5ae9f','#bdb3a2','#4fb83a','#48b23c','#8fc24e','#9a968c'],farm:[['#e2c45a','#c9a940'],['#5cb83a','#4aa52e'],['#a77a46','#8e663a'],['#9bd255','#86bf43']],walk:'#c8c0b0',bed:'#3a4153',water:'#18aec4',bank:'#e3cf96',
     tree:'oak',down:['#e2c9a0','#9fb8d9','#6f9ccf','#d9785a','#a8bdd6','#f0c674','#5f86bf','#d9a46a','#c96a4a'],shop:['#ff9e80','#ffd166','#7fd1c8','#c3a6ff','#ffb3c7','#8fd3ff','#f2a65a','#a7e3a1','#e8705a'],
     apt:['#f2d4b8','#c4634a','#e8c06a','#9cc3e6','#f5e1c0','#d9785a','#b8574a'],ind:['#a69888','#8c8f99','#b5a48c','#9c7f6a','#7c8794'],lit:.9,litCol:'#ffd890'}},
-  tropical:{n:'Tropical Paradise',req:10000,time:90,city:true,ic:'i-m-tropical',T:{skyTop:'#1f9bf0',skyHor:'#aef0ff',sun:'#fff0c8',sunI:2.35,hemiS:'#c8f4ff',hemiG:'#4b9a46',hemiI:.42,envI:.5,expo:.95,bloom:.22,
+  tropical:{n:'Tropical Paradise',req:10000,time:120,city:true,ic:'i-m-tropical',T:{skyTop:'#1f9bf0',skyHor:'#aef0ff',sun:'#fff0c8',sunI:2.35,hemiS:'#c8f4ff',hemiG:'#4b9a46',hemiI:.42,envI:.5,expo:.95,bloom:.22,
     DC:['#d9c9a4','#dfcda4','#52c43c','#58c74a','#e8d39a','#c9b896'],farm:[['#7fcf4a','#6abf3c'],['#e8d39a','#d6be80'],['#58b84a','#47a63c']],walk:'#efe4cc',bed:'#3d4658',water:'#10c8c8',bank:'#f3df9e',
     tree:'palm',down:['#ffd6a5','#a0e7e5','#ffb3c1','#fdffb6','#9bf6ff','#ffc6ff','#caffbf','#f7c59f'],shop:['#ff7f6a','#ffd166','#4ecdc4','#ff9ff3','#feca57','#48dbfb','#ff9f43','#1dd1a1'],
     apt:['#ffe0b3','#b8f2e6','#ffd3e0','#fff3b0','#c9e4ff'],ind:['#d4c4a8','#c2b49a','#b9c4c9'],lit:.94,litCol:'#ffe0a0',beach:true}},
-  frozen:{n:'Frozen Village',req:25000,time:90,city:true,ic:'i-m-frozen',T:{skyTop:'#5c9de8',skyHor:'#dcecff',sun:'#fff1dc',sunI:2.0,hemiS:'#d6e8ff',hemiG:'#8aa0bd',hemiI:.42,envI:.45,expo:.86,bloom:.18,
+  frozen:{n:'Frozen Village',req:25000,time:120,city:true,ic:'i-m-frozen',T:{skyTop:'#5c9de8',skyHor:'#dcecff',sun:'#fff1dc',sunI:2.0,hemiS:'#d6e8ff',hemiG:'#8aa0bd',hemiI:.42,envI:.45,expo:.86,bloom:.18,
     DC:['#c9d2de','#cdd4de','#e3ebf5','#dfe8f3','#e6edf6','#c4ccd6'],farm:[['#e8eef6','#dbe4ef'],['#dde6f1','#cfdae8']],walk:'#c3cbd6',bed:'#3a4153',water:'#9fd8ef',waterR:.05,bank:'#eef3fa',
     tree:'snowpine',snow:true,down:['#8fa8c8','#c96a5a','#e9dcc3','#7a8fb0','#b5c3d6','#d9a066'],shop:['#e85d5d','#4a8fd8','#f2b84b','#5cb87a','#a77ad8','#ff8a5c'],
     apt:['#c4634a','#f2d4b8','#7aa0c8','#e8c06a','#b8574a'],ind:['#8c8f99','#a69888','#7c8794'],lit:.7,litCol:'#ffcf80'}},
-  neon:{n:'Neon Metropolis',req:50000,time:90,city:true,ic:'i-m-neon',T:{skyTop:'#1c1450',skyHor:'#ff6fb0',sun:'#ff9ac8',sunI:1.25,hemiS:'#8a7cff',hemiG:'#3a2b5a',hemiI:.55,envI:.35,expo:1.0,bloom:.42,
+  neon:{n:'Neon Metropolis',req:50000,time:120,city:true,ic:'i-m-neon',T:{skyTop:'#1c1450',skyHor:'#ff6fb0',sun:'#ff9ac8',sunI:1.25,hemiS:'#8a7cff',hemiG:'#3a2b5a',hemiI:.55,envI:.35,expo:1.0,bloom:.42,
     DC:['#4a4a66','#4d4766','#3f8f5a','#3a8a5a','#5a8a4a','#46465c'],farm:[['#3f7f4a','#356f40'],['#5a5a3a','#4a4a30']],walk:'#5a5a78',bed:'#22263a',water:'#1fd0ff',bank:'#4a4a66',
     tree:'oak',neon:true,down:['#2c2f5a','#3a2f5c','#26385c','#43305a','#1f2e4a','#33335f'],shop:['#3d2a5c','#2a3d5c','#5c2a4a','#2a4a5c','#463066'],
     apt:['#3a3560','#2f3a5a','#4a3058','#283350'],ind:['#353a4a','#3d3a48'],lit:.42,litCol:'#ffd0f0'}},
-  royal:{n:'Royal Kingdom',req:100000,time:90,city:true,ic:'i-m-royal',T:{skyTop:'#4a8fe8',skyHor:'#ffe6c4',sun:'#ffdcae',sunI:2.25,hemiS:'#e6dcff',hemiG:'#5a7a3a',hemiI:.42,envI:.48,expo:.95,bloom:.22,
+  royal:{n:'Royal Kingdom',req:100000,time:120,city:true,ic:'i-m-royal',T:{skyTop:'#4a8fe8',skyHor:'#ffe6c4',sun:'#ffdcae',sunI:2.25,hemiS:'#e6dcff',hemiG:'#5a7a3a',hemiI:.42,envI:.48,expo:.95,bloom:.22,
     DC:['#bfae90','#c4b292','#5cb83c','#52b440','#a6c050','#a49680'],farm:[['#e2c45a','#c9a940'],['#6bbf3a','#58a82e'],['#b08a50','#987440']],walk:'#cdbfa6',bed:'#4a4552',water:'#2ab0d0',bank:'#d9c592',
     tree:'oak',royal:true,down:['#d9cbb0','#c9b79c','#e6d8bc','#b8a48a','#d4c09c','#c2ad8e'],shop:['#d9a066','#c96a4a','#e8c06a','#8fb3d9','#b97a9a','#7fae6a'],
     apt:['#efe2c8','#d9c4a0','#e8d2a8','#c9b08a'],ind:['#a69888','#9c8a76'],lit:.92,litCol:'#ffd080',pitch:true}}};
@@ -2131,7 +2177,7 @@ function makeChar(id,lo){if(FIGLIB.has(id))return makeFig(id,lo);const g=new THR
 /* ================= players ================= */
 const NAMES=['Chonk','BigBrain','Noggin','Melonhead','Bonkers','Domey','Zoomer','Skully','Cap Bonk'];
 // growth: each size step costs more points (exponent < .5); hard cap at RMAX, score keeps counting after
-const RMAX=12,RA=.17,RB0=.5,Rof=s=>Math.min(RMAX,RB0+RA*Math.pow(s,.45));
+const RMAX=12,RA=.17,RB0=.5,Rof=s=>{const u=Math.min(1,Math.max(0,(s-100)/1400)),m=1+.55*u*u*(3-2*u);return Math.min(RMAX,RB0+RA*Math.pow(s/m,.45))};
 let heads=[],player=null;
 function spawnPos(h){const q={},F=SPAWN.pts.filter(p=>p.fair);for(let n=0;n<80;n++){let x,z;if(MAPS[MAPID].city&&F.length&&n<60){const p=pick(F);x=p.x+rnd(-1.5,1.5);z=p.z+rnd(-1.5,1.5);if(n<45&&!fairNow(x,z))continue}else if(MAPS[MAPID].city){const rs=CITY.roads.filter(r=>r.kind!=='path'&&r.kind!=='dirt'),r=pick(rs);pAt(r.pl,rnd(0,r.pl.len),q);x=q.x;z=q.z;if(Math.abs(x)>B-8||Math.abs(z)>B-8||Math.hypot(x,z)<24||(ocAt(x,z)&O_WATER)||district(x,z)===D_FARM)continue;let sm=0;gEach(x,z,16,o=>{if(o.alive&&o.need<=.5)sm++});if(sm<10&&n<60)continue}
   else{const r=pick(ROADS),u=rnd(-BB+6,BB-6);x=Math.random()<.5?r:u;z=x===r?u:r}
@@ -2224,7 +2270,7 @@ function boom(s){if(!AC)return;const t=AC.currentTime;if(t-lastSnd<.045)return;l
 
 /* ================= input ================= */
 const joy={on:false,id:null,ox:0,oy:0,dx:0,dy:0},keys={};
-app.addEventListener('pointerdown',e=>{if(state!=='play'||e.target.closest('button'))return;const r=app.getBoundingClientRect();
+app.addEventListener('pointerdown',e=>{if(state!=='play'||paused||e.target.closest('button'))return;const r=app.getBoundingClientRect();
   joy.on=true;joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.dx=joy.dy=0;const j=$('joy');j.style.left=(e.clientX-r.left)+'px';j.style.top=(e.clientY-r.top)+'px';j.style.display='block';$('knob').style.transform=''});
 addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy);if(l>55){dx*=55/l;dy*=55/l}
   joy.dx=dx;joy.dy=dy;$('knob').style.transform=`translate(${dx}px,${dy}px)`});
@@ -2246,7 +2292,7 @@ $('perfBtn').addEventListener('click',()=>{save.perf=!save.perf;persist();updGfx
 function persist(){try{localStorage.setItem('headsmash-save',JSON.stringify(save))}catch(e){}}
 
 /* ================= game logic ================= */
-let state='menu',timeLeft=180,earned=0;
+let state='menu',timeLeft=120,earned=0,paused=false,pauseDraw=0;
 // size needed to smash each tier (character radius)
 const TIERS=[[.45,'people & cones'],[.8,'lamps & mailboxes'],[1.25,'trees & bushes'],[1.85,'cars'],[2.6,'sheds & trucks'],[3.3,'buses & shops'],[3.7,'houses'],[5,'apartments & barns'],[7,'office towers'],[9.5,'skyscrapers'],[12,'landmarks']];
 const WORDS=['SMASH!','BONK!','CRUSH!','KABOOM!','WHAM!','DEMOLISHED!'];
@@ -2570,7 +2616,7 @@ if(PWA){for(const t of[50,250,600,1200,2500,5000])setTimeout(refit,t);for(const 
 
 /* ================= flow ================= */
 function clearFx(){for(const I of[IB,IT,IG])for(const q of I.p)q.l=0;PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]=-1;pAll=true;for(const d of RG){d.l=0;d.m.visible=false}}
-function startGame(){initAudio();if(MAPID!==save.map||!objs.length)buildWorld(save.map);else resetWorld();spawnHeads(true);clearFx();
+function startGame(){initAudio();paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');if(MAPID!==save.map||!objs.length)buildWorld(save.map);else resetWorld();spawnHeads(true);clearFx();
   timeLeft=MAPS[save.map].time;state='play';$('start').classList.add('hide');$('end').classList.add('hide');$('panel').classList.add('hide');$('hud').classList.remove('hide');$('mini').classList.remove('hide');
   camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0}
 function endGame(){state='end';joy.on=false;$('joy').style.display='none';$('dead').classList.add('hide');$('mini').classList.add('hide');const rk=[...heads].sort((a,b)=>b.score-a.score),n=rk.indexOf(player)+1;
@@ -2579,8 +2625,26 @@ function endGame(){state='end';joy.on=false;$('joy').style.display='none';$('dea
   $('bst').innerHTML=(n===1?ICO('i-trophy')+'Victory! ':'')+'Best score: '+save.best.toLocaleString();$('hud').classList.add('hide');setTimeout(()=>$('end').classList.remove('hide'),700)}
 $('play').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
 $('home').addEventListener('click',()=>{state='menu';$('end').classList.add('hide');$('start').classList.remove('hide');resetWorld();clearHeads();heroUI();menuUI()});
+/* ================= pause / leave match ================= */
+function clockTxt(t){const s=Math.ceil(t);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function pauseGame(){if(state!=='play'||paused)return;paused=true;joy.on=false;joy.dx=joy.dy=0;$('joy').style.display='none';for(const k in keys)keys[k]=false;
+  $('pzScore').textContent=player?player.score.toLocaleString():'0';$('pzTime').textContent=clockTxt(timeLeft);$('pzConfirm').classList.add('hide');$('pause').classList.remove('hide');
+  try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}
+function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');try{if(AC)AC.resume()}catch(e){}}
+// abandoning records nothing (no coins, map points, wins or match stats) and tears the whole match down
+function leaveMatch(){const was=state==='play';paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');try{if(AC)AC.resume()}catch(e){}if(!was)return;
+  state='menu';joy.on=false;joy.dx=joy.dy=0;$('joy').style.display='none';for(const k in keys)keys[k]=false;
+  $('hud').classList.add('hide');$('mini').classList.add('hide');$('dead').classList.add('hide');$('tm').classList.remove('hot');$('toast').classList.remove('on');toastT=0;
+  for(const q of pops)q.el.remove();pops.length=0;clearHeads();resetWorld();clearFx();shake=punch=0;
+  $('end').classList.add('hide');$('start').classList.remove('hide');heroUI();menuUI();coinsUI()}
+$('pauseBtn').addEventListener('click',pauseGame);$('pzResume').addEventListener('click',resumeGame);
+$('pzLeave').addEventListener('click',()=>$('pzConfirm').classList.remove('hide'));$('pzNo').addEventListener('click',()=>$('pzConfirm').classList.add('hide'));$('pzYes').addEventListener('click',leaveMatch);
+addEventListener('keydown',e=>{if(state!=='play'||e.repeat)return;const k=e.key;if(k!=='Escape'&&k!=='p'&&k!=='P')return;e.preventDefault();
+  if(!paused)pauseGame();else if(!$('pzConfirm').classList.contains('hide'))$('pzConfirm').classList.add('hide');else resumeGame()});
+// switching away from the app mid-match pauses it, so nobody gets squashed while they are gone
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!paused)pauseGame()});
 
-function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+function resize(){const w=app.clientWidth,h=app.clientHeight;renderer.setSize(w,h,false);pauseDraw=2;camera.aspect=w/h;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 const figAll=()=>SK.every(k=>!FIGLIB.has(k.id)||(FIGC[k.id]&&FIGC[k.id+'~lo']));
 
@@ -2604,7 +2668,7 @@ function loop(now){requestAnimationFrame(loop);try{loopBody(now)}catch(e){showEr
 let pfN=0,pfT=0,pfW=0;function perfTick(rdt){if(!save.perf)return;pfN++;pfT+=rdt;pfW=Math.max(pfW,rdt);if(pfT<.5)return;const i=renderer.info.render;
   $('perf').textContent=Math.round(pfN/pfT)+' fps  '+(pfT/pfN*1000).toFixed(1)+' ms  (worst '+Math.round(pfW*1000)+')\n'+i.calls+' draws  '+Math.round(i.triangles/1000)+'k tris\n'+prCur.toFixed(2)+'x  '+cv.width+'×'+cv.height+'  '+GQ[gqK].n;pfN=0;pfT=0;pfW=0}
 function glCheck(){try{for(const p of renderer.info.programs){if(p.diagnostics&&p.diagnostics.runnable===false){showErr(new Error('shader '+p.name+': '+(p.diagnostics.fragmentShader.log||p.diagnostics.vertexShader.log||p.diagnostics.programLog).slice(0,160)),'gl');if(bMat.onBeforeCompile){bMat.onBeforeCompile=()=>{};bMat.customProgramCacheKey=()=>'plain';bMat.needsUpdate=true}}}}catch(e){}}
-function loopBody(now){const c0=performance.now(),rdt=(now-last)/1000;const dt=Math.min(.05,rdt);last=now;T+=dt;update(dt,T);updateCamera(dt,T);lobbyUpdate(dt);occUpdate(dt);renderObjs();pFlush(T);updateOverlay(dt);fc++;if(fc===20||fc===200)glCheck();
+function loopBody(now){const c0=performance.now(),rdt=(now-last)/1000;const dt=Math.min(.05,rdt);last=now;if(paused){if(pauseDraw>0){pauseDraw--;renderFrame(T)}return}T+=dt;update(dt,T);updateCamera(dt,T);lobbyUpdate(dt);occUpdate(dt);renderObjs();pFlush(T);updateOverlay(dt);fc++;if(fc===20||fc===200)glCheck();
   renderer.shadowMap.autoUpdate=state!=='menu';if(state==='menu'&&fc%15===0)renderer.shadowMap.needsUpdate=true;cloudIM.position.x=((T*2.5)%300)-150;renderFrame(T);if(rdt>0&&rdt<.5)adaptRes(rdt,(performance.now()-c0)/1000);perfTick(rdt)}
 requestAnimationFrame(loop);
 }
