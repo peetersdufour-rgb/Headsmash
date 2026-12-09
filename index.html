@@ -3127,7 +3127,7 @@ function updateCamera(dt,T){
   shake=Math.max(0,shake-dt*3);punch=Math.max(0,punch-dt*25);camera.fov=55+punch+fovB;PU.uS.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));camera.far=scene.fog.far+40;camera.updateProjectionMatrix();sky.scale.setScalar(camera.far*.9/950);applyLOD(player&&state!=='menu'?player.rs:12);
   camera.position.copy(camPos);camera.position.x+=rnd(-1,1)*shake*.7;camera.position.y+=rnd(-1,1)*shake*.5;camera.lookAt(camLook);
   if(player&&state!=='menu')setShadowView(70+player.rs*14,6+player.rs*2.5)}
-function project(x,y,z){tmp.set(x,y,z).project(camera);return tmp.z>1?null:[(tmp.x*.5+.5)*app.clientWidth,(-tmp.y*.5+.5)*app.clientHeight]}
+let ovW=1,ovH=1;function project(x,y,z){tmp.set(x,y,z).project(camera);return tmp.z>1?null:[(tmp.x*.5+.5)*ovW,(-tmp.y*.5+.5)*ovH]}
 function applyLOD(r){LODK=r>8?.8:r>4?.9:1;dbBudget0=r>8?150:r>4?200:260}
 let hudT=0;const mctx=$('mini').getContext('2d');
 function drawMini(){if(!miniBase||!player)return;const E=B+12,k=224/(2*E),Q=u=>(u+E)*k;mctx.setTransform(1,0,0,1,0,0);mctx.drawImage(miniBase,0,0,336,336);mctx.setTransform(1.5,0,0,1.5,0,0);
@@ -3175,7 +3175,7 @@ function hudTick(){const P=player,ti=tierIdx(P.rs),mx=P.rs>=RMAX-.05;
   for(const r of HUD.rows.values())if(!r.keep&&r.on){r.on=false;r.el.style.opacity=0}
   HUD.gap.style.opacity=tail?1:0;HUD.gap.style.top=(4+4*28-2+4)+'px';
   const H=8+show.length*28-2+(tail?8:0);if(H!==HUD.lbH){HUD.lbH=H;$('lb').style.height=H+'px'}HUD.first=false}
-function updateOverlay(dt){
+function updateOverlay(dt){ovW=app.clientWidth;ovH=app.clientHeight;
   for(const h of heads){if(h.stun>0){h.rc.style.display='block';h.rc.style.background=`conic-gradient(#ffd23f ${(1-h.stun/h.stunT)*360}deg,#1d234099 0)`}else if(h.rc.style.display!=='none')h.rc.style.display='none';const p=project(h.x,h.rs*(h.stun>0?1.6:3.3)+.4+h.c.body.position.y*h.rs,h.z);if(!p){h.tag.style.display='none';continue}h.tag.style.display='';h.tag.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}
   for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.t+=dt;const p=project(q.x,q.y+q.t*4,q.z);if(q.t>q.L||!p){q.el.remove();pops.splice(i,1);continue}
     q.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`;q.el.style.opacity=Math.min(1,(q.L-q.t)*4)}
@@ -3247,14 +3247,14 @@ const sheet=(id,on)=>$(id).classList.toggle('hide',!on);
 $('mapsBtn').addEventListener('click',()=>{renderMaps();sheet('maps',true)});$('statsBtn').addEventListener('click',()=>{renderStats();sheet('stats',true)});$('gearBtn').addEventListener('click',()=>sheet('settings',true));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>sheet(b.dataset.close,false)));
 /* ---- in-match buttons: radial cooldown with seconds left, a ring for the time still running, a glow when ready again ---- */
-const ABB=[0,1].map(i=>{const b=$('ab'+i);return {b,use:b.querySelector('.ai use'),n:b.querySelector('.cdn'),tx:b.querySelector('.atx'),st:'',sec:-1}});
+const ABB=[0,1].map(i=>{const b=$('ab'+i);return {b,use:b.querySelector('.ai use'),n:b.querySelector('.cdn'),tx:b.querySelector('.atx'),cw:b.querySelector('.cdw'),ar:b.querySelector('.ar'),st:'',sec:-1,f:-1,a:-1}});
 function abHudSetup(){if(!player||!player.ab)return;for(let i=0;i<2;i++){const B=ABB[i],A=ABIL[player.ab[i]];B.b.style.setProperty('--c1',A.c);B.b.style.setProperty('--c2',A.c2);B.b.style.setProperty('--lip',A.lip);
   B.use.setAttribute('href','#'+A.ic);B.b.setAttribute('aria-label',A.n+(i?' (E)':' (Q)'));B.b.dataset.id=player.ab[i]}abHudReset()}
-function abHudReset(){for(const B of ABB){B.st='';B.sec=-1;B.n.textContent='';B.tx.textContent='';B.b.classList.remove('cool','act','rdy','no','fire','pd')}}
+function abHudReset(){for(const B of ABB){B.st='';B.sec=-1;B.f=B.a=-1;B.n.textContent='';B.tx.textContent='';B.b.classList.remove('cool','act','rdy','no','fire','pd')}}
 function abHud(){if(!player||!player.ab)return;for(let i=0;i<2;i++){const B=ABB[i],id=player.ab[i],A=ABIL[id],act=player.at[id]>0,cool=!act&&player.ac[id]>0,st=act?'act':cool?'cool':'rdy';
     if(st!==B.st){B.b.classList.toggle('act',act);B.b.classList.toggle('cool',cool);B.st=st;B.sec=-1;if(!act)B.tx.textContent='';if(!cool)B.n.textContent=''}
-    if(cool){B.b.style.setProperty('--f',(player.ac[id]/A.cd).toFixed(3));const s=Math.ceil(player.ac[id]);if(s!==B.sec){B.sec=s;B.n.textContent=s}}
-    else if(act){const D=id==='jump'?(player.jmp?player.jmp.d:A.dur):A.dur;B.b.style.setProperty('--a',Math.min(1,player.at[id]/D).toFixed(3));
+    if(cool){const f=Math.round(player.ac[id]/A.cd*240)/240;if(f!==B.f){B.f=f;B.cw.style.setProperty('--f',f)}const s=Math.ceil(player.ac[id]);if(s!==B.sec){B.sec=s;B.n.textContent=s}}
+    else if(act){const D=id==='jump'?(player.jmp?player.jmp.d:A.dur):A.dur;const a=Math.round(Math.min(1,player.at[id]/D)*240)/240;if(a!==B.a){B.a=a;B.ar.style.setProperty('--a',a)}
       if(A.dur>=2){const s=Math.ceil(player.at[id]);if(s!==B.sec){B.sec=s;B.tx.textContent=s+'s'}}}}}
 const abFlash=(b,c,ms)=>{b.classList.remove(c);void b.offsetWidth;b.classList.add(c);clearTimeout(b['t'+c]);b['t'+c]=setTimeout(()=>b.classList.remove(c),ms)};
 function abReadyFx(i){const B=ABB[i];if(!B)return;abFlash(B.b,'rdy',900);abSnd('ready')}
