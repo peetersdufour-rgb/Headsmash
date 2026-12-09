@@ -1004,6 +1004,28 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #unlock .ulimg img.flat{width:100%;aspect-ratio:1.6;border-radius:24px;border:5px solid #fff;animation:none;filter:none;box-shadow:0 0 40px #ffd23f99,0 10px 0 #0004}
 @keyframes isfloat{50%{transform:translateY(-10px)}}
 #unlock .ulsub{margin:-4px 0 0;font:900 14px Nunito;color:var(--soft)}
+
+/* character mastery */
+.cmbtn{display:flex;flex-direction:column;gap:3px;margin:-3px -4px 1px;padding:3px 4px;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cmbtn:active{background:#1d234014}.cmbtn:focus-visible{outline:3px solid var(--y)}
+.cmbtn .cmst{margin:0}.cmbtn .cmgo{font-size:15px;margin-left:auto;opacity:.7;filter:none}
+.cmhero{display:flex;align-items:center;gap:12px;padding:12px}
+.cmhero>img,.cmhero>.fph{width:92px;height:92px;flex:none;border-radius:18px;object-fit:cover;background:radial-gradient(circle at 50% 38%,#7d8fe0,#3a4590);box-shadow:inset 0 0 0 2px #0b0f2e}
+.cmhero>.fph{display:grid;place-items:center}.cmhero>.fph .ic{font-size:44px}
+.cmhero .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}.cmhero .mt>small{font:900 12px/1.3 Nunito,sans-serif;color:var(--soft)}
+.cmhero .cmst b{font-size:20px;color:#fff}.cmhero .medal,.cmt .medal{width:26px;height:26px}
+.cmhero .xbar{height:18px}
+.cmnote{display:flex;align-items:center;gap:6px;margin:2px 4px 8px;font:900 12px/1.3 Nunito,sans-serif;color:var(--mute)}.cmnote .ic{font-size:20px;flex:none}
+.cmt{padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.cmt .medal{flex:none;border-radius:50%;background:var(--mc);box-shadow:inset 0 0 0 2px #0b0f2e,inset 0 2px 0 1px #ffffff80}
+.cmt .cmh{display:flex;align-items:center;gap:8px}.cmt .cmh b{font:400 19px/1 'Lilita One',Nunito,sans-serif;color:#fff;letter-spacing:.3px}
+.cmt .cmh small{font:900 12px Nunito,sans-serif;color:var(--mute)}.cmt .cmh .ok{margin-left:auto;font-size:26px}
+.cmt .cmrw{display:flex;flex-direction:column;gap:6px}
+.cmt .cmr{display:flex;align-items:center;gap:10px}.cmt .cmr .rwi{width:52px;height:52px;flex:none}
+.cmt .cmr .lvt{display:flex;flex-direction:column;min-width:0}.cmt .cmr .lvt b{font:900 14px Nunito,sans-serif;color:#fff}.cmt .cmr .lvt small{font:900 11.5px Nunito,sans-serif;color:var(--soft)}
+.cmt:not(.got):not(.next){opacity:.86}
+.cmt.next{box-shadow:inset 0 0 0 2px #ffd23f,0 0 0 3px #ffd23f33}
+.cmt.got .cmh small{color:#9ff09a}
 </style>
 
 <style>
@@ -1093,6 +1115,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <div id="mis" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="misT"><div class="ph"><button class="sbtn gb white" data-close="mis">Back</button><h2 class="lil" id="misT">Missions</h2><div class="coins lil"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span class="cv">0</span></div></div><div class="stabs" role="tablist"><button data-mt="d" role="tab">Daily<span class="dot" hidden></span></button><button data-mt="w" role="tab">Weekly<span class="dot" hidden></span></button><button data-mt="a" role="tab">Achievements</button></div><div id="misBody" class="sbody"></div></div>
 <div id="modes" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="modesT"><div class="ph"><button class="sbtn gb white" data-close="modes">Back</button><h2 class="lil" id="modesT">Game Mode</h2></div><div id="modeBody" class="sbody"></div></div>
 <div id="me" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="meT"><div class="ph"><button class="sbtn gb white" data-close="me">Back</button><h2 class="lil" id="meT">Profile</h2></div><div id="meBody" class="sbody"></div></div>
+<div id="cmx" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="cmxT"><div class="ph"><button class="sbtn gb white" data-close="cmx">Back</button><h2 class="lil" id="cmxT">Mastery</h2></div><div id="cmxBody" class="sbody"></div></div>
 <div id="prof" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="pfTitle"><div class="ph"><button class="sbtn gb white" data-close="prof">Back</button><h2 class="lil" id="pfTitle">Who's playing?</h2></div><p class="pfhint">Everyone keeps their own coins, characters, maps and abilities.</p><div id="pfList" class="mlist"></div></div>
 <div id="pedit" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="peTitle"><div class="ph"><button class="sbtn gb white" data-close="pedit">Back</button><h2 class="lil" id="peTitle">New player</h2></div><div class="pebody"><span class="pav big" id="peAv" aria-hidden="true">?</span><input id="peName" class="pein" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" enterkeyhint="done" aria-label="Player name"><div class="pecols" id="peCols" role="radiogroup" aria-label="Colour"></div><button class="gb green pesave" id="peSave">Save</button><button class="pedel" id="peDel">Delete player</button></div></div>
 <div id="abil" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="abTitle"><div class="ph"><button class="sbtn gb white" data-close="abil">Back</button><h2 class="lil" id="abTitle">Abilities</h2></div>
@@ -3942,7 +3965,7 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
     $('pmsg').textContent=it.n+' unlocked and equipped!';renderGrid();initAudio();boom(4)}
   else if(b.dataset.eq){if(pTab==='sk'){save.skin=b.dataset.eq;delete save.skv[b.dataset.eq]}else save.fx=b.dataset.eq;persist();heroUI();renderGrid();$('pmsg').textContent='Equipped!'}
   else if(b.dataset.eqv){const v=varOf(b.dataset.eqv);if(!v||!save.owned.includes(v.id))return;save.skin=v.b;save.skv[v.b]=v.id;persist();heroUI();renderGrid();$('pmsg').textContent=v.n+' equipped!'}});
-$('grid').addEventListener('click',e=>{const p=e.target.closest('[data-pv]');if(p)fxPreview(p,p.dataset.pv)});
+$('grid').addEventListener('click',e=>{const p=e.target.closest('[data-pv]');if(p)fxPreview(p,p.dataset.pv);const c=e.target.closest('[data-cm]');if(c){initAudio();tick();cmOpen(c.dataset.cm)}});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{pTab=b.dataset.t;renderGrid()}));
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.open)));
 $('pback').addEventListener('click',()=>$('panel').classList.add('hide'));
@@ -4080,7 +4103,7 @@ function itCard(o){const i=o.i,k=o.k,shop=pMode==='shop',R=RAR[i.r]||RAR[0];
   else if(i.earn)btn=`<div class="src">${esc(RSRC['fx:'+i.id]||'')}</div>`;
   else btn=save.coins>=i.p?`<button class="buy" data-buy="${i.id}">${ICO('i-coin')}${i.p.toLocaleString()}</button>`:`<button disabled>${ICO('i-coin')}${i.p.toLocaleString()}</button>`;
   const pic=sk?`<img alt="" src="${THUMB[i.id]||''}">`:`<div class="sw fxprev" data-pv="${i.id}"><b style="background:${i.sw}"></b></div>`;
-  let cm='';if(sk&&own&&!shop){const C=cmInfo(i.id);cm=`<div class="cmst"><span class="medal" style="--mc:${C.t>=0?PGM_COL[C.t]:'#7c84a8'}"></span><b>${cmName(C.t)}</b></div><span class="xbar${C.p?'':' zero'}"><i style="width:${C.p*100}%"></i></span>`}
+  let cm='';if(sk&&own&&!shop){const C=cmInfo(i.id);cm=`<span class="cmbtn" role="button" tabindex="0" data-cm="${i.id}" aria-label="${esc(i.n)} mastery: ${cmName(C.t)}"><span class="cmst"><span class="medal" style="--mc:${C.t>=0?PGM_COL[C.t]:'#7c84a8'}"></span><b>${cmName(C.t)}</b>${ICO('i-go','cmgo')}</span><span class="xbar${C.p?'':' zero'}"><i style="width:${C.p*100}%"></i></span></span>`}
   return `<div class="it${own&&cur?' eq':''}${own||!i.earn?'':' lock'}" style="--rc:${R.c};--rb:${R.bg}"><div class="pic">${pic}${own||!i.earn?'':`<svg class="ic lki" aria-hidden="true"><use href="#i-lock"/></svg>`}</div><div class="nm">${esc(i.n)}</div>${cm||`<div class="rr">${R.n}</div>`}${btn}</div>`}
 function renderGrid(){const sk=pTab==='sk',shop=pMode==='shop';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===pTab));let items=[];
   if(shop)items=(sk?SK:FX).filter(i=>!i.earn&&!save.owned.includes(i.id)).map(i=>({i,k:sk?'sk':'fx'}));
@@ -4094,6 +4117,18 @@ function varThumbs(root,scr){if(root._vt)return;const todo=VARS.filter(v=>!THUMB
     for(const v of b)if(THUMB[v.id])root.querySelectorAll(`[data-vt="${v.id}"]`).forEach(el=>{if(el.tagName==='IMG')el.src=THUMB[v.id];else el.outerHTML=`<img alt="" src="${THUMB[v.id]}">`});setTimeout(step,40)};setTimeout(step,80)}
 function fxPreview(el,id){const f=FX.find(x=>x.id===id);if(!f)return;const cols=f.c||['#c8914f','#9aa7b8','#ff8a65','#d9d2c3'];initAudio();boom(1.2);
   for(let i=0;i<16;i++){const p=document.createElement('i'),a=i/16*TAU+rnd(-.2,.2),d=rnd(34,62);p.className='fxp';p.style.cssText=`background:${cols[i%cols.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${rnd(-400,400)}deg;${f.glow?'box-shadow:0 0 8px '+cols[i%cols.length]:''}`;el.appendChild(p);setTimeout(()=>p.remove(),950)}}
+
+/* ---- character mastery: the five tiers of one character and what each one gives (looks only, never power) ---- */
+function cmOpen(id){const k=SK.find(s=>s.id===id);if(!k||!CMR[id])return;const C=cmInfo(id),T=PRG.cm.tiers,own=save.owned.includes(id),med=t=>`<span class="medal" style="--mc:${t>=0?PGM_COL[t]:'#7c84a8'}"></span>`;
+  $('cmxT').textContent=k.n;
+  let h=`<div class="ncard cmhero">${THUMB[id]?`<img alt="" src="${THUMB[id]}">`:`<span class="fph">${ICO('i-chars')}</span>`}<span class="mt"><span class="cmst">${med(C.t)}<b>${cmName(C.t)}</b></span>`+
+    `<span class="xbar${C.p?'':' zero'}"><i style="width:${C.p*100}%"></i><em>${C.next?fmt(C.x)+' / '+fmt(C.next)+' mastery XP':'Fully mastered!'}</em></span>`+
+    `<small>${own?`Finish matches as ${esc(k.n)} to earn mastery XP. Higher scores and top-three places earn more.`:`Unlock ${esc(k.n)} to start its mastery.`}</small></span></div>`+
+    `<p class="cmnote">${ICO('ic-medal')}Mastery rewards are for show. They never change how a character plays.</p>`;
+  PGM_NAMES.forEach((nm,t)=>{const got=C.t>=t,rw=cmTierRw(id,t);
+    h+=`<div class="ncard cmt${got?' got':''}${t===C.t+1&&own?' next':''}"><div class="cmh">${med(t)}<b>${nm}</b><small>${fmt(T[t])} XP</small>${got?ICO('i-check','ok'):''}</div>`+
+      `<div class="cmrw">${rw.map(r=>`<span class="cmr">${rwTile(r)}<span class="lvt"><b>${esc(rwName(r))}</b><small>${RWK[r.t]}</small></span></span>`).join('')}</div></div>`});
+  $('cmxBody').innerHTML=h;sheet('cmx',true);$('cmxBody').scrollTop=0;varThumbs($('cmxBody'),'cmx')}
 
 /* ---- statistics ---- */
 function renderStats(){const s=save,st=s.st,p=pfCur(),I=lvInfo(s.xp),rate=s.matches?Math.round(s.wins/s.matches*100):0,T=(ic,v,n)=>`<div class="stt">${ICO(ic)}<b>${v}</b><small>${n}</small></div>`;
@@ -4590,7 +4625,7 @@ function lobbyChar(){const id=save.skin,hv=skinLook();if(LOB.id===id&&LOB.hv===h
   c.g.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=false;if(c.fig)m.material=lobbyFigMat()}});c.g.updateMatrixWorld(true);
   const bb=new THREE.Box3().setFromObject(c.g);LOB.H=Math.max(.5,bb.max.y-bb.min.y);LOB.y0=-bb.min.y;LOB.cy=(bb.min.y+bb.max.y)/2;LOB.root.add(c.g);LOB.ch=c;LOB.id=id;LOB.hv=hv;LOB.pop=0;LOB.emo=null;LOB.next=2.4;LOB.blink=1.5}
 function lobbyEmote(name,snd){if(!LOB.ch)return;const list=(EMOS[LOB.id]||['hop','wave','spin']).concat(save.emotes.filter(e=>EMO[e]));LOB.emo=EMO[name]?name:pick(list);LOB.ep=0;LOB.eo={hit:0,snd:!!snd}}
-function coverOpen(){for(const id of['panel','maps','stats','settings','unlock','abil','prof','pedit','lvr','mis','modes','me','lvup'])if(!$(id).classList.contains('hide'))return true;return false}
+function coverOpen(){for(const id of['panel','maps','stats','settings','unlock','abil','prof','pedit','lvr','mis','modes','me','lvup','cmx'])if(!$(id).classList.contains('hide'))return true;return false}
 // fit the pedestal and character into the #lobStage box of the layout, then animate
 function lobbyUpdate(dt){const L=LOB;L.on=state==='menu'&&!$('start').classList.contains('hide');L.cov=L.on&&coverOpen()?L.cov+dt:0;L.draw=L.on&&L.cov<.4;if(!L.draw)return;
   lobbyChar();const ar=app.getBoundingClientRect(),r=$('lobStage').getBoundingClientRect(),W=ar.width,H=ar.height;if(r.height<40||!W){L.draw=false;return}L.t+=dt;
