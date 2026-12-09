@@ -707,6 +707,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <!-- mode -->
 <symbol id="ic-mode" viewBox="0 0 48 48"><rect x="4" y="13" width="40" height="24" rx="12" fill="url(#gNavy)" stroke="#20184a" stroke-width="2.6"/><path d="M14 20v10M9 25h10" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>
 <circle cx="31" cy="21.5" r="3" fill="url(#gRed)" stroke="#20184a" stroke-width="1.6"/><circle cx="37" cy="27.5" r="3" fill="url(#gGold)" stroke="#20184a" stroke-width="1.6"/><path d="M10 16.5h8" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/></symbol>
+<symbol id="pc-cloud" viewBox="0 0 200 100"><g fill="#fff"><circle cx="58" cy="60" r="28"/><circle cx="96" cy="44" r="36"/><circle cx="140" cy="58" r="30"/><circle cx="168" cy="74" r="20"/><circle cx="32" cy="76" r="18"/><rect x="30" y="64" width="146" height="30" rx="15"/></g><rect x="30" y="82" width="146" height="12" rx="6" fill="#dcefff"/></symbol>
 </svg>
 
 <div id="start" class="screen">
@@ -1005,7 +1006,87 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #unlock .ulsub{margin:-4px 0 0;font:900 14px Nunito;color:var(--soft)}
 </style>
 
-<div id="maps" class="sheet hide"><div class="ph"><button class="sbtn gb white" data-close="maps">Back</button><h2 class="lil">Maps</h2></div><div id="mapList" class="mlist"></div></div>
+<style>
+/* ---- world map: islands in the sky ---- */
+#maps{background:linear-gradient(180deg,#3d8fe8 0%,#6cb8ff 38%,#a9dcff 78%,#d6f0ff 100%)}
+#maps .ph h2{text-shadow:0 3px 0 #1d4f9a,2px 0 0 #1d4f9a,-2px 0 0 #1d4f9a,0 -2px 0 #1d4f9a}
+#mapProg{margin:0 14px 4px;padding:10px 12px 11px;display:flex;flex-direction:column;gap:7px;flex:none;position:relative;z-index:4}
+#mapProg .r1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#mapProg .r1 b{font:400 17px/1 'Lilita One',Nunito,sans-serif;letter-spacing:.4px}
+#mapProg .mst{display:inline-flex;align-items:center;gap:3px;font:400 15px 'Lilita One',Nunito,sans-serif;color:#ffe27a;white-space:nowrap}#mapProg .mst .ic{font-size:22px}
+.mseg{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.mseg i{height:11px;border-radius:99px;background:#141a44;box-shadow:inset 0 0 0 1.5px #0b0f2e,inset 0 2px 3px #0006}
+.mseg i.on{background:linear-gradient(#fff3a8,#ffc21f 55%,#e08a00);box-shadow:inset 0 0 0 1.5px #8a4a00,inset 0 2px 0 1px #ffffff8a}
+#mapProg .r2{display:flex;align-items:center;gap:6px;font:900 12.5px Nunito,sans-serif;color:var(--soft);min-width:0}#mapProg .r2 .ic{font-size:20px;flex:none}#mapProg .r2 b{color:#fff}
+#mapProg .r2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mapScroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;position:relative;-webkit-mask:linear-gradient(#0000,#000 16px);mask:linear-gradient(#0000,#000 16px)}
+#mapWorld{position:relative;width:100%;overflow:hidden}
+#mapPath{position:absolute;left:0;top:0;pointer-events:none;z-index:1}
+#mapPath path{fill:none;stroke-linecap:round}
+#mapPath .pl{stroke:#ffffffb8;stroke-width:8;stroke-dasharray:1 19}
+#mapPath .ps{stroke:#c47800;stroke-width:12;stroke-dasharray:1 18;transform:translateY(3px)}
+#mapPath .po{stroke:#ffd23f;stroke-width:12;stroke-dasharray:1 18}
+.cld{position:absolute;z-index:0;pointer-events:none;height:auto;opacity:.9;animation:cdrift 22s ease-in-out infinite alternate}
+.cld.f{z-index:3;opacity:.7}.cld.bank{z-index:3;opacity:1;animation-duration:30s}
+@keyframes cdrift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.isle{position:absolute;z-index:2;transform:translate(-50%,-50%);border:0;background:none;padding:0;margin:0;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.isle .ifl{position:relative;display:block;animation:isfloat 4.4s ease-in-out infinite}
+.isle img{display:block;width:100%;aspect-ratio:1/.94;opacity:0;transition:opacity .5s,transform .15s;filter:drop-shadow(0 18px 16px #1b4a8a38)}
+.isle img.iok{opacity:1}
+.isle.lock img{filter:saturate(.62) drop-shadow(0 18px 16px #1b4a8a30)}
+.isle.t-neon img{filter:drop-shadow(0 0 22px #7a4dff8c) drop-shadow(0 18px 16px #1b4a8a38)}
+.isle.t-neon.lock img{filter:saturate(.62) drop-shadow(0 0 18px #7a4dff55) drop-shadow(0 18px 16px #1b4a8a30)}
+.isle:active img{transform:scale(.97)}
+.isle.cur .ifl::before{content:'';position:absolute;left:2%;right:2%;top:16%;height:56%;border-radius:50%;background:radial-gradient(closest-side,#fff9c4f0,#ffe36b70 55%,#ffd23f00);animation:pgcur 2.2s ease-in-out infinite}
+@keyframes pgcur{50%{opacity:.55;transform:scale(.93)}}
+.isle .ipl{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 14px 7px;border-radius:16px;white-space:nowrap;z-index:2;
+  background:linear-gradient(#ffffff,#e6ebfa);box-shadow:inset 0 0 0 2px #24186e,inset 0 -3px 0 2px #cfd6f0,0 4px 0 #24186e,0 10px 16px #0b2f6e40}
+.isle .ipl b{font:400 18px/1 'Lilita One',Nunito,sans-serif;color:#1d2152;letter-spacing:.3px}
+.isle .ipl .stars .ic{font-size:16px}
+.isle .ilv{display:inline-flex;align-items:center;gap:3px;font:900 12.5px Nunito,sans-serif;color:#7a4a00}.isle .ilv .ic{font-size:16px}
+.isle.lock .ipl{background:linear-gradient(#eef1fa,#d6dcee)}
+.isle.cur .ipl{background:linear-gradient(#fff7c2,#ffd84a);box-shadow:inset 0 0 0 2px #6b3f00,inset 0 -3px 0 2px #f0b400,0 4px 0 #6b3f00,0 10px 16px #0b2f6e40}
+.isle.cur .ipl b{color:#4a2a00}
+.ilock{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#fff6c4,#ffc21f);
+  box-shadow:inset 0 0 0 2.5px #6b3f00,inset 0 3px 0 1px #ffffffa0,0 4px 0 #6b3f00,0 10px 18px #0b2f6e55}
+.ilock .ic{font-size:32px}
+.ipin{position:absolute;z-index:3;transform:translate(-50%,-100%);animation:pinbob 1.4s ease-in-out infinite;pointer-events:none}
+.ipin .pav{width:44px;height:44px;font-size:24px;box-shadow:0 0 0 3px #fff,0 4px 0 3px #0b0f2e55}.ipin .pav .lvb{display:none}
+.ipin::after{content:'';position:absolute;left:50%;bottom:-12px;margin-left:-8px;border:8px solid transparent;border-top:10px solid #fff;border-bottom:0}
+@keyframes pinbob{50%{transform:translate(-50%,calc(-100% - 6px))}}
+.inew{position:absolute;right:10%;top:14%;z-index:3;font-size:13px;padding:3px 10px 4px;animation:pgpulse 1.2s ease-in-out infinite}
+.spk{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:twk 2.6s ease-in-out infinite;pointer-events:none;opacity:0}
+@keyframes twk{0%,100%{transform:scale(.2);opacity:0}45%{transform:scale(1) rotate(45deg);opacity:1}}
+/* preview */
+#mapPrevBg{position:absolute;inset:0;z-index:8;background:#0b0f2e8c;opacity:0;pointer-events:none;transition:opacity .25s}
+#mapPrevBg.open{opacity:1;pointer-events:auto}
+#mapPrev{position:absolute;left:0;right:0;bottom:0;z-index:9;max-height:88%;overflow-y:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;background:linear-gradient(#36428f,#232a66);
+  box-shadow:inset 0 0 0 2px #0b0f2e,inset 0 3px 0 1px #ffffff1c,0 -12px 30px #0b0f2e66;padding-bottom:max(16px,env(safe-area-inset-bottom));transform:translateY(105%);visibility:hidden;
+  transition:transform .34s cubic-bezier(.3,1.15,.5,1),visibility 0s .34s}
+#mapPrev.open{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.3,1.15,.5,1),visibility 0s}
+.mpcov{position:relative;height:196px;display:grid;place-items:center;overflow:hidden;border-radius:28px 28px 0 0;background:radial-gradient(circle at 50% 35%,#d8f1ff,#6cb8ff 75%)}
+.mpcov.t-tropical{background:radial-gradient(circle at 50% 35%,#d4fbff,#3cc2e8 75%)}.mpcov.t-frozen{background:radial-gradient(circle at 50% 35%,#f2f9ff,#9cc6ee 75%)}
+.mpcov.t-neon{background:radial-gradient(circle at 50% 35%,#6a45c8,#1c1446 75%)}.mpcov.t-royal{background:radial-gradient(circle at 50% 35%,#e6f6ff,#7ab8ee 75%)}
+.mpcov img{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;height:104%;width:auto;max-width:none;animation:isfloat 4s ease-in-out infinite;filter:drop-shadow(0 14px 12px #0b0f2e55)}
+.mpcov img.flat{width:100%;height:100%;object-fit:cover;animation:none;filter:none}
+.mpcov img.lockd{filter:saturate(.62) drop-shadow(0 14px 12px #0b0f2e55)}
+.mpx{position:absolute;right:12px;top:12px;width:42px;height:42px;border:0;border-radius:50%;background:#0b0f2e80;box-shadow:inset 0 0 0 2px #ffffff40;cursor:pointer}
+.mpx::before,.mpx::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:3.5px;margin:-1.75px 0 0 -9px;border-radius:2px;background:#fff;transform:rotate(45deg)}.mpx::after{transform:rotate(-45deg)}
+.mpin{padding:12px 16px 4px;display:flex;flex-direction:column;gap:8px}
+#mpName{margin:0;font:400 30px/1 'Lilita One',Nunito,sans-serif;color:#fff;letter-spacing:.5px}
+.mpreq{display:flex;flex-direction:column;gap:7px}
+.mpreq>span:first-child{display:flex;align-items:center;gap:6px;font:900 13.5px Nunito,sans-serif;color:var(--soft)}.mpreq .ic{font-size:22px;flex:none}.mpreq b{color:#fff}.mpreq .ok{color:#9ff09a}
+#mapPrev .sect{margin:6px 2px 2px}
+.mpo{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:14px;background:#0b0f2e55;box-shadow:inset 0 0 0 1.5px #ffffff12;margin-bottom:6px}
+.mpo>.ic:first-child{font-size:26px;flex:none}
+.mpo .mpt{flex:1;min-width:0;font:900 13px/1.25 Nunito,sans-serif;color:#fff;display:flex;flex-direction:column}.mpo .pchip{flex:none}
+.mpo small{font:900 11.5px Nunito,sans-serif;color:#ffe27a}.mpo .ok{font-size:26px;flex:none}.mpo.got .mpt{color:var(--soft)}
+.mpnote{margin:0 4px;font:900 11.5px Nunito,sans-serif;color:var(--mute)}
+#mpGo{margin-top:6px;width:100%;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px}#mpGo .ic{font-size:30px}#mpGo[disabled]{cursor:default;animation:none}#mpGo[disabled]::after{display:none}#mpGo.white{font-size:24px}
+.lvrow.map .misl{opacity:0;transition:opacity .4s}.lvrow.map .misl.iok{opacity:1}
+</style>
+
+<div id="maps" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="mapsT"><div class="ph"><button class="sbtn gb white" data-close="maps">Back</button><h2 class="lil" id="mapsT">World Map</h2></div><div id="mapProg" class="ncard"></div><div id="mapScroll"><div id="mapWorld"></div></div><div id="mapPrevBg"></div><div id="mapPrev" role="dialog" aria-modal="true" aria-labelledby="mpName"><div class="mpcov" id="mpCov"><img id="mpImg" alt=""><button class="mpx" id="mpX" aria-label="Close"></button></div><div class="mpin"><h3 id="mpName" class="lil"></h3><div id="mpReq" class="mpreq"></div><div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Map stars<small id="mpSt"></small></div><div id="mpObj"></div><button class="gb green big" id="mpGo">Select map</button></div></div></div>
 <div id="stats" class="sheet hide"><div class="ph"><button class="sbtn gb white" data-close="stats">Back</button><h2 class="lil">Stats</h2></div><div id="statGrid" class="sbody"></div></div>
 <div id="settings" class="sheet hide"><div class="ph"><button class="sbtn gb white" data-close="settings">Back</button><h2 class="lil">Settings</h2></div><div class="setl"><button class="gfxb lil" id="gfxBtn">Graphics: Auto</button><button class="gfxb lil" id="perfBtn">FPS meter: Off</button><button class="gfxb lil" id="stunBtn">Stun: 5s</button><button class="gfxb lil" id="haptBtn">Vibration: On</button><button class="gfxb lil" id="botsBtn">Rivals: 15</button></div><p class="note">Graphics: Auto keeps the picture as sharp as your phone can run at a smooth 60 fps. High is sharpest, Low saves battery. The FPS meter shows frame rate and resolution while you play. Stun is how long a squashed player stays flat. Vibration works where your browser supports it. Rivals is how many computer players join each match.</p></div>
 <div id="lvr" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="lvrT"><div class="ph"><button class="sbtn gb white" data-close="lvr">Back</button><h2 class="lil" id="lvrT">Level Rewards</h2></div><div id="lvrBody" class="sbody"></div></div>
@@ -3866,15 +3947,12 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.open)));
 $('pback').addEventListener('click',()=>$('panel').classList.add('hide'));
 
-/* ================= progression: maps list (opened by player level) ================= */
+/* ================= progression: map access by player level (the world map lives with the progression screens) ================= */
 ['life','wins','matches'].forEach(k=>{if(typeof save[k]!=='number')save[k]=0});if(save.hapt===undefined)save.hapt=true;
 const unlocked=m=>pgMapOpen(m);
 function setIco(el,id){if(el.dataset.ic!==id){el.dataset.ic=id;el.innerHTML=ICO(id)}}
-function renderMaps(){$('mapList').innerHTML=MAPORDER.map(m=>{const M=MAPS[m],u=unlocked(m),cur=save.map===m;return `<button class="mcard${cur?' cur':''}${u?'':' locked'}" data-m="${m}" ${u?'':'aria-disabled="true"'}><img alt="" src="${mapThumb(m)}"><span><b class="lil">${M.n}</b><small>${cur?'Current map':u?'Unlocked — tap to play':'Unlocks at level '+(PRG.mapLv[m]||1)}</small></span><i>${ICO(cur?'i-check':u?'i-go':'i-lock')}</i></button>`}).join('')}
-$('mapList').addEventListener('click',e=>{const b=e.target.closest('.mcard');if(!b)return;const m=b.dataset.m;if(!unlocked(m)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
-  if(save.map!==m){save.map=m;persist();try{buildWorld(m);clearHeads()}catch(err){showErr(err,'map')}}renderMaps();menuUI()});
 const sheet=(id,on)=>$(id).classList.toggle('hide',!on);
-const ISLE={};   // floating island pictures per map (filled by the maps page)
+const ISLE={};   // floating island pictures per map (drawn by the world map)
 /* ================= progression screens (presentation only: the rules are in the progression block) ================= */
 const fmt=n=>Math.round(n).toLocaleString(),esc=t=>pfEsc(t);
 const lvB=(L,cls,dim)=>`<span class="lvb${cls?' '+cls:''}${dim?' dim':''}"><svg class="ic" aria-hidden="true"><use href="#ic-shield"/></svg><b>${L}</b></span>`;
@@ -3925,7 +4003,7 @@ function menuUI(){profUI();lvPanelUI();misDotUI();const M=modeCfg();$('curMap').
 /* ---- level rewards ---- */
 function lvrRender(){const I=lvInfo(save.xp),L=I.L;let h=`<div class="ncard lvhead">${lvB(L,'lg')}<span class="lvt"><b>Level ${L}</b><span class="xbar"><i style="width:${I.p*100}%"></i></span><small>${I.max?'Maximum level reached':fmt(I.into)+' / '+fmt(I.need)+' XP to level '+(L+1)}</small></span></div>`;
   for(let n=2;n<=LV_MAX;n++){if(!LVR[n]||!LVR[n].length)continue;const done=n<=save.lvClaim,rw=done?LVR[n]:LVR[n].map(pgResolve),next=n===L+1,map=rw.find(r=>r.t==='map'),cls=(done?' done':'')+(next?' next':'');
-    if(map){const im=ISLE[map.id];h+=`<div class="ncard lvrow map${cls}" data-l="${n}"><span class="mbg" style="background-image:url(${mapThumb(map.id)})"></span>${im?`<img class="misl" alt="" src="${im}">`:''}`+
+    if(map){const im=ISLE[map.id];if(!im)isleWant(map.id);h+=`<div class="ncard lvrow map${cls}" data-l="${n}"><span class="mbg" style="background-image:url(${mapThumb(map.id)})"></span><img class="misl${im?' iok':''}" data-isle="${map.id}" alt="" src="${im||BLANK}">`+
       `<span class="in">${lvB(n)}<span class="lvt"><small>NEW MAP</small><b>${esc(MAPS[map.id].n)}</b><small>${save.maps.includes(map.id)?'Unlocked':'Unlocks at level '+n}</small></span></span></div>`;continue}
     h+=`<div class="ncard lvrow${cls}" data-l="${n}">${lvB(n,'sm',!done&&!next)}<span class="rws">${rw.map(rwTile).join('')}</span><span class="lvt"><b>${rw.map(r=>esc(rwName(r))).join(' + ')}</b><small>${rw.map(r=>RWK[r.t]).join(' · ')}</small></span>`+
       `<span class="lst">${done?ICO('i-check'):''}</span></div>`}
@@ -4084,7 +4162,7 @@ function luShow(title,L0,L1,rws,note){const u=$('lvup'),need=rws.filter(r=>r.t==
   u.classList.remove('hide');initAudio();boom(5);buzz([30,40,60]);setTimeout(()=>{bar.style.transition='width 1s cubic-bezier(.3,.8,.3,1)';bar.style.width=I.p*100+'%'},350);
   let L=L0;const step=()=>{if(L>=L1||u.classList.contains('hide'))return;L++;n.textContent=L;n.classList.remove('flip');void n.offsetWidth;n.classList.add('flip');chime();setTimeout(step,Math.max(180,600/(L1-L0)))};setTimeout(step,500);
   confetti($('luC'),2600)}
-function ulShow(m){const u=$('unlock'),im=$('ulImg'),src=ISLE[m];im.src=src||mapThumb(m);im.classList.toggle('flat',!src);$('ulName').textContent=MAPS[m].n;$('ulSub').textContent='Unlocked at level '+(PRG.mapLv[m]||1);
+function ulShow(m){const u=$('unlock'),im=$('ulImg');let src=ISLE[m];if(!src)try{src=isleMake(m)}catch(e){}im.src=src||mapThumb(m);im.classList.toggle('flat',!src);$('ulName').textContent=MAPS[m].n;$('ulSub').textContent='Unlocked at level '+(PRG.mapLv[m]||1);
   u.dataset.m=m;u.classList.remove('hide');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop');initAudio();boom(8);buzz([30,40,60]);chime()}
 // shows the next queued celebration; true while one is up
 function pgCelebrate(){if(!$('lvup').classList.contains('hide')||!$('unlock').classList.contains('hide'))return true;const s=save;
@@ -4097,6 +4175,253 @@ $('luGo').addEventListener('click',()=>{if(CEL==='w')delete save.welcome;else if
 $('ulLater').addEventListener('click',()=>{save.pendMaps.shift();persist();$('unlock').classList.add('hide');menuUI();setTimeout(pgCelebrate,250)});
 $('ulGo').addEventListener('click',()=>{const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);if(pgMapOpen(m))save.map=m;persist();$('unlock').classList.add('hide');
   if(state==='end'||state==='menu'){abReset();$('end').classList.add('hide');try{clearHeads()}catch(e){}startGame()}});
+/* ================= world map islands: a small low-poly diorama per map, drawn once into a picture with a transparent background =================
+   Menu art only: nothing here touches the playable maps. Each island is built, rendered twice (on black and on white, which gives the
+   exact transparency of every pixel, anti-aliased edges included), turned into an image and thrown away. */
+const ISLX={};   // per map: where the twinkles and the player pin go on its picture (percent of the picture)
+const ISB=(()=>{const V3=THREE.Vector3,TA=Math.PI*2;let G=null,MAT={},GEOS=[];
+  const L=c=>new THREE.Color(c).convertSRGBToLinear();
+  function mat(c,o){const k=c+'|'+(o?JSON.stringify(o):'');if(MAT[k])return MAT[k];const p=Object.assign({roughness:.84,metalness:0,flatShading:true,envMapIntensity:.3},o||{});
+    if(c==='vc'){p.vertexColors=true;p.color=new THREE.Color(1,1,1)}else p.color=L(c);if(p.emissive)p.emissive=L(p.emissive);return MAT[k]=new THREE.MeshStandardMaterial(p)}
+  function mesh(geo,c,x,y,z,o){o=o||{};GEOS.push(geo);const m=new THREE.Mesh(geo,mat(c,o.m));m.position.set(x,y,z);if(o.rx)m.rotation.x=o.rx;if(o.ry)m.rotation.y=o.ry;if(o.rz)m.rotation.z=o.rz;
+    if(o.s)m.scale.set(o.s[0],o.s[1],o.s[2]);m.castShadow=!o.ns;m.receiveShadow=true;(o.p||G).add(m);return m}
+  const grp=(x,z,ry,y)=>{const g=new THREE.Group();g.position.set(x,y||0,z);g.rotation.y=ry||0;G.add(g);return g};
+  // y is the bottom for boxes, cylinders and cones; the centre for balls
+  const box=(w,h,d,c,x,y,z,o)=>mesh(new THREE.BoxGeometry(w,h,d),c,x,y+h/2,z,o);
+  const cyl=(rt,rb,h,c,x,y,z,o,seg)=>mesh(new THREE.CylinderGeometry(rt,rb,h,seg||12),c,x,y+h/2,z,o);
+  const cone=(r,h,c,x,y,z,o,seg)=>mesh(new THREE.ConeGeometry(r,h,seg||8),c,x,y+h/2,z,o);
+  const ball=(r,c,x,y,z,o,det)=>mesh(new THREE.IcosahedronGeometry(r,det==null?1:det),c,x,y,z,o);
+  const glow=(c,k)=>({emissive:c,emissiveIntensity:k||1.4,roughness:.5});
+  const shiny={roughness:.18,metalness:.05};
+  // a gable roof: ridge along x, base w x d at y=0, apex h
+  function prism(w,h,d){const g=new THREE.BufferGeometry(),x=w/2,z=d/2;g.setAttribute('position',new THREE.Float32BufferAttribute([-x,0,z,x,0,z,x,h,0,-x,0,z,x,h,0,-x,h,0,x,0,-z,-x,0,-z,-x,h,0,x,0,-z,-x,h,0,x,h,0,
+    -x,0,-z,-x,0,z,-x,h,0,x,0,z,x,0,-z,x,h,0,-x,0,-z,x,0,-z,x,0,z,-x,0,-z,x,0,z,-x,0,z],3));g.computeVertexNormals();return g}
+  // ---- the floating island itself: a jagged slab with a soft outline, a cliff band, a rocky cone underneath and a few loose rocks ----
+  let R=5,jr=a=>1;
+  function base(top,cliff,rockA,rockB,o){o=o||{};const ph=o.ph||0;R=o.r||5;jr=a=>1+.045*Math.sin(3*a+1.3+ph)+.03*Math.sin(5*a+.4+ph*2)+.018*Math.sin(9*a+2.1);
+    const jit=(geo,f)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=jr(Math.atan2(z,x));p.setX(i,x*k);p.setZ(i,z*k);if(f)f(p,i)}p.needsUpdate=true};
+    const g1=new THREE.CylinderGeometry(R,R*.985,.5,56,1);jit(g1);mesh(g1,top,0,-.25,0,{m:o.topM});
+    const g2=new THREE.CylinderGeometry(R*.985,R*.9,.8,56,2);jit(g2,(p,i)=>{const y=p.getY(i);if(y<.39&&y>-.39){const n=Math.sin(p.getX(i)*3.1+p.getZ(i)*2.3)*.04;p.setX(i,p.getX(i)*(1+n));p.setZ(i,p.getZ(i)*(1+n))}});mesh(g2,cliff,0,-.9,0);
+    // underside: darker toward the tip, every vertex nudged the same way wherever it is shared
+    const H=R*(o.deep||.82),g3=new THREE.CylinderGeometry(R*.9,.3,H,18,6),p=g3.attributes.position,col=[],A=L(rockA),B=L(rockB),c=new THREE.Color();
+    const nz=(x,y,z,s)=>{const h=Math.sin(x*12.9898+y*78.233+z*37.719+s)*43758.5453;return h-Math.floor(h)};
+    for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const t=(y+H/2)/H,k=jr(Math.atan2(z,x));
+      if(t<.999){const q=1+(nz(x,y,z,1)-.5)*.34*(1-t*.5);x*=q*k;z*=q*k;y+=(nz(x,y,z,2)-.5)*.35}else{x*=k;z*=k}p.setXYZ(i,x,y,z);c.copy(B).lerp(A,Math.pow(t,.8)).multiplyScalar(.9+nz(x,y,z,3)*.2);col.push(c.r,c.g,c.b)}
+    g3.setAttribute('color',new THREE.Float32BufferAttribute(col,3));mesh(g3,'vc',0,-1.3-H/2,0);
+    for(const [a,d,s,yy] of[[.9,1.05,.42,-2.2],[3.6,1.0,.3,-1.9],[2.2,.55,.22,-3.6]]){const r=R*d,g=new THREE.DodecahedronGeometry(s,0);mesh(g,rockA,Math.cos(a)*r,yy,Math.sin(a)*r,{rx:a,ry:a*2})}}
+  const edge=a=>R*jr(a);           // radius of the outline at angle a (x=cos, z=sin)
+  // ---- props ----
+  function tree(x,z,s,c,c2){s=s||1;c=c||'#55c44a';cyl(.08*s,.12*s,.5*s,'#8a5a3b',x,0,z,0,6);ball(.46*s,c,x,.86*s,z);ball(.32*s,c2||c,x+.24*s,.66*s,z+.12*s)}
+  function pine(x,z,s,snow,c){s=s||1;cyl(.07*s,.09*s,.28*s,'#7a5236',x,0,z,0,6);for(let i=0;i<3;i++){const r=(.6-.15*i)*s,h=(.72-.1*i)*s,y=(.18+.4*i)*s;
+    cone(r,h,c||(i%2?'#2f8a5c':'#287a50'),x,y,z,0,7);if(snow)cone(r*.6,h*.6,'#f6faff',x,y+h*.4+.01,z,0,7)}}
+  function palm(x,z,s,lean,ry){s=s||1;const g=grp(x,z,ry);let px=0,py=0;for(let i=0;i<6;i++){const h=.3*s,a=lean*i*.075;mesh(new THREE.CylinderGeometry(.065*s*(1-i*.05),.085*s*(1-i*.05),h,7),i%2?'#c08b55':'#a9773f',px+Math.sin(a)*h/2,py+Math.cos(a)*h/2,0,{p:g,rz:-a});px+=Math.sin(a)*h;py+=Math.cos(a)*h}
+    for(let k=0;k<7;k++){const a=k/7*TA+.3,d=.42+(k%2)*.16,pv=new THREE.Group();pv.position.set(px,py,0);pv.rotation.y=-a;g.add(pv);const h=1.05*s;
+      mesh(new THREE.ConeGeometry(.2*s,h,4),k%2?'#3dbb4d':'#2c9d42',Math.cos(d)*h/2,-Math.sin(d)*h/2,0,{p:pv,rz:-(Math.PI/2+d),s:[.26,1,1]})}
+    for(let k=0;k<3;k++)ball(.08*s,'#7a4a24',px+Math.cos(k*2.1)*.1*s,py-.08*s,Math.sin(k*2.1)*.1*s,{p:g},0)}
+  function house(x,z,w,d,h,wall,roof,ry,win){const g=grp(x,z,ry);box(w,h,d,wall,0,0,0,{p:g});mesh(prism(w*1.12,d*.55,d*1.16),roof,0,h,0,{p:g});
+    box(.2,.32,.03,'#7a4a2c',0,0,d/2+.01,{p:g,ns:1});for(const sx of[-1,1])box(.18,.18,.03,win||'#8fd3ff',sx*w*.3,h*.45,d/2+.01,{p:g,ns:1,m:win&&win!=='#8fd3ff'?glow(win,.9):null});return g}
+  function hut(x,z,r,h,wall,roof,ry){const g=grp(x,z,ry);cyl(r,r,h,wall,0,0,0,{p:g},8);cone(r*1.45,r*1.25,roof,0,h,0,{p:g},8);box(.18,.3,.03,'#7a4a2c',0,0,r-.01,{p:g,ns:1});return g}
+  function car(x,z,ry,c){const g=grp(x,z,ry);box(.62,.18,.32,c,0,.07,0,{p:g});box(.34,.15,.28,'#dff1ff',-.03,.25,0,{p:g});
+    for(const sx of[-.2,.2])for(const sz of[-.165,.165])mesh(new THREE.CylinderGeometry(.075,.075,.05,10),'#2b2b3a',sx,.075,sz,{p:g,rx:Math.PI/2});return g}
+  function tower(x,z,w,d,h,c,band,top,o){o=o||{};box(w,h,d,c,x,0,z);for(let y=.32;y<h-.25;y+=.4)box(w+.03,.14,d+.03,band,x,y,z,{ns:1,m:o.bm});
+    box(w*.9,.1,d*.9,top||c,x,h,z);if(o.ant){cyl(.025,.03,.7,'#c9d2e6',x+w*.2,h+.1,z,0,5);ball(.05,'#ff5a5a',x+w*.2,h+.82,z,{m:glow('#ff5a5a',1)},0)}}
+  function road(x,z,len,w,ry,c,dash){const g=grp(x,z,ry);box(len,.05,w,c||'#5b6478',0,0,0,{p:g,ns:1});if(dash!==false)for(let t=-len/2+.35;t<len/2-.2;t+=.7)box(.32,.012,.07,dash||'#ffe066',t,.05,0,{p:g,ns:1});return g}
+  function fence(x,z,len,ry,c){const g=grp(x,z,ry);box(len,.06,.04,c,0,.18,0,{p:g});for(let t=-len/2;t<=len/2+.01;t+=.3)box(.05,.26,.05,c,t,0,0,{p:g});return g}
+  function bush(x,z,s,c){ball(.22*s,c||'#4fb548',x,.14*s,z,{s:[1.25,.8,1.1]})}
+  function flowers(cx,cz,r,n,rnd,cols){for(let i=0;i<n;i++){const a=rnd()*TA,d=Math.sqrt(rnd())*r;ball(.05,cols[i%cols.length],cx+Math.cos(a)*d,.05,cz+Math.sin(a)*d,{ns:1},0)}}
+  // water: glossy flat shapes; twinkles are placed over them later
+  const SP=[];const spark=(x,y,z)=>SP.push(new V3(x,y,z));
+
+  const B={
+  city(rnd){base('#5ccc3e','#9c6a41','#a8805f','#6a5548',{ph:.2});
+    // a crossroads, a park, colourful homes in front and a small skyline behind
+    road(0,.55,8.8,1.05,0);road(-.35,0,8.8,1.05,Math.PI/2);box(1.05,.052,1.05,'#5b6478',-.35,0,.55,{ns:1});
+    for(const sz of[-1,1])box(8.8,.07,.12,'#dfe3ee',0,0,.55+sz*.6,{ns:1});for(const sx of[-1,1])box(.12,.07,8.8,'#dfe3ee',-.35+sx*.6,0,0,{ns:1});
+    for(let i=0;i<5;i++)box(.12,.055,.5,'#ffffff',.42+i*.2,0,.55,{ns:1});
+    // skyline (back)
+    tower(-2.7,-2.1,1.15,1.1,4.1,'#5aa9e6','#cfeeff','#3f86c8',{ant:1});tower(-1.35,-3.1,1.0,.9,3.0,'#a78bfa','#efe6ff');tower(-3.0,-.75,.8,.75,2.1,'#3cc4b0','#d4fff6');
+    tower(1.35,-2.55,1.0,1.0,3.5,'#ffcf5a','#fff3c4','#e0a830',{ant:1});tower(2.75,-1.25,.95,.85,2.3,'#ff8a5b','#ffe2d4');tower(2.85,-2.75,.8,.8,1.6,'#ff7eb6','#ffe0ef');
+    tower(.95,-3.85,.75,.6,1.9,'#8ad4ff','#e8f7ff');
+    // homes (front right)
+    house(1.4,1.85,1.0,.85,.65,'#fff3d6','#e8553f',0);house(2.75,1.75,.85,.8,.6,'#d9ecff','#3d7be0',-.15);house(1.75,3.2,.9,.8,.58,'#ffe0ea','#8e5be8',.1);house(3.1,2.95,.7,.7,.5,'#eaffd9','#f29b38',-.3);
+    fence(2.2,2.55,1.8,0,'#ffffff');tree(.95,2.75,.75,'#5cc94e');tree(3.85,1.0,.7,'#4bb944');
+    // park (front left): lawn, pond, fountain, trees, benches
+    cyl(1.55,1.6,.04,'#9be26a',-2.5,0,2.6,0,28);cyl(.62,.66,.05,'#4fc0f0',-2.95,.02,2.85,{m:shiny},20);spark(-2.95,.1,2.85);
+    cyl(.28,.32,.16,'#e2e6f0',-1.75,0,1.85,0,12);cyl(.18,.18,.04,'#6fd0ff',-1.75,.16,1.85,{m:shiny},12);cyl(.04,.05,.34,'#e2e6f0',-1.75,.12,1.85,0,6);
+    tree(-1.6,3.25,.85,'#46b84a','#62cf52');tree(-3.35,1.55,.9);tree(-2.4,3.7,.65,'#56c64c');bush(-2.0,1.5,1);bush(-3.6,2.6,.8);
+    flowers(-2.4,2.5,1.4,18,rnd,['#ff6b8a','#ffd23f','#ffffff','#b48cff']);
+    // cars on the roads, trees along the edge
+    car(2.3,.33,0,'#ff4d4d');car(-2.8,.78,Math.PI,'#ffc93a');car(-.13,2.7,-Math.PI/2,'#4d8bff');car(-.57,-2.4,Math.PI/2,'#2ec46b');
+    for(const [x,z,s] of[[4.0,-.2,.6],[-4.2,-.3,.65],[-.2,-4.3,.6],[3.0,-3.2,.55],[-3.6,-2.3,.6]])tree(x,z,s);
+    return {top:new V3(-.3,4.4,-1.6)}},
+
+  tropical(rnd){base('#12c4d4','#e3b062','#d99a55','#8a5a35',{ph:1.1,topM:shiny});
+    // a sandy island in a turquoise lagoon, a white foam line where they meet
+    const sk=a=>1+.08*Math.sin(2*a+.6)+.05*Math.sin(5*a+1.9),shape=(g,cx,cz)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=sk(Math.atan2(z,x));p.setX(i,x*k);p.setZ(i,z*k)}return g};
+    mesh(shape(new THREE.CylinderGeometry(4.2,4.25,.04,48,1)),'#ffffff',-.35,.02,-.45,{ns:1});mesh(shape(new THREE.CylinderGeometry(3.75,4.05,.3,48,1)),'#f4cf72',-.35,.15,-.45);
+    spark(3.9,.05,1.6);spark(3.0,.05,3.3);spark(-3.3,.05,3.0);spark(4.2,.05,-1.2);
+    // a pier and a little sailboat on the water
+    const pg=grp(2.25,2.15,-.75);for(let i=0;i<3;i++)box(.36,.05,.62,i%2?'#b98552':'#a5743f',i*.38,.12,0,{p:pg});for(let i=0;i<3;i+=2)for(const sz of[-.27,.27])cyl(.04,.04,.4,'#7a5232',i*.38,-.25,sz,{p:pg},5);
+    const bg=grp(3.55,2.55,.4);box(.75,.2,.3,'#ffffff',0,0,0,{p:bg});box(.6,.06,.24,'#3f7be0',0,.2,0,{p:bg});cyl(.02,.02,.85,'#8a6a4a',0,.25,0,{p:bg},4);mesh(prism(.05,.7,.45),'#ff6b6b',0,.3,0,{p:bg,ry:Math.PI/2});
+    // everything else stands on the sand
+    const G0=G;G=grp(0,0,0,.3);
+    cyl(2.1,2.3,.06,'#7fd65a',-.8,0,-1.2,0,24);
+    // resort: a white hotel with a pool, umbrellas and loungers
+    const hg=grp(.95,-1.55,-.25);box(1.9,1.15,1.0,'#fffaf0',0,0,0,{p:hg});box(2.05,.12,1.12,'#ff7e67',0,1.15,0,{p:hg});for(let i=0;i<4;i++)for(let j=0;j<2;j++)box(.26,.2,.03,'#7fdcff',-.66+i*.44,.22+j*.42,.51,{p:hg,ns:1});
+    box(.9,.07,.12,'#ffd166',0,.62,.56,{p:hg,ns:1});
+    box(1.25,.06,.7,'#ffffff',.85,0,-.25);box(1.05,.07,.52,'#6fe8ff',.85,.01,-.25,{m:shiny});spark(.85,.42,-.25);
+    for(const [x,z,c] of[[1.9,.75,'#ff5c8a'],[-.15,1.55,'#ffd23f'],[1.2,1.75,'#3fc5ff']]){cyl(.02,.02,.5,'#ffffff',x,0,z,0,4);cone(.42,.2,c,x,.48,z,0,8);box(.42,.05,.16,'#ffffff',x+.25,0,z+.32,{ry:.3})}
+    // colourful bungalows with straw roofs
+    hut(-2.4,.05,.42,.5,'#ffb3c7','#d9a441',.2);hut(-1.5,1.3,.38,.45,'#a0e7ff','#cf9a3a',-.3);hut(-2.95,-1.55,.4,.5,'#ffe08a','#d9a441',.4);
+    // palms and a beach ball
+    palm(-.55,.9,1,.9,.4);palm(.4,2.3,.9,1.1,2.2);palm(-3.1,1.15,1.05,1,-1.2);palm(2.4,-.2,.95,.8,1.6);palm(-1.4,-2.7,1.1,.7,3.4);palm(1.75,1.45,.8,1.2,-.6);palm(-.2,-.2,.85,.6,2.8);
+    ball(.12,'#ff4f6e',.3,.12,.9,{},1);
+    G=G0;return {top:new V3(-.6,3.4,-1)}},
+
+  frozen(rnd){base('#eef5ff','#bccde6','#8f9fbd','#4f5b78',{ph:2.3});
+    // icicles under the rim
+    for(let i=0;i<26;i++){const a=i/26*TA+.1,r=edge(a)*.95,h=.35+((i*37)%7)/10;mesh(new THREE.ConeGeometry(.09,h,5),'#dff3ff',Math.cos(a)*r,-1.3-h/2,Math.sin(a)*r,{rx:Math.PI,m:{roughness:.3}})}
+    // snowy mountains at the back
+    const mt=(x,z,r,h)=>{cone(r,h,'#6f84ab',x,0,z,0,7);cone(r*.46,h*.46,'#ffffff',x,h*.54+.01,z,0,7)};
+    mt(-1.9,-2.6,1.9,3.3);mt(.4,-3.2,1.6,2.7);mt(2.4,-2.4,1.35,2.1);mt(-3.4,-1.2,1.05,1.7);
+    // a frozen lake
+    const lk=new THREE.CylinderGeometry(1.35,1.38,.05,28);mesh(lk,'#bfe9ff',-1.85,.01,1.55,{m:{roughness:.12,metalness:.08},s:[1.25,1,.85]});mesh(new THREE.TorusGeometry(1.36,.07,4,40),'#ffffff',-1.85,.05,1.55,{rx:Math.PI/2,s:[1.25,.85,1],ns:1});
+    spark(-1.4,.1,1.3);spark(-2.5,.1,1.9);
+    // cosy cabins with snow on the roofs, warm windows and chimney smoke
+    const cab=(x,z,w,d,h,wall,ry)=>{const g=house(x,z,w,d,h,wall,'#fbfdff',ry,'#ffcf5a');box(.16,.4,.16,'#a04a3a',w*.25,h+.05,-d*.12,{p:g});for(let i=0;i<3;i++)ball(.1+i*.04,'#ffffff',w*.25+i*.08,h+.6+i*.22,-d*.12,{p:g,m:{transparent:true,opacity:.85}},0)};
+    cab(1.15,1.0,1.05,.85,.65,'#b36b3e',-.2);cab(2.65,1.55,.9,.8,.6,'#c94f4f',-.5);cab(1.7,2.75,.85,.75,.55,'#8a5a3b',.15);cab(-.1,-.2,.9,.8,.6,'#d98545',.25);
+    // pines with snow
+    for(const [x,z,s] of[[3.6,.0,.9],[3.3,-.95,.75],[-3.3,.35,.85],[-2.9,-.4,.7],[.2,3.5,.8],[-.6,2.6,.7],[3.2,2.7,.7],[-3.6,2.3,.65],[1.25,-1.65,.75],[-.6,-1.3,.85],[2.2,.0,.6]])pine(x,z,s,true);
+    // a snowman and snow drifts
+    ball(.3,'#ffffff',.25,.28,1.75);ball(.22,'#ffffff',.25,.72,1.75);ball(.16,'#ffffff',.25,1.06,1.75);mesh(new THREE.ConeGeometry(.04,.22,6),'#ff8a2a',.25,1.06,1.97,{rx:Math.PI/2});
+    cyl(.13,.13,.04,'#2b2b3a',.25,1.18,1.75,0,10);cyl(.09,.09,.16,'#2b2b3a',.25,1.2,1.75,0,10);box(.2,.05,.06,'#e0483d',.25,.86,1.75);
+    for(const [x,z,s] of[[2.9,3.2,1],[-.2,.9,.8],[3.8,1.2,.7]])ball(.3*s,'#ffffff',x,.05,z,{s:[1.5,.45,1.1]});
+    return {top:new V3(.3,3.6,-.8)}},
+
+  neon(rnd){base('#2a2850','#3a2d63','#4a3c78','#1b1630',{ph:3.1,topM:{roughness:.6}});
+    // crystals glowing under the island
+    for(let i=0;i<9;i++){const a=i/9*TA+.5,r=edge(a)*(.55+(i%3)*.12),y=-1.8-(i%4)*.6;mesh(new THREE.OctahedronGeometry(.16+(i%3)*.06,0),i%2?'#38e8ff':'#ff4fd8',Math.cos(a)*r,y,Math.sin(a)*r,{m:glow(i%2?'#38e8ff':'#ff4fd8',1.8),s:[.7,1.6,.7],ns:1})}
+    // glowing roads
+    const nr=(x,z,len,ry)=>{const g=road(x,z,len,1.0,ry,'#17152c',false);for(const sz of[-.47,.47])box(len,.02,.05,'#28e7ff',0,.05,sz,{p:g,m:glow('#28e7ff',2),ns:1});for(let t=-len/2+.3;t<len/2-.2;t+=.6)box(.3,.02,.06,'#ff4fd8',t,.05,0,{p:g,m:glow('#ff4fd8',2),ns:1})};
+    nr(0,.7,8.8,0);nr(-.3,0,8.8,Math.PI/2);box(1.0,.055,1.0,'#17152c',-.3,0,.7,{ns:1});
+    // futuristic towers: dark glass, neon edges and window bands
+    const nt=(x,z,w,d,h,c,e,o)=>{o=o||{};box(w,h,d,c,x,0,z,{m:{roughness:.35,metalness:.3}});for(const sx of[-1,1])for(const sz of[-1,1])box(.05,h,.05,e,x+sx*w/2,0,z+sz*d/2,{m:glow(e,2.2),ns:1});
+      for(let y=.3;y<h-.2;y+=.36)box(w+.02,.08,d+.02,'#4a3f9a',x,y,z,{m:glow(o.win||'#7a6cff',.8),ns:1});
+      if(o.spire){cone(w*.35,o.spire,c,x,h,z,{m:{roughness:.35,metalness:.3}},6);ball(.06,e,x,h+o.spire+.05,z,{m:glow(e,3)},0)}if(o.ring)mesh(new THREE.TorusGeometry(w*.75,.04,6,24),e,x,h-.4,z,{rx:Math.PI/2,m:glow(e,2.5),ns:1})};
+    nt(-2.6,-2.2,1.1,1.0,4.6,'#2d2b5e','#ff4fd8',{spire:1.1,win:'#ff7ee0'});nt(-1.35,-3.2,.9,.9,3.4,'#25285a','#38e8ff',{ring:1});nt(-3.15,-.7,.8,.75,2.4,'#3a2860','#b05cff');
+    nt(1.4,-2.6,1.05,1.0,3.9,'#2a2f66','#38e8ff',{spire:.9});nt(2.85,-1.3,.9,.85,2.7,'#352a62','#ff4fd8',{ring:1,win:'#ff7ee0'});nt(2.9,-2.9,.75,.75,1.8,'#26305e','#7dff6a');
+    nt(.75,-3.85,.7,.6,2.2,'#2f2a66','#ffcf3a');nt(1.55,2.35,.9,.85,1.6,'#2d2b5e','#38e8ff');nt(2.95,1.95,.75,.75,2.2,'#3a2860','#ff4fd8',{spire:.6});
+    // a billboard and a holo-dome park
+    box(1.0,.55,.06,'#ff4fd8',-2.6,2.5,-1.62,{m:glow('#ff4fd8',1.6),ns:1});box(.6,.12,.07,'#ffffff',-2.6,2.72,-1.58,{m:glow('#ffffff',1.5),ns:1});
+    cyl(1.35,1.4,.05,'#1f3a4a',-2.3,0,2.4,0,24);mesh(new THREE.SphereGeometry(.85,18,10,0,TA,0,Math.PI/2),'#5fe8ff',-2.3,.05,2.4,{m:Object.assign(glow('#38e8ff',.5),{transparent:true,opacity:.45}),ns:1});
+    for(const [x,z] of[[-1.4,3.2],[-3.25,1.6],[-1.3,1.75]]){cyl(.04,.05,.4,'#3a3560',x,0,z,0,5);ball(.24,'#4dffd2',x,.55,z,{m:glow('#2fe0b0',.9)},0)}
+    // hover cars
+    for(const [x,y,z,ry,c] of[[.9,2.3,-.9,.3,'#ff4fd8'],[-1.6,3.1,-1.4,-.6,'#38e8ff'],[2.1,1.6,.25,1.2,'#ffcf3a']]){const g=grp(x,z,ry,y);box(.5,.12,.24,'#e6e9ff',0,0,0,{p:g,m:{roughness:.3}});box(.26,.1,.2,'#7fd8ff',-.04,.12,0,{p:g,m:glow('#7fd8ff',.6)});box(.04,.06,.2,c,-.27,.03,0,{p:g,m:glow(c,3),ns:1})}
+    for(const [x,z] of[[.6,1.55],[-1.2,-.5],[1.2,-.4],[-.95,1.75]]){cyl(.025,.03,.7,'#4a4570',x,0,z,0,5);ball(.07,'#fff1a8',x,.74,z,{m:glow('#ffe066',2.5)},0)}
+    return {top:new V3(-.2,5,-1.6),night:true}},
+
+  royal(rnd){base('#5cc23e','#946240','#a39380','#5d544b',{ph:4.2});
+    // a river crossing the island, falling off the edge as a waterfall
+    const rv=[[-5.2,.6],[-3.6,1.3],[-2.0,1.75],[-.4,1.65],[1.2,1.95],[2.6,2.7],[3.7,3.4]];
+    for(let i=0;i<rv.length-1;i++){const [x0,z0]=rv[i],[x1,z1]=rv[i+1],len=Math.hypot(x1-x0,z1-z0),a=Math.atan2(z1-z0,x1-x0);
+      box(len+.5,.05,.95,'#4aa8ff',(x0+x1)/2,-.015,(z0+z1)/2,{ry:-a,m:shiny,ns:1});box(len+.5,.04,1.2,'#d9c08a',(x0+x1)/2,-.03,(z0+z1)/2,{ry:-a,ns:1})}
+    spark(-2.6,.08,1.55);spark(.6,.08,1.8);
+    const fa=Math.atan2(3.4,3.7),fr=edge(fa)*.985,fx=Math.cos(fa)*fr,fz=Math.sin(fa)*fr;box(.85,2.3,.14,'#8fd8ff',fx,-2.28,fz,{ry:-fa+Math.PI/2,m:{roughness:.25,transparent:true,opacity:.92},ns:1});
+    for(let i=0;i<4;i++)ball(.16-i*.02,'#ffffff',fx+Math.cos(fa+1.57)*(i-1.5)*.22,.04,fz+Math.sin(fa+1.57)*(i-1.5)*.22,{ns:1},0);for(let i=0;i<3;i++)ball(.22,'#f4fbff',fx+(i-1)*.25,-2.35,fz+.1,{m:{transparent:true,opacity:.8},ns:1},0);
+    // a stone bridge
+    const bgp=grp(-.4,1.65,-.08);box(.9,.14,1.6,'#c9b48f',0,.08,0,{p:bgp});for(const sx of[-.4,.4])box(.08,.16,1.6,'#b29b77',sx,.22,0,{p:bgp});for(const sz of[-.8,.8])for(const sx of[-.4,.4])box(.12,.3,.12,'#b29b77',sx,.1,sz,{p:bgp});
+    // the castle: keep, four towers with blue and red roofs, walls with battlements, a gate, flags
+    const st='#cbbda6',st2='#b5a68d',cg=grp(-.3,-2.0,.12);
+    const crenel=(w,d,y,p)=>{for(let t=-w/2+.1;t<=w/2-.05;t+=.28)for(const sz of[-1,1])box(.14,.16,.14,st,t,y,sz*(d/2-.07),{p});for(let t=-d/2+.38;t<=d/2-.3;t+=.28)for(const sx of[-1,1])box(.14,.16,.14,st,sx*(w/2-.07),y,t,{p})};
+    box(1.7,2.0,1.4,st,0,0,0,{p:cg});crenel(1.7,1.4,2.0,cg);box(.8,.95,.7,st2,.2,2.0,-.1,{p:cg});mesh(new THREE.ConeGeometry(.62,.9,4),'#3d6fe0',.2,3.4,-.1,{p:cg,ry:Math.PI/4});
+    box(.5,.7,.06,'#5a3a26',0,0,1.21,{p:cg,ns:1});box(.16,.22,.03,'#ffe8a3',-.45,1.2,.71,{p:cg,ns:1});box(.16,.22,.03,'#ffe8a3',.45,1.2,.71,{p:cg,ns:1});
+    for(const [x,z,c] of[[-1.45,1.05,'#e0483d'],[1.45,1.05,'#3d6fe0'],[-1.45,-1.0,'#3d6fe0'],[1.45,-1.0,'#e0483d']]){cyl(.42,.46,2.5,st2,x,0,z,{p:cg},10);cyl(.5,.5,.2,st,x,2.5,z,{p:cg},10);cone(.58,1.05,c,x,2.7,z,{p:cg},10);
+      cyl(.015,.015,.45,'#7a5a3a',x,3.7,z,{p:cg},4);box(.26,.16,.02,c==='#e0483d'?'#ffd23f':'#e0483d',x+.14,3.95,z,{p:cg,ns:1})}
+    for(const [x,z,w,d] of[[0,1.05,2.4,.3],[0,-1.0,2.4,.3],[-1.45,0,.3,1.6],[1.45,0,.3,1.6]])box(w,.95,d,st2,x,0,z,{p:cg});
+    // village with colourful roofs, a path to the gate
+    for(let i=0;i<5;i++)box(.42,.04,.36,'#e8d6a8',-.25+i*.02,.0,-.6+i*.45,{ry:.1,ns:1});
+    house(1.75,.35,.85,.75,.6,'#fff1d6','#e5533d',-.3);house(2.85,.95,.75,.7,.55,'#fff6e6','#f08a2c',-.6);house(2.3,-.75,.7,.65,.5,'#ffeacc','#8e5be8',-.1);house(1.05,3.15,.75,.7,.5,'#fff1d6','#2bb3a3',.4);
+    // forest and stone walls
+    for(const [x,z,s,c] of[[-2.8,-.2,.9,'#3f9b46'],[-3.5,.55,.75,'#2f8a3c'],[-3.2,-1.3,.8,'#46a84b'],[-2.3,3.0,.85,'#3f9b46'],[-3.4,2.4,.7,'#2f8a3c'],[-1.5,3.6,.7,'#46a84b'],[3.6,-.9,.7,'#3f9b46'],[3.3,-2.1,.65,'#2f8a3c']])tree(x,z,s,c);
+    for(const [x,z,s] of[[-2.35,.85,.7],[-1.7,-.25,.65],[.5,-3.75,.7],[-1.6,-3.5,.65]])pine(x,z,s,false,'#2f7d4a');
+    for(const [x,z,len,ry] of[[2.4,-2.5,1.6,.5],[-3.1,-2.7,1.2,-.7]]){box(len,.32,.22,'#b9ab95',x,0,z,{ry});for(let t=-len/2+.12;t<len/2;t+=.3)box(.14,.12,.22,'#b9ab95',x+Math.cos(-ry)*t,.32,z+Math.sin(-ry)*t,{ry})}
+    flowers(.8,-.4,.9,10,rnd,['#ff6b8a','#ffd23f','#ffffff']);
+    return {top:new V3(-.3,4.6,-2)}}};
+
+  // build, frame, render (on black and on white), keep the picture, dispose
+  function make(m){if(!B[m])return null;G=new THREE.Group();MAT={};GEOS=[];SP.length=0;const info=B[m](pgRng(pgHash('isle:'+m)))||{},night=!!info.night;
+    const sc=new THREE.Scene();sc.environment=envTex;sc.add(G);sc.add(new THREE.HemisphereLight(L(night?'#7666e8':'#d6eaff'),L(night?'#140d2a':'#8c7860'),night?.5:.48));
+    const sun=new THREE.DirectionalLight(L(night?'#aab8ff':'#fff2de'),night?.6:.92);sun.position.set(-7,12,8);sun.castShadow=true;const k=sun.shadow.camera;k.left=k.bottom=-8;k.right=k.top=8;k.near=1;k.far=40;
+    sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=3;sc.add(sun);sc.add(sun.target);
+    const fill=new THREE.DirectionalLight(L(night?'#ff6fd8':'#bcd4ff'),night?.4:.26);fill.position.set(8,4,6);sc.add(fill);
+    const W=Math.min(340,app.clientWidth||340),H=Math.round(W*.94),cam=new THREE.PerspectiveCamera(24,W/H,1,300),az=.42,el=.6,D=56;
+    cam.position.set(Math.sin(az)*Math.cos(el)*D,Math.sin(el)*D-1,Math.cos(az)*Math.cos(el)*D);cam.lookAt(0,-1,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();sc.updateMatrixWorld(true);
+    // fit the silhouette: zoom to the projected extent, then centre it
+    const v=new V3();let x0=9,x1=-9,y0=9,y1=-9;G.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position,s=Math.max(1,p.count/300|0);for(let i=0;i<p.count;i+=s){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).project(cam);
+      if(v.x<x0)x0=v.x;if(v.x>x1)x1=v.x;if(v.y<y0)y0=v.y;if(v.y>y1)y1=v.y}});
+    const z=1/Math.max((x1-x0)/1.92,(y1-y0)/1.92);cam.zoom=z;cam.updateProjectionMatrix();cam.setViewOffset(W,H,(x0+x1)/2*z*W/2,-(y0+y1)/2*z*H/2,W,H);
+    const pct=p=>{v.copy(p).project(cam);return [Math.round((v.x+1)*50*10)/10,Math.round((1-v.y)*50*10)/10]};ISLX[m]={sp:SP.map(pct),top:pct(info.top||new V3(0,3,0)),night};
+    const pr=renderer.getPixelRatio(),pw=Math.round(W*pr),ph=Math.round(H*pr),tmS=renderer.toneMapping,teS=renderer.toneMappingExposure;let url=null;
+    try{renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=1;renderer.setRenderTarget(null);renderer.setScissorTest(true);renderer.setViewport(0,0,W,H);renderer.setScissor(0,0,W,H);renderer.shadowMap.needsUpdate=true;
+      const grab=bg=>{sc.background=new THREE.Color(bg,bg,bg);renderer.render(sc,cam);const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');x.drawImage(cv,0,cv.height-ph,pw,ph,0,0,pw,ph);return x.getImageData(0,0,pw,ph).data};
+      const a=grab(0),b=grab(1),out=document.createElement('canvas');out.width=pw;out.height=ph;const ox=out.getContext('2d'),O=ox.createImageData(pw,ph),o=O.data;
+      for(let i=0;i<a.length;i+=4){const al=255-((b[i]-a[i])+(b[i+1]-a[i+1])+(b[i+2]-a[i+2]))/3;if(al<2)continue;const f=255/al;o[i]=Math.min(255,a[i]*f);o[i+1]=Math.min(255,a[i+1]*f);o[i+2]=Math.min(255,a[i+2]*f);o[i+3]=al}
+      ox.putImageData(O,0,0);url=out.toDataURL('image/png')}
+    finally{renderer.setScissorTest(false);renderer.toneMapping=tmS;renderer.toneMappingExposure=teS;if(sun.shadow.map)sun.shadow.map.dispose();for(const g of GEOS)g.dispose();for(const k in MAT)MAT[k].dispose();G=null;GEOS=[];MAT={};resize()}
+    return url}
+  return {make}})();
+function isleMake(m){if(!ISLE[m]){const u=ISB.make(m);if(u)ISLE[m]=u}return ISLE[m]}
+/* ---- world map: the islands float up the sky along a winding path, Suburban City at the bottom; tap one for its preview ---- */
+const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+// island pictures are drawn when first needed, one per frame
+const isleQ=[];let isleBusy=false;
+function isleWant(m){if(ISLE[m]||isleQ.includes(m)||!MAPS[m])return;isleQ.push(m);if(!isleBusy){isleBusy=true;requestAnimationFrame(isleNext)}}
+function isleNext(){const m=isleQ.shift();if(!m){isleBusy=false;return}try{isleMake(m)}catch(e){showErr(e,'island '+m)}isleShow(m);if(isleQ.length)setTimeout(()=>requestAnimationFrame(isleNext),30);else isleBusy=false}
+const isleSparks=m=>(ISLX[m]&&ISLX[m].sp||[]).map((p,i)=>`<i class="spk" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*.83%2.6).toFixed(2)}s"></i>`).join('');
+const pinPos=m=>{const t=ISLX[m]&&ISLX[m].top||[50,12];return `left:${t[0]}%;top:${Math.max(6,t[1])}%`};
+function isleShow(m){const u=ISLE[m];if(!u)return;document.querySelectorAll(`img[data-isle="${m}"]`).forEach(i=>{if(i.getAttribute('src')!==u){i.src=u;i.classList.add('iok');i.classList.remove('flat')}});
+  const f=document.querySelector(`#mapWorld .isle[data-m="${m}"] .ifl`);if(f){if(!f.querySelector('.spk'))f.insertAdjacentHTML('beforeend',isleSparks(m));const p=f.querySelector('.ipin');if(p)p.style.cssText=pinPos(m)}}
+function renderMaps(){mapPrevClose();const sc=$('mapScroll'),W=sc.clientWidth||app.clientWidth||390,N=MAPORDER.length,iw=Math.round(Math.min(300,W*.7)),ih=Math.round(iw*.94),GAP=Math.round(ih*.96),TOP=34,BOT=150,
+    HH=TOP+GAP*(N-1)+ih+BOT,L=pgLv(),cur=save.map,p=pfCur(),P=[];let h='';
+  MAPORDER.forEach((m,i)=>{const M=MAPS[m],open=pgMapOpen(m),req=PRG.mapLv[m]||1,isCur=m===cur,neu=open&&m!=='city'&&!(save.st.mp[m]>0),cx=Math.round(W*(i%2?.63:.37)),cy=Math.round(HH-BOT-ih/2-GAP*i);P.push([cx,cy]);
+    h+=`<button class="isle t-${m}${open?'':' lock'}${isCur?' cur':''}" data-m="${m}" style="left:${cx}px;top:${cy}px;width:${iw}px" aria-label="${esc(M.n)}${open?(isCur?', selected':''):', unlocks at level '+req}">`+
+      `<span class="ifl" style="animation-delay:${(-i*1.37).toFixed(2)}s"><img data-isle="${m}" alt="" src="${ISLE[m]||BLANK}"${ISLE[m]?' class="iok"':''}>${ISLE[m]?isleSparks(m):''}`+
+      `${open?'':`<span class="ilock">${ICO('i-lock')}</span>`}${isCur?`<span class="ipin" style="${pinPos(m)}"><span class="pav av" style="${pfSty(p.c)}">${avHTML(p,save,L)}</span></span>`:''}</span>`+
+      `<span class="ipl"><b>${esc(M.n)}</b>${open?starsHTML(mmStars(m)):`<span class="ilv">${ICO('i-lock')}Level ${req}</span>`}</span>${neu?'<span class="ptag inew">NEW!</span>':''}</button>`});
+  // the trail: gold dots between open worlds, faint dashes beyond
+  let po='',pl='';for(let i=0;i<N-1;i++){const a=P[i],b=P[i+1],y0=a[1]-ih*.08,y1=b[1]-ih*.08,d=(y0-y1)*.55,seg=`M${a[0]},${y0} C${a[0]},${y0-d} ${b[0]},${y1+d} ${b[0]},${y1}`;if(pgMapOpen(MAPORDER[i+1]))po+=seg;else pl+=seg}
+  const svg=`<svg id="mapPath" width="${W}" height="${HH}" viewBox="0 0 ${W} ${HH}" aria-hidden="true"><path class="pl" d="${pl}"/><path class="ps" d="${po}"/><path class="po" d="${po}"/></svg>`;
+  // clouds: some behind the islands, a few drifting in front, a bank below the first island
+  let cl='';const C=[[.08,.06,150,0],[.62,.14,120,0],[.3,.27,170,1],[.86,.36,140,0],[.02,.47,130,0],[.55,.55,180,1],[.92,.66,120,0],[.18,.74,150,0],[.7,.82,160,1]];
+  C.forEach(([x,y,s,f],k)=>{cl+=`<svg class="cld${f?' f':''}" style="left:${Math.round(x*W-s/2)}px;top:${Math.round(y*(HH-BOT))}px;width:${s}px;animation-delay:${-k*2.3}s" viewBox="0 0 200 100" aria-hidden="true"><use href="#pc-cloud"/></svg>`});
+  for(let k=0;k<5;k++){const s=Math.round(W*.62);cl+=`<svg class="cld bank" style="left:${Math.round((k/4)*W-s/2+(k%2?12:-12))}px;top:${HH-BOT+(k%2?28:6)}px;width:${s}px" viewBox="0 0 200 100" aria-hidden="true"><use href="#pc-cloud"/></svg>`}
+  const w=$('mapWorld');w.style.height=HH+'px';w.innerHTML=svg+cl+h;
+  // how far along the journey: worlds open, stars, the next world
+  const nOpen=MAPORDER.filter(pgMapOpen).length,nx=pgNextMap();
+  $('mapProg').innerHTML=`<div class="r1"><b>${nOpen} of ${N} worlds unlocked</b><span class="mst">${ICO('i-star')}${pgStarsAll()} / ${N*MMS.length}</span></div><div class="mseg">${MAPORDER.map(m=>`<i class="${pgMapOpen(m)?'on':''}"></i>`).join('')}</div>`+
+    `<div class="r2">${nx?`${ICO(MAPS[nx].ic)}<span>Next: <b>${esc(MAPS[nx].n)}</b> at level ${PRG.mapLv[nx]} · you are level ${L}</span>`:`${ICO('i-crown')}<span><b>Every world unlocked!</b></span>`}</div>`;
+  const ci=Math.max(0,MAPORDER.indexOf(cur));sc.scrollTop=Math.max(0,P[ci][1]-sc.clientHeight*.52);
+  [cur,...MAPORDER.filter(m=>m!==cur).sort((a,b)=>Math.abs(MAPORDER.indexOf(a)-ci)-Math.abs(MAPORDER.indexOf(b)-ci))].forEach(isleWant)}
+// preview: the picture, what it takes to open it, its five stars, and select
+let MP=null;
+function mapPrevOpen(m){const M=MAPS[m];if(!M)return;MP=m;const open=pgMapOpen(m),req=PRG.mapLv[m]||1,L=pgLv(),bits=save.mm[m]|0,played=save.st.mp[m]||0;
+  $('mpCov').className='mpcov t-'+m;const im=$('mpImg');im.dataset.isle=m;im.src=ISLE[m]||mapThumb(m);im.classList.toggle('flat',!ISLE[m]);im.classList.toggle('lockd',!open);if(!ISLE[m])isleWant(m);
+  $('mpName').textContent=M.n;
+  $('mpReq').innerHTML=open?`<span class="ok">${ICO('i-check')}<span>Unlocked${played?' · '+fmt(played)+' match'+(played>1?'es':'')+' played':' · not played yet'}</span></span>`:
+    `<span class="no">${ICO('i-lock')}<span>Reach <b>level ${req}</b> to unlock · you are level ${L}</span></span><span class="xbar gold${save.xp?'':' zero'}"><i style="width:${clamp(save.xp/LVT[req],0,1)*100}%"></i><em>${fmt(save.xp)} / ${fmt(LVT[req])} XP</em></span>`;
+  $('mpSt').textContent=mmStars(m)+' / '+MMS.length;
+  $('mpObj').innerHTML=MMS.map((o,i)=>{const got=bits>>i&1,R=MMR[i],rw=R.t==='coins'?`<span class="pchip co">${ICO('i-coin')}${fmt(R.n)}</span>`:R.t==='xp'?`<span class="pchip xp">${ICO('ic-xp')}${fmt(R.n)}</span>`:
+      R.t==='title'?`<span class="pchip">${ICO('ic-title')}Title</span>`:`<span class="pchip">${ICO('ic-frame')}Icon</span>`;
+    return `<div class="mpo${got?' got':''}">${ICO(got?'i-star':'ic-star0')}<span class="mpt">${esc(o.n(m))}${R.t==='title'?`<small>“${esc(TITLES['mm_'+m])}”</small>`:''}</span>${got?ICO('i-check','ok'):rw}</div>`}).join('')+
+    `<p class="mpnote">Stars are earned in Classic mode.</p>`;
+  const g=$('mpGo');g.disabled=!open||m===save.map;g.className='gb big '+(open?(m===save.map?'white':'green'):'white');g.innerHTML=open?(m===save.map?ICO('i-check')+'Selected':'Select map'):ICO('i-lock')+'Level '+req;
+  $('mapPrev').classList.add('open');$('mapPrevBg').classList.add('open');$('mapPrev').scrollTop=0}
+function mapPrevClose(){$('mapPrev').classList.remove('open');$('mapPrevBg').classList.remove('open')}
+$('mapWorld').addEventListener('click',e=>{const b=e.target.closest('.isle');if(!b)return;initAudio();tick();mapPrevOpen(b.dataset.m)});
+$('mapPrevBg').addEventListener('click',mapPrevClose);$('mpX').addEventListener('click',mapPrevClose);
+$('mpGo').addEventListener('click',()=>{const m=MP;if(!m||!pgMapOpen(m)||m===save.map)return;save.map=m;persist();menuUI();mapPrevClose();renderMaps();chime();buzz([15,30]);
+  // the world is rebuilt while the map page is still up, then the lobby shows the new map
+  setTimeout(()=>{try{if(MAPID!==m){buildWorld(m);clearHeads()}}catch(err){showErr(err,'map')}setTimeout(()=>sheet('maps',false),120)},420)});
 
 $('mapsBtn').addEventListener('click',()=>{renderMaps();sheet('maps',true)});$('statsBtn').addEventListener('click',()=>{renderStats();sheet('stats',true)});$('gearBtn').addEventListener('click',()=>sheet('settings',true));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>sheet(b.dataset.close,false)));
