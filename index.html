@@ -271,12 +271,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
 <style>
 .topbar{width:100%;display:flex;justify-content:space-between;align-items:center}
 .topbar .tr{display:flex;gap:8px;align-items:center}
-.nextmap{width:100%;max-width:360px;display:flex;align-items:center;gap:10px;background:#ffffffee;border:0;border-radius:20px;padding:8px 12px 8px 8px;box-shadow:0 6px 0 #1d234044,0 12px 24px #1d234033;text-align:left;font:inherit;color:var(--ink);position:relative}
-.nextmap img{width:84px;height:56px;border-radius:12px;object-fit:cover;flex:none;box-shadow:0 2px 0 #0002}
 .nmt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.nmt small{font-size:11px;font-weight:900;color:#5a6188}.nmt b{font-size:19px;font-weight:400;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nbar{height:10px;border-radius:9px;background:#dfe3f2;overflow:hidden;box-shadow:inset 0 1px 2px #0002}.nbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,#7ee36b);border-radius:9px}
 .lk{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ffe9a8;font-size:17px;flex:none}
-.nextmap.em{margin-bottom:4px}.nextmap.em em{position:absolute;right:12px;top:-14px;font-style:normal;background:#22c55e;color:#fff;border-radius:99px;padding:3px 10px;font-size:15px;box-shadow:0 3px 0 #0003}
 .row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .sheet{position:absolute;inset:0;z-index:40;background:linear-gradient(#2a3470,#1d2340);display:flex;flex-direction:column;transition:opacity .25s;padding:max(10px,env(safe-area-inset-top)) 0 max(14px,env(safe-area-inset-bottom))}
 .mlist{flex:1;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:10px;padding:4px 14px 20px}
@@ -332,21 +329,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .logo .spk{position:absolute;width:.66em;height:.66em;overflow:visible}.logo .spk.a{left:-.12em;top:-.05em;transform:rotate(-12deg)}.logo .spk.b{right:-.18em;top:.86em;transform:rotate(168deg)}
 .logo .spk path{stroke:#2a1250;stroke-width:9;stroke-linecap:round;fill:none}.logo .spk path+path{stroke:#ffd23f;stroke-width:4.5}
 .logo .spk{animation:spk 1.7s ease-in-out infinite}.logo .spk.b{animation-delay:.85s}@keyframes spk{0%,100%{opacity:.6;scale:.8}50%{opacity:1;scale:1.1}}
-/* next-map card */
-.nextmap{border:0}
-#nextMap.nextmap{max-width:384px;width:100%;background:linear-gradient(#ffffff,#eceffb);border-radius:22px;padding:6px 9px 8px 6px;gap:11px;flex:none;cursor:pointer;
-  box-shadow:inset 0 0 0 2px #24186e,inset 0 -4px 0 2px #d3d9f2,0 5px 0 #24186e,0 12px 22px #0b0f2e59;-webkit-tap-highlight-color:transparent}
-.nextmap .thumb{position:relative;width:82px;height:54px;border-radius:14px;overflow:hidden;flex:none;box-shadow:0 0 0 2px #24186e,0 3px 0 #24186e66}
-.nextmap .thumb img{width:100%;height:100%;object-fit:cover;display:block;border-radius:0;box-shadow:none}
-.nextmap .thumb::after{content:'';position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 2px #ffffffb0;pointer-events:none}
-.nextmap .nmt{gap:2px}.nextmap .nmt small{font:900 11.5px Nunito,sans-serif;color:#6066a3;letter-spacing:.2px}.nextmap .nmt b{font-size:19px;color:#1d2152}
-.nextmap .nbar{height:16px;border-radius:99px;background:linear-gradient(#c9cfe9,#dde2f3);box-shadow:inset 0 0 0 1.5px #24186e,inset 0 3px 3px #1d234033;position:relative;overflow:hidden;margin:2px 0 1px}
-.nextmap .nbar i{position:relative;background:linear-gradient(#b4fa86,#45c845 55%,#2aa63b);box-shadow:inset 0 0 0 1.5px #0f5424,inset 0 3px 0 1px #ffffff7a;border-radius:99px;min-width:16px;overflow:hidden}
-.nextmap .nbar i::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-55deg,#ffffff38 0 6px,#ffffff00 6px 12px);background-size:24px 100%;animation:bars 1.1s linear infinite}
 @keyframes bars{from{background-position:0 0}to{background-position:24px 0}}
-.nextmap .nmt .pts{font:900 12px Nunito,sans-serif;color:#30346e;text-align:center}
-.nextmap .lk{width:44px;height:44px;background:linear-gradient(#a596ff,#5f4de0);box-shadow:inset 0 0 0 2px #24186e,inset 0 3px 0 1px #ffffff47,0 3px 0 #24186e;font-size:29px}
-.nextmap .lk .ic{filter:drop-shadow(0 2px 0 #24186e99)}
 #lobStage{position:relative;flex:1 1 auto;width:100%;min-height:140px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
 #lobStage .arrow{position:absolute;top:40%;width:46px;height:60px;margin-top:-30px;border:0;background:none;padding:0;cursor:pointer;font-size:38px;filter:drop-shadow(0 3px 0 #0b0f2e80);opacity:.95;transition:transform .1s}
 #lobStage .arrow .ic{margin:auto}#lobStage .arrow.l{left:0;transform:scaleX(-1)}#lobStage .arrow.r{right:0}
@@ -455,7 +438,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .pzcard p{font:800 15.5px/1.4 Nunito,sans-serif;color:#4a4f86;margin:0 6px 18px}
 .pzrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pzrow .gb{min-height:52px;font-size:19px;border-radius:18px}
 .gb.red{--c1:#ff8f8f;--c2:#ec3d4c;--lip:#b11f2e;--edge:#5e0b16}.ph .sbtn.gb{font-size:17px;padding:7px 15px 10px;border-radius:16px}
-@media (max-height:720px){.logo{font-size:clamp(28px,8.4vw,40px)}#start.screen{gap:4px}#nextMap.nextmap{padding:4px 8px 6px 4px;gap:9px}.nextmap .thumb{width:66px;height:44px;border-radius:11px}.nextmap .nmt b{font-size:16px}.nextmap .nbar{height:13px}.nextmap .lk{width:38px;height:38px;font-size:24px}
+@media (max-height:720px){.logo{font-size:clamp(28px,8.4vw,40px)}#start.screen{gap:4px}
   #play.gb{height:60px}#play .pt b{font-size:34px}#start .row4 .gb{min-height:60px;font-size:12.5px;padding:5px 2px 7px}#start .row4 .gb .ic{font-size:32px}#start .bottom{gap:10px}.pill{height:38px}.pill>.ic{font-size:36px}#gearBtn{width:42px;height:42px}#heroName{height:34px;font-size:16px}}
 </style>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -2104,6 +2087,61 @@ function cabinT(){return tp('cabin',()=>{const g=grp(),lg='#9a6236';for(let k=0;
   P(g,RB(.5,1.4,.5,.08),'#8e8f97',1.3,3.9,-.5,1,1,1,M_RB);return g})}
 function cabin(x,z){return put(cabinT(),x,z,2.3,1.85,3.9,3.3,{rot:rnd(0,TAU),ex:{cat:'bld'}})}
 
+/* ---- Suburban City only (no other map runs this): a few extra touches on top of the finished city.
+   Giant old trees and a small bus depot give the bus-sized growth stage more to aim for, parks get picnics and food carts,
+   and every road point a player can start from gets a little street life if it is thin on small things.
+   It draws from its own seeded random source and puts the pedestrian one back as it found it, so the other maps build exactly as before. ---- */
+let CXN=0,CXS=null;
+function cityExtras(blds){if(MAPID!=='city')return;const rr=Math.random,prs=PRS,n0=objs.length,t0=performance.now();Math.random=srand(20261209);const S=CXS={};try{
+  const BAD=O_ROAD|O_WATER|O_OCC|O_SIDE|O_PLAZA|O_PARKP,HARD=O_ROAD|O_WATER|O_OCC;
+  const freeR=(x,z,r,m)=>{m=m||BAD;if(Math.max(Math.abs(x),Math.abs(z))>B-4-r||ocAt(x,z)&m)return false;for(let a=0;a<8;a++)if(ocAt(x+Math.cos(a*PI/4)*r,z+Math.sin(a*PI/4)*r)&m)return false;return true};
+  const near=(x,z,r,f)=>{let hit=false;gEach(x,z,r+8,o=>{if(!hit&&f(o)&&Math.hypot(o.x-x,o.z-z)<r+o.br*.75)hit=true});return hit};
+  const spots=step=>{const L=[];for(let z=-B+8;z<B-8;z+=step)for(let x=-B+8;x<B-8;x+=step)L.push([x+rnd(-step*.4,step*.4),z+rnd(-step*.4,step*.4)]);
+    for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0,t=L[i];L[i]=L[j];L[j]=t}return L};
+  const crowd=(x,z,n,r)=>{for(let k=0;k<n;k++){const a=rnd(0,TAU),d=rnd(.9,r),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(!(ocAt(px,pz)&HARD))person(px,pz,[px-1.6,px+1.6,pz-1.6,pz+1.6])}};
+
+  // the start-point yardstick is taken before anything is added here
+  const C=[],q={};for(const r of CITY.roads){if(r.kind==='path'||r.kind==='dirt'||r.rbt)continue;for(let t=4;t<r.pl.len-4;t+=9){pAt(r.pl,t,q);if(spawnOK0(q.x,q.z))C.push({r,t,x:q.x,z:q.z,tx:q.tx,tz:q.tz})}}
+  const small=(x,z)=>{let v=0;gEach(x,z,18,o=>{if(o.alive&&o.need<=.45){const dx=o.x-x,dz=o.z-z;if(dx*dx+dz*dz<324)v+=o.val}});return v};
+  const vs0=C.map(c=>small(c.x,c.z)).sort((a,b)=>a-b),goal=vs0[vs0.length>>1]*.85;S.med0=vs0[vs0.length>>1];S.thin0=vs0.filter(v=>v<goal).length;
+
+  // 1) giant old trees in the parks, the neighbourhoods and at the field edges
+  const GT=[];
+  for(const [x,z] of spots(13)){if(GT.length>=46)break;const dz=district(x,z);if(dz!==D_PARK&&dz!==D_RES&&!(dz===D_FARM&&Math.random()<.35))continue;
+    if(!freeR(x,z,1.5)||GT.some(g=>Math.hypot(g[0]-x,g[1]-z)<(dz===D_PARK?17:22))||near(x,z,3,o=>o.h>=6)||near(x,z,1.4,()=>true))continue;
+    tree(x,z,rnd(2.2,2.62));ocDisc(x,z,2.5,O_OCC);GT.push([x,z])}S.trees=GT.length;S.gt=GT.slice(0,6).map(g=>g.map(Math.round));
+
+  // 2) a bus depot in the docks: a paved yard (only small loose things are cleared away), buses parked in a row, a ticket booth and people waiting
+  const drop=o=>{const i=objs.indexOf(o);if(i<0)return;objs.splice(i,1);for(const p of o.parts)if(p.s)p.s.refs--;const r=o.br,i0=Math.floor((o.x-r)/CELL),i1=Math.floor((o.x+r)/CELL),j0=Math.floor((o.z-r)/CELL),j1=Math.floor((o.z+r)/CELL);
+    for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=grid.get(gk(i,j));if(a){const k=a.indexOf(o);if(k>=0)a.splice(k,1)}}};
+  const D=S.dep={ind:0,lot:0,oc:0,big:0,many:0};
+  depot:for(const [x,z] of spots(7)){if(district(x,z)!==D_IND)continue;D.ind++;if(blds.some(b=>b.paint&&Math.hypot(b.x-x,b.z-z)<Math.hypot(b.hx,b.hz)+9)){D.lot++;continue}for(const rot of[0,PI/2]){
+    if(!ocRect(x,z,rot,7,6,O_ROAD|O_WATER|O_SIDE|O_PLAZA|O_PARKP)){D.oc++;continue}const c=Math.cos(rot),s=Math.sin(rot),W=(lx,lz)=>[x+lx*c+lz*s,z-lx*s+lz*c],inside=[];let big=false;
+    gEach(x,z,12,o=>{const dx=o.x-x,dz=o.z-z,lx=dx*c-dz*s,lz=dx*s+dz*c;if(Math.abs(lx)<7+o.br&&Math.abs(lz)<6+o.br){if(o.need>1.6||o.lmk||o.cat==='bld'||o.cat==='car')big=true;else inside.push(o)}});
+    if(big){D.big++;continue}if(inside.length>22){D.many++;continue}for(const o of inside)drop(o);S.cleared=inside.length;
+    blds.push({x,z,rot,hx:6.4,hz:5.4,paint:'pave'});ocRect(x,z,rot,6.8,5.8,0,O_OCC);
+    for(const lx of[-3.9,-.3]){const [bx,bz]=W(lx,0);vehicle2('bus',bx,bz,rot)}
+    const at=(f,lx,lz)=>{const [px,pz]=W(lx,lz);f(px,pz)};at(booth,3.6,-3.4);at((px,pz)=>bench(px,pz,rot-PI/2),4.4,.6);at(trash,4.4,2.8);at(hydrant,5.8,4.8);
+    for(const lz of[-4.8,4.8])at(cone,-5.8,lz);at((px,pz)=>sign(px,pz,2),5.8,-4.8);at(tbag,3.2,1.8);{const [px,pz]=W(3,.2);crowd(px,pz,3,1.4)}
+    S.depot=[Math.round(x),Math.round(z)];break depot}}
+
+  // 3) parks: picnics on the grass and food carts with a little queue
+  let np=0,nc=0;
+  for(const [x,z] of spots(8)){if(np>=18&&nc>=7)break;const dz=district(x,z);if(dz!==D_PARK&&!(dz===D_RES&&Math.random()<.2))continue;if(!freeR(x,z,1.9)||near(x,z,1.7,()=>true))continue;
+    if(np<18&&(nc>=7||Math.random()<.7)){blanket(x,z);basket(x+rnd(-.6,.6),z+rnd(-.5,.5));if(Math.random()<.5)flowers(x+rnd(1.2,1.6),z+rnd(-1,1));crowd(x,z,2,1.6);ocDisc(x,z,2.6,O_OCC);np++;(S.pic=S.pic||[]).push([Math.round(x),Math.round(z)])}
+    else{cart(x,z);const a=rnd(0,TAU);for(let k=1;k<=3;k++){const px=x+Math.cos(a)*(1.3+k*.9),pz=z+Math.sin(a)*(1.3+k*.9);if(!(ocAt(px,pz)&HARD))person(px,pz,[px-.8,px+.8,pz-.8,pz+.8])}trash(x+Math.cos(a+1.7)*1.6,z+Math.sin(a+1.7)*1.6);ocDisc(x,z,3.2,O_OCC);nc++;(S.cart=S.cart||[]).push([Math.round(x),Math.round(z)])}}
+
+  S.picnics=np;S.carts=nc;
+  // 4) start points: every road point a player can start from gets small things within reach if it is thin
+  for(const c of C)c.v=small(c.x,c.z);C.sort((a,b)=>a.v-b.v);
+  const KIT={[D_DOWN]:[hydrant,cone,pot,tbag,(x,z)=>sign(x,z,2),box],[D_SHOP]:[hydrant,pot,tbag,box,(x,z)=>sign(x,z,2),cone],[D_RES]:[gnome,pot,flowers,box,basket,gnome],[D_PARK]:[flowers,basket,pot,mushrooms],
+    [D_IND]:[cone,box,toolbox,tire,rope,bucket],[D_FARM]:[pumpkin,flowers,basket]};
+  const life=c=>{const w=c.r.w/2;for(const a of[0,4.5,-4.5,9,-9])for(const sd of[1,-1]){const nx=-c.tz*sd,nz=c.tx*sd,lat=Math.random()<.6?w+rnd(3.8,6):w+rnd(2,2.5),bx=c.x+nx*lat+c.tx*a,bz=c.z+nz*lat+c.tz*a;
+      if(ocAt(bx,bz)&HARD||Math.max(Math.abs(bx),Math.abs(bz))>B-4)continue;const K=KIT[district(bx,bz)]||KIT[D_RES];let n=0;
+      for(let k=0;k<7&&n<5;k++){const al=(k-3)*1.05+rnd(-.2,.2),la=rnd(-.5,.5),px=bx+c.tx*al+nx*la,pz=bz+c.tz*al+nz*la;if(ocAt(px,pz)&HARD||near(px,pz,.5,()=>true))continue;pick(K)(px,pz);ocDisc(px,pz,.55,O_OCC);n++}
+      if(n){crowd(bx,bz,1,1.4);return true}}return false};
+  let added=0;for(const c of C){if(added>=420)break;for(let k=0;k<4&&small(c.x,c.z)<goal;k++){if(!life(c))break;added++}}S.life=added;S.goal=goal;S.thin=C.filter(c=>small(c.x,c.z)<goal).length;S.n=C.length;
+}finally{Math.random=rr;PRS=prs;CXN=objs.length-n0;S.added=CXN;S.ms=Math.round(performance.now()-t0)}}
 /* ---- the fill pass: measure what a player of each size can smash around every open spot, then add natural clusters only where it is missing ---- */
 let FILLN=0;
 function fillGaps(blds){const rr=Math.random;Math.random=srand(9907);try{
@@ -2220,7 +2258,7 @@ function buildCity(){const CP=cityPlan(),rr=Math.random,R=srand(20261207);Math.r
     const kind=r.kind==='country'?pick(['car','pickup','tractor']):pick(['car','car','car','taxi','van','pickup','car','bus','truck','police','ambulance']);vehicle2(kind,0,0,0,{path:r.pl,pt:k,dir:pick([1,-1]),lane:r.w*.22,sp:kind==='bus'||kind==='truck'||kind==='tractor'||kind==='van'?rnd(4.5,6):rnd(6,9.5),drive2:true})}
   // roundabout traffic
   const rb=CP.roads.find(r=>r.rbt);for(let i=0;i<5;i++)vehicle2('car',0,0,0,{path:rb.pl,pt:i*rb.pl.len/5,dir:1,lane:1.8,sp:6,drive2:true});
-  fillGaps(blds);
+  fillGaps(blds);cityExtras(blds);
   return blds}finally{Math.random=rr}}
 function cityGround(blds){const CP=cityPlan(),add=o=>{world.add(o);return o};
   const tex=new THREE.CanvasTexture(paintCity(blds,objs));tex.anisotropy=ANI;tex.encoding=THREE.sRGBEncoding;bGeo.push({dispose:()=>tex.dispose()});
