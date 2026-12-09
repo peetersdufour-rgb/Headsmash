@@ -3297,7 +3297,7 @@ function botLooks(n){const all=[];for(const k of SK)for(const h of(VARH[k.id]||[
   // every base character first, then their colour variants, so a small field still mixes characters
   const base=shuffle(all.filter(a=>!a.hue)),vars=shuffle(all.filter(a=>a.hue)),L=base.concat(vars),out=[];for(let i=0;i<n;i++)out.push(L[i%L.length]);return shuffle(out)}
 // skill spread from rookie to pro, nudged up on later maps; personalities are dealt round so every field has a mix
-function botRoster(n){const mi=Math.max(0,MAPORDER.indexOf(save.map)),P=shuffle(Object.keys(PERS)),out=[];
+function botRoster(n){botTune(pgLv());const mi=Math.max(0,MAPORDER.indexOf(save.map)),P=shuffle(Object.keys(PERS)),out=[];
   for(let i=0;i<n;i++){const u=n>1?i/(n-1):.5;out.push({s:clamp(SKLO+(SKHI-SKLO)*Math.pow(u,.9)+mi*.025+rnd(-.04,.04),.05,1),p:P[i%P.length]})}return shuffle(out)}
 // skill shows in pace (rookies amble, pros keep the stick pinned) and in how fast they pick the next target
 function botProfile(h,r){h.sk=r.s;h.prof=r.p;h.pf=PERS[r.p];h.pace=Math.min(1,.7+.36*r.s);h.react=.45*(1-r.s);h.agg=h.pf.agg*(.7+.5*r.s)*rnd(.9,1.1);h.side=Math.random()<.5?1:-1;h.regT=rnd(1,5);h.reg=-1;h.roam=false;h.avT=0;h.lt=0;h.stk=0;botAbil(h)}
@@ -3425,6 +3425,15 @@ if(!PROF||!Array.isArray(PROF.list))PROF={cur:'a',list:[]};PROF.list=PROF.list.f
 if(!PROF.list.length)PROF.list=[{id:'a',n:'Player 1',c:0,k:'headsmash-save'}];if(!PROF.list.some(p=>p.id===PROF.cur))PROF.cur=PROF.list[0].id;
 const pfCur=()=>PROF.list.find(p=>p.id===PROF.cur),saveKey=()=>pfCur().k;
 function pfPersist(){try{localStorage.setItem(PF_KEY,JSON.stringify(PROF))}catch(e){}}
+// one-off fresh start (December 2026): every player on this device begins again at level 1. Names, colours and this device's
+// settings stay. Runs once per device (headsmash-reset), so progress made afterwards is never touched; the old saves are kept,
+// exactly as they were, under headsmash-backup-1 so they could be brought back. Another fresh start later: raise PF_RESET
+const PF_RESET=1;
+try{if((+localStorage.getItem('headsmash-reset')||0)<PF_RESET){const bk={},fresh={};
+  for(const p of PROF.list){const raw=localStorage.getItem(p.k);if(raw===null)continue;bk[p.k]=raw;let o={};try{o=JSON.parse(raw)||{}}catch(e){}
+    const n={};for(const k of PF_DEV)if(o[k]!==undefined)n[k]=o[k];fresh[p.k]=n}
+  const bkK='headsmash-backup-'+PF_RESET;try{if(Object.keys(bk).length&&localStorage.getItem(bkK)===null)localStorage.setItem(bkK,JSON.stringify(bk))}catch(e){}
+  for(const k in fresh)localStorage.setItem(k,JSON.stringify(fresh[k]));localStorage.setItem('headsmash-reset',String(PF_RESET))}}catch(e){}
 const SAVE0=()=>({coins:300,owned:['robot','classic'],skin:'robot',fx:'classic',best:0,map:'city'}),save=SAVE0();
 try{Object.assign(save,JSON.parse(localStorage.getItem(saveKey())||'{}'))}catch(e){}
 if(pgMigrate())persist();
@@ -3712,7 +3721,11 @@ function abWant(b,id,s){const r=b.rs,late=timeLeft<5+3*s;
 // agg: appetite for squashing smaller heads, big: preference for large targets, clu: pull toward rich blocks,
 // roam: how readily it moves on to a better neighbourhood, rad: how far it looks around
 const PERS={grazer:{agg:.55,big:0,clu:.35,roam:.25,rad:.85},explorer:{agg:.8,big:.15,clu:.8,roam:1,rad:1.2},hunter:{agg:1.9,big:.1,clu:.45,roam:.45,rad:1},wrecker:{agg:1,big:.55,clu:.6,roam:.6,rad:1.1}};
-let SKLO=.05,SKHI=.55,BOT_MERCY=.6;
+let SKLO=.05,SKHI=.55,BOT_MERCY=.6,BOT_RB=[.1,.85];
+// rivals grow with the player: easy to beat for the first levels, a little sharper with every level after that, and from level 30
+// the full field as tuned before (rookies to pros, mercy toward the player, catch-up). Set from the player's level whenever a field is dealt
+const botDiff=L=>Math.pow(clamp((L-3)/27,0,1),1.3);
+function botTune(L){const d=botDiff(L);SKHI=.2+.35*d;BOT_MERCY=.25+.35*d;BOT_RB=[.18-.08*d,.75+.1*d];return d}
 // what is left to smash, per 24 m block and per growth stage (prefix sums, rebuilt once a second)
 const DNC=Math.ceil(2*B/CELL)+2,DEN=new Float32Array(DNC*DNC*12),DENB=new Float32Array(DNC*DNC*12),DREF=new Float32Array(12);let denI=0;
 const dci=(x,z)=>clamp(Math.floor((x+B)/CELL)+1,0,DNC-1)*DNC+clamp(Math.floor((z+B)/CELL)+1,0,DNC-1),dcx=c=>(Math.floor(c/DNC)-.5)*CELL-B,dcz=c=>(c%DNC-.5)*CELL-B;
@@ -3739,7 +3752,7 @@ function steer(b,tx,tz,s){const dx=tx-b.x,dz=tz-b.z,D=Math.hypot(dx,dz);b.avT=0;
 function escape(b){const L=8+b.rs*3,bl=blockers(b,L+b.rs+1),a0=rnd(0,TAU);let best=a0,bl0=-1;for(let k=0;k<12;k++){const a=a0+k*TAU/12;let l=L;while(l>2&&!openDir(b,a,l,bl))l*=.6;if(l>bl0){bl0=l;best=a}}
   b.tx=clamp(b.x+Math.sin(best)*Math.max(bl0,3),-B+2,B-2);b.tz=clamp(b.z+Math.cos(best)*Math.max(bl0,3),-B+2,B-2);b.tgt='w';b.avT=0;b.roam=false;b.think=1.2}
 const giveUp=o=>{o.blkN=(o.blkN||0)+1;o.blk=NOW+8*Math.min(4,o.blkN)};
-let NOW=0;function think(b){const s=b.sk==null?.7:b.sk,P=b.pf||PERS.grazer,ti=tierIdx(b.rs),el=NOW-b.lt;b.think=(.8-.54*s)*rnd(.85,1.15);b.rb=player&&b!==player?clamp(1.1-.1*b.score/(player.score+150),.85,1):1;
+let NOW=0;function think(b){const s=b.sk==null?.7:b.sk,P=b.pf||PERS.grazer,ti=tierIdx(b.rs),el=NOW-b.lt;b.think=(.8-.54*s)*rnd(.85,1.15);b.rb=player&&b!==player?clamp(1+BOT_RB[0]*(1-b.score/(player.score+150)),BOT_RB[1],1):1;
   // stuck: has hardly moved since the last decision (pushing into something it cannot break) -> drop that target for a while
   const stuck=el>.25&&b.tgt!=='f'&&Math.hypot(b.x-b.lx,b.z-b.lz)<.22*el*(7+b.rs);b.lt=NOW;b.lx=b.x;b.lz=b.z;
   if(stuck){if(b.tgt&&typeof b.tgt==='object'&&!b.tgt.c)giveUp(b.tgt);b.roam=false;if(++b.stk>=2){b.stk=0;escape(b);return}}else b.stk=0;
