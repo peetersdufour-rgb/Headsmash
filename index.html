@@ -4244,8 +4244,12 @@ function pgCelebrate(){if(!$('lvup').classList.contains('hide')||!$('unlock').cl
   if(s.pendMaps.length){const m=s.pendMaps[0];if(!MAPS[m]){s.pendMaps.shift();persist();return pgCelebrate()}CEL='m';ulShow(m);return true}
   CEL=false;return false}
 function pgCelebrateSoon(n){n=n||0;if(n>120)return;if(introGone&&state==='menu'&&!coverOpen()&&!$('start').classList.contains('hide')){pgCelebrate();return}setTimeout(()=>pgCelebrateSoon(n+1),500)}
-$('luGo').addEventListener('click',()=>{if(CEL==='w')delete save.welcome;else if(CEL==='l')save.pend=[];persist();$('lvup').classList.add('hide');menuUI();setTimeout(pgCelebrate,250)});
-$('ulLater').addEventListener('click',()=>{save.pendMaps.shift();persist();$('unlock').classList.add('hide');menuUI();setTimeout(pgCelebrate,250)});
+// after one celebration the next waiting one follows on the same screen (lobby, results, missions). If the player has moved on in
+// the meantime (opened another page, started a match), it waits for the lobby instead of popping up over what they opened
+const pgScreen=()=>state+[...document.querySelectorAll('#panel:not(.hide),.sheet:not(.hide)')].map(e=>e.id).join();
+function pgCelebrateNext(){const was=pgScreen();setTimeout(()=>{if(pgScreen()===was)pgCelebrate();else pgCelebrateSoon()},250)}
+$('luGo').addEventListener('click',()=>{if(CEL==='w')delete save.welcome;else if(CEL==='l')save.pend=[];persist();$('lvup').classList.add('hide');menuUI();pgCelebrateNext()});
+$('ulLater').addEventListener('click',()=>{save.pendMaps.shift();persist();$('unlock').classList.add('hide');menuUI();pgCelebrateNext()});
 $('ulGo').addEventListener('click',()=>{const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);if(pgMapOpen(m))save.map=m;persist();$('unlock').classList.add('hide');
   if(state==='end'||state==='menu'){abReset();$('end').classList.add('hide');try{clearHeads()}catch(e){}startGame()}});
 /* ================= world map islands: a small low-poly diorama per map, drawn once into a picture with a transparent background =================
