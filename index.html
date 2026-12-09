@@ -3300,7 +3300,7 @@ function botLooks(n){const all=[];for(const k of SK)for(const h of(VARH[k.id]||[
 function botRoster(n){botTune(pgLv());const mi=Math.max(0,MAPORDER.indexOf(save.map)),P=shuffle(Object.keys(PERS)),out=[];
   for(let i=0;i<n;i++){const u=n>1?i/(n-1):.5;out.push({s:clamp(SKLO+(SKHI-SKLO)*Math.pow(u,.9)+mi*.025+rnd(-.04,.04),.05,1),p:P[i%P.length]})}return shuffle(out)}
 // skill shows in pace (rookies amble, pros keep the stick pinned) and in how fast they pick the next target
-function botProfile(h,r){h.sk=r.s;h.prof=r.p;h.pf=PERS[r.p];h.pace=Math.min(1,.7+.36*r.s);h.react=.45*(1-r.s);h.agg=h.pf.agg*(.7+.5*r.s)*rnd(.9,1.1);h.side=Math.random()<.5?1:-1;h.regT=rnd(1,5);h.reg=-1;h.roam=false;h.avT=0;h.lt=0;h.stk=0;botAbil(h)}
+function botProfile(h,r){h.sk=r.s;h.prof=r.p;h.pf=PERS[r.p];h.pace=Math.min(1,.7+.36*r.s)*BOT_PACE;h.abSlow=2-BOTD;h.react=.45*(1-r.s);h.agg=h.pf.agg*(.7+.5*r.s)*rnd(.9,1.1);h.side=Math.random()<.5?1:-1;h.regT=rnd(1,5);h.reg=-1;h.roam=false;h.avT=0;h.lt=0;h.stk=0;botAbil(h)}
 // growth: each size step costs more points (exponent < .5); hard cap at RMAX, score keeps counting after
 const RMAX=12,RA=.17,RB0=.5,Rof=s=>{const u=Math.min(1,Math.max(0,(s-100)/1400)),m=1+.55*u*u*(3-2*u);return Math.min(RMAX,RB0+RA*Math.pow(s/m,.45))};
 let heads=[],player=null;
@@ -3692,7 +3692,7 @@ function abSnd(k){if(!AC)return;const t=AC.currentTime;try{
   else if(k==='ready'){osc('sine',1175,0,.18,.045);osc('sine',1568,0,.26,.035,.07)}
   else if(k==='deny')osc('square',150,105,.1,.04)}catch(e){}}
 /* ---- bots press the same buttons under the same cooldowns, when the moment suits that ability ---- */
-function abBot(b,dt){if(state!=='play'||b.stun>0||b.jmp||!b.ab)return;b.abk-=dt;if(b.abk>0)return;const s=b.sk==null?.7:b.sk;b.abk=(1.5-.8*s)*rnd(.8,1.25);
+function abBot(b,dt){if(state!=='play'||b.stun>0||b.jmp||!b.ab)return;b.abk-=dt;if(b.abk>0)return;const s=b.sk==null?.7:b.sk;b.abk=(1.5-.8*s)*rnd(.8,1.25)*(b.abSlow||1);
   const ord=Math.random()<.5?[0,1]:[1,0];
   for(const i of ord){const id=b.ab[i];if(b.at[id]>0||b.ac[id]>0)continue;b.abDir=null;if(abWant(b,id,s)&&abUse(b,i,b.abDir)){b.abk=Math.min(b.abk,.35+.4*(1-s));return}}}
 // value within a circle, compared with what an average block holds for this size (rookies misjudge it)
@@ -3721,11 +3721,12 @@ function abWant(b,id,s){const r=b.rs,late=timeLeft<5+3*s;
 // agg: appetite for squashing smaller heads, big: preference for large targets, clu: pull toward rich blocks,
 // roam: how readily it moves on to a better neighbourhood, rad: how far it looks around
 const PERS={grazer:{agg:.55,big:0,clu:.35,roam:.25,rad:.85},explorer:{agg:.8,big:.15,clu:.8,roam:1,rad:1.2},hunter:{agg:1.9,big:.1,clu:.45,roam:.45,rad:1},wrecker:{agg:1,big:.55,clu:.6,roam:.6,rad:1.1}};
-let SKLO=.05,SKHI=.55,BOT_MERCY=.6,BOT_RB=[.1,.85];
+let SKLO=.05,SKHI=.55,BOT_MERCY=.6,BOT_RB=[.1,.85],BOT_PACE=1,BOTD=1;
 // rivals grow with the player: easy to beat for the first levels, a little sharper with every level after that, and from level 30
-// the full field as tuned before (rookies to pros, mercy toward the player, catch-up). Set from the player's level whenever a field is dealt
+// the full field as tuned before. Early on they are greener (lower skill, ambling pace, fewer abilities), rarely hunt the player,
+// and one that gets far ahead of the player eases off more. Set from the player's level whenever a field is dealt
 const botDiff=L=>Math.pow(clamp((L-3)/27,0,1),1.3);
-function botTune(L){const d=botDiff(L);SKHI=.2+.35*d;BOT_MERCY=.25+.35*d;BOT_RB=[.18-.08*d,.75+.1*d];return d}
+function botTune(L){const d=BOTD=botDiff(L);SKHI=.15+.4*d;BOT_MERCY=.1+.5*d;BOT_RB=[.35-.25*d,.6+.25*d];BOT_PACE=.9+.1*d;return d}
 // what is left to smash, per 24 m block and per growth stage (prefix sums, rebuilt once a second)
 const DNC=Math.ceil(2*B/CELL)+2,DEN=new Float32Array(DNC*DNC*12),DENB=new Float32Array(DNC*DNC*12),DREF=new Float32Array(12);let denI=0;
 const dci=(x,z)=>clamp(Math.floor((x+B)/CELL)+1,0,DNC-1)*DNC+clamp(Math.floor((z+B)/CELL)+1,0,DNC-1),dcx=c=>(Math.floor(c/DNC)-.5)*CELL-B,dcz=c=>(c%DNC-.5)*CELL-B;
