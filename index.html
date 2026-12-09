@@ -3726,7 +3726,7 @@ let SKLO=.05,SKHI=.55,BOT_MERCY=.6,BOT_RB=[.1,.85],BOT_PACE=1,BOTD=1;
 // the full field as tuned before. Early on they are greener (lower skill, ambling pace, fewer abilities), rarely hunt the player,
 // and one that gets far ahead of the player eases off more. Set from the player's level whenever a field is dealt
 const botDiff=L=>Math.pow(clamp((L-3)/27,0,1),1.3);
-function botTune(L){const d=BOTD=botDiff(L);SKHI=.15+.4*d;BOT_MERCY=.1+.5*d;BOT_RB=[.35-.25*d,.6+.25*d];BOT_PACE=.9+.1*d;return d}
+function botTune(L){const d=BOTD=botDiff(L);SKHI=.1+.45*d;BOT_MERCY=.05+.55*d;BOT_RB=[.45-.35*d,.5+.35*d];BOT_PACE=.85+.15*d;return d}
 // what is left to smash, per 24 m block and per growth stage (prefix sums, rebuilt once a second)
 const DNC=Math.ceil(2*B/CELL)+2,DEN=new Float32Array(DNC*DNC*12),DENB=new Float32Array(DNC*DNC*12),DREF=new Float32Array(12);let denI=0;
 const dci=(x,z)=>clamp(Math.floor((x+B)/CELL)+1,0,DNC-1)*DNC+clamp(Math.floor((z+B)/CELL)+1,0,DNC-1),dcx=c=>(Math.floor(c/DNC)-.5)*CELL-B,dcz=c=>(c%DNC-.5)*CELL-B;
