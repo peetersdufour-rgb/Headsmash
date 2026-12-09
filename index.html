@@ -2695,10 +2695,10 @@ function bounce(a,b,nx,nz,sh){const k=7+Math.max(a.rs,b.rs)*1.2;a.vx+=nx*k;a.vz+
    All tuning lives here: times in seconds; R (radius), D (distance) and H (height) are [base, per unit of character radius].
    unlock: lifetime points needed before it can be equipped (0 = from the start), the same progress that opens maps. */
 const ABIL={
-  speed:{n:'Speed Boost',ic:'a-speed',c:'#ffb347',c2:'#f0570f',lip:'#a8360a',dur:4,cd:15,mul:1.75,fov:6,unlock:0,d:'Run 75% faster. Reach the rich blocks first.'},
-  jump:{n:'Far Jump',ic:'a-jump',c:'#7ef07a',c2:'#17a447',lip:'#0d7a33',dur:.85,cd:18,D:[13,2.4],H:[3.2,1.1],crush:1.7,unlock:0,d:'Leap over obstacles and across streets.'},
+  speed:{n:'Speed Boost',ic:'a-speed',c:'#ffb347',c2:'#f0570f',lip:'#a8360a',dur:4,cd:18,mul:1.5,fov:6,unlock:0,d:'Run 50% faster. Reach the rich blocks first.'},
+  jump:{n:'Far Jump',ic:'a-jump',c:'#7ef07a',c2:'#17a447',lip:'#0d7a33',dur:.85,cd:18,D:[13,2.4],H:[3.2,1.1],crush:2.4,unlock:0,d:'Leap over obstacles and across streets.'},
   shield:{n:'Shield',ic:'a-shield',c:'#7fd0ff',c2:'#1f68e0',lip:'#1446a6',dur:5,cd:25,unlock:0,d:'An energy bubble. Nobody can squash you.'},
-  smash:{n:'Super Smash',ic:'a-smash',c:'#c99bff',c2:'#6a2de0',lip:'#4a1aa8',dur:.5,cd:25,R:[3,2.4],cap:90,unlock:0,d:'A shockwave wrecks everything you can break.'},
+  smash:{n:'Super Smash',ic:'a-smash',c:'#c99bff',c2:'#6a2de0',lip:'#4a1aa8',dur:.5,cd:25,R:[4,3.2],cap:120,unlock:0,d:'A shockwave wrecks everything you can break.'},
   magnet:{n:'Magnet',ic:'a-magnet',c:'#ff8fa8',c2:'#d61c52',lip:'#9a0f39',dur:5,cd:22,R:[4.5,2.6],rate:10,max:12,unlock:0,d:'Pulls in nearby things you can break.'},
   double:{n:'Double Points',ic:'a-double',c:'#ffe066',c2:'#ef8800',lip:'#a85a00',dur:5,cd:30,mul:2,unlock:0,d:'Every smash scores double. Growth stays normal.'}};
 const AB_IDS=Object.keys(ABIL),AB_DEF=['speed','smash'];
@@ -2813,6 +2813,11 @@ const WA=WIND.instanceMatrix.array,WAA=WIND.geometry.attributes.wa.array;
 const LMARK=new THREE.Mesh(new THREE.RingGeometry(.78,1,48),new THREE.MeshBasicMaterial({color:0x7dff8a,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));
 LMARK.rotation.x=-PI/2;LMARK.visible=false;LMARK.renderOrder=3;scene.add(LMARK);
 const ABC={};for(const id in ABIL)ABC[id]=[lin(ABIL[id].c),lin(ABIL[id].c2)];const WHT=lin('#ffffff');
+// warm-up: compile every effect shader once, at the first match, so the first use of an ability doesn't hitch
+let abWarm=0;
+function abWarmup(){if(abWarm)return;abWarm=1;const g=new THREE.Group();g.visible=false;
+  g.add(new THREE.Mesh(SHG,SHM),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0},uI:{value:.3}},MGF)),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0}},AUF)));
+  scene.add(g);try{renderer.compile(scene,camera)}catch(e){}scene.remove(g)}
 function abFx(h){if(h.fx2)return h.fx2;const f=h.fx2={},add=(m,ry)=>{m.visible=false;if(ry)m.rotation.x=-PI/2;h.g.add(m);return m};
   if(h.ab.includes('shield')){f.sh=add(new THREE.Mesh(SHG,SHM.clone()));f.sh.material.uniforms.uT=ABU.T;f.sh.renderOrder=6}
   if(h.ab.includes('magnet')){f.mg=add(new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0},uI:{value:.3}},MGF)),1);f.mg.renderOrder=3;f.mgA=0}
@@ -3415,7 +3420,7 @@ if(PWA){for(const t of[50,250,600,1200,2500,5000])setTimeout(refit,t);for(const 
 
 /* ================= flow ================= */
 function clearFx(){for(const I of[IB,IT,IG])for(const q of I.p)q.l=0;PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]=-1;pAll=true;for(const d of RG){d.l=0;d.m.visible=false}}
-function startGame(){initAudio();paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');if(MAPID!==save.map||!objs.length)buildWorld(save.map);else resetWorld();spawnHeads(true);denBuild();try{makeAvatars()}catch(e){}clearFx();abReset();abHudSetup();
+function startGame(){initAudio();paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');if(MAPID!==save.map||!objs.length)buildWorld(save.map);else resetWorld();spawnHeads(true);denBuild();try{makeAvatars()}catch(e){}clearFx();abReset();abHudSetup();abWarmup();
   timeLeft=MAPS[save.map].time;state='play';$('start').classList.add('hide');$('end').classList.add('hide');$('panel').classList.add('hide');$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('abBar').classList.remove('hide');
   camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0;hudReset()}
 function endGame(){abReset();state='end';joy.on=false;$('joy').style.display='none';$('dead').classList.add('hide');$('mini').classList.add('hide');$('abBar').classList.add('hide');const rk=[...heads].sort((a,b)=>b.score-a.score),n=rk.indexOf(player)+1;
