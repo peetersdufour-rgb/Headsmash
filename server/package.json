@@ -1,0 +1,18 @@
+{
+  "name": "headsmash-party-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private party rooms for Head Smash: six-digit room codes, host-run matches relayed to guests.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
