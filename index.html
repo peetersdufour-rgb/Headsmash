@@ -907,9 +907,6 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .pkhint{min-height:18px;margin:8px 4px 0;font:900 12.5px Nunito,sans-serif;color:var(--y)}
 
 /* ---- characters page: mastery and looks ---- */
-.cmst{display:flex;align-items:center;gap:5px;margin:-1px 0 1px}
-.cmst .medal{width:20px;height:20px;flex:none;border-radius:50%;background:var(--mc,#7c84a8);box-shadow:inset 0 0 0 2px #0b0f2e,inset 0 2px 0 1px #ffffff80}
-.cmst b{font:400 13px 'Lilita One';color:#2b2f66;letter-spacing:.3px}
 .it .xbar{height:9px;margin:0 0 2px}.it .xbar>i{min-width:9px}
 .it .src{font:900 11px/1.25 Nunito,sans-serif;color:#5a6188;min-height:28px;display:flex;align-items:center}
 .it.lock .pic{filter:grayscale(.55) brightness(.8)}.it.lock .pic::after{content:'';position:absolute;inset:0}
@@ -932,9 +929,6 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .fav>div{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;background:#0b0f2e55;box-shadow:inset 0 0 0 1.5px #ffffff12;min-width:0}
 .fav img,.fav .fph{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;background:#ffffff22}.fav .fph{display:grid;place-items:center;background:#ffffff12;box-shadow:inset 0 0 0 1.5px #ffffff1a}.fav .fph .ic{font-size:30px;opacity:.55;filter:grayscale(.4)}
 .fav .mt{min-width:0;display:flex;flex-direction:column}.fav b{font:400 14.5px/1.1 'Lilita One';overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fav small{font:900 11px Nunito;color:var(--mute)}
-.cmrow{display:flex;align-items:center;gap:10px;padding:6px 0}
-.cmrow img{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none;background:#ffffff22}
-.cmrow .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.cmrow .mt b{font:400 14.5px 'Lilita One';display:flex;gap:6px;align-items:center}.cmrow .xbar{height:10px}
 .mmrow{display:flex;align-items:center;gap:8px;padding:5px 0;font:400 14px 'Lilita One';letter-spacing:.3px}.mmrow span{flex:1}.mmrow>.ic{font-size:26px}
 .stars{display:inline-flex;gap:1px}.stars .ic{font-size:18px}
 
@@ -989,26 +983,6 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #unlock .ulsub{margin:-4px 0 0;font:900 14px Nunito;color:var(--soft)}
 
 /* character mastery */
-.cmbtn{display:flex;flex-direction:column;gap:3px;margin:-3px -4px 1px;padding:3px 4px;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cmbtn:active{background:#1d234014}.cmbtn:focus-visible{outline:3px solid var(--y)}
-.cmbtn .cmst{margin:0}.cmbtn .cmgo{font-size:15px;margin-left:auto;opacity:.7;filter:none}
-.cmhero{display:flex;align-items:center;gap:12px;padding:12px}
-.cmhero>img,.cmhero>.fph{width:92px;height:92px;flex:none;border-radius:18px;object-fit:cover;background:radial-gradient(circle at 50% 38%,#7d8fe0,#3a4590);box-shadow:inset 0 0 0 2px #0b0f2e}
-.cmhero>.fph{display:grid;place-items:center}.cmhero>.fph .ic{font-size:44px}
-.cmhero .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}.cmhero .mt>small{font:900 12px/1.3 Nunito,sans-serif;color:var(--soft)}
-.cmhero .cmst b{font-size:20px;color:#fff}.cmhero .medal,.cmt .medal{width:26px;height:26px}
-.cmhero .xbar{height:18px}
-.cmnote{display:flex;align-items:center;gap:6px;margin:2px 4px 8px;font:900 12px/1.3 Nunito,sans-serif;color:var(--mute)}.cmnote .ic{font-size:20px;flex:none}
-.cmt{padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
-.cmt .medal{flex:none;border-radius:50%;background:var(--mc);box-shadow:inset 0 0 0 2px #0b0f2e,inset 0 2px 0 1px #ffffff80}
-.cmt .cmh{display:flex;align-items:center;gap:8px}.cmt .cmh b{font:400 19px/1 'Lilita One',Nunito,sans-serif;color:#fff;letter-spacing:.3px}
-.cmt .cmh small{font:900 12px Nunito,sans-serif;color:var(--mute)}.cmt .cmh .ok{margin-left:auto;font-size:26px}
-.cmt .cmrw{display:flex;flex-direction:column;gap:6px}
-.cmt .cmr{display:flex;align-items:center;gap:10px}.cmt .cmr .rwi{width:52px;height:52px;flex:none}
-.cmt .cmr .lvt{display:flex;flex-direction:column;min-width:0}.cmt .cmr .lvt b{font:900 14px Nunito,sans-serif;color:#fff}.cmt .cmr .lvt small{font:900 11.5px Nunito,sans-serif;color:var(--soft)}
-.cmt:not(.got):not(.next){opacity:.86}
-.cmt.next{box-shadow:inset 0 0 0 2px #ffd23f,0 0 0 3px #ffd23f33}
-.cmt.got .cmh small{color:#9ff09a}
 </style>
 
 <style>
@@ -1098,7 +1072,6 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <div id="mis" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="misT"><div class="ph"><button class="sbtn gb white" data-close="mis">Back</button><h2 class="lil" id="misT">Missions</h2><div class="coins lil"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span class="cv">0</span></div></div><div class="stabs" role="tablist"><button data-mt="d" role="tab">Daily<span class="dot" hidden></span></button><button data-mt="w" role="tab">Weekly<span class="dot" hidden></span></button><button data-mt="a" role="tab">Achievements</button></div><div id="misBody" class="sbody"></div></div>
 <div id="modes" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="modesT"><div class="ph"><button class="sbtn gb white" data-close="modes">Back</button><h2 class="lil" id="modesT">Game Mode</h2></div><div id="modeBody" class="sbody"></div></div>
 <div id="me" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="meT"><div class="ph"><button class="sbtn gb white" data-close="me">Back</button><h2 class="lil" id="meT">Profile</h2></div><div id="meBody" class="sbody"></div></div>
-<div id="cmx" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="cmxT"><div class="ph"><button class="sbtn gb white" data-close="cmx">Back</button><h2 class="lil" id="cmxT">Mastery</h2></div><div id="cmxBody" class="sbody"></div></div>
 <div id="prof" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="pfTitle"><div class="ph"><button class="sbtn gb white" data-close="prof">Back</button><h2 class="lil" id="pfTitle">Who's playing?</h2></div><p class="pfhint">Everyone keeps their own coins, characters, maps and abilities.</p><div id="pfList" class="mlist"></div></div>
 <div id="pedit" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="peTitle"><div class="ph"><button class="sbtn gb white" data-close="pedit">Back</button><h2 class="lil" id="peTitle">New player</h2></div><div class="pebody"><span class="pav big" id="peAv" aria-hidden="true">?</span><input id="peName" class="pein" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" enterkeyhint="done" aria-label="Player name"><div class="pecols" id="peCols" role="radiogroup" aria-label="Colour"></div><button class="gb green pesave" id="peSave">Save</button><button class="pedel" id="peDel">Delete player</button></div></div>
 <div id="abil" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="abTitle"><div class="ph"><button class="sbtn gb white" data-close="abil">Back</button><h2 class="lil" id="abTitle">Abilities</h2></div>
@@ -3034,16 +3007,18 @@ const SKIN={
    Rules and data only: nothing in this block draws or touches the 3D world. Everything a player earns is kept in their
    save (versioned by save.v). A finished match reaches the rules through one call, pgMatchEnd(), which is the seam a
    server-side account could take over later without changing the screens. */
-const PG_VER=2,LV_MAX=100;
-const PRG={ // ---- all tuning in one place ----
-  need:L=>Math.round((90+14*Math.pow(Math.max(0,L-1),1.28))/5)*5,          // XP to go from level L to L+1
-  xp:{match:50,ptsPer:100,ptsCap:300,place:[100,60,40]},                       // per match: taking part, points, top three
-  mapLv:{city:1,tropical:5,frozen:15,neon:25,royal:40},                        // a future map only needs a line here (and in MAPS)
-  oldReq:{city:0,tropical:10000,frozen:25000,neon:50000,royal:100000},         // the old points unlocks (used once, for the save upgrade)
-  cm:{tiers:[400,1200,3000,6500,12000],base:40,ptsPer:150,ptsCap:160,place:[30,20,10]},   // character mastery
+const PG_VER=3,LV_MAX=100;
+const PRG={ // ---- all tuning in one place (the progression tests and simulations read these same numbers) ----
+  // XP to go from level L to L+1 = a*L^e+b (180 and 280 for the first two, about 610 at level 10, 920 at 40, 1,210 at 99). A typical match pays about
+  // 95 XP and missions and achievements add about 20 more, so (prgsim.js) a typical player reaches level 2 in 1-2 matches, 5 in about 10,
+  // 10 in about 30, 15 in about 55, 25 in about 120 and 40 in about 230; level 100 takes several hundred matches.
+  curve:{a:265,e:.32,b:60,first:[180,280]},   // first: the first levels by hand, so level 2 comes within the first two matches
+  need:L=>L<=PRG.curve.first.length?PRG.curve.first[L-1]:Math.round((PRG.curve.a*Math.pow(L,PRG.curve.e)+PRG.curve.b)/5)*5,
+  xp:{match:50,ptsPer:400,ptsCap:40,place:30,win:25},          // per match: finishing it, points (capped), finishing place (scaled to the field), a victory
+  coins:{match:20,ptsPer:250,ptsCap:60,place:40,win:30},       // coins per match, the same shape
+  mapLv:{city:1,tropical:5,frozen:15,neon:25,royal:40},        // a future map only needs a line here (and in MAPS)
   mm:{plays:3,score:{city:15000,tropical:15000,frozen:16000,neon:16000,royal:18000},objs:{city:450,tropical:400,frozen:400,neon:420,royal:400}},  // map mastery stars
-  daily:{n:3,rw:[180,120],bonus:{coins:300,xp:200}},weekly:{n:3,rw:[700,500],bonus:{coins:1000,xp:800}}};
-const PGM_NAMES=['Bronze','Silver','Gold','Diamond','Master'],PGM_COL=['#d9935a','#c3cfdf','#ffc93a','#6fdcff','#e277ff'];
+  daily:{n:3,rw:[60,30],bonus:{coins:100,xp:40}},weekly:{n:3,rw:[250,100],bonus:{coins:400,xp:150}}};   // rw: [coins, XP] per mission
 
 /* ---- cosmetics added by this update (every existing character and effect stays as it was) ---- */
 // exclusive looks: the existing models in a new finish (applied to the vertex colours in figVar)
@@ -3053,7 +3028,7 @@ const VARS=[
   {id:'robot~rainbow',b:'robot',f:'rainbow',n:'Rainbow Robo-Bonk',r:2},{id:'ninja~midnight',b:'ninja',f:'midnight',n:'Midnight Ninja',r:2},
   {id:'alien~toxic',b:'alien',f:'toxic',n:'Toxic Alien',r:2},{id:'pumpkin~frost',b:'pumpkin',f:'frost',n:'Frost Pumpkin',r:1},
   {id:'ninja~chrome',b:'ninja',f:'chrome',n:'Chrome Ninja',r:2},{id:'alien~rainbow',b:'alien',f:'rainbow',n:'Prism Alien',r:3},
-  {id:'robot~chrome',b:'robot',f:'chrome',n:'Mythic Chrome Robo',r:3},
+  {id:'robot~chrome',b:'robot',f:'chrome',n:'Mythic Chrome Robo',r:4},
   {id:'robot~lava',b:'robot',f:'lava',n:'Magma Robo-Bonk',r:2},{id:'pumpkin~midnight',b:'pumpkin',f:'midnight',n:'Haunted Pumpkin',r:2},
   {id:'ninja~frost',b:'ninja',f:'frost',n:'Frost Ninja',r:2},{id:'alien~candy',b:'alien',f:'candy',n:'Bubblegum Alien',r:2},
   {id:'robot~gold',b:'robot',f:'gold',n:'Golden Robo-Bonk',r:3},{id:'pumpkin~gold',b:'pumpkin',f:'gold',n:'Golden Pumpkin',r:3},
@@ -3081,15 +3056,39 @@ const ICONS={star:['i-star','Star'],flame:['ic-flame','Flame'],gem:['ic-gem','Ge
   mi_city:['i-m-city','Suburban City'],mi_tropical:['i-m-tropical','Tropical Paradise'],mi_frozen:['i-m-frozen','Frozen Village'],mi_neon:['i-m-neon','Neon Metropolis'],mi_royal:['i-m-royal','Royal Kingdom']};
 // emotes (the animations live with the lobby's EMO table); unlocked ones join the character's reactions and one plays after a win
 const EMOTES={dance:'Victory Dance',flex:'Flex',bow:'Take a Bow',laugh:'Belly Laugh',dab:'Dab',salute:'Salute',clap:'Applause',twirl:'Twirl',kick:'Flying Kick'};
+// movement trails: drawn behind a competitor while it runs (k: the particle style). Cosmetic only.
+const TRAILS={tr_dust:{n:'Dust Puffs',r:0,k:'puff',c:['#e9dcc4','#cdb998','#f5ecdb']},tr_frost:{n:'Frost Steps',r:1,k:'spark',c:['#ffffff','#bdf0ff','#7fd3ff']},
+  tr_bubble:{n:'Bubble Pop',r:1,k:'bubble',c:['#e6fbff','#9fe3ff','#ffd1f0']},tr_spark:{n:'Firecracker',r:1,k:'spark',c:['#fff6b0','#ffcf3a','#ff8a1a']},
+  tr_hearts:{n:'Love Struck',r:2,k:'heart',c:['#ff8fbf','#ff4f8b','#ffd1e3']},tr_flame:{n:'Fire Feet',r:2,k:'flame',c:['#ffe066','#ff8a00','#ff3d00']},
+  tr_rainbow:{n:'Rainbow Road',r:3,k:'ribbon',c:['#ff4f4f','#ffa53d','#ffe14d','#45d96a','#3db8ff','#9b5cff']},tr_neon:{n:'Neon Streak',r:3,k:'ribbon',c:['#3df5ff','#ff3df0','#ffffff']},
+  tr_comet:{n:'Comet Tail',r:4,k:'ribbon',c:['#ffffff','#b9a6ff','#6fd8ff','#ff9be6']}};
+// profile frames (round the avatar) and banners (behind the player card)
+const FRAMES={fr_wood:{n:'Timber',r:0,g:'conic-gradient(#b8763d,#8a5326,#c98a4f,#8a5326,#b8763d)'},fr_silver:{n:'Silver Ring',r:1,g:'conic-gradient(#f4f7ff,#9aa6c2,#ffffff,#8792ad,#f4f7ff)'},
+  fr_mint:{n:'Mint Swirl',r:1,g:'conic-gradient(#b6ffe4,#2fd9a0,#e6fff6,#19b37f,#b6ffe4)'},fr_gold:{n:'Gold Ring',r:2,g:'conic-gradient(#fff3b0,#e0a400,#fff8d6,#c98a00,#fff3b0)'},
+  fr_neon:{n:'Neon Glow',r:2,g:'conic-gradient(#3df5ff,#a63dff,#ff3df0,#3df5ff)',glow:'#7a5cff'},fr_flame:{n:'Blaze',r:3,g:'conic-gradient(#ffe066,#ff7a00,#ff2a00,#ff7a00,#ffe066)',glow:'#ff6a00'},
+  fr_royal:{n:'Royal Crest',r:3,g:'conic-gradient(#ffd23f,#7a3dff,#ffd23f,#3d1a8f,#ffd23f)'},fr_mythic:{n:'Mythic Halo',r:4,g:'conic-gradient(#ff3d7f,#ffb3e6,#ffffff,#ff3d7f,#7a1aff,#ff3d7f)',glow:'#ff3d7f'}};
+const BANNERS={bn_sky:{n:'Blue Sky',r:0,g:'linear-gradient(160deg,#7fd3ff,#3a7bd5)'},bn_beach:{n:'Beach Day',r:1,g:'linear-gradient(170deg,#ffe29a 0 38%,#34c6e8 38% 70%,#ffd27a 70%)'},
+  bn_snow:{n:'Snow Day',r:1,g:'radial-gradient(circle at 20% 30%,#fff 0 3px,transparent 4px) 0 0/26px 26px,linear-gradient(170deg,#dff4ff,#8fc8f0)'},
+  bn_candy:{n:'Candy Stripes',r:2,g:'repeating-linear-gradient(135deg,#ff8fc7 0 14px,#fff0f7 14px 28px)'},bn_neon:{n:'Night Lights',r:2,g:'linear-gradient(160deg,#1a0b3d,#5b1a9e 55%,#ff3df0)'},
+  bn_lava:{n:'Volcano',r:3,g:'radial-gradient(circle at 70% 110%,#ffcf3a,#ff5a00 30%,#7a1200 65%,#2a0700)'},bn_royal:{n:'Royal Velvet',r:3,g:'repeating-linear-gradient(90deg,#4a1a8f 0 22px,#5c24a8 22px 44px)'},
+  bn_space:{n:'Deep Space',r:4,g:'radial-gradient(circle at 30% 40%,#fff 0 1px,transparent 2px) 0 0/19px 19px,radial-gradient(circle at 70% 60%,#9be7ff 0 1px,transparent 2px) 0 0/31px 31px,linear-gradient(160deg,#060b2e,#2a1a6e 60%,#7a2aa8)'}};
+// the coin catalogue for everything that is neither a character nor a destruction effect (those keep their price on SK and FX). Prices only here.
+const SHOP=[{t:'skin',id:'robot~lava',p:2000},{t:'skin',id:'pumpkin~midnight',p:2000},{t:'skin',id:'ninja~frost',p:2000},{t:'skin',id:'alien~candy',p:2000},
+  {t:'emote',id:'salute',p:600},{t:'emote',id:'laugh',p:600},{t:'emote',id:'kick',p:900},{t:'emote',id:'twirl',p:900},
+  {t:'trail',id:'tr_frost',p:700},{t:'trail',id:'tr_bubble',p:700},{t:'trail',id:'tr_spark',p:900},{t:'trail',id:'tr_hearts',p:1400},{t:'trail',id:'tr_flame',p:1600},{t:'trail',id:'tr_rainbow',p:2600},{t:'trail',id:'tr_neon',p:2600},
+  {t:'frame',id:'fr_silver',p:500},{t:'frame',id:'fr_mint',p:500},{t:'frame',id:'fr_gold',p:1200},{t:'frame',id:'fr_neon',p:1200},{t:'frame',id:'fr_flame',p:2200},
+  {t:'banner',id:'bn_beach',p:400},{t:'banner',id:'bn_snow',p:400},{t:'banner',id:'bn_candy',p:900},{t:'banner',id:'bn_neon',p:900},{t:'banner',id:'bn_lava',p:1800},
+  {t:'title',id:'t_robot',p:400},{t:'title',id:'t_pumpkin',p:400},{t:'title',id:'t_ninja',p:400},{t:'title',id:'t_alien',p:400},
+  {t:'title',id:'m_robot',p:1200},{t:'title',id:'m_pumpkin',p:1200},{t:'title',id:'m_ninja',p:1200},{t:'title',id:'m_alien',p:1200}];
 
 /* ---- level rewards: every level gives something; a map arrives on its own level ---- */
-const LVR=(()=>{const R=[[],[]],coins=L=>Math.round((400+L*22)/50)*50;
-  const fixed={2:[['coins',250]],3:[['skin','robot~frost']],4:[['coins',500]],6:[['emote','dance']],7:[['coins',750]],8:[['fx','ice']],9:[['coins',1000]],
+const LVR=(()=>{const R=[[],[]],coins=L=>Math.round((100+L*6)/10)*10;
+  const fixed={2:[['coins',150]],3:[['skin','robot~frost']],4:[['coins',200]],6:[['emote','dance']],7:[['coins',250]],8:[['fx','ice']],9:[['coins',300]],
     10:[['char','pumpkin']],11:[['icon','star']],12:[['title','street']],14:[['fx','pixel']],17:[['emote','flex']],18:[['icon','flame']],20:[['skin','robot~rainbow'],['title','crusher']],
     22:[['fx','bolt']],23:[['icon','gem']],27:[['emote','bow']],28:[['title','wrecker']],30:[['skin','ninja~midnight']],32:[['icon','ghost']],33:[['fx','toxic']],35:[['title','demo']],
     37:[['emote','dab']],38:[['icon','heart']],42:[['skin','pumpkin~candy']],44:[['icon','rocket']],45:[['skin','alien~toxic']],50:[['skin','pumpkin~frost'],['title','titan']],55:[['fx','galaxy']],58:[['emote','clap']],
     60:[['skin','ninja~chrome']],63:[['icon','planet']],70:[['title','master']],75:[['skin','alien~rainbow'],['title','legend']],80:[['fx','rainbow']],85:[['icon','paw']],
-    100:[['skin','robot~chrome'],['title','mythic'],['coins',5000]]};
+    100:[['skin','robot~chrome'],['title','mythic'],['coins',3000]]};
   for(const m in PRG.mapLv)if(PRG.mapLv[m]>1)(fixed[PRG.mapLv[m]]=fixed[PRG.mapLv[m]]||[]).unshift(['map',m]);
   for(let L=2;L<=LV_MAX;L++)R[L]=(fixed[L]||[['coins',coins(L)]]).map(([t,v])=>t==='coins'?{t,n:v}:{t,id:v});return R})();
 
@@ -3099,32 +3098,34 @@ const lvOf=xp=>{let L=1;while(L<LV_MAX&&xp>=LVT[L+1])L++;return L};
 function lvInfo(xp){const L=lvOf(xp),max=L>=LV_MAX,a=LVT[L],b=LVT[L+1];return {L,max,into:max?0:xp-a,need:max?0:b-a,p:max?1:clamp((xp-a)/(b-a),0,1)}}
 const pgLv=()=>lvOf(save.xp||0);
 
-/* ---- the save: version 2 fields, and the upgrade from version 1 (nothing is removed or reset) ---- */
-function pgDefaults(s){s.xp=Math.max(0,+s.xp||0);s.lvClaim=Math.max(1,s.lvClaim|0);for(const k of['maps','titles','icons','emotes','achD','pend','pendMaps'])if(!Array.isArray(s[k]))s[k]=[];
-  if(!Array.isArray(s.owned))s.owned=['robot','classic'];if(!s.maps.includes('city'))s.maps.unshift('city');if(!s.titles.includes('rookie'))s.titles.unshift('rookie');
+/* ---- the save: version 3 fields. Every field is repaired here, so a damaged or older save still loads: lists lose duplicates and
+   anything that no longer exists, coins never go below zero. (Progress from before version 3 was cleared once by the fresh start below.) ---- */
+const PG_LISTS=['owned','maps','titles','icons','emotes','trails','frames','banners','achD','pend','pendMaps'];
+function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(1,s.lvClaim|0);s.coins=Math.max(0,Math.floor(+s.coins||0));
+  for(const k of PG_LISTS)if(!Array.isArray(s[k]))s[k]=[];
+  for(const k of['owned','maps','titles','icons','emotes','trails','frames','banners','achD'])s[k]=[...new Set(s[k].filter(x=>typeof x==='string'))];
+  if(!s.owned.includes('robot'))s.owned.unshift('robot');if(!s.owned.includes('classic'))s.owned.push('classic');
+  if(!s.maps.includes('city'))s.maps.unshift('city');if(!s.titles.includes('rookie'))s.titles.unshift('rookie');
+  for(const k of SK)if(s.owned.includes(k.id)&&!s.icons.includes('pc_'+k.id))s.icons.push('pc_'+k.id);   // a character's portrait icon comes with the character
   if(!TITLES[s.title]||!s.titles.includes(s.title))s.title='rookie';if(s.icon&&!s.icons.includes(s.icon))s.icon='';if(s.emote&&!s.emotes.includes(s.emote))s.emote='';
-  s.st=Object.assign({t3:0,objs:0,car:0,tree:0,bld:0,small:0,stone:0,sq:0,ab:0,sd:0,maxR:0,maxT:0,xpT:0,mis:0,hs:0,ch:{},mp:{},md:{},abu:{}},s.st&&typeof s.st==='object'?s.st:{});
-  for(const k of['cm','cmC','mm','skv','bestM'])if(!s[k]||typeof s[k]!=='object')s[k]={};if(!MODES[s.mode])s.mode='classic';if(!s.mis||typeof s.mis!=='object')s.mis={};
+  for(const [k,l,T] of[['trail','trails',TRAILS],['frame','frames',FRAMES],['banner','banners',BANNERS]])if(!s[k]||!s[l].includes(s[k])||!T[s[k]])s[k]='';
+  s.st=Object.assign({t3:0,objs:0,car:0,tree:0,bld:0,small:0,stone:0,sq:0,ab:0,sd:0,maxR:0,maxT:0,xpT:0,mis:0,hs:0,atk:0,atkT:0,dg:0,elim:0,ch:{},mp:{},md:{},abu:{},wm:{}},s.st&&typeof s.st==='object'?s.st:{});
+  for(const k of['mm','skv','bestM'])if(!s[k]||typeof s[k]!=='object')s[k]={};delete s.cm;delete s.cmC;
+  if(!MODES[s.mode])s.mode='classic';if(!s.mis||typeof s.mis!=='object')s.mis={};
   for(const k of['life','wins','matches','best'])if(typeof s[k]!=='number')s[k]=0}
-// version 1 -> 2: lifetime points become XP the way this system pays (points, matches, wins); every map that was open stays open;
-// rewards up to the new level, and achievements already met, are given at once (no celebration for each, one welcome screen instead)
-function pgMigrate(){const s=save;if((s.v|0)>=PG_VER){pgDefaults(s);return false}pgDefaults(s);
-  const life=s.life,m=s.matches,w=s.wins;s.xp=Math.round(life/PRG.xp.ptsPer+m*PRG.xp.match+w*PRG.xp.place[0]);s.st.xpT=s.xp;
-  for(const k of MAPORDER)if(MAPS[k]&&life>=(PRG.oldReq[k]||0)&&!s.maps.includes(k))s.maps.push(k);
-  if(s.best)s.bestM.classic=s.best;s.st.md.classic=m;
-  pgLevelSync();const ach=pgAchCheck();pgLevelSync();const got=s.pend.reduce((n,p)=>n+p.rw.length,0);s.pend=[];   // achievements already earned count too
-  if(life>0||m>0)s.welcome={L:pgLv(),n:got,a:ach.length};s.v=PG_VER;return true}
+function pgMigrate(){const s=save;pgDefaults(s);if((s.v|0)>=PG_VER)return false;s.v=PG_VER;return true}
 
 /* ---- granting: one place, so nothing can be given twice; each caller records its claim in the same save write ---- */
 function pgOwn(rw){const s=save;switch(rw.t){case'skin':case'fx':case'char':return s.owned.includes(rw.id);case'map':return s.maps.includes(rw.id);case'title':return s.titles.includes(rw.id);
-  case'icon':return s.icons.includes(rw.id);case'emote':return s.emotes.includes(rw.id)}return false}
+  case'icon':return s.icons.includes(rw.id);case'emote':return s.emotes.includes(rw.id);case'trail':return s.trails.includes(rw.id);case'frame':return s.frames.includes(rw.id);case'banner':return s.banners.includes(rw.id)}return false}
 // what a reward becomes for this player: a character already bought becomes its exclusive look; anything else already owned becomes coins
 function pgResolve(rw){const s=save;if(rw.t==='char'&&pgOwn(rw)){const a0=CHAR_ALT[rw.id],alt=a0&&!s.owned.includes(a0)?varOf(a0):VARS.find(v=>v.b===rw.id&&!s.owned.includes(v.id));return alt?{t:'skin',id:alt.id}:{t:'coins',n:500}}
   return rw.t!=='coins'&&rw.t!=='xp'&&rw.t!=='map'&&pgOwn(rw)?{t:'coins',n:250}:rw}
 // gives it and returns what was actually given
 function pgGive(rw){const s=save;rw=pgResolve(rw);if(rw.t==='coins'){s.coins+=rw.n;return rw}if(rw.t==='xp'){pgAddXP(rw.n);return rw}if(pgOwn(rw))return rw;
-  if(rw.t==='skin'||rw.t==='fx'||rw.t==='char')s.owned.push(rw.id);else if(rw.t==='map'){s.maps.push(rw.id);s.pendMaps.push(rw.id)}else if(rw.t==='title')s.titles.push(rw.id);
-  else if(rw.t==='icon')s.icons.push(rw.id);else if(rw.t==='emote')s.emotes.push(rw.id);return rw}
+  if(rw.t==='skin'||rw.t==='fx'||rw.t==='char'){s.owned.push(rw.id);if(rw.t==='char'&&!s.icons.includes('pc_'+rw.id))s.icons.push('pc_'+rw.id)}
+  else if(rw.t==='map'){s.maps.push(rw.id);s.pendMaps.push(rw.id)}else if(rw.t==='title')s.titles.push(rw.id);
+  else if(rw.t==='icon')s.icons.push(rw.id);else if(rw.t==='emote')s.emotes.push(rw.id);else if(rw.t==='trail')s.trails.push(rw.id);else if(rw.t==='frame')s.frames.push(rw.id);else if(rw.t==='banner')s.banners.push(rw.id);return rw}
 // level-ups: each level between the last one paid and the current one pays exactly once and is queued for its celebration
 function pgLevelSync(){const s=save,L=pgLv();let got=false;while(s.lvClaim<L){const n=s.lvClaim+1;s.lvClaim=n;s.pend.push({L:n,rw:(LVR[n]||[]).map(pgGive)});got=true}
   for(const m in PRG.mapLv)if(L>=PRG.mapLv[m]&&MAPS[m]&&!s.maps.includes(m)){s.maps.push(m);s.pendMaps.push(m)}   // self-repair
@@ -3191,57 +3192,47 @@ function pgMisLeft(sc){const now=new Date(),d=pgDay(now),end=sc==='w'?(pgWeek(no
 /* ---- achievements: long-term goals read from the player's statistics ---- */
 const pgSt=()=>save.st;
 const ACH=[
-  {id:'win1',n:'First Victory',d:'Win a match',ic:'i-crown',c:0,g:1,v:()=>save.wins,rw:{xp:150,coins:200,title:'champ'}},
-  {id:'win10',n:'Winning Streak',d:'Win 10 matches',ic:'i-crown',c:1,g:10,v:()=>save.wins,rw:{xp:400,coins:500,icon:'crown'}},
-  {id:'win50',n:'Unstoppable',d:'Win 50 matches',ic:'i-crown',c:2,g:50,v:()=>save.wins,rw:{xp:1000,coins:1500,title:'unstop'}},
-  {id:'win100',n:'Hall of Fame',d:'Win 100 matches',ic:'i-crown',c:3,g:100,v:()=>save.wins,rw:{xp:2000,coins:3000,title:'hof'}},
-  {id:'m10',n:'Warming Up',d:'Play 10 matches',ic:'i-ctrl',c:0,g:10,v:()=>save.matches,rw:{xp:150,coins:150}},
-  {id:'m100',n:'Regular',d:'Play 100 matches',ic:'i-ctrl',c:1,g:100,v:()=>save.matches,rw:{xp:600,coins:800}},
-  {id:'m500',n:'Smash Veteran',d:'Play 500 matches',ic:'i-ctrl',c:3,g:500,v:()=>save.matches,rw:{xp:2500,coins:3000}},
-  {id:'o1k',n:'Demolition Crew',d:'Destroy 1,000 objects',ic:'ic-crate',c:0,g:1000,v:()=>pgSt().objs,rw:{xp:150,coins:150}},
-  {id:'o10k',n:'Bulldozer',d:'Destroy 10,000 objects',ic:'ic-crate',c:1,g:10000,v:()=>pgSt().objs,rw:{xp:600,coins:800,title:'dozer'}},
-  {id:'o100k',n:'Force of Nature',d:'Destroy 100,000 objects',ic:'ic-crate',c:3,g:100000,v:()=>pgSt().objs,rw:{xp:3000,coins:4000}},
-  {id:'car5k',n:'Car Crusher',d:'Destroy 5,000 cars',ic:'t-car',c:2,g:5000,v:()=>pgSt().car,rw:{xp:800,coins:1000,title:'cars'}},
-  {id:'bld1k',n:'Skyline Breaker',d:'Knock down 1,000 buildings',ic:'t-tower',c:2,g:1000,v:()=>pgSt().bld,rw:{xp:800,coins:1000}},
-  {id:'tree1k',n:'Lumberjack',d:'Smash 1,000 trees',ic:'t-tree',c:1,g:1000,v:()=>pgSt().tree,rw:{xp:400,coins:500}},
-  {id:'s10k',n:'High Scorer',d:'Score 10,000 in one Classic match',ic:'i-star',c:0,g:10000,v:()=>save.bestM.classic||0,rw:{xp:200,coins:250}},
-  {id:'s25k',n:'Score Hero',d:'Score 25,000 in one Classic match',ic:'i-star',c:2,g:25000,v:()=>save.bestM.classic||0,rw:{xp:800,coins:1000,icon:'medal'}},
-  {id:'pb',n:'Personal Best',d:'Beat your own Classic high score',ic:'i-trend',c:0,g:1,v:()=>pgSt().hs,rw:{xp:150,coins:150}},
-  {id:'max',n:'Gentle Giant',d:'Reach maximum size',ic:'t-sky',c:1,g:1,v:()=>pgMaxed(pgSt().maxR)?1:0,rw:{xp:400,coins:400,title:'giant'}},
-  {id:'maps',n:'Globetrotter',d:'Unlock every map',ic:'i-maps',c:3,g:MAPORDER.length,v:()=>save.maps.length,rw:{xp:1500,coins:2000,title:'globe'}},
-  {id:'cmM',n:'True Master',d:'Reach Master with a character',ic:'ic-medal',c:3,g:1,v:()=>Object.values(save.cm).some(x=>x>=PRG.cm.tiers[4])?1:0,rw:{xp:2000,coins:2500}},
-  {id:'lv10',n:'Rising Star',d:'Reach player level 10',ic:'ic-up',c:0,g:10,v:()=>pgLv(),rw:{coins:500}},
-  {id:'lv25',n:'Seasoned Smasher',d:'Reach player level 25',ic:'ic-up',c:1,g:25,v:()=>pgLv(),rw:{coins:1500}},
-  {id:'lv50',n:'Elite',d:'Reach player level 50',ic:'ic-up',c:2,g:50,v:()=>pgLv(),rw:{coins:4000}},
-  {id:'lv100',n:'Living Legend',d:'Reach player level 100',ic:'ic-up',c:3,g:100,v:()=>pgLv(),rw:{coins:10000}},
-  {id:'mis10',n:'On a Mission',d:'Complete 10 missions',ic:'ic-mission',c:0,g:10,v:()=>pgSt().mis,rw:{xp:200,coins:250}},
-  {id:'mis50',n:'Mission Pro',d:'Complete 50 missions',ic:'ic-mission',c:2,g:50,v:()=>pgSt().mis,rw:{xp:800,coins:1000,title:'mpro'}},
-  {id:'sq10',n:'Squasher',d:'Squash 10 rivals',ic:'ic-squash',c:0,g:10,v:()=>pgSt().sq,rw:{xp:150,coins:150}},
-  {id:'sq100',n:'Head Hunter',d:'Squash 100 rivals',ic:'ic-squash',c:2,g:100,v:()=>pgSt().sq,rw:{xp:800,coins:1000,title:'hunter'}},
-  {id:'ab100',n:'Power Player',d:'Use abilities 100 times',ic:'a-double',c:1,g:100,v:()=>pgSt().ab,rw:{xp:300,coins:400,icon:'smash'}},
-  {id:'t3_25',n:'Podium Regular',d:'Finish in the top three 25 times',ic:'i-trophy',c:1,g:25,v:()=>pgSt().t3,rw:{xp:500,coins:600,icon:'trophy'}},
-  {id:'star10',n:'Map Explorer',d:'Earn 10 map stars',ic:'i-star',c:1,g:10,v:()=>pgStarsAll(),rw:{xp:400,coins:500}},
-  {id:'star25',n:'Star Collector',d:'Earn every map star',ic:'i-star',c:3,g:25,v:()=>pgStarsAll(),rw:{xp:2000,coins:3000,title:'stars'}}];
-const achRw=a=>{const o=[];if(a.rw.xp)o.push({t:'xp',n:a.rw.xp});if(a.rw.coins)o.push({t:'coins',n:a.rw.coins});if(a.rw.title)o.push({t:'title',id:a.rw.title});if(a.rw.icon)o.push({t:'icon',id:a.rw.icon});return o};
+  {id:'win1',n:'First Victory',d:'Win a match',ic:'i-crown',c:0,g:1,v:()=>save.wins,rw:{xp:50,coins:100,title:'champ'}},
+  {id:'win10',n:'Winning Streak',d:'Win 10 matches',ic:'i-crown',c:1,g:10,v:()=>save.wins,rw:{xp:150,coins:250,icon:'crown',skin:'robot~gold'}},
+  {id:'win50',n:'Unstoppable',d:'Win 50 matches',ic:'i-crown',c:2,g:50,v:()=>save.wins,rw:{xp:300,coins:600,title:'unstop'}},
+  {id:'win100',n:'Hall of Fame',d:'Win 100 matches',ic:'i-crown',c:3,g:100,v:()=>save.wins,rw:{xp:500,coins:1200,title:'hof'}},
+  {id:'m10',n:'Warming Up',d:'Play 10 matches',ic:'i-ctrl',c:0,g:10,v:()=>save.matches,rw:{xp:50,coins:100}},
+  {id:'m100',n:'Regular',d:'Play 100 matches',ic:'i-ctrl',c:1,g:100,v:()=>save.matches,rw:{xp:200,coins:400}},
+  {id:'m500',n:'Smash Veteran',d:'Play 500 matches',ic:'i-ctrl',c:3,g:500,v:()=>save.matches,rw:{xp:600,coins:1500}},
+  {id:'o1k',n:'Demolition Crew',d:'Destroy 1,000 objects',ic:'ic-crate',c:0,g:1000,v:()=>pgSt().objs,rw:{xp:50,coins:100}},
+  {id:'o10k',n:'Bulldozer',d:'Destroy 10,000 objects',ic:'ic-crate',c:1,g:10000,v:()=>pgSt().objs,rw:{xp:200,coins:400,title:'dozer',skin:'pumpkin~gold'}},
+  {id:'o100k',n:'Force of Nature',d:'Destroy 100,000 objects',ic:'ic-crate',c:3,g:100000,v:()=>pgSt().objs,rw:{xp:600,coins:2000}},
+  {id:'car5k',n:'Car Crusher',d:'Destroy 5,000 cars',ic:'t-car',c:2,g:5000,v:()=>pgSt().car,rw:{xp:250,coins:500,title:'cars'}},
+  {id:'bld1k',n:'Skyline Breaker',d:'Knock down 1,000 buildings',ic:'t-tower',c:2,g:1000,v:()=>pgSt().bld,rw:{xp:250,coins:500}},
+  {id:'tree1k',n:'Lumberjack',d:'Smash 1,000 trees',ic:'t-tree',c:1,g:1000,v:()=>pgSt().tree,rw:{xp:150,coins:250}},
+  {id:'s10k',n:'High Scorer',d:'Score 10,000 in one Classic match',ic:'i-star',c:0,g:10000,v:()=>save.bestM.classic||0,rw:{xp:75,coins:120}},
+  {id:'s25k',n:'Score Hero',d:'Score 25,000 in one Classic match',ic:'i-star',c:2,g:25000,v:()=>save.bestM.classic||0,rw:{xp:250,coins:400,icon:'medal'}},
+  {id:'pb',n:'Personal Best',d:'Beat your own Classic high score',ic:'i-trend',c:0,g:1,v:()=>pgSt().hs,rw:{xp:50,coins:80}},
+  {id:'max',n:'Gentle Giant',d:'Reach maximum size',ic:'t-sky',c:1,g:1,v:()=>pgMaxed(pgSt().maxR)?1:0,rw:{xp:150,coins:200,title:'giant'}},
+  {id:'maps',n:'Globetrotter',d:'Unlock every map',ic:'i-maps',c:3,g:MAPORDER.length,v:()=>save.maps.length,rw:{xp:400,coins:1000,title:'globe'}},
+  {id:'lv10',n:'Rising Star',d:'Reach player level 10',ic:'ic-up',c:0,g:10,v:()=>pgLv(),rw:{coins:300}},
+  {id:'lv25',n:'Seasoned Smasher',d:'Reach player level 25',ic:'ic-up',c:1,g:25,v:()=>pgLv(),rw:{coins:800}},
+  {id:'lv50',n:'Elite',d:'Reach player level 50',ic:'ic-up',c:2,g:50,v:()=>pgLv(),rw:{coins:2000}},
+  {id:'lv100',n:'Living Legend',d:'Reach player level 100',ic:'ic-up',c:3,g:100,v:()=>pgLv(),rw:{coins:5000}},
+  {id:'mis10',n:'On a Mission',d:'Complete 10 missions',ic:'ic-mission',c:0,g:10,v:()=>pgSt().mis,rw:{xp:75,coins:120}},
+  {id:'mis50',n:'Mission Pro',d:'Complete 50 missions',ic:'ic-mission',c:2,g:50,v:()=>pgSt().mis,rw:{xp:250,coins:500,title:'mpro'}},
+  {id:'sq10',n:'Squasher',d:'Squash 10 rivals',ic:'ic-squash',c:0,g:10,v:()=>pgSt().sq,rw:{xp:50,coins:80}},
+  {id:'sq100',n:'Head Hunter',d:'Squash 100 rivals',ic:'ic-squash',c:2,g:100,v:()=>pgSt().sq,rw:{xp:250,coins:500,title:'hunter',skin:'ninja~gold'}},
+  {id:'ab100',n:'Power Player',d:'Use abilities 100 times',ic:'a-double',c:1,g:100,v:()=>pgSt().ab,rw:{xp:100,coins:200,icon:'smash'}},
+  {id:'t3_25',n:'Podium Regular',d:'Finish in the top three 25 times',ic:'i-trophy',c:1,g:25,v:()=>pgSt().t3,rw:{xp:150,coins:300,icon:'trophy',skin:'alien~gold'}},
+  {id:'star10',n:'Map Explorer',d:'Earn 10 map stars',ic:'i-star',c:1,g:10,v:()=>pgStarsAll(),rw:{xp:150,coins:250}},
+  {id:'star25',n:'Star Collector',d:'Earn every map star',ic:'i-star',c:3,g:25,v:()=>pgStarsAll(),rw:{xp:600,coins:1500,title:'stars'}}];
+const achRw=a=>{const o=[];if(a.rw.xp)o.push({t:'xp',n:a.rw.xp});if(a.rw.coins)o.push({t:'coins',n:a.rw.coins});for(const k of['title','icon','skin','emote','trail','frame','banner'])if(a.rw[k])o.push({t:k,id:a.rw[k]});return o};
 // newly met achievements are recorded and paid straight away (and listed on the results screen); XP from one can complete another
 function pgAchCheck(){const out=[];for(let k=0;k<4;k++){let more=false;for(const a of ACH){if(save.achD.includes(a.id))continue;if(a.v()>=a.g){save.achD.push(a.id);achRw(a).forEach(pgGive);out.push(a.id);more=true}}if(!more)break}return out}
 
-/* ---- mastery: per character (from matches played with it) and per map (stars for objectives) ---- */
-const CMR={robot:[['icon','pc_robot'],['title','t_robot'],['skin','robot~lava'],['emote','salute'],['skin','robot~gold'],['title','m_robot']],
-  pumpkin:[['icon','pc_pumpkin'],['title','t_pumpkin'],['skin','pumpkin~midnight'],['emote','laugh'],['skin','pumpkin~gold'],['title','m_pumpkin']],
-  ninja:[['icon','pc_ninja'],['title','t_ninja'],['skin','ninja~frost'],['emote','kick'],['skin','ninja~gold'],['title','m_ninja']],
-  alien:[['icon','pc_alien'],['title','t_alien'],['skin','alien~candy'],['emote','twirl'],['skin','alien~gold'],['title','m_alien']]};
-const cmTierRw=(id,t)=>{const R=CMR[id]||[];return(t===4?R.slice(4):[R[t]]).filter(Boolean).map(([k,v])=>({t:k,id:v}))};
-const cmTier=x=>{let t=-1;for(let i=0;i<PRG.cm.tiers.length;i++)if(x>=PRG.cm.tiers[i])t=i;return t};
-function cmInfo(id,x){x=x==null?(save.cm[id]||0):x;const t=cmTier(x),T=PRG.cm.tiers,a=t>=0?T[t]:0,nx=T[t+1];return {x,t,next:nx||0,prev:a,p:nx?clamp((x-a)/(nx-a),0,1):1}}
-function pgCMAdd(id,n){if(!CMR[id])return null;const b=save.cm[id]||0;save.cm[id]=b+n;const t1=cmTier(save.cm[id]),got=[];let c=save.cmC[id]==null?-1:save.cmC[id];
-  while(c<t1){c++;cmTierRw(id,c).forEach(r=>got.push(pgGive(r)));save.cmC[id]=c}return {id,b,a:save.cm[id],t0:cmTier(b),t1,got}}
+/* ---- map mastery: stars for objectives on each map ---- */
 const MMS=[{n:()=>`Play ${PRG.mm.plays} matches here`,ok:(r,m)=>(save.st.mp[m]||0)>=PRG.mm.plays},{n:()=>'Win a match here',ok:r=>r.rank===1},
   {n:m=>`Score ${PRG.mm.score[m].toLocaleString()} in one match`,ok:(r,m)=>r.score>=PRG.mm.score[m]},{n:m=>`Destroy ${PRG.mm.objs[m]} objects in one match`,ok:(r,m)=>r.objs>=PRG.mm.objs[m]},
   {n:()=>'Reach maximum size here',ok:r=>pgMaxed(r.maxR)}];
 const mmStars=m=>{const b=save.mm[m]|0;let n=0;for(let i=0;i<MMS.length;i++)if(b>>i&1)n++;return n};
 const pgStarsAll=()=>MAPORDER.reduce((s,m)=>s+mmStars(m),0);
-const MMR=[{t:'coins',n:200},{t:'xp',n:250},{t:'title'},{t:'coins',n:600},{t:'icon'}];   // for the 1st..5th star on a map (3rd: its title, 5th: its icon)
+const MMR=[{t:'coins',n:100},{t:'xp',n:50},{t:'title'},{t:'coins',n:250},{t:'icon'}];   // for the 1st..5th star on a map (3rd: its title, 5th: its icon)
 function pgMMApply(r){const m=r.map;if(!PRG.mm.score[m])return null;const b=save.mm[m]|0,s0=mmStars(m);let bits=b;MMS.forEach((o,i)=>{if(!(bits>>i&1)&&o.ok(r,m))bits|=1<<i});save.mm[m]=bits;const s1=mmStars(m),got=[];
   for(let s=s0+1;s<=s1;s++){const R=MMR[s-1];got.push(pgGive(R.t==='title'?{t:'title',id:'mm_'+m}:R.t==='icon'?{t:'icon',id:'mi_'+m}:R))}return {m,b,a:bits,s0,s1,got}}
 
@@ -3254,30 +3245,32 @@ let MODE=MODES.classic;
 const modeCfg=()=>MODES[save.mode]||MODES.classic;
 
 /* ---- the end of a match: the one entry point that records and pays everything ---- */
-function pgMatchEnd(r){ // r: {rank,n,score,coins,mode,map,char}; the counters come from PGT
+const ordTxt=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+// what a match pays, as labelled parts: finishing it, points (capped, scaled by the mode), place in the field (last place gets none), a victory
+function pgPay(C,r,M){const n=Math.max(2,r.n|0),rank=clamp(r.rank|0,1,n),out=[['Match',C.match]],pts=Math.min(C.ptsCap,Math.round(Math.max(0,+r.score||0)/C.ptsPer*(M?M.k:1))),pl=Math.round(C.place*(n-rank)/(n-1));
+  if(pts>0)out.push(['Points',pts]);if(pl>0)out.push([ordTxt(rank)+' place',pl]);if(rank===1)out.push(['Victory',C.win]);return out}
+const pgSum=p=>p.reduce((a,x)=>a+x[1],0);
+function pgMatchEnd(r){ // r: {rank,n,score,mode,map,char,atk,atkT,dg,elim}; the destruction counters come from PGT
   PGT.on=false;Object.assign(r,{objs:PGT.objs|0,car:PGT.car|0,tree:PGT.tree|0,bld:PGT.bld|0,small:PGT.small|0,sq:PGT.sq|0,abu:PGT.abu||{},sd:PGT.sd||0,maxR:PGT.maxR||0,maxT:PGT.maxT|0});
-  const s=save,st=s.st,M=MODES[r.mode]||MODES.classic,lv0=pgLv(),xp0=s.xp,pend0=s.pend.length,c0=s.coins-r.coins;
-  s.matches++;if(r.rank===1)s.wins++;s.life+=r.score;
+  const s=save,st=s.st,M=MODES[r.mode]||MODES.classic,lv0=pgLv(),xp0=s.xp,pend0=s.pend.length,c0=s.coins,coinP=pgPay(PRG.coins,r,M);r.coins=pgSum(coinP);s.coins+=r.coins;
+  s.matches++;if(r.rank===1){s.wins++;st.wm[r.mode]=(st.wm[r.mode]||0)+1}s.life+=r.score;st.atk+=r.atk|0;st.atkT+=r.atkT|0;st.dg+=r.dg|0;st.elim+=r.elim|0;
   st.t3+=r.rank<=3?1:0;for(const k of['objs','car','tree','bld','small','sq'])st[k]+=r[k];st.sd+=r.sd;for(const a in r.abu){st.abu[a]=(st.abu[a]||0)+r.abu[a];st.ab+=r.abu[a]}
   st.maxR=Math.max(st.maxR,r.maxR);st.maxT=Math.max(st.maxT,r.maxT);st.ch[r.char]=(st.ch[r.char]||0)+1;st.mp[r.map]=(st.mp[r.map]||0)+1;st.md[r.mode]=(st.md[r.mode]||0)+1;
   const rec=[],pb=s.bestM[r.mode]||0;if(r.score>pb){if(pb>0){rec.push('score');if(r.mode==='classic')st.hs++}s.bestM[r.mode]=r.score;if(r.mode==='classic')s.best=Math.max(s.best,r.score)}
-  // XP: for taking part, for points (scaled per mode) and for a top-three finish
-  const xpP=[['Match',PRG.xp.match],['Points',Math.min(PRG.xp.ptsCap,Math.round(r.score/PRG.xp.ptsPer*M.k))]];
-  if(r.rank<=3)xpP.push([r.rank===1?'Victory':'Top 3',PRG.xp.place[r.rank-1]]);const xpM=xpP.reduce((a,p)=>a+p[1],0);pgAddXP(xpM);
-  // missions, character mastery, map mastery (Classic only, so a star means the same for everyone), achievements
-  const mis=pgMisApply(r),C=PRG.cm,cm=pgCMAdd(r.char,Math.round(C.base+Math.min(C.ptsCap,r.score/C.ptsPer*M.k)+(C.place[r.rank-1]||0)));
-  const mm=r.mode==='classic'?pgMMApply(r):null,ach=pgAchCheck();persist();
-  return {r,c0,xp0,lv0,xpM,xpP,xp1:s.xp,lv1:pgLv(),mis,cm,mm,ach,rec,lvls:s.pend.slice(pend0)}}
+  const xpP=pgPay(PRG.xp,r,M),xpM=pgSum(xpP);pgAddXP(xpM);
+  // missions, map mastery (Classic only, so a star means the same for everyone), achievements
+  const mis=pgMisApply(r),mm=r.mode==='classic'?pgMMApply(r):null,ach=pgAchCheck();persist();
+  return {r,c0,xp0,lv0,xpM,xpP,coinP,xp1:s.xp,lv1:pgLv(),mis,mm,ach,rec,lvls:s.pend.slice(pend0)}}
 for(const k in MODES)MODES[k].id=k,MODES[k].spd=MODES[k].spd||1;
 const NOHEADS=[];
-const SK=[{id:'robot',n:'Robo-Bonk',r:0,p:0},{id:'pumpkin',n:'Pumpkin Jack',r:1,p:350},{id:'ninja',n:'Shadow Ninja',r:2,p:600},{id:'alien',n:'Alien',r:3,p:900}];
+const SK=[{id:'robot',n:'Robo-Bonk',r:0,p:0},{id:'pumpkin',n:'Pumpkin Jack',r:1,p:1500},{id:'ninja',n:'Shadow Ninja',r:2,p:3000},{id:'alien',n:'Alien',r:3,p:5000}];
 const FX=[{id:'classic',n:'Classic Rubble',r:0,p:0,c:null,sw:'conic-gradient(#c8914f,#9aa7b8,#ff8a65,#c8914f)'},
-  {id:'confetti',n:'Party Confetti',r:1,p:250,c:['#ff4f8b','#ffd23f','#3b82f6','#22c55e','#a855f7','#ff7a1a'],sw:'conic-gradient(#ff4f8b,#ffd23f,#22c55e,#3b82f6,#a855f7,#ff4f8b)'},
-  {id:'candy',n:'Candy Crush',r:1,p:300,c:['#ffb3d1','#ffffff','#9be7ff','#ff6fa8','#c8f7c5'],sw:'repeating-conic-gradient(#ff6fa8 0 30deg,#fff 30deg 60deg)'},
-  {id:'goldfx',n:'Gold Rush',r:2,p:450,c:['#ffd23f','#ffb800','#fff1a8','#e6a800'],sw:'radial-gradient(circle at 35% 30%,#fff6b0,#ffc61a 45%,#d99000)'},
-  {id:'lava',n:'Lava Burst',r:3,p:700,c:['#ff4d00','#ff9a00','#ffd000','#ff2a00'],glow:true,sw:'radial-gradient(circle at 40% 35%,#ffe066,#ff7a00 50%,#b31200)'}];
+  {id:'confetti',n:'Party Confetti',r:1,p:600,c:['#ff4f8b','#ffd23f','#3b82f6','#22c55e','#a855f7','#ff7a1a'],sw:'conic-gradient(#ff4f8b,#ffd23f,#22c55e,#3b82f6,#a855f7,#ff4f8b)'},
+  {id:'candy',n:'Candy Crush',r:1,p:700,c:['#ffb3d1','#ffffff','#9be7ff','#ff6fa8','#c8f7c5'],sw:'repeating-conic-gradient(#ff6fa8 0 30deg,#fff 30deg 60deg)'},
+  {id:'goldfx',n:'Gold Rush',r:2,p:1200,c:['#ffd23f','#ffb800','#fff1a8','#e6a800'],sw:'radial-gradient(circle at 35% 30%,#fff6b0,#ffc61a 45%,#d99000)'},
+  {id:'lava',n:'Lava Burst',r:3,p:2000,c:['#ff4d00','#ff9a00','#ffd000','#ff2a00'],glow:true,sw:'radial-gradient(circle at 40% 35%,#ffe066,#ff7a00 50%,#b31200)'}];
 FX.push(...FX2.map(f=>Object.assign({p:0,earn:true},f)));
-const RAR=[{n:'Common',c:'#7c84a8',bg:'#e4e8f8'},{n:'Rare',c:'#2f7bf0',bg:'#d3e6ff'},{n:'Epic',c:'#9b4df0',bg:'#ecdcff'},{n:'Legendary',c:'#e08a00',bg:'#ffe6b0'}];
+const RAR=[{n:'Common',c:'#7c84a8',bg:'#e4e8f8'},{n:'Rare',c:'#2f7bf0',bg:'#d3e6ff'},{n:'Epic',c:'#9b4df0',bg:'#ecdcff'},{n:'Legendary',c:'#e08a00',bg:'#ffe6b0'},{n:'Mythic',c:'#ff2e63',bg:'#ffd9e3'}];
 function makeChar(id,lo,hue){if(FIGLIB.has(id))return makeFig(id,lo,hue);const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const body=new THREE.Group();inner.add(body);
   const piv=(x,y,z,par)=>{const p=new THREE.Group();p.position.set(x,y,z);par.add(p);return p};
   const c={g,inner,body,legL:piv(-.17,.5,0,body),legR:piv(.17,.5,0,body),torso:piv(0,.5,0,body),armL:piv(-.45,1.02,0,body),armR:piv(.45,1.02,0,body)};
@@ -3294,13 +3287,20 @@ const botCount=()=>BOTQ>0?clamp(BOTQ|0,1,31):BOTOPT.includes(save.bots)?save.bot
 // colour variants per character (hue shifts that still read well on that model)
 const VARH={robot:[0,150,230,300],pumpkin:[0,250,100,190],ninja:[0,140,260,60],alien:[0,190,280,120]};
 function botLooks(n){const all=[];for(const k of SK)for(const h of(VARH[k.id]||[0]))if(!(player&&k.id===save.skin&&!h))all.push({id:k.id,hue:h});
-  // every base character first, then their colour variants, so a small field still mixes characters
-  const base=shuffle(all.filter(a=>!a.hue)),vars=shuffle(all.filter(a=>a.hue)),L=base.concat(vars),out=[];for(let i=0;i<n;i++)out.push(L[i%L.length]);return shuffle(out)}
-// skill spread from rookie to pro, nudged up on later maps; personalities are dealt round so every field has a mix
-function botRoster(n){botTune(pgLv());const mi=Math.max(0,MAPORDER.indexOf(save.map)),P=shuffle(Object.keys(PERS)),out=[];
-  for(let i=0;i<n;i++){const u=n>1?i/(n-1):.5;out.push({s:clamp(SKLO+(SKHI-SKLO)*Math.pow(u,.9)+mi*.025+rnd(-.04,.04),.05,1),p:P[i%P.length]})}return shuffle(out)}
+  // every base character first, then their colour variants, so a small field still mixes characters; about one rival in four
+  // wears one of the exclusive looks instead (looks are cosmetic only, so this changes nothing about how they play)
+  const base=shuffle(all.filter(a=>!a.hue)),vars=shuffle(all.filter(a=>a.hue)),L=base.concat(vars),out=[];for(let i=0;i<n;i++)out.push(L[i%L.length]);
+  for(const o of out)if(Math.random()<.25){const v=VARS.filter(v=>v.b===o.id);if(v.length)o.hue=FIN[pick(v).f]}return shuffle(out.map(o=>({id:o.id,hue:o.hue})))}
+// every field is dealt from the same mixture of skill tiers (BOT_TIERS), whatever the player's level, map or record. Counts follow the
+// shares as closely as the field size allows (the leftover places go by chance, weighted by what is left over), so a field of 15
+// has about 4-5 casual, 6-7 average and 3 skilled rivals, and an expert in roughly three matches out of four.
+// Personalities are dealt round so every field has a mix.
+function botTierCounts(n){const T=BOT_TIERS,c=T.map(t=>Math.floor(n*t.share)),fr=T.map((t,i)=>n*t.share-c[i]);let left=n-c.reduce((a,x)=>a+x,0);
+  while(left>0){const tot=fr.reduce((a,x)=>a+x,0);let r=Math.random()*tot,i=0;while(i<T.length-1&&r>fr[i]){r-=fr[i];i++}c[i]++;fr[i]=0;left--;if(fr.every(x=>x<=0))fr.fill(1)}return c}
+function botRoster(n){const P=shuffle(Object.keys(PERS)),out=[],cnt=botTierCounts(n);let k=0;
+  BOT_TIERS.forEach((t,ti)=>{for(let i=0;i<cnt[ti];i++)out.push({s:rnd(t.s[0],t.s[1]),tier:t.id,p:P[k++%P.length]})});return shuffle(out)}
 // skill shows in pace (rookies amble, pros keep the stick pinned) and in how fast they pick the next target
-function botProfile(h,r){h.sk=r.s;h.prof=r.p;h.pf=PERS[r.p];h.pace=Math.min(1,.7+.36*r.s)*BOT_PACE;h.abSlow=2-BOTD;h.react=.45*(1-r.s);h.agg=h.pf.agg*(.7+.5*r.s)*rnd(.9,1.1);h.side=Math.random()<.5?1:-1;h.regT=rnd(1,5);h.reg=-1;h.roam=false;h.avT=0;h.lt=0;h.stk=0;botAbil(h)}
+function botProfile(h,r){h.sk=r.s;h.tier=r.tier||'average';h.prof=r.p;h.pf=PERS[r.p];h.pace=Math.min(1,.7+.36*r.s);h.react=.45*(1-r.s);h.agg=h.pf.agg*(.7+.5*r.s)*rnd(.9,1.1);h.side=Math.random()<.5?1:-1;h.regT=rnd(1,5);h.reg=-1;h.roam=false;h.avT=0;h.lt=0;h.stk=0;botAbil(h)}
 // growth: each size step costs more points (exponent < .5); hard cap at RMAX, score keeps counting after
 const RMAX=12,RA=.17,RB0=.5,Rof=s=>{const u=Math.min(1,Math.max(0,(s-100)/1400)),m=1+.55*u*u*(3-2*u);return Math.min(RMAX,RB0+RA*Math.pow(s/m,.45))};
 let heads=[],player=null;
@@ -3425,13 +3425,15 @@ if(!PROF||!Array.isArray(PROF.list))PROF={cur:'a',list:[]};PROF.list=PROF.list.f
 if(!PROF.list.length)PROF.list=[{id:'a',n:'Player 1',c:0,k:'headsmash-save'}];if(!PROF.list.some(p=>p.id===PROF.cur))PROF.cur=PROF.list[0].id;
 const pfCur=()=>PROF.list.find(p=>p.id===PROF.cur),saveKey=()=>pfCur().k;
 function pfPersist(){try{localStorage.setItem(PF_KEY,JSON.stringify(PROF))}catch(e){}}
-// one-off fresh start (December 2026): every player on this device begins again at level 1. Names, colours and this device's
-// settings stay. Runs once per device (headsmash-reset), so progress made afterwards is never touched; the old saves are kept,
-// exactly as they were, under headsmash-backup-1 so they could be brought back. Another fresh start later: raise PF_RESET
-const PF_RESET=1;
+// one-off fresh start: every player on this device begins again at level 1. Names, colours and this device's settings stay.
+// Runs once per device (headsmash-reset holds the last generation run), so progress made afterwards is never touched; the old saves
+// are kept, exactly as they were, under headsmash-backup-<generation> so they could be brought back.
+// Generation 1 (December 2026): rivals that grew with the player's level. Generation 2 (December 2026): the new progression system,
+// combat and Battle Royale. Another fresh start later: raise PF_RESET.
+const PF_RESET=2;
 try{if((+localStorage.getItem('headsmash-reset')||0)<PF_RESET){const bk={},fresh={};
   for(const p of PROF.list){const raw=localStorage.getItem(p.k);if(raw===null)continue;bk[p.k]=raw;let o={};try{o=JSON.parse(raw)||{}}catch(e){}
-    const n={};for(const k of PF_DEV)if(o[k]!==undefined)n[k]=o[k];fresh[p.k]=n}
+    const n={};for(const k of PF_DEV)if(o[k]!==undefined)n[k]=o[k];if((+o.matches||0)>0||(+o.xp||0)>0)n.fresh=PF_RESET;fresh[p.k]=n}
   const bkK='headsmash-backup-'+PF_RESET;try{if(Object.keys(bk).length&&localStorage.getItem(bkK)===null)localStorage.setItem(bkK,JSON.stringify(bk))}catch(e){}
   for(const k in fresh)localStorage.setItem(k,JSON.stringify(fresh[k]));localStorage.setItem('headsmash-reset',String(PF_RESET))}}catch(e){}
 const SAVE0=()=>({coins:300,owned:['robot','classic'],skin:'robot',fx:'classic',best:0,map:'city'}),save=SAVE0();
@@ -3692,7 +3694,7 @@ function abSnd(k){if(!AC)return;const t=AC.currentTime;try{
   else if(k==='ready'){osc('sine',1175,0,.18,.045);osc('sine',1568,0,.26,.035,.07)}
   else if(k==='deny')osc('square',150,105,.1,.04)}catch(e){}}
 /* ---- bots press the same buttons under the same cooldowns, when the moment suits that ability ---- */
-function abBot(b,dt){if(state!=='play'||b.stun>0||b.jmp||!b.ab)return;b.abk-=dt;if(b.abk>0)return;const s=b.sk==null?.7:b.sk;b.abk=(1.5-.8*s)*rnd(.8,1.25)*(b.abSlow||1);
+function abBot(b,dt){if(state!=='play'||b.stun>0||b.jmp||!b.ab)return;b.abk-=dt;if(b.abk>0)return;const s=b.sk==null?.7:b.sk;b.abk=(1.5-.8*s)*rnd(.8,1.25);
   const ord=Math.random()<.5?[0,1]:[1,0];
   for(const i of ord){const id=b.ab[i];if(b.at[id]>0||b.ac[id]>0)continue;b.abDir=null;if(abWant(b,id,s)&&abUse(b,i,b.abDir)){b.abk=Math.min(b.abk,.35+.4*(1-s));return}}}
 // value within a circle, compared with what an average block holds for this size (rookies misjudge it)
@@ -3721,12 +3723,10 @@ function abWant(b,id,s){const r=b.rs,late=timeLeft<5+3*s;
 // agg: appetite for squashing smaller heads, big: preference for large targets, clu: pull toward rich blocks,
 // roam: how readily it moves on to a better neighbourhood, rad: how far it looks around
 const PERS={grazer:{agg:.55,big:0,clu:.35,roam:.25,rad:.85},explorer:{agg:.8,big:.15,clu:.8,roam:1,rad:1.2},hunter:{agg:1.9,big:.1,clu:.45,roam:.45,rad:1},wrecker:{agg:1,big:.55,clu:.6,roam:.6,rad:1.1}};
-let SKLO=.05,SKHI=.55,BOT_MERCY=.6,BOT_RB=[.1,.85],BOT_PACE=1,BOTD=1;
-// rivals grow with the player: easy to beat for the first levels, a little sharper with every level after that, and from level 30
-// the full field as tuned before. Early on they are greener (lower skill, ambling pace, fewer abilities), rarely hunt the player,
-// and one that gets far ahead of the player eases off more. Set from the player's level whenever a field is dealt
-const botDiff=L=>Math.pow(clamp((L-3)/27,0,1),1.3);
-function botTune(L){const d=BOTD=botDiff(L);SKHI=.1+.45*d;BOT_MERCY=.05+.55*d;BOT_RB=[.45-.35*d,.5+.35*d];BOT_PACE=.85+.15*d;return d}
+// skill tiers: share of the field and the skill range (0..1) a rival of that tier is dealt. Skill only changes decisions: reaction time,
+// how often attention drifts, target choice, pace on the stick, how well abilities, Attack and Dodge are timed. Never speed, size,
+// growth, scoring or cooldowns, and never the player's level: there is no catch-up help in either direction.
+const BOT_TIERS=[{id:'casual',share:.30,s:[.12,.28]},{id:'average',share:.45,s:[.35,.55]},{id:'skilled',share:.20,s:[.6,.75]},{id:'expert',share:.05,s:[.8,.92]}];
 // what is left to smash, per 24 m block and per growth stage (prefix sums, rebuilt once a second)
 const DNC=Math.ceil(2*B/CELL)+2,DEN=new Float32Array(DNC*DNC*12),DENB=new Float32Array(DNC*DNC*12),DREF=new Float32Array(12);let denI=0;
 const dci=(x,z)=>clamp(Math.floor((x+B)/CELL)+1,0,DNC-1)*DNC+clamp(Math.floor((z+B)/CELL)+1,0,DNC-1),dcx=c=>(Math.floor(c/DNC)-.5)*CELL-B,dcz=c=>(c%DNC-.5)*CELL-B;
@@ -3753,7 +3753,7 @@ function steer(b,tx,tz,s){const dx=tx-b.x,dz=tz-b.z,D=Math.hypot(dx,dz);b.avT=0;
 function escape(b){const L=8+b.rs*3,bl=blockers(b,L+b.rs+1),a0=rnd(0,TAU);let best=a0,bl0=-1;for(let k=0;k<12;k++){const a=a0+k*TAU/12;let l=L;while(l>2&&!openDir(b,a,l,bl))l*=.6;if(l>bl0){bl0=l;best=a}}
   b.tx=clamp(b.x+Math.sin(best)*Math.max(bl0,3),-B+2,B-2);b.tz=clamp(b.z+Math.cos(best)*Math.max(bl0,3),-B+2,B-2);b.tgt='w';b.avT=0;b.roam=false;b.think=1.2}
 const giveUp=o=>{o.blkN=(o.blkN||0)+1;o.blk=NOW+8*Math.min(4,o.blkN)};
-let NOW=0;function think(b){const s=b.sk==null?.7:b.sk,P=b.pf||PERS.grazer,ti=tierIdx(b.rs),el=NOW-b.lt;b.think=(.8-.54*s)*rnd(.85,1.15);b.rb=player&&b!==player?clamp(1+BOT_RB[0]*(1-b.score/(player.score+150)),BOT_RB[1],1):1;
+let NOW=0;function think(b){const s=b.sk==null?.7:b.sk,P=b.pf||PERS.grazer,ti=tierIdx(b.rs),el=NOW-b.lt;b.think=(.8-.54*s)*rnd(.85,1.15);
   // stuck: has hardly moved since the last decision (pushing into something it cannot break) -> drop that target for a while
   const stuck=el>.25&&b.tgt!=='f'&&Math.hypot(b.x-b.lx,b.z-b.lz)<.22*el*(7+b.rs);b.lt=NOW;b.lx=b.x;b.lz=b.z;
   if(stuck){if(b.tgt&&typeof b.tgt==='object'&&!b.tgt.c)giveUp(b.tgt);b.roam=false;if(++b.stk>=2){b.stk=0;escape(b);return}}else b.stk=0;
@@ -3767,7 +3767,7 @@ let NOW=0;function think(b){const s=b.sk==null?.7:b.sk,P=b.pf||PERS.grazer,ti=ti
   let best=null,bs=0;const seeR=5+4*s,seeK=2.2+1.2*s,lg=state==='play'&&timeLeft<30?1+(30-timeLeft)/30*(.4+.8*s):1;
   for(const o of MODE.noSq?NOHEADS:heads){if(o===b||!o.alive)continue;const d=Math.hypot(o.x-b.x,o.z-b.z);
     if(o.rs>=b.rs*1.05&&o.stun<=0&&b.prot<=0&&!(b.at.shield>0)&&!o.jmp&&d<seeR+o.rs*seeK){b.tx=clamp(b.x-(o.x-b.x)*3,-B,B);b.tz=clamp(b.z-(o.z-b.z)*3,-B,B);b.tgt='f';b.roam=false;b.think=.3+.2*(1-s);steer(b,b.tx,b.tz,s);return}
-    if(b.rs>=o.rs*1.05&&o.stun<=0&&o.prot<=0&&!(o.at.shield>0)&&d<(12+4*s+b.rs*4)*(lg>1?1.3:1)){const sc=(o.score*.12+60)/(d+4)*b.agg*lg*(o===player?BOT_MERCY:1);if(sc>bs){bs=sc;best=o}}}
+    if(b.rs>=o.rs*1.05&&o.stun<=0&&o.prot<=0&&!(o.at.shield>0)&&d<(12+4*s+b.rs*4)*(lg>1?1.3:1)){const sc=(o.score*.12+60)/(d+4)*b.agg*lg;if(sc>bs){bs=sc;best=o}}}
   if(b.roam&&(Math.hypot(dcx(b.reg)-b.x,dcz(b.reg)-b.z)<CELL*.55||NOW>b.roamE))b.roam=false;
   b.regT-=el;if(!b.roam&&b.regT<=0){b.regT=(14-9*P.roam)*rnd(.8,1.2);const c=pickRegion(b,ti,s,P);if(c>=0){b.reg=c;b.roam=true;b.roamE=NOW+12}}
   // targets: value against distance, shaped by personality; skilled heads also weigh how rich the block around it is
@@ -3885,7 +3885,7 @@ function update(dt,T){dbBudget=dbBudget0;NOW=T;PEDU.uPT.value=T;pedThreats();if(
     else if(h.bot){abBot(h,dt);h.think-=dt;if(h.think<=0)think(h);let tx=h.tx,tz=h.tz;if(h.avT>0){h.avT-=dt;tx=h.wx;tz=h.wz}else if(h.tgt&&typeof h.tgt==='object'){const g=h.tgt;if(g.alive===false||g.stun>0||g.prot>0||(g.at&&g.at.shield>0))h.think=Math.min(h.think,h.react||0);else if(g.cc!==undefined){const dx=h.x-g.x,dz=h.z-g.z,lx=clamp(dx*g.cc-dz*g.cs,-g.hx,g.hx),lz=clamp(dx*g.cs+dz*g.cc,-g.hz,g.hz);tx=g.x+lx*g.cc+lz*g.cs;tz=g.z-lx*g.cs+lz*g.cc}else{const ld=(h.sk||0)*.5*Math.hypot(g.x-h.x,g.z-h.z)/(7+h.rs*1.05);tx=g.x+g.vx*ld;tz=g.z+g.vz*ld}}
       const l=Math.hypot(tx-h.x,tz-h.z);if(l>.3){dx=(tx-h.x)/l;dz=(tz-h.z)/l;amt=h.tgt==='f'||(h.tgt&&h.tgt.c)?1:h.pace||1}}
     else if(state==='play'){inputDir(IN);dx=IN[0];dz=IN[1];amt=IN[2]}
-    const wet=ocWater(h.x,h.z),sp=(7+h.rs*1.05)*amt*(wet?.6:1)*(h.at.speed>0?ABIL.speed.mul:1)*(h.rb||1)*MODE.spd,k=Math.min(1,dt*(h.bnc>0?2.5:9));h.vx+=(dx*sp-h.vx)*k;h.vz+=(dz*sp-h.vz)*k;
+    const wet=ocWater(h.x,h.z),sp=(7+h.rs*1.05)*amt*(wet?.6:1)*(h.at.speed>0?ABIL.speed.mul:1)*MODE.spd,k=Math.min(1,dt*(h.bnc>0?2.5:9));h.vx+=(dx*sp-h.vx)*k;h.vz+=(dz*sp-h.vz)*k;
     h.x=clamp(h.x+h.vx*dt,-B,B);h.z=clamp(h.z+h.vz*dt,-B,B);
     h.rs+=(Rof(h.gp)-h.rs)*Math.min(1,dt*3);const r=h.rs,swR=r*1.45,stunned=h.stun>0;
     gEach(h.x,h.z,swR+1,o=>{if(!o.alive)return;const tiny=!stunned&&o.need<=r*.35,rr=tiny?swR:r;if(Math.abs(o.x-h.x)>o.br+rr||Math.abs(o.z-h.z)>o.br+rr)return;
@@ -3970,7 +3970,7 @@ function hudTick(){const P=player,ti=tierIdx(P.rs),mx=P.rs>=RMAX-.05;
     if(rank!==r.rank){if(r.rank&&rank<r.rank&&!HUD.first)anim(r.el,h===P?[{filter:'brightness(1.5)'},{filter:'none'}]:[{backgroundColor:'#22c55e88'},{backgroundColor:'#22c55e00'}],650);
       r.rank=rank;r.rk.textContent=rank;r.rk.className='rk'+(rank<4?' m'+rank:'')}
     r.disp+=(h.score-r.disp)*.45;if(h.score-r.disp<1)r.disp=h.score;const v=Math.round(r.disp);if(v!==r.shownPt){if(v>r.shownPt&&r.shownPt>=0&&r.bt<=0&&h.score-r.shownPt>=15){r.bt=5;anim(r.pt,[{transform:'scale(1)'},{transform:'scale(1.28)',offset:.4},{transform:'scale(1)'}],300)}r.shownPt=v;r.pt.textContent=kfmt(v)}r.bt--;
-    if(!r.av){const v=h.hue?AVT[h.skin+'@'+h.hue]:THUMB[h.skin];if(v){r.img.src=v;r.img.style.filter='';r.av=1}else if(h.hue&&THUMB[h.skin]&&!r.img.src){r.img.src=THUMB[h.skin];r.img.style.filter=`hue-rotate(${h.hue}deg)`}}});
+    if(!r.av){const v=h.hue?AVT[h.skin+'@'+h.hue]:THUMB[h.skin];if(v){r.img.src=v;r.img.style.filter='';r.av=1}else if(h.hue&&THUMB[h.skin]&&!r.img.src){r.img.src=THUMB[h.skin];r.img.style.filter=h.hue<1000?`hue-rotate(${h.hue}deg)`:''}}});
   for(const r of HUD.rows.values())if(!r.keep&&r.on){r.on=false;r.el.style.opacity=0}
   HUD.gap.style.opacity=tail?1:0;HUD.gap.style.top=(4+4*28-2+4)+'px';
   const H=8+show.length*28-2+(tail?8:0);if(H!==HUD.lbH){HUD.lbH=H;$('lb').style.height=H+'px'}HUD.first=false}
@@ -4001,7 +4001,8 @@ function makeThumbs(list){const {ts,tc}=thumbStudio();const pr=renderer.getPixel
   renderer.setScissorTest(false);renderer.toneMapping=tmS;renderer.toneMappingExposure=teS;resize()}
 // small leaderboard portraits for the rivals' colour variants (rendered once, in idle time, from the low-detail figures they play with)
 const AVT={};
-function makeAvatars(){const todo=[];for(const k of SK)for(const h of(VARH[k.id]||[]))if(h&&!AVT[k.id+'@'+h]&&FIGC[k.id+'~lo'])todo.push([k,h]);if(!todo.length)return;
+function makeAvatars(){const todo=[];for(const k of SK)for(const h of(VARH[k.id]||[]))if(h&&!AVT[k.id+'@'+h]&&FIGC[k.id+'~lo'])todo.push([k,h]);
+  for(const h of heads)if(h.hue>=1000&&!AVT[h.skin+'@'+h.hue]&&FIGC[h.skin+'~lo']&&!todo.some(t=>t[0].id===h.skin&&t[1]===h.hue)){const k=SK.find(s=>s.id===h.skin);if(k)todo.push([k,h.hue])}if(!todo.length)return;
   const {ts,tc}=thumbStudio(),pr=renderer.getPixelRatio(),TS=Math.min(44,app.clientWidth),px=Math.round(TS*pr),c2=document.createElement('canvas');c2.width=c2.height=px;const x2=c2.getContext('2d');
   const tmS=renderer.toneMapping,teS=renderer.toneMappingExposure;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;renderer.setRenderTarget(null);renderer.setScissorTest(true);renderer.setViewport(0,0,TS,TS);renderer.setScissor(0,0,TS,TS);
   for(const [k,h] of todo){try{const ch=makeChar(k.id,true,h);ch.armR.rotation.x=-.25;ch.armL.rotation.x=.15;ch.headP.rotation.x=.08;ts.add(ch.g);ts.background=new THREE.Color(RAR[k.r].bg).convertSRGBToLinear();renderer.render(ts,tc);
@@ -4017,7 +4018,7 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
     $('pmsg').textContent=it.n+' unlocked and equipped!';renderGrid();initAudio();boom(4)}
   else if(b.dataset.eq){if(pTab==='sk'){save.skin=b.dataset.eq;delete save.skv[b.dataset.eq]}else save.fx=b.dataset.eq;persist();heroUI();renderGrid();$('pmsg').textContent='Equipped!'}
   else if(b.dataset.eqv){const v=varOf(b.dataset.eqv);if(!v||!save.owned.includes(v.id))return;save.skin=v.b;save.skv[v.b]=v.id;persist();heroUI();renderGrid();$('pmsg').textContent=v.n+' equipped!'}});
-$('grid').addEventListener('click',e=>{const p=e.target.closest('[data-pv]');if(p)fxPreview(p,p.dataset.pv);const c=e.target.closest('[data-cm]');if(c){initAudio();tick();cmOpen(c.dataset.cm)}});
+$('grid').addEventListener('click',e=>{const p=e.target.closest('[data-pv]');if(p)fxPreview(p,p.dataset.pv)});
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{pTab=b.dataset.t;renderGrid()}));
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.open)));
 $('pback').addEventListener('click',()=>$('panel').classList.add('hide'));
@@ -4049,15 +4050,14 @@ function rwTile(r){switch(r.t){case'coins':return `<span class="rwi coin">${ICO(
 const RSRC=(()=>{const o={},add=(t,id,s)=>{const k=t+':'+id;if(!o[k])o[k]=s};
   for(let L=2;L<=LV_MAX;L++)for(const r of LVR[L]||[])if(r.id)add(r.t,r.id,'Level '+L+' reward');
   for(const a of ACH)for(const r of achRw(a))if(r.id)add(r.t,r.id,'Achievement: '+a.n);
-  for(const c in CMR)CMR[c].forEach(([t,id],i)=>add(t,id,((SK.find(s=>s.id===c)||{}).n||c)+' '+PGM_NAMES[Math.min(i,4)]+' mastery'));
+  for(const it of SHOP)add(it.t,it.id,'Item shop · '+it.p.toLocaleString()+' coins');
   for(const m of MAPORDER){add('title','mm_'+m,'3 stars on '+MAPS[m].n);add('icon','mi_'+m,'5 stars on '+MAPS[m].n)}
   for(const c in CHAR_ALT)for(let L=2;L<=LV_MAX;L++)if((LVR[L]||[]).some(r=>r.t==='char'&&r.id===c))add('skin',CHAR_ALT[c],'Level '+L+' reward if you already own '+((SK.find(s=>s.id===c)||{}).n||c));
   for(const k of['paw','planet','rocket','heart','ghost','gem','flame'])add('icon',k,'Weekly mission chest');return o})();
 // avatar: the chosen profile icon, else the initial; with the level badge
 function avInner(p,s){const ic=s&&s.icon&&ICONS[s.icon];return ic?icoHTML(ic[0]):esc(pfIni(p.n))}
-const pfXp=v=>(v.v|0)>=2?+v.xp||0:Math.round((+v.life||0)/PRG.xp.ptsPer+(+v.matches||0)*PRG.xp.match+(+v.wins||0)*PRG.xp.place[0]);
+const pfXp=v=>Math.max(0,+v.xp||0);
 const avHTML=(p,s,L)=>`<span class="pvi">${avInner(p,s)}</span>${lvB(L)}`;
-const cmName=t=>t<0?'Unranked':PGM_NAMES[t];
 
 /* ---- lobby ---- */
 function profUI(){const p=pfCur(),a=$('profAv'),L=pgLv();a.innerHTML=avHTML(p,save,L);a.style.cssText=pfSty(p.c);a.classList.add('av');$('profNm').textContent=p.n;
@@ -4145,7 +4145,7 @@ $('meBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   save[k]=v||(k==='title'?'rookie':'');persist();meRender();profUI();$('meHint').textContent=k==='emote'&&v?EMOTES[v]+' will play when you win.':'';if(k==='emote'&&v)ME_EMO=v});
 let ME_EMO='';
 
-/* ---- characters page: mastery on each character, exclusive looks, earned effects ---- */
+/* ---- characters page: exclusive looks, earned effects ---- */
 function itCard(o){const i=o.i,k=o.k,shop=pMode==='shop',R=RAR[i.r]||RAR[0];
   if(k==='v'){const own=save.owned.includes(i.id),eq=own&&save.skin===i.b&&save.skv[i.b]===i.id;
     return `<div class="it${eq?' eq':''}${own?'':' lock'}" style="--rc:${R.c};--rb:${R.bg}"><div class="pic"><img alt="" data-vt="${i.id}" src="${THUMB[i.id]||THUMB[i.b]||''}"><span class="look ptag b">LOOK</span>${own?'':`<svg class="ic lki" aria-hidden="true"><use href="#i-lock"/></svg>`}</div>`+
@@ -4155,8 +4155,7 @@ function itCard(o){const i=o.i,k=o.k,shop=pMode==='shop',R=RAR[i.r]||RAR[0];
   else if(i.earn)btn=`<div class="src">${esc(RSRC['fx:'+i.id]||'')}</div>`;
   else btn=save.coins>=i.p?`<button class="buy" data-buy="${i.id}">${ICO('i-coin')}${i.p.toLocaleString()}</button>`:`<button disabled>${ICO('i-coin')}${i.p.toLocaleString()}</button>`;
   const pic=sk?`<img alt="" src="${THUMB[i.id]||''}">`:`<div class="sw fxprev" data-pv="${i.id}"><b style="background:${i.sw}"></b></div>`;
-  let cm='';if(sk&&own&&!shop){const C=cmInfo(i.id);cm=`<span class="cmbtn" role="button" tabindex="0" data-cm="${i.id}" aria-label="${esc(i.n)} mastery: ${cmName(C.t)}"><span class="cmst"><span class="medal" style="--mc:${C.t>=0?PGM_COL[C.t]:'#7c84a8'}"></span><b>${cmName(C.t)}</b>${ICO('i-go','cmgo')}</span><span class="xbar${C.p?'':' zero'}"><i style="width:${C.p*100}%"></i></span></span>`}
-  return `<div class="it${own&&cur?' eq':''}${own||!i.earn?'':' lock'}" style="--rc:${R.c};--rb:${R.bg}"><div class="pic">${pic}${own||!i.earn?'':`<svg class="ic lki" aria-hidden="true"><use href="#i-lock"/></svg>`}</div><div class="nm">${esc(i.n)}</div>${cm||`<div class="rr">${R.n}</div>`}${btn}</div>`}
+  return `<div class="it${own&&cur?' eq':''}${own||!i.earn?'':' lock'}" style="--rc:${R.c};--rb:${R.bg}"><div class="pic">${pic}${own||!i.earn?'':`<svg class="ic lki" aria-hidden="true"><use href="#i-lock"/></svg>`}</div><div class="nm">${esc(i.n)}</div><div class="rr">${R.n}</div>${btn}</div>`}
 function renderGrid(){const sk=pTab==='sk',shop=pMode==='shop';document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===pTab));let items=[];
   if(shop)items=(sk?SK:FX).filter(i=>!i.earn&&!save.owned.includes(i.id)).map(i=>({i,k:sk?'sk':'fx'}));
   else if(sk){for(const c of SK){if(!save.owned.includes(c.id))continue;items.push({i:c,k:'sk'});for(const v of VARS)if(v.b===c.id&&(save.owned.includes(v.id)||RSRC['skin:'+v.id]))items.push({i:v,k:'v'})}}
@@ -4171,16 +4170,6 @@ function fxPreview(el,id){const f=FX.find(x=>x.id===id);if(!f)return;const cols=
   for(let i=0;i<16;i++){const p=document.createElement('i'),a=i/16*TAU+rnd(-.2,.2),d=rnd(34,62);p.className='fxp';p.style.cssText=`background:${cols[i%cols.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;--r:${rnd(-400,400)}deg;${f.glow?'box-shadow:0 0 8px '+cols[i%cols.length]:''}`;el.appendChild(p);setTimeout(()=>p.remove(),950)}}
 
 /* ---- character mastery: the five tiers of one character and what each one gives (looks only, never power) ---- */
-function cmOpen(id){const k=SK.find(s=>s.id===id);if(!k||!CMR[id])return;const C=cmInfo(id),T=PRG.cm.tiers,own=save.owned.includes(id),med=t=>`<span class="medal" style="--mc:${t>=0?PGM_COL[t]:'#7c84a8'}"></span>`;
-  $('cmxT').textContent=k.n;
-  let h=`<div class="ncard cmhero">${THUMB[id]?`<img alt="" src="${THUMB[id]}">`:`<span class="fph">${ICO('i-chars')}</span>`}<span class="mt"><span class="cmst">${med(C.t)}<b>${cmName(C.t)}</b></span>`+
-    `<span class="xbar${C.p?'':' zero'}"><i style="width:${C.p*100}%"></i><em>${C.next?fmt(C.x)+' / '+fmt(C.next)+' mastery XP':'Fully mastered!'}</em></span>`+
-    `<small>${own?`Finish matches as ${esc(k.n)} to earn mastery XP. Higher scores and top-three places earn more.`:`Unlock ${esc(k.n)} to start its mastery.`}</small></span></div>`+
-    `<p class="cmnote">${ICO('ic-medal')}Mastery rewards are for show. They never change how a character plays.</p>`;
-  PGM_NAMES.forEach((nm,t)=>{const got=C.t>=t,rw=cmTierRw(id,t);
-    h+=`<div class="ncard cmt${got?' got':''}${t===C.t+1&&own?' next':''}"><div class="cmh">${med(t)}<b>${nm}</b><small>${fmt(T[t])} XP</small>${got?ICO('i-check','ok'):''}</div>`+
-      `<div class="cmrw">${rw.map(r=>`<span class="cmr">${rwTile(r)}<span class="lvt"><b>${esc(rwName(r))}</b><small>${RWK[r.t]}</small></span></span>`).join('')}</div></div>`});
-  $('cmxBody').innerHTML=h;sheet('cmx',true);$('cmxBody').scrollTop=0;varThumbs($('cmxBody'),'cmx')}
 
 /* ---- statistics ---- */
 function renderStats(){const s=save,st=s.st,p=pfCur(),I=lvInfo(s.xp),rate=s.matches?Math.round(s.wins/s.matches*100):0,T=(ic,v,n)=>`<div class="stt">${ICO(ic)}<b>${v}</b><small>${n}</small></div>`;
@@ -4194,8 +4183,6 @@ function renderStats(){const s=save,st=s.st,p=pfCur(),I=lvInfo(s.xp),rate=s.matc
       `${T('t-tree',fmt(st.tree),'Trees')}${T(tier?tier[3]:'t-ppl',mx?'Max':tier?tier[2]:'None','Largest size')}${T('a-speed',fmt(st.sd)+' m','Speed Boost')}</div></div>`+
     `<div class="ncard stp"><h4>${ICO('i-chars')}Favourites</h4><div class="fav"><div>${FC&&THUMB[fc]?`<img alt="" src="${THUMB[fc]}">`:`<span class="fph">${ICO('i-chars')}</span>`}<span class="mt"><b>${FC?esc(FC.n):'None yet'}</b><small>${FC?fmt(st.ch[fc])+' matches':'Play a match'}</small></span></div>`+
       `<div>${fm&&MAPS[fm]?`<img alt="" src="${mapThumb(fm)}">`:`<span class="fph">${ICO('i-maps')}</span>`}<span class="mt"><b>${fm&&MAPS[fm]?esc(MAPS[fm].n):'None yet'}</b><small>${fm?fmt(st.mp[fm])+' matches':'Play a match'}</small></span></div></div></div>`+
-    `<div class="ncard stp"><h4>${ICO('ic-medal')}Character mastery</h4>${SK.map(k=>{const C=cmInfo(k.id);return `<div class="cmrow">${THUMB[k.id]?`<img alt="" src="${THUMB[k.id]}">`:'<img alt="">'}<span class="mt"><b>${esc(k.n)}<span class="ptag" style="background:${C.t>=0?PGM_COL[C.t]:'#59618f'};color:#1d2340">${cmName(C.t)}</span></b>`+
-      `<span class="xbar${C.p?'':' zero'}"><i style="width:${C.p*100}%"></i></span></span></div>`}).join('')}</div>`+
     `<div class="ncard stp"><h4>${ICO('i-star')}Map stars<small style="margin-left:auto;font:900 12px Nunito;color:var(--mute)">${pgStarsAll()} / ${MAPORDER.length*MMS.length}</small></h4>${MAPORDER.map(m=>`<div class="mmrow">${ICO(MAPS[m].ic)}<span>${esc(MAPS[m].n)}</span>${starsHTML(mmStars(m))}</div>`).join('')}</div>`+
     `<div class="ncard stp"><h4>${ICO('ic-medal')}Achievements<small style="margin-left:auto;font:900 12px Nunito;color:var(--mute)">${s.achD.length} / ${ACH.length}</small></h4><button class="gb white" id="stAch" style="width:100%;min-height:44px;font-size:16px">See all achievements</button></div>`;
   $('statGrid').innerHTML=h}
@@ -4212,7 +4199,7 @@ function rsPrep(R){RS.R=R;RS.q=[];RS.tw=[];RS.done=false;$('rsBody').innerHTML='
   $('endCv').textContent=fmt(R.c0);$('end').classList.remove('compact');
   RS.q.push(f=>{const d=rsRow('sc',ICO('i-star'),`<small>Final score${M.id==='classic'?'':' · '+M.n}</small><b>${R.rec.includes('score')?'New personal best!':r.rank===1?'Victory!':r.rank<=3?'Top three!':'Nice smashing!'}</b>`,'0'),v=d.querySelector('.rv');
     if(R.rec.includes('score'))d.querySelector('b').insertAdjacentHTML('beforeend','<span class="ptag y recrd">RECORD</span>');tween(f?1:700,u=>v.textContent=fmt(r.score*u));if(!f)tick();return 750});
-  RS.q.push(f=>{const d=rsRow('co',ICO('i-coin'),`<small>Coins earned</small><b>${r.rank===1?'Winner bonus included':r.rank<=3?'Top three bonus included':'For your score and place'}</b>`,'+0'),v=d.querySelector('.rv'),c0=R.c0;v.classList.add('co');
+  RS.q.push(f=>{const d=rsRow('co',ICO('i-coin'),`<small>Coins earned</small><span class="chips">${(R.coinP||[]).map(p=>`<span class="pchip">${p[0]} +${p[1]}</span>`).join('')}</span>`,'+0'),v=d.querySelector('.rv'),c0=R.c0;v.classList.add('co');
     tween(f?1:600,u=>{v.textContent='+'+fmt(r.coins*u);$('endCv').textContent=fmt(c0+r.coins*u)});if(!f){tick();buzz(8)}return 650});
   RS.q.push(f=>{const d=rsRow('xp',ICO('ic-xp'),`<small>XP earned</small><span class="chips">${R.xpP.map(p=>`<span class="pchip">${p[0]} +${p[1]}</span>`).join('')}</span>`,'+0'),v=d.querySelector('.rv');v.classList.add('xp');
     tween(f?1:600,u=>v.textContent='+'+fmt(R.xpM*u));if(!f)tick();return 650});
@@ -4225,9 +4212,6 @@ function rsPrep(R){RS.R=R;RS.q=[];RS.tw=[];RS.done=false;$('rsBody').innerHTML='
   if(R.mis.length)RS.q.push(f=>{const rows=R.mis.slice(0,3).map(c=>{const q=save.mis[c.sc]&&save.mis[c.sc].list[c.i];if(!q)return'';return `<span class="rmis">${ICO(misIc(q))}<span>${esc(misText(q))}</span>${c.done?'<span class="ptag g">DONE!</span>':`<span class="xbar"><i style="width:${c.b/c.g*100}%" data-to="${c.a/c.g*100}"></i></span>`}</span>`}).join('');
     const d=rsRow('mi',ICO('ic-mission'),`<small>Missions${R.mis.length>3?' (+'+(R.mis.length-3)+' more)':''}</small>${rows}`,null);
     setTimeout(()=>d.querySelectorAll('[data-to]').forEach(i=>{i.style.transition='width .7s cubic-bezier(.3,.8,.3,1)';i.style.width=i.dataset.to+'%'}),f?0:80);if(!f&&R.mis.some(c=>c.done))chime();return 850});
-  if(R.cm)RS.q.push(f=>{const c=R.cm,k=SK.find(s=>s.id===c.id),C0=cmInfo(c.id,c.b),C1=cmInfo(c.id,c.a),up=C1.t>C0.t;
-    const d=rsRow('cm',THUMB[c.id]?`<img alt="" src="${THUMB[c.id]}">`:ICO('i-chars'),`<small>${esc(k?k.n:c.id)} mastery · +${fmt(c.a-c.b)}</small><b>${cmName(C1.t)}${up?' <span class="ptag y">NEW TIER!</span>':''}</b><span class="xbar gold"><i style="width:${(up?0:C0.p)*100}%"></i></span>`,null);
-    const i=d.querySelector('.xbar i');setTimeout(()=>{i.style.transition='width .7s cubic-bezier(.3,.8,.3,1)';i.style.width=C1.p*100+'%'},f?0:80);if(up&&!f)chime();return 800});
   if(R.mm)RS.q.push(f=>{const m=R.mm,nx=MMS.findIndex((o,i)=>!(m.a>>i&1));
     rsRow('mm',ICO(MAPS[m.m].ic),`<small>${esc(MAPS[m.m].n)} stars</small><b>${starsHTML(m.s1,m.s1>m.s0?m.s0+1:0)}</b><small>${m.s1>m.s0?'New star'+(m.s1-m.s0>1?'s':'')+'!':nx>=0?'Next: '+MMS[nx].n(m.m):'Every star earned!'}</small>`,null);if(m.s1>m.s0&&!f)chime();return 750});
   for(const id of R.ach)RS.q.push(f=>{const a=ACH.find(x=>x.id===id);if(!a)return 0;rsRow('ac',`<span class="badge c${a.c}" style="width:44px;height:44px">${ICO(a.ic)}</span>`,`<small>Achievement unlocked</small><b>${esc(a.n)}</b>`,null);if(!f){chime();buzz([20,40])}return 700})}
@@ -4253,7 +4237,7 @@ function ulShow(m){const u=$('unlock'),im=$('ulImg');let src=ISLE[m];if(!src)try
   u.dataset.m=m;u.classList.remove('hide');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop');initAudio();boom(8);buzz([30,40,60]);chime()}
 // shows the next queued celebration; true while one is up
 function pgCelebrate(){if(!$('lvup').classList.contains('hide')||!$('unlock').classList.contains('hide'))return true;const s=save;
-  if(s.welcome){const w=s.welcome;CEL='w';luShow('LEVELLED UP!',1,w.L,[],`Head Smash now has player levels. Your progress so far counts: you start at level ${w.L}${w.n?' with '+w.n+' level reward'+(w.n>1?'s':'')+(w.a?' and '+w.a+' achievement'+(w.a>1?'s':''):'')+' already in your collection':''}.`);return true}
+  if(s.fresh){CEL='f';luShow('A FRESH START!',1,1,[],'Head Smash has had a big update: new levels and rewards, Attack and Dodge, Battle Royale and a new shop. Every player starts again at level 1. Good luck!');return true}
   if(s.pend.length){const P=s.pend.slice(),rws=[].concat(...P.map(p=>p.rw)).filter(r=>r.t!=='map');CEL='l';luShow('LEVEL UP!',P[0].L-1,P[P.length-1].L,rws,'');return true}
   if(s.pendMaps.length){const m=s.pendMaps[0];if(!MAPS[m]){s.pendMaps.shift();persist();return pgCelebrate()}CEL='m';ulShow(m);return true}
   CEL=false;return false}
@@ -4262,7 +4246,7 @@ function pgCelebrateSoon(n){n=n||0;if(n>120)return;if(introGone&&state==='menu'&
 // the meantime (opened another page, started a match), it waits for the lobby instead of popping up over what they opened
 const pgScreen=()=>state+[...document.querySelectorAll('#panel:not(.hide),.sheet:not(.hide)')].map(e=>e.id).join();
 function pgCelebrateNext(){const was=pgScreen();setTimeout(()=>{if(pgScreen()===was)pgCelebrate();else pgCelebrateSoon()},250)}
-$('luGo').addEventListener('click',()=>{if(CEL==='w')delete save.welcome;else if(CEL==='l')save.pend=[];persist();$('lvup').classList.add('hide');menuUI();pgCelebrateNext()});
+$('luGo').addEventListener('click',()=>{if(CEL==='f')delete save.fresh;else if(CEL==='l')save.pend=[];persist();$('lvup').classList.add('hide');menuUI();pgCelebrateNext()});
 $('ulLater').addEventListener('click',()=>{save.pendMaps.shift();persist();$('unlock').classList.add('hide');menuUI();pgCelebrateNext()});
 $('ulGo').addEventListener('click',()=>{const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);if(pgMapOpen(m))save.map=m;persist();$('unlock').classList.add('hide');
   if(state==='end'||state==='menu'){abReset();$('end').classList.add('hide');try{clearHeads()}catch(e){}startGame()}});
@@ -4681,7 +4665,7 @@ function lobbyChar(){const id=save.skin,hv=skinLook();if(LOB.id===id&&LOB.hv===h
   c.g.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=false;if(c.fig)m.material=lobbyFigMat()}});c.g.updateMatrixWorld(true);
   const bb=new THREE.Box3().setFromObject(c.g);LOB.H=Math.max(.5,bb.max.y-bb.min.y);LOB.y0=-bb.min.y;LOB.cy=(bb.min.y+bb.max.y)/2;LOB.root.add(c.g);LOB.ch=c;LOB.id=id;LOB.hv=hv;LOB.pop=0;LOB.emo=null;LOB.next=2.4;LOB.blink=1.5}
 function lobbyEmote(name,snd){if(!LOB.ch)return;const list=(EMOS[LOB.id]||['hop','wave','spin']).concat(save.emotes.filter(e=>EMO[e]));LOB.emo=EMO[name]?name:pick(list);LOB.ep=0;LOB.eo={hit:0,snd:!!snd}}
-function coverOpen(){for(const id of['panel','maps','stats','settings','unlock','abil','prof','pedit','lvr','mis','modes','me','lvup','cmx'])if(!$(id).classList.contains('hide'))return true;return false}
+function coverOpen(){for(const id of['panel','maps','stats','settings','unlock','abil','prof','pedit','lvr','mis','modes','me','lvup'])if(!$(id).classList.contains('hide'))return true;return false}
 // fit the pedestal and character into the #lobStage box of the layout, then animate
 function lobbyUpdate(dt){const L=LOB;L.on=state==='menu'&&!$('start').classList.contains('hide');L.cov=L.on&&coverOpen()?L.cov+dt:0;L.draw=L.on&&L.cov<.4;if(!L.draw)return;
   lobbyChar();const ar=app.getBoundingClientRect(),r=$('lobStage').getBoundingClientRect(),W=ar.width,H=ar.height;if(r.height<40||!W){L.draw=false;return}L.t+=dt;
@@ -4747,8 +4731,7 @@ function startGame(){initAudio();paused=false;MODE=modeCfg();rsStop();$('tags').
   timeLeft=MAPS[save.map].time;state='play';$('start').classList.add('hide');$('end').classList.add('hide');$('panel').classList.add('hide');$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('abBar').classList.remove('hide');
   camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0;hudReset();pgMatchStart()}
 function endGame(){abReset();state='end';joy.on=false;$('joy').style.display='none';$('dead').classList.add('hide');$('mini').classList.add('hide');$('abBar').classList.add('hide');const rk=[...heads].sort((a,b)=>b.score-a.score),n=rk.indexOf(player)+1;
-  earned=Math.round(player.score/6*MODE.k)+([150,100,60][n-1]||25);save.coins+=earned;
-  LASTR=pgMatchEnd({rank:n,n:heads.length,score:player.score,coins:earned,mode:MODE.id,map:MAPID,char:save.skin});coinsUI();heroUI();
+  LASTR=pgMatchEnd({rank:n,n:heads.length,score:player.score,mode:MODE.id,map:MAPID,char:save.skin});earned=LASTR.r.coins;coinsUI();heroUI();
   $('rank').textContent='#'+n;$('of').textContent=n===1?'Biggest in town!':'out of '+heads.length+' players';$('hud').classList.add('hide');$('tags').style.visibility='hidden';
   try{rsPrep(LASTR)}catch(e){showErr(e,'results')}setTimeout(()=>{if(state!=='end')return;$('end').classList.remove('hide');rsPlay()},700)}
 $('play').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
