@@ -1035,6 +1035,15 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #lvPanel.bump{animation:pfbump .45s cubic-bezier(.3,1.7,.5,1)}
 /* player pill: avatar with the level badge, name and title */
 .pav.av{overflow:visible;position:relative}
+.pav.av.fr{--fw:4px;box-shadow:0 0 0 calc(var(--fw) + 1.5px) #1b1250,0 2px 0 calc(var(--fw) + 1.5px) #0b0f2e}
+.pav.av.fr.gl{box-shadow:0 0 0 calc(var(--fw) + 1.5px) #1b1250,0 2px 0 calc(var(--fw) + 1.5px) #0b0f2e,0 0 14px calc(var(--fw) + 3px) var(--fgl)}
+.pav.av.fr::before{content:'';position:absolute;inset:calc(-1*var(--fw));border-radius:50%;background:var(--fg);pointer-events:none;
+  -webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - var(--fw) - .6px),#000 calc(100% - var(--fw)));mask:radial-gradient(farthest-side,#0000 calc(100% - var(--fw) - .6px),#000 calc(100% - var(--fw)))}
+#profAv.fr{--fw:3px}.mecard .pav.av.fr{--fw:6px}.sthead .pav.av.fr{--fw:5px}.ipin .pav.av.fr{--fw:3.5px}
+.ncard.bnr{text-shadow:0 2px 0 #0b0f2e,1px 0 0 #0b0f2e,-1px 0 0 #0b0f2e}.ncard.bnr .xbar,.ncard.bnr .gb{text-shadow:none}
+.pick.frames button{width:60px;height:60px;padding:0;border-radius:50%;justify-content:center}.pick.frames .pav{width:40px;height:40px;font-size:21px;--fw:4px}.pick.frames .pav .pvi>.ic{font-size:70%}
+.pick.banners button{min-width:100px;min-height:46px;justify-content:center;text-shadow:0 2px 0 #0b0f2e,1px 0 0 #0b0f2e,-1px 0 0 #0b0f2e;box-shadow:inset 0 0 0 2px #ffffff8c,0 4px 0 #0b0f2e99}
+.pick.banners button.on{color:#fff;box-shadow:inset 0 0 0 2px #fff,0 0 0 3px var(--y),0 4px 0 #c98600}.pick.banners button[data-v=""]{background:linear-gradient(#3c479a,#2a3276)}
 .pav .pvi{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:grid;place-items:center}
 .pav .pvi>.ic{font-size:72%;width:1em;height:1em;filter:drop-shadow(0 1px 0 #0b0f2e80)}.pav .pvi>img{width:100%;height:100%;object-fit:cover;transform:scale(1.18) translateY(6%)}
 .pav .lvb{position:absolute;right:-9px;bottom:-9px;width:22px;height:24px}.pav .lvb>b{font-size:11.5px;text-shadow:0 1px 0 #20184a,1px 0 0 #20184a,-1px 0 0 #20184a,0 -1px 0 #20184a}
@@ -3836,7 +3845,8 @@ function addHead(name,bot,skin,hue){const c=makeChar(skin,bot,hue);scene.add(c.g
   const rc=document.createElement('i');rc.className='rc';tag.appendChild(rc);h.rc=rc;heads.push(h);h.face=rnd(-3,3);fxGroup(h);abInit(h,AB_DEF);cbInit(h);return h}
 function spawnHeads(withPlayer){for(const h of heads){scene.remove(h.g);h.g.traverse(m=>{if(m.isMesh&&!m.geometry.userData.keep)m.geometry.dispose()});h.tag.remove()}heads=[];player=null;
   if(withPlayer){player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout())}const n=botCount(),nm=shuffle(NAMES.slice()),lk=botLooks(n),ro=botRoster(n);
-  for(let i=0;i<n;i++)botProfile(addHead(nm[i%nm.length]+(i>=nm.length?' '+(i/nm.length+1|0):''),true,lk[i].id,lk[i].hue),ro[i]);if(MODE.gp)for(const h of heads){h.gp=MODE.gp;h.rs=Rof(h.gp)}spawnAll()}
+  for(let i=0;i<n;i++)botProfile(addHead(nm[i%nm.length]+(i>=nm.length?' '+(i/nm.length+1|0):''),true,lk[i].id,lk[i].hue),ro[i]);
+  const TRK2=Object.keys(TRAILS);for(const h of heads)h.trail=h===player?(TRAILS[save.trail]?save.trail:''):Math.random()<.3?pick(TRK2):'';if(MODE.gp)for(const h of heads){h.gp=MODE.gp;h.rs=Rof(h.gp)}spawnAll()}
 // fair, spread-out starts: every head gets a start from the fair band, each as far as possible from those already placed
 function spawnCand(F,q){const city=MAPS[MAPID].city;let x,z;if(city&&F.length){const p=pick(F);x=p.x+rnd(-1.5,1.5);z=p.z+rnd(-1.5,1.5)}
   else if(city){const rs=CITY.roads.filter(r=>r.kind!=='path'&&r.kind!=='dirt'),r=pick(rs);pAt(r.pl,rnd(0,r.pl.len),q);x=q.x;z=q.z;if(Math.abs(x)>B-8||Math.abs(z)>B-8||Math.hypot(x,z)<24||(ocAt(x,z)&O_WATER)||district(x,z)===D_FARM)return null}
@@ -3890,19 +3900,27 @@ function atlasTex(){if(ATL)return ATL;const c=document.createElement('canvas');c
     x.fillStyle='#d2d3e2';x.fill();x.save();x.clip();x.fillStyle='#fff';x.fillRect(-h,-h,w,w*.4);x.fillStyle='#a4a6bf';x.fillRect(-h,w*.2,w,w*.32);x.restore();x.lineWidth=7;x.strokeStyle=O;x.stroke()});
   at(7,()=>soft(62,1,1));
   ATL=new THREE.CanvasTexture(c);return ATL}
+PU.uAtl={value:atlasTex()};
+// types: 0 chunk (gravity+bounce) 1 dust puff 2 leaf/flutter 3 sparkle; 4+n: sprite n of the sheet, drifting (trails); the fraction of the type is its spin
 const PMAT=new THREE.ShaderMaterial({uniforms:PU,transparent:true,depthWrite:false,
   vertexShader:`attribute vec3 pv;attribute vec3 pc;attribute vec4 pk;uniform float uT,uS;varying vec3 vC;varying float vA,vK;
   void main(){float t=uT-pk.x,L=pk.y;if(L<=0.||t<0.||t>L){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
     float u=t/L,ty=pk.w;vec3 p=position;
+    if(ty>3.5){float tl=floor(ty-3.999);p+=pv*t*(1.-u*.5);if(tl>1.5&&tl<3.5)p.y+=.45*t*t;else if(tl>3.5&&tl<4.5)p.y+=.9*t*t;
+      vec4 m2=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m2;gl_PointSize=min(pk.z*(tl<.5?.8+u*.7:1.-u*.35)*uS/max(.5,-m2.z),160.);
+      vA=(1.-u*u)*min(1.,u*9.);vC=pc;vK=ty;return;}
     float lf=1.;if(ty<.5){float g=16.,tb=(pv.y+sqrt(pv.y*pv.y+4.*g*max(p.y,.01)))/(2.*g);if(t<tb){p+=pv*t;p.y-=g*t*t;}else{float t2=t-tb,vb=-(pv.y-2.*g*tb)*.32;p.xz+=pv.xz*(tb+t2*.35);p.y=max(0.,vb*t2-g*t2*t2);lf=1.-smoothstep(.1,.4,t2);}}
     else if(ty<1.5){p+=pv*t*(1.-u*.6);}
     else{p+=pv*t;p.y-=2.2*t*t;p.x+=sin(t*5.+pk.z*31.)*.5*t;p.z+=cos(t*4.+pk.z*17.)*.5*t;lf=smoothstep(.05,.45,p.y);}
     p.y=max(p.y,.04+pk.z*.5*(1.-lf));vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
     float sz=pk.z*((ty>.5&&ty<1.5)?(.7+u*1.8):mix(.35,1.,lf));gl_PointSize=min(sz*uS/max(.5,-mv.z),220.);
     vA=(ty>.5&&ty<1.5)?(1.-u)*(1.-u)*.6:(1.-smoothstep(.65,1.,u))*lf;vC=pc;vK=ty;}`,
-  fragmentShader:`varying vec3 vC;varying float vA,vK;void main(){vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;vec3 c=vC;float a=vA*clamp((1.-r)*7.,0.,1.);
+  fragmentShader:`uniform sampler2D uAtl;varying vec3 vC;varying float vA,vK;void main(){
+    if(vK>3.5){float tl=floor(vK-3.999),rt=fract(vK)*6.9813,cr=cos(rt),sr=sin(rt);vec2 s=gl_PointCoord-.5;s=vec2(cr*s.x-sr*s.y,sr*s.x+cr*s.y)+.5;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.)discard;
+      vec4 tx=texture2D(uAtl,vec2((mod(tl,4.)+s.x)*.25,1.-(floor(tl/4.)+s.y)*.5));if(tx.a*vA<.01)discard;gl_FragColor=vec4(vC*tx.rgb,tx.a*vA);}
+    else{vec2 q=gl_PointCoord*2.-1.;float r=dot(q,q);if(r>1.)discard;vec3 c=vC;float a=vA*clamp((1.-r)*7.,0.,1.);
     if(vK>.5&&vK<1.5){a*=1.-r;c*=.92+.12*(1.-r);}else if(vK>2.5){a*=1.-r*.6;c+=vec3(.4)*(1.-r);}else{c*=.72+.42*clamp(1.-length(q-vec2(-.35,.35)),0.,1.);}
-    gl_FragColor=vec4(c,a);
+    gl_FragColor=vec4(c,a);}
 #include <tonemapping_fragment>
 #include <encodings_fragment>
 }`});
@@ -4086,6 +4104,16 @@ function cbFx(a,o,k,nx,nz){if(!cbNear(o))return;const x=o.x-nx*o.rs*.7,z=o.z-nz*
   if(k==='dodge'){sparks(o.x,o.rs*1.2,o.z,CBC.dash,8,3+o.rs,1.5,.3+o.rs*.12,.45);if(me){pop('DODGED!',null,o.x,o.rs*2.6,o.z,o===player?'dbl':'miss');abSnd('cbWhiff');if(o===player)buzz(12)}return}
   if(k==='hit'){sparks(x,y,z,CBC.hit,16,6+a.rs*2,3,.45+a.rs*.15,.5);sparks(x,y,z,CBC.hit2,8,4+a.rs*1.5,2,.6+a.rs*.2,.6);ring(x,z,o.rs*3,.35);if(me){abSnd('cbHit');buzz(30)}return}
   if(k==='bonk'){sparks(x,y,z,CBC.bonk,10,4+a.rs,2,.35+a.rs*.12,.45);ring(x,z,o.rs*2.2,.3);if(me){pop('BONK!',null,o.x,o.rs*2.6,o.z);abSnd('cbBonk');buzz(15);if(o===player){shake=Math.min(2,shake+.5)}}}}
+// movement trails: sprites in the trail's colours, shed behind a competitor while it runs. Looks only: nothing here touches speed,
+// size, score or collisions. A bot that wears one sheds fewer, and nothing is emitted far from the camera, so a crowd never turns into clutter
+const TRT={puff:[0,8,1],spark:[1,11,.8],bubble:[2,6,1],heart:[3,5,1],flame:[4,13,1],ribbon:[7,24,.62],bolt:[1,15,.8],star:[5,7,1]};
+function trailStep(h,dt,gy){const T=TRAILS[h.trail];if(!T||!h.alive||h.out)return;const v=Math.hypot(h.vx,h.vz);if(v<1.5){h.tra=0;return}
+  const cx=camera.position.x-h.x,cz=camera.position.z-h.z;if(cx*cx+cz*cz>14400)return;
+  const K=TRT[T.k]||TRT.puff,r=h.rs,rib=T.k==='ribbon',bolt=T.k==='bolt';h.tra=(h.tra||0)+dt*K[1]*(h.bot?.55:1)*Math.min(1,v/5);
+  if(h.tra>4)h.tra=4;const bx=-h.vx/v,bz=-h.vz/v,y0=Math.max(0,gy||0);
+  while(h.tra>=1){h.tra-=1;h.trc=(h.trc|0)+1;const col=lin(rib?T.c[(h.trc>>1)%T.c.length]:T.c[(Math.random()*T.c.length)|0]),j=bolt?rnd(-.3,.3)*r:0;
+    pEmit(h.x+bx*r*.55+rnd(-.22,.22)*r,y0+(rib?r*.5:rnd(.15,.75)*r)+j,h.z+bz*r*.55+rnd(-.22,.22)*r,bx*rnd(.6,1.4)*r*(rib?.6:1),(T.k==='flame'?.8:rib?.05:rnd(-.1,.5))*r+j*3,bz*rnd(.6,1.4)*r*(rib?.6:1),
+      col,rib?.7:rnd(.55,.85),r*K[2]*(rib?1:rnd(.85,1.25)),4+K[0]+rnd(0,.9))}}
 function cbTrail(h){const n=2;for(let i=0;i<n;i++)pEmit(h.x+rnd(-.3,.3)*h.rs,h.rs*rnd(.5,1.4),h.z+rnd(-.3,.3)*h.rs,-h.ddx*rnd(1,3),rnd(.2,.8),-h.ddz*rnd(1,3),i?CBC.dash2:CBC.dash,rnd(.28,.42),h.rs*rnd(1.6,2.4),1);
   pEmit(h.x,h.rs*rnd(.8,1.6),h.z,-h.ddx*2,.5,-h.ddz*2,CBC.dash,.35,h.rs*.5,3)}
 // the wind-up arc on the ground (a pool shared by everyone; it grows outward as the wind-up runs)
@@ -4573,7 +4601,7 @@ function update(dt,T){dbBudget=dbBudget0;NOW=T;PEDU.uPT.value=T;pedThreats();if(
       h.x+=px*o.cc+pz*o.cs;h.z+=-px*o.cs+pz*o.cc})}
     const v=Math.hypot(h.vx,h.vz);if(v>.6&&!stunned&&!h.ak&&!h.dsh)h.face=lerpA(h.face,Math.atan2(h.vx,h.vz),Math.min(1,dt*10));gy=wet?-Math.min(.6,h.rs*.18):0}
     if(h.mq.length||h.at.magnet>0)magStep(h,dt);if(h.sw)smashStep(h,dt);
-    if(TUT.on)tutFence(h);flushBatch(h,dt);h.g.position.set(h.x,gy+h.jy,h.z);h.g.rotation.y=h.face;animChar(h,dt,T)}
+    if(TUT.on)tutFence(h);flushBatch(h,dt);h.g.position.set(h.x,gy+h.jy,h.z);h.g.rotation.y=h.face;animChar(h,dt,T);if(h.trail)trailStep(h,dt,gy+h.jy)}
   if(state==='play'&&player&&!player.out)pgTrack(player,dt);
   for(let i=0;i<heads.length;i++)for(let j=i+1;j<heads.length;j++){const a=heads[i],b=heads[j],ddx=a.x-b.x,ddz=a.z-b.z;if(a.jmp||b.jmp||a.out||b.out)continue;if(Math.abs(ddx)>a.rs+b.rs||Math.abs(ddz)>a.rs+b.rs)continue;const d=Math.hypot(ddx,ddz),m=(a.rs+b.rs)*.82;if(d>=m)continue;
     const nx=d>1e-3?ddx/d:1,nz=d>1e-3?ddz/d:0,ma=a.rs*a.rs,mb=b.rs*b.rs,wa=mb/(ma+mb),pen=m-d;a.x+=nx*pen*wa;a.z+=nz*pen*wa;b.x-=nx*pen*(1-wa);b.z-=nz*pen*(1-wa);
@@ -5127,12 +5155,16 @@ const RSRC=(()=>{const o={},add=(t,id,s)=>{const k=t+':'+id;if(!o[k])o[k]=s};
   for(const c in CHAR_ALT)for(let L=2;L<=LV_MAX;L++)if((LVR[L]||[]).some(r=>r.t==='char'&&r.id===c))add('skin',CHAR_ALT[c],'Level '+L+' reward if you already own '+((SK.find(s=>s.id===c)||{}).n||c));
   for(const k of['paw','planet','rocket','heart','ghost','gem','flame'])add('icon',k,'Weekly mission chest');return o})();
 // avatar: the chosen profile icon, else the initial; with the level badge
+// the equipped frame (a gradient ring around the avatar) and banner (behind the profile card); looks only
+const frCls=s=>{const F=FRAMES[(s||save).frame];return F?' fr'+(F.glow?' gl':''):''};
+const frSty=s=>{const F=FRAMES[(s||save).frame];return F?`;--fg:${F.g};--fgl:${F.glow||'#0000'}`:''};
+const bnCls=s=>BANNERS[(s||save).banner]?' bnr':'',bnSty=s=>{const B=BANNERS[(s||save).banner];return B?`background:linear-gradient(#0b0f2e14,#0b0f2e00 35%,#0b0f2e99),${B.g}`:''};
 function avInner(p,s){const ic=s&&s.icon&&ICONS[s.icon];return ic?icoHTML(ic[0]):esc(pfIni(p.n))}
 const pfXp=v=>Math.max(0,+v.xp||0);
 const avHTML=(p,s,L)=>`<span class="pvi">${avInner(p,s)}</span>${lvB(L)}`;
 
 /* ---- lobby ---- */
-function profUI(){const p=pfCur(),a=$('profAv'),L=pgLv();a.innerHTML=avHTML(p,save,L);a.style.cssText=pfSty(p.c);a.classList.add('av');$('profNm').textContent=p.n;
+function profUI(){const p=pfCur(),a=$('profAv'),L=pgLv();a.innerHTML=avHTML(p,save,L);a.style.cssText=pfSty(p.c)+frSty();a.className='pav av'+frCls();$('profNm').textContent=p.n;
   $('profTt').textContent=TITLES[save.title]||'Rookie';$('profBtn').setAttribute('aria-label',p.n+', level '+L+' - profile')}
 let LVSHOWN=-1;
 const rwIco=r=>({coins:'i-coins',xp:'ic-xp',skin:'ic-skin',fx:'ic-fx',title:'ic-title',icon:'ic-frame',emote:'ic-emote',trail:'ic-fx',frame:'ic-frame',banner:'ic-frame',char:'i-chars',map:r.id&&MAPS[r.id]?MAPS[r.id].ic:'i-maps'}[r.t]||'ic-gift');
@@ -5300,12 +5332,16 @@ function meRender(){const p=pfCur(),I=lvInfo(save.xp),own=(t,id)=>pgOwn({t,id});
   const T=Object.keys(TITLES).filter(k=>own('title',k)||RSRC['title:'+k]).sort((a,b)=>own('title',b)-own('title',a));
   const IC=Object.keys(ICONS).filter(k=>own('icon',k)||RSRC['icon:'+k]).sort((a,b)=>own('icon',b)-own('icon',a));
   const EM=Object.keys(EMOTES).sort((a,b)=>own('emote',b)-own('emote',a));
-  $('meBody').innerHTML=`<div class="ncard mecard"><span class="pav big av" style="${pfSty(p.c)}">${avHTML(p,save,I.L)}</span><h3>${esc(p.n)}</h3><span class="ttl">${esc(TITLES[save.title]||'Rookie')}</span>`+
+  const FR=Object.keys(FRAMES).filter(k=>own('frame',k)||RSRC['frame:'+k]).sort((a,b)=>own('frame',b)-own('frame',a)),BN=Object.keys(BANNERS).filter(k=>own('banner',k)||RSRC['banner:'+k]).sort((a,b)=>own('banner',b)-own('banner',a));
+  const frB=k=>{const F=FRAMES[k];return `<button class="${save.frame===k?'on':''}${own('frame',k)?'':' plk'}" data-v="${k}" aria-label="${esc(F.n)}"><span class="pav av fr${F.glow?' gl':''}" style="${pfSty(p.c)};--fg:${F.g};--fgl:${F.glow||'#0000'}"><span class="pvi">${avInner(p,save)}</span></span></button>`};
+  $('meBody').innerHTML=`<div class="ncard mecard${bnCls()}" style="${bnSty()}"><span class="pav big av${frCls()}" style="${pfSty(p.c)}${frSty()}">${avHTML(p,save,I.L)}</span><h3>${esc(p.n)}</h3><span class="ttl">${esc(TITLES[save.title]||'Rookie')}</span>`+
     `<span class="xbar"><i style="width:${I.p*100}%"></i><em>${I.max?'Max level':'Level '+I.L+' · '+fmt(I.into)+' / '+fmt(I.need)+' XP'}</em></span>`+
     `<span class="merow"><button class="gb white" id="meSw">${ICO('ic-swap')}Switch player</button><button class="gb white" id="meEd">${ICO('i-pencil')}Edit</button></span></div>`+
     `<div class="sect">${ICO('ic-title')}Title<small>${T.filter(k=>own('title',k)).length} / ${T.length}</small></div><div class="pick" data-k="title">${T.map(k=>`<button class="${save.title===k?'on':''}${own('title',k)?'':' plk'}" data-v="${k}">${esc(TITLES[k])}</button>`).join('')}</div>`+
     `<div class="sect">${ICO('ic-frame')}Profile icon<small>${IC.filter(k=>own('icon',k)).length} / ${IC.length}</small></div><div class="pick icons" data-k="icon"><button class="${save.icon?'':'on'}" data-v="" aria-label="Initial" style="${pfSty(p.c)};background:radial-gradient(circle at 50% 28%,var(--c1),var(--c2) 82%);font:400 26px 'Lilita One'">${esc(pfIni(p.n))}</button>`+
       IC.map(k=>`<button class="${save.icon===k?'on':''}${own('icon',k)?'':' plk'}" data-v="${k}" aria-label="${esc(ICONS[k][1])}">${icoHTML(ICONS[k][0])}</button>`).join('')+`</div>`+
+    `<div class="sect">${ICO('ic-frame')}Frame<small>${FR.filter(k=>own('frame',k)).length} / ${FR.length}</small></div><div class="pick frames" data-k="frame"><button class="${save.frame?'':'on'}" data-v="" aria-label="No frame"><span class="pav av" style="${pfSty(p.c)}"><span class="pvi">${avInner(p,save)}</span></span></button>${FR.map(frB).join('')}</div>`+
+    `<div class="sect">${ICO('ic-title')}Banner<small>${BN.filter(k=>own('banner',k)).length} / ${BN.length}</small></div><div class="pick banners" data-k="banner"><button class="${save.banner?'':'on'}" data-v="">None</button>${BN.map(k=>`<button class="${save.banner===k?'on':''}${own('banner',k)?'':' plk'}" data-v="${k}" style="background:${BANNERS[k].g}">${esc(BANNERS[k].n)}</button>`).join('')}</div>`+
     `<div class="sect">${ICO('ic-emote')}Victory emote<small>Plays when you win</small></div><div class="pick" data-k="emote"><button class="${save.emote?'':'on'}" data-v="">None</button>${EM.map(k=>`<button class="${save.emote===k?'on':''}${own('emote',k)?'':' plk'}" data-v="${k}">${esc(EMOTES[k])}</button>`).join('')}</div>`+
     `<p class="pkhint" id="meHint"></p>`}
 function meOpen(){meRender();sheet('me',true);$('meBody').scrollTop=0}
@@ -5326,7 +5362,7 @@ function varThumbs(root,scr){if(root._vt)return;const todo=VARS.filter(v=>!THUMB
 function renderStats(){const s=save,st=s.st,p=pfCur(),I=lvInfo(s.xp),rate=s.matches?Math.round(s.wins/s.matches*100):0,T=(ic,v,n)=>`<div class="stt">${ICO(ic)}<b>${v}</b><small>${n}</small></div>`;
   const top=o=>{let k=null,v=0;for(const x in o)if(o[x]>v){v=o[x];k=x}return k},fc=top(st.ch),fm=top(st.mp),mx=pgMaxed(st.maxR),ti=mx?TIERS.length:st.maxT;
   const tier=ti>0?TIERS[Math.min(ti,TIERS.length)-1]:null,FC=fc&&SK.find(k=>k.id===fc);
-  let h=`<div class="ncard sthead"><span class="pav av" style="${pfSty(p.c)}">${avHTML(p,s,I.L)}</span><span class="mt"><b class="n">${esc(p.n)}</b><span class="tt">${esc(TITLES[s.title]||'Rookie')}</span>`+
+  let h=`<div class="ncard sthead${bnCls(s)}" style="${bnSty(s)}"><span class="pav av${frCls(s)}" style="${pfSty(p.c)}${frSty(s)}">${avHTML(p,s,I.L)}</span><span class="mt"><b class="n">${esc(p.n)}</b><span class="tt">${esc(TITLES[s.title]||'Rookie')}</span>`+
     `<span class="xbar"><i style="width:${I.p*100}%"></i><em>Level ${I.L} · ${fmt(st.xpT||s.xp)} XP earned</em></span></span></div>`+
     `<div class="ncard stp"><h4>${ICO('i-trophy')}Career</h4><div class="stg">${T('i-ctrl',fmt(s.matches),'Matches')}${T('i-crown',fmt(s.wins),'Wins')}${T('i-trend',rate+'%','Win rate')}`+
       `${T('i-trophy',fmt(st.t3),'Top three')}${T('i-star',fmt(s.bestM.classic||s.best||0),'Best score')}${T('ic-squash',fmt(st.sq),'Squashes')}</div></div>`+
@@ -5613,7 +5649,7 @@ function renderMaps(){mapPrevClose();const sc=$('mapScroll'),W=sc.clientWidth||a
   MAPORDER.forEach((m,i)=>{const M=MAPS[m],open=pgMapOpen(m),req=PRG.mapLv[m]||1,isCur=m===cur,neu=open&&m!=='city'&&!(save.st.mp[m]>0),cx=Math.round(W*(i%2?.63:.37)),cy=Math.round(HH-BOT-ih/2-GAP*i);P.push([cx,cy]);
     h+=`<button class="isle t-${m}${open?'':' lock'}${isCur?' cur':''}" data-m="${m}" style="left:${cx}px;top:${cy}px;width:${iw}px" aria-label="${esc(M.n)}${open?(isCur?', selected':''):', unlocks at level '+req}">`+
       `<span class="ifl" style="animation-delay:${(-i*1.37).toFixed(2)}s"><img data-isle="${m}" alt="" src="${ISLE[m]||BLANK}"${ISLE[m]?' class="iok"':''}>${ISLE[m]?isleSparks(m):''}`+
-      `${open?'':`<span class="ilock">${ICO('i-lock')}</span>`}${isCur?`<span class="ipin" style="${pinPos(m)}"><span class="pav av" style="${pfSty(p.c)}">${avHTML(p,save,L)}</span></span>`:''}</span>`+
+      `${open?'':`<span class="ilock">${ICO('i-lock')}</span>`}${isCur?`<span class="ipin" style="${pinPos(m)}"><span class="pav av${frCls()}" style="${pfSty(p.c)}${frSty()}">${avHTML(p,save,L)}</span></span>`:''}</span>`+
       `<span class="ipl"><b>${esc(M.n)}</b>${open?starsHTML(mmStars(m)):`<span class="ilv">${ICO('i-lock')}Level ${req}</span>`}</span>${neu?'<span class="ptag inew">NEW!</span>':''}</button>`});
   // the trail: gold dots between open worlds, faint dashes beyond
   let po='',pl='';for(let i=0;i<N-1;i++){const a=P[i],b=P[i+1],y0=a[1]-ih*.08,y1=b[1]-ih*.08,d=(y0-y1)*.55,seg=`M${a[0]},${y0} C${a[0]},${y0-d} ${b[0]},${y1+d} ${b[0]},${y1}`;if(pgMapOpen(MAPORDER[i+1]))po+=seg;else pl+=seg}
@@ -5838,7 +5874,7 @@ function lobbyUpdate(dt){const L=LOB,ST=L.stage;L.on=state==='menu'&&(!!ST||!$('
   c.armL.rotation.set(.07*Math.sin(L.t*1.8+.6),0,-.13-.05*bob);c.armR.rotation.set(-.07*Math.sin(L.t*1.8+.6),0,.13+.05*bob);c.legL.rotation.set(.06*bob,0,0);c.legR.rotation.set(-.04*bob,0,0);
   c.headP.rotation.set(.05*Math.sin(L.t*1.3),Math.sin(L.t*.53)*.12,.05*Math.sin(L.t*.9));c.torso.scale.set(1,1+Math.sin(L.t*2.4)*.022,1);LEB.value=1;
   // on the inspect stage the player's spin (with a little momentum) adds to a smaller sway
-  if(ST){ST.yaw+=ST.vy*dt;ST.vy*=Math.exp(-dt*2.6);if(Math.abs(ST.vy)<.03)ST.vy=0;o.yaw=o.yaw*.5+ST.yaw}
+  if(ST){ST.yaw+=ST.vy*dt;ST.vy*=Math.exp(-dt*2.6);if(Math.abs(ST.vy)<.03)ST.vy=0;o.yaw=o.yaw*.5+ST.yaw+(ST.mode==='fx'?.7:0)}
   // blinking: the glowing eyes/visor dim for a moment
   L.blink-=dt;if(L.blink<0){if(BLINK[L.id])LEB.value=0;if(L.blink<-.12)L.blink=rnd(2.4,5)}
   // previews: a trail runs in place with its sprites streaming behind; an emote or a smash effect plays on a loop (with sound the first times)
