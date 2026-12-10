@@ -18,11 +18,15 @@ Working branch: `claude/friendly-pasteur-lbx5zw`. Restore point before the overh
       250 coins on the first completion only; nothing counts toward stats; completion screen with Play First Match / Return to Lobby
 - [x] Phones held sideways get a "turn your phone upright" card (the match pauses under it); the game column can no longer scroll
 - [x] Tall thin things (lamp posts) fade when they stand between the camera and the player
+- [x] Locker: Characters, Skins (grouped under their character), Smash FX, Trails, Emotes; rarity colours; owned / equipped / locked states with unlock requirements
+- [x] Item detail view: large 3D character on a stage you can spin, idle animation, emote / trail / smash-effect previews, Equip / Buy buttons, next / previous
+- [x] Shop: Featured (with daily picks), Characters, Skins, Smash FX, Trails, Emotes, Profile (icons, frames, banners, titles), Bundles that list every item;
+      coins only, prices in one table, no duplicate purchases, owned items marked, confirmation dialog and an "Unlocked!" celebration
+- [x] Movement trails drawn behind players in matches (bots wear some too); profile frames and banners shown on the lobby avatar, Profile, Stats and the map pin
+- [x] Fix: hidden in-game buttons no longer catch taps meant for lobby buttons; the smash emote's impact no longer gets skipped at low frame rates
 
 ## In progress / remaining
 - [ ] Private multiplayer parties: room server, 6-digit codes, waiting room, host-run matches, sync, deploy notes
-- [ ] Locker: categories, detail preview, rarity colours
-- [ ] Shop: cosmetics by category, bundles, coins only, previews
 - [ ] Restyle supporting screens (profile, stats, missions, achievements, rewards, maps, settings, abilities, pause, results)
 - [ ] Results: placement, rewards, records, Play Again / Return to Lobby (party returns to waiting room)
 - [ ] New stats (Classic wins, BR wins, top-three finishes, attacks, dodges, favourites)
@@ -32,3 +36,6 @@ Working branch: `claude/friendly-pasteur-lbx5zw`. Restore point before the overh
 - tuttest.js: tutorial flow, rewards, skip, replay, leaving, idle steps never advance, race bonus time (48 checks)
 - tutlayout.js: tutorial card never covers HUD controls at 5 screen sizes; goal visible; sideways-phone card
 - tuthuman.js: human-paced playthroughs (reads each card, wobbly steering, one missed dodge): 48-60 s
+- cztest.js: every Locker and Shop tab, detail previews, a purchase (charged once), a bundle you cannot afford, equip, reload (at 390x844, 360x640, 1280x720)
+- trtest.js: every trail in a real match, bots wearing trails, no WebGL errors
+- frtest.js: frames and banners on the lobby, Profile and Stats; locked ones say how to get them; choices survive a reload
