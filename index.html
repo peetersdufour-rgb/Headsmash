@@ -87,6 +87,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
 .pop{position:absolute;left:0;top:0;font-size:24px;color:var(--y);white-space:nowrap;text-align:center;line-height:1}
 .pop>i{display:block;font-style:normal;animation:pin .26s cubic-bezier(.3,1.8,.5,1) both}@keyframes pin{0%{transform:scale(.2)}100%{transform:scale(1)}}
 .pop.big{font-size:40px;color:#fff}.pop.big small{display:block;font-size:24px;color:var(--y)}
+.pop.miss{font-size:19px;color:#e4e9ff}
 #joy{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:#ffffff30;border:3px solid #ffffff90;display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #1d234044}
 #perf{position:absolute;right:8px;bottom:max(10px,env(safe-area-inset-bottom));z-index:30;font:700 11px/1.3 ui-monospace,Menlo,monospace;color:#fff;background:#0b0f24b3;padding:5px 8px;border-radius:9px;pointer-events:none;white-space:pre}
@@ -99,7 +100,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
 /* ---- abilities: in-match buttons (bottom left; the minimap moves to the bottom right) ---- */
 #mini{left:auto;right:10px}
 #perf{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 124px)}
-#abBar{position:absolute;z-index:5;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 14px);display:flex;gap:16px;align-items:flex-end;pointer-events:none;transition:opacity .3s}
+#abBar{position:absolute;z-index:5;left:max(16px,env(safe-area-inset-left));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 14px);display:flex;flex-direction:column;gap:14px;align-items:flex-start;pointer-events:none;transition:opacity .3s}
+#abBar .cbrow,#abBar .abrow{display:flex;gap:16px;align-items:flex-end}
+.abtn.atk{--c1:#ffa86e;--c2:#e2331a;--lip:#99200c;width:86px;height:86px}.abtn.atk .ai{font-size:57px}
+.abtn.dg{--c1:#93f4ff;--c2:#139fe0;--lip:#0c649a;width:64px;height:64px;margin:0 0 6px 2px}.abtn.dg .ai{font-size:41px}.abtn.dg .cdn{font-size:27px}
+.abtn.cb.act .ar{opacity:1}.abtn.cb.act{animation:none;filter:brightness(1.22)}
 .abtn{--c1:#ffb347;--c2:#f0570f;--lip:#a8360a;--f:0;--a:0;position:relative;width:74px;height:74px;flex:none;border:0;padding:0;margin:0;border-radius:50%;cursor:pointer;pointer-events:auto;touch-action:none;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none;
   background:radial-gradient(circle at 50% 30%,var(--c1) 0%,var(--c2) 80%);
@@ -131,7 +136,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
 .abtn.fire::after{animation:abring .5s ease-out}
 @keyframes abring{0%{opacity:1;box-shadow:0 0 0 0 var(--c1),0 0 10px 3px #ffffffcc}100%{opacity:0;box-shadow:0 0 0 18px var(--c1),0 0 26px 12px #fff0}}
 .abtn.no{animation:abno .34s}@keyframes abno{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-@media (max-height:720px){.abtn{width:66px;height:66px}.abtn .ai{font-size:42px}.abtn .cdn{font-size:28px}#abBar{gap:13px}#perf{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 116px)}}
+@media (max-height:720px){.abtn{width:66px;height:66px}.abtn .ai{font-size:42px}.abtn .cdn{font-size:28px}#abBar{gap:11px}#abBar .cbrow,#abBar .abrow{gap:13px}
+  .abtn.atk{width:76px;height:76px}.abtn.atk .ai{font-size:50px}.abtn.dg{width:57px;height:57px}.abtn.dg .ai{font-size:37px}.abtn.dg .cdn{font-size:24px}#perf{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 116px)}}
 /* a rival's running ability, beside its name */
 .tag .tab{position:absolute;left:100%;top:50%;width:22px;height:22px;margin:-12px 0 0 5px;border-radius:50%;display:grid;place-items:center;font-size:16px;
   background:radial-gradient(circle at 50% 30%,var(--c1),var(--c2) 80%);box-shadow:0 0 0 2px #20184a,0 2px 0 2px #20184a;animation:tabin .3s cubic-bezier(.3,1.7,.5,1)}
@@ -225,7 +231,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
   <div id="lvlUp"><span class="li"><svg class="ic" aria-hidden="true"><use id="lvlUse" href="#t-lamp"/></svg></span><span><small>NOW YOU CAN SMASH</small><b id="lvlTx">Lamps</b></span></div>
 </div>
 <canvas id="mini" class="hide" width="336" height="336"></canvas>
-<div id="abBar" class="hide"><button class="abtn" id="ab0" aria-label="Ability 1"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#a-speed"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i><b class="atx"></b></button><button class="abtn" id="ab1" aria-label="Ability 2"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#a-smash"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i><b class="atx"></b></button></div>
+<div id="abBar" class="hide"><div class="cbrow"><button class="abtn cb atk" id="cbAtk" aria-label="Attack (J or Space)"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#c-atk"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i></button><button class="abtn cb dg" id="cbDg" aria-label="Dodge (K or Shift)"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#c-dodge"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i></button></div><div class="abrow"><button class="abtn" id="ab0" aria-label="Ability 1"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#a-speed"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i><b class="atx"></b></button><button class="abtn" id="ab1" aria-label="Ability 2"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#a-smash"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i><b class="atx"></b></button></div></div>
 <div id="tags"></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="dead" class="hide lil out"><p id="deadBy">Smashed!</p><b id="deadN">5</b><p>Recovering…</p></div>
@@ -568,6 +574,8 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <symbol id="t-sky" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><path d="M24 2v6" stroke-linecap="round"/><path d="M16 44V16l8-8 8 8v28z" fill="url(#gSteel)"/><path d="M6 44V26h10v18zM32 44V22h10v22z" fill="url(#gPurple)"/></g>
 <path d="M20 20h8M20 26h8M20 32h8M20 38h8" stroke="#5a7fb0" stroke-width="2.4"/><circle cx="24" cy="2.6" r="1.8" fill="#ff5a6a"/></symbol>
 <!-- abilities: each glyph sits on its own coloured medallion -->
+<symbol id="c-atk" viewBox="0 0 48 48"><path d="M29.0 1.5 L32.4 9.6 L40.2 5.6 L37.7 14.0 L46.2 16.0 L38.8 20.7 L44.2 27.7 L35.4 26.7 L35.0 35.4 L29.0 29.0 L23.0 35.4 L22.6 26.7 L13.8 27.8 L19.2 20.7 L11.8 16.0 L20.3 14.0 L17.8 5.6 L25.6 9.6z" fill="#ffd23f" stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"/><path d="M31.9 11.0 L32.0 15.5 L36.4 14.8 L33.5 18.2 L37.4 20.5 L33.0 21.3 L34.5 25.5 L30.6 23.3 L29.0 27.5 L27.4 23.3 L23.5 25.5 L25.0 21.3 L20.6 20.5 L24.5 18.2 L21.6 14.8 L26.0 15.5 L26.1 11.0 L29.0 14.4z" fill="#fff"/><path d="M2.5 45.5l5.5-5.5M9.5 47l3.5-3.5M1 38.5l4-4" stroke="#20184a" stroke-width="5.2" stroke-linecap="round"/><path d="M2.5 45.5l5.5-5.5M9.5 47l3.5-3.5M1 38.5l4-4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="32.5" r="10.5" fill="#ff6a3d" stroke="#20184a" stroke-width="2.6"/><path d="M10.4 29.4a6 6 0 0 1 5.4-3.6" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".9"/><path d="M12.6 33.2l2.8 1.1M19.6 31.6l-2.6 1.7" stroke="#20184a" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="c-dodge" viewBox="0 0 48 48"><path d="M3 15h9M1.5 24h8M4 33h7" stroke="#20184a" stroke-width="6.5" stroke-linecap="round"/><path d="M3 15h9M1.5 24h8M4 33h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M15 12.5h13.5V5L46 24 28.5 43v-7.5H15z" fill="#c9f6ff" stroke="#20184a" stroke-width="2.8" stroke-linejoin="round"/><path d="M18.5 16.6h12.6M31.5 9.6l3.6 3.8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
 <symbol id="a-speed" viewBox="0 0 48 48"><path d="M4.5 16.5h8M2.5 25h7.5M5.5 33.5h6.5" stroke="#20184a" stroke-width="7" stroke-linecap="round"/><path d="M4.5 16.5h8M2.5 25h7.5M5.5 33.5h6.5" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
 <path d="M31 3L15 27h9l-5 18 19-26h-9.5L36 3z" fill="url(#gBolt)" stroke="#20184a" stroke-width="2.8" stroke-linejoin="round"/><path d="M29.6 7.2L20 22" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></symbol>
 <symbol id="a-jump" viewBox="0 0 48 48"><path d="M3.5 43h13M31.5 43h13" stroke="#20184a" stroke-width="5.5" stroke-linecap="round"/><path d="M3.5 43h13M31.5 43h13" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
@@ -3047,7 +3055,7 @@ const FX2=[{id:'ice',n:'Ice Shatter',r:1,c:['#e8fbff','#9fe3ff','#5cc8f5','#ffff
   {id:'rainbow',n:'Rainbow Burst',r:3,c:['#ff4f4f','#ffa53d','#ffe14d','#45d96a','#3db8ff','#9b5cff'],glow:true,sw:'conic-gradient(#ff4f4f,#ffa53d,#ffe14d,#45d96a,#3db8ff,#9b5cff,#ff4f4f)'}];
 const TITLES={rookie:'Rookie',street:'Street Smasher',crusher:'City Crusher',wrecker:'Wrecking Ball',demo:'Demolisher',titan:'Titan',master:'Smash Master',legend:'Legend',mythic:'Mythic',
   champ:'Champion',unstop:'Unstoppable',hof:'Hall of Famer',globe:'Globetrotter',giant:'Gentle Giant',dozer:'Bulldozer',cars:'Car Crusher',hunter:'Head Hunter',mpro:'Mission Pro',stars:'Star Collector',
-  t_robot:'Circuit Breaker',m_robot:'Robo Master',t_pumpkin:'Patch Smasher',m_pumpkin:'Pumpkin King',t_ninja:'Silent Smasher',m_ninja:'Ninja Grandmaster',t_alien:'Space Invader',m_alien:'Alien Overlord',
+  bonk:'Bonk Boss',untouch:'Untouchable',t_robot:'Circuit Breaker',m_robot:'Robo Master',t_pumpkin:'Patch Smasher',m_pumpkin:'Pumpkin King',t_ninja:'Silent Smasher',m_ninja:'Ninja Grandmaster',t_alien:'Space Invader',m_alien:'Alien Overlord',
   mm_city:'Mayor of Suburbia',mm_tropical:'Beach Boss',mm_frozen:'Ice Breaker',mm_neon:'Neon Knight',mm_royal:'Royal Ruler'};
 // profile icons: an illustrated symbol, or a character portrait ('pc-<id>', drawn from the character thumbnails)
 const ICONS={star:['i-star','Star'],flame:['ic-flame','Flame'],gem:['ic-gem','Gem'],ghost:['ic-ghost','Ghost'],heart:['ic-heart','Heart'],rocket:['ic-rocket','Rocket'],paw:['ic-paw','Paw'],planet:['ic-planet','Planet'],
@@ -3161,6 +3169,8 @@ const MIST=[
   {k:'t3',ic:'i-trophy',t:g=>`Finish in the top three ${g} times`,g:(L,w)=>w?8:2},
   {k:'win',ic:'i-crown',t:g=>g>1?`Win ${g} matches`:'Win a match',g:(L,w)=>w?3:1},
   {k:'score',ic:'i-star',single:1,t:g=>`Score ${g.toLocaleString()} points in one Classic match`,g:(L,w)=>w?r10(Math.min(20000,11000+L*150),500):r10(Math.min(14000,6000+L*120),500)},
+  {k:'atk',ic:'c-atk',t:g=>`Land ${g} attacks`,g:(L,w)=>w?r10(Math.min(60,30+L)):Math.min(12,6+(L/10|0))},
+  {k:'dg',ic:'c-dodge',t:g=>`Dodge ${g} attacks`,g:(L,w)=>w?Math.min(20,10+(L/5|0)):Math.min(5,2+(L/20|0))},
   {k:'sq',ic:'ic-squash',t:g=>`Squash ${g} rivals`,g:(L,w)=>w?Math.min(30,12+(L/4|0)):Math.min(6,3+(L/15|0))},
   {k:'ab',ic:'a-smash',ab:1,t:(g,a)=>`Use ${ABIL[a].n} ${g} times`,g:(L,w)=>w?40:8},
   {k:'sd',ic:'a-speed',ok:()=>abOpen('speed'),t:g=>`Travel ${g.toLocaleString()} m with Speed Boost`,g:(L,w)=>w?3000:500},
@@ -3218,6 +3228,10 @@ const ACH=[
   {id:'mis50',n:'Mission Pro',d:'Complete 50 missions',ic:'ic-mission',c:2,g:50,v:()=>pgSt().mis,rw:{xp:250,coins:500,title:'mpro'}},
   {id:'sq10',n:'Squasher',d:'Squash 10 rivals',ic:'ic-squash',c:0,g:10,v:()=>pgSt().sq,rw:{xp:50,coins:80}},
   {id:'sq100',n:'Head Hunter',d:'Squash 100 rivals',ic:'ic-squash',c:2,g:100,v:()=>pgSt().sq,rw:{xp:250,coins:500,title:'hunter',skin:'ninja~gold'}},
+  {id:'atk50',n:'Heavy Hitter',d:'Land 50 attacks',ic:'c-atk',c:0,g:50,v:()=>pgSt().atk,rw:{xp:75,coins:150}},
+  {id:'atk500',n:'Bonk Boss',d:'Land 500 attacks',ic:'c-atk',c:2,g:500,v:()=>pgSt().atk,rw:{xp:250,coins:600,title:'bonk'}},
+  {id:'dg25',n:'Slippery',d:'Dodge 25 attacks',ic:'c-dodge',c:1,g:25,v:()=>pgSt().dg,rw:{xp:100,coins:200,trail:'tr_dust'}},
+  {id:'dg250',n:'Untouchable',d:'Dodge 250 attacks',ic:'c-dodge',c:3,g:250,v:()=>pgSt().dg,rw:{xp:400,coins:1000,title:'untouch'}},
   {id:'ab100',n:'Power Player',d:'Use abilities 100 times',ic:'a-double',c:1,g:100,v:()=>pgSt().ab,rw:{xp:100,coins:200,icon:'smash'}},
   {id:'t3_25',n:'Podium Regular',d:'Finish in the top three 25 times',ic:'i-trophy',c:1,g:25,v:()=>pgSt().t3,rw:{xp:150,coins:300,icon:'trophy',skin:'alien~gold'}},
   {id:'star10',n:'Map Explorer',d:'Earn 10 map stars',ic:'i-star',c:1,g:10,v:()=>pgStarsAll(),rw:{xp:150,coins:250}},
@@ -3310,7 +3324,7 @@ function spawnPos(h){const q={},F=SPAWN.pts.filter(p=>p.fair);for(let n=0;n<80;n
 function addHead(name,bot,skin,hue){const c=makeChar(skin,bot,hue);scene.add(c.g);
   const tag=document.createElement('div');tag.className='tag lil'+(bot?' out':' me');tag.textContent=name;$('tags').appendChild(tag);
   const h={name,bot,skin,hue:hue|0,c,g:c.g,tag,ph:rnd(0,6),score:0,gp:0,rs:.45,bv:0,bn:0,bx:0,bz:0,bh:0,bt:0,x:0,z:0,vx:0,vz:0,face:0,alive:true,inv:0,stun:0,stunT:1,prot:2,bnc:0,pop:0,agg:rnd(.8,1.3),walk:rnd(0,6),slam:-1,SL:.34,q:[],pulse:0,blink:rnd(1,4),think:0,tx:0,tz:0,tgt:null,lx:0,lz:0,resp:0,killer:''};
-  const rc=document.createElement('i');rc.className='rc';tag.appendChild(rc);h.rc=rc;heads.push(h);h.face=rnd(-3,3);fxGroup(h);abInit(h,AB_DEF);return h}
+  const rc=document.createElement('i');rc.className='rc';tag.appendChild(rc);h.rc=rc;heads.push(h);h.face=rnd(-3,3);fxGroup(h);abInit(h,AB_DEF);cbInit(h);return h}
 function spawnHeads(withPlayer){for(const h of heads){scene.remove(h.g);h.g.traverse(m=>{if(m.isMesh&&!m.geometry.userData.keep)m.geometry.dispose()});h.tag.remove()}heads=[];player=null;
   if(withPlayer){player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout())}const n=botCount(),nm=shuffle(NAMES.slice()),lk=botLooks(n),ro=botRoster(n);
   for(let i=0;i<n;i++)botProfile(addHead(nm[i%nm.length]+(i>=nm.length?' '+(i/nm.length+1|0):''),true,lk[i].id,lk[i].hue),ro[i]);if(MODE.gp)for(const h of heads){h.gp=MODE.gp;h.rs=Rof(h.gp)}spawnAll()}
@@ -3476,14 +3490,122 @@ const STARG=(()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*T
 const starMat=new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffb000,emissiveIntensity:.6,roughness:.35}),bubMat=new THREE.MeshStandardMaterial({color:0x8fe3ff,transparent:true,opacity:.22,roughness:.1,metalness:.2,depthWrite:false,emissive:0x2a7fb0,emissiveIntensity:.4});
 function fxGroup(h){if(h.stars)return;h.stars=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(STARG,starMat);m.scale.setScalar(.22);h.stars.add(m)}h.stars.visible=false;h.g.add(h.stars);
   h.bub=new THREE.Mesh(G.sphL,bubMat);h.bub.visible=false;h.g.add(h.bub)}
-function squash(a,b){if(a===player||b===player)buzz(45);if(a===player)pgSq();abStun(b);const bonus=40+Math.round(b.score*.12);a.score+=bonus;a.gp+=bonus;b.stun=STUN;b.stunT=STUN;b.stunBy=a.name;b.vx=b.vy=0;b.vz=0;b.q.length=0;b.slam=-1;
-  if(a.slam<0){a.SL=.34+Math.min(.32,a.rs*.022);a.slam=a.SL*.45}const dl=Math.hypot(b.x-a.x,b.z-a.z)||1,pseudo={x:b.x,z:b.z,hx:b.rs,hz:b.rs,h:b.rs*2,s:b.rs*2.2};
+function squash(a,b){if(a===player||b===player)buzz(45);if(a===player)pgSq();abStun(b);if(b.ak){b.ak=0;cbTeleOff(b)}b.dsh=0;const bonus=40+Math.round(b.score*.12),x2=a.at&&a.at.double>0;a.score+=bonus*(x2?ABIL.double.mul:1);a.gp+=bonus;b.stun=STUN;b.stunT=STUN;b.stunBy=a.name;b.vx=b.vy=0;b.vz=0;b.q.length=0;b.slam=-1;
+  if(a.slam<0&&!a.ak){a.SL=.34+Math.min(.32,a.rs*.022);a.slam=a.SL*.45}const dl=Math.hypot(b.x-a.x,b.z-a.z)||1,pseudo={x:b.x,z:b.z,hx:b.rs,hz:b.rs,h:b.rs*2,s:b.rs*2.2};
   debris(pseudo,b.c.cols,false,(b.x-a.x)/dl,(b.z-a.z)/dl,.6);dust(b.x,b.z,b.rs,b.rs,b.rs,b.rs*2.5);ring(b.x,b.z,b.rs*4.5,.6);ring(b.x,b.z,b.rs*2.4,.45);
-  if(a===player){toast('You squashed '+b.name+'!');boom(9);shake=1.4;punch=6;pop('SQUASHED!','+'+bonus,b.x,b.rs*2.6,b.z)}
+  if(a===player){toast('You squashed '+b.name+'!');boom(9);shake=1.4;punch=6;pop('SQUASHED!','+'+bonus*(x2?ABIL.double.mul:1),b.x,b.rs*2.6,b.z,x2&&'dbl')}
   else if(b===player){boom(7);shake=1.6;punch=4;joy.on=false;$('joy').style.display='none'}
   else if(player&&Math.hypot(b.x-player.x,b.z-player.z)<60)pop('SQUASHED!',null,b.x,b.rs*2.6,b.z)}
-function bounce(a,b,nx,nz,sh){const k=7+Math.max(a.rs,b.rs)*1.2;a.vx+=nx*k;a.vz+=nz*k;b.vx-=nx*k;b.vz-=nz*k;a.bnc=b.bnc=.45;
-  if(a===player||b===player){boom(2);pop(sh?'BLOCKED!':'BOING!',null,(a.x+b.x)/2,Math.max(a.rs,b.rs)*2.4,(a.z+b.z)/2);shake=Math.min(2,shake+.3)}}
+// a bump between two heads: the lighter one is thrown further (wa: the share that goes to a)
+function bounce(a,b,nx,nz,wa){const k=(5+Math.max(a.rs,b.rs)*1.1)*2;a.vx+=nx*k*wa;a.vz+=nz*k*wa;b.vx-=nx*k*(1-wa);b.vz-=nz*k*(1-wa);a.bnc=b.bnc=.35;
+  if(a===player||b===player){boom(2);pop('BOING!',null,(a.x+b.x)/2,Math.max(a.rs,b.rs)*2.4,(a.z+b.z)/2,'miss');shake=Math.min(2,shake+.2)}}
+/* ================= combat: Attack and Dodge =================
+   Squashing a rival takes an Attack: a short wind-up everyone can see (an arc on the ground), a head-smash forward, then a recovery.
+   A hit squashes the rival when the attacker is at least CMB.atk.sq of its size, so rivals of about the same size can squash each
+   other (whoever lands first); a smaller attacker only knocks the rival back. Touching no longer squashes anyone. Dodge is a short
+   dash with a moment of invulnerability. Destruction of the world stays automatic. Bots use exactly the same numbers and rules.
+   There are no catch-up rules of any kind: nobody gets extra growth, speed or points for being behind.
+   Times in seconds; reach, lunge, knockback and dash distance are [base, per unit of character radius]. */
+const CMB={
+  atk:{cd:2,wind:.28,act:.12,rec:.2,reach:[1.15,.95],arc:1.05,sq:.9,lunge:[9,2.4],kb:[12,1.8],stagger:.5,assist:.95,slowWind:.5,slowRec:.65,smashReach:1.3},
+  dodge:{cd:3,dur:.22,dist:[5.5,1.2],inv:.32}};
+let CBID=0;
+const angD=(a,b)=>((a-b+PI)%TAU+TAU)%TAU-PI;
+const cbReach=h=>(CMB.atk.reach[0]+CMB.atk.reach[1]*h.rs)*(h.at&&h.at.smash>0?CMB.atk.smashReach:1);
+const cbMove=h=>h.ak===1?CMB.atk.slowWind:h.ak===3?CMB.atk.slowRec:h.stg>0?.45:1;
+const cbNear=h=>!player||h===player||Math.abs(h.x-player.x)+Math.abs(h.z-player.z)<70;
+function cbInit(h){h.acd=0;h.dcd=0;h.ak=0;h.akt=0;h.akh=[];h.akf=0;h.akId=0;h.akHit=0;h.dsh=0;h.ddx=0;h.ddz=0;h.inv=0;h.stg=0;h.cbA=0;h.cbH=0;h.cbD=0;h.dgP=null;h.dgSeen=0;h.akW=0;if(h.tel)cbTeleOff(h)}
+// press Attack: the direction is where the character faces; the player gets a little aim help toward a rival roughly in front
+function cbAttack(h,tg){if(state!=='play'||!h.alive||h.stun>0||h.jmp||h.acd>0||h.ak||h.dsh>0)return false;let f=h.face;const R=cbReach(h);
+  if(h===player){let best=null,bd=1e9;for(const o of heads){if(o===h||!o.alive||o.stun>0||o.jmp)continue;const dx=o.x-h.x,dz=o.z-h.z,d=Math.hypot(dx,dz);if(d>h.rs+o.rs+R+1.5)continue;
+      if(Math.abs(angD(Math.atan2(dx,dz),f))<CMB.atk.assist&&d<bd){bd=d;best=o}}if(best)f=Math.atan2(best.x-h.x,best.z-h.z)}
+  else if(tg){const s=h.sk==null?.5:h.sk;f=f+angD(Math.atan2(tg.x-h.x,tg.z-h.z),f)*clamp(.35+.6*s,0,1)+rnd(-1,1)*(1-s)*.35}   // bots aim by skill
+  h.ak=1;h.akt=0;h.akh.length=0;h.akf=f;h.face=f;h.acd=CMB.atk.cd;h.akId=++CBID;h.akHit=0;h.cbA++;h.akTg=tg||null;
+  h.akD=heads.filter(o=>o!==h&&o.alive&&o.stun<=0&&Math.hypot(o.x-h.x,o.z-h.z)<h.rs+o.rs+R+1&&Math.abs(angD(Math.atan2(o.x-h.x,o.z-h.z),f))<CMB.atk.arc*1.3);h.akT0=NOW;if(cbNear(h)){cbTele(h);if(h===player||Math.hypot(h.x-player.x,h.z-player.z)<26)abSnd('cbWind')}return true}
+// press Dodge: a dash where the stick points (or straight ahead), invulnerable for a moment; it cancels an attack in progress
+function cbDodge(h,dx,dz){if(state!=='play'||!h.alive||h.stun>0||h.jmp||h.dcd>0||h.dsh>0)return false;let l=Math.hypot(dx||0,dz||0);if(l<.1){dx=Math.sin(h.face);dz=Math.cos(h.face);l=1}
+  dx/=l;dz/=l;if(h.ak){h.ak=0;cbTeleOff(h)}const D=CMB.dodge;h.dsh=D.dur;h.dshAt=NOW;h.ddx=dx;h.ddz=dz;h.inv=D.inv;h.dcd=D.cd;h.face=Math.atan2(dx,dz);
+  if(cbNear(h)){dust(h.x,h.z,h.rs*.6,h.rs*.6,h.rs,h.rs*1.6,6);ring(h.x,h.z,h.rs*2.4,.3);if(h===player||Math.hypot(h.x-player.x,h.z-player.z)<26)abSnd('cbDash')}return true}
+function cbTick(h,dt){if(h.acd>0)h.acd=Math.max(0,h.acd-dt);if(h.dcd>0)h.dcd=Math.max(0,h.dcd-dt);if(h.inv>0)h.inv=Math.max(0,h.inv-dt);if(h.stg>0)h.stg=Math.max(0,h.stg-dt);
+  if(h.stun>0||h.jmp||!h.alive){if(h.ak){h.ak=0;cbTeleOff(h)}h.dsh=0;return}
+  if(h.dsh>0){h.dsh=Math.max(0,h.dsh-dt);if(cbNear(h))cbTrail(h);if(h.dsh<=0){h.vx*=.3;h.vz*=.3}}   // the dash ends in a run, not a slide
+  if(!h.ak)return;const A=CMB.atk;h.akt+=dt;h.face=h.akf;
+  // during the wind-up the swing can still be turned a little: the player with the stick, a bot by tracking its target (by skill)
+  if(h.ak===1){if(h===player){if(IN[2]>.2)h.akf=lerpA(h.akf,Math.atan2(IN[0],IN[1]),Math.min(1,dt*5))}else if(h.akTg&&h.akTg.alive){const s=h.sk==null?.5:h.sk;h.akf=lerpA(h.akf,Math.atan2(h.akTg.x-h.x,h.akTg.z-h.z),Math.min(1,dt*(1+5*s)))}
+    h.face=h.akf;cbTeleStep(h);if(h.akt>=A.wind){h.ak=2;h.akt-=A.wind;cbTeleOff(h);if(cbNear(h)&&(h===player||Math.hypot(h.x-player.x,h.z-player.z)<26))abSnd('cbSwing')}}
+  if(h.ak===2){cbHits(h);if(h.akt>=A.act){h.ak=3;h.akt-=A.act;h.vx*=.45;h.vz*=.45;
+      // anyone who was in the way when the swing began and dashed clear of it has dodged it too
+      for(const o of h.akD||[])if(!h.akh.includes(o)&&o.dshAt>=h.akT0&&o.stun<=0&&o.alive){o.cbD++;h.akh.push(o);const d=Math.hypot(o.x-h.x,o.z-h.z)||1;cbFx(h,o,'dodge',(o.x-h.x)/d,(o.z-h.z)/d)}
+      if(h===player&&!h.akHit&&!h.akh.length)pop('MISS',null,h.x+Math.sin(h.akf)*h.rs*2,h.rs*2.3,h.z+Math.cos(h.akf)*h.rs*2,'miss')}}
+  else if(h.ak===3&&h.akt>=A.rec)h.ak=0}
+// the strike: every rival in reach and inside the arc is hit once
+function cbHits(h){const A=CMB.atk,R=cbReach(h),fx=Math.sin(h.akf),fz=Math.cos(h.akf),ca=Math.cos(A.arc),cw=Math.cos(A.arc*1.5);
+  for(const o of heads){if(o===h||!o.alive||o.jmp||o.stun>0||h.akh.includes(o))continue;const dx=o.x-h.x,dz=o.z-h.z,d=Math.hypot(dx,dz),touch=h.rs+o.rs;if(d>touch+R)continue;
+    if(d>touch*.5&&(dx*fx+dz*fz)/(d||1)<(d<touch*1.05?cw:ca))continue;h.akh.push(o);cbResolve(h,o,d>1e-3?dx/d:fx,d>1e-3?dz/d:fz)}}
+function cbResolve(a,o,nx,nz){const A=CMB.atk,me=a===player||o===player;
+  if(o.inv>0){o.cbD++;cbFx(a,o,'dodge',nx,nz);return}
+  if(o.at.shield>0){shieldHit(o);a.vx-=nx*8;a.vz-=nz*8;a.bnc=.3;if(me)pop('BLOCKED!',null,o.x,o.rs*2.6,o.z);return}
+  if(o.prot>0){if(me)pop('SAFE!',null,o.x,o.rs*2.6,o.z,'miss');return}
+  a.akHit=1;a.cbH++;
+  if(!MODE.noSq&&a.rs>=o.rs*A.sq){cbFx(a,o,'hit',nx,nz);squash(a,o);return}
+  const k=A.kb[0]+A.kb[1]*a.rs;o.vx+=nx*k;o.vz+=nz*k;o.stg=A.stagger;o.bnc=.35;a.vx-=nx*k*.25;a.vz-=nz*k*.25;cbFx(a,o,'bonk',nx,nz)}
+// effects: impact stars, rings, words, sounds (only near the camera)
+const CBC={hit:lin('#fff2a8'),hit2:lin('#ff9a3c'),dash:lin('#bff6ff'),dash2:lin('#5fd6ff'),bonk:lin('#ffd9a0')};
+function cbFx(a,o,k,nx,nz){if(!cbNear(o))return;const x=o.x-nx*o.rs*.7,z=o.z-nz*o.rs*.7,y=o.rs*1.1,me=a===player||o===player;
+  if(k==='dodge'){sparks(o.x,o.rs*1.2,o.z,CBC.dash,8,3+o.rs,1.5,.3+o.rs*.12,.45);if(me){pop('DODGED!',null,o.x,o.rs*2.6,o.z,o===player?'dbl':'miss');abSnd('cbWhiff');if(o===player)buzz(12)}return}
+  if(k==='hit'){sparks(x,y,z,CBC.hit,16,6+a.rs*2,3,.45+a.rs*.15,.5);sparks(x,y,z,CBC.hit2,8,4+a.rs*1.5,2,.6+a.rs*.2,.6);ring(x,z,o.rs*3,.35);if(me){abSnd('cbHit');buzz(30)}return}
+  if(k==='bonk'){sparks(x,y,z,CBC.bonk,10,4+a.rs,2,.35+a.rs*.12,.45);ring(x,z,o.rs*2.2,.3);if(me){pop('BONK!',null,o.x,o.rs*2.6,o.z);abSnd('cbBonk');buzz(15);if(o===player){shake=Math.min(2,shake+.5)}}}}
+function cbTrail(h){const n=2;for(let i=0;i<n;i++)pEmit(h.x+rnd(-.3,.3)*h.rs,h.rs*rnd(.5,1.4),h.z+rnd(-.3,.3)*h.rs,-h.ddx*rnd(1,3),rnd(.2,.8),-h.ddz*rnd(1,3),i?CBC.dash2:CBC.dash,rnd(.28,.42),h.rs*rnd(1.6,2.4),1);
+  pEmit(h.x,h.rs*rnd(.8,1.6),h.z,-h.ddx*2,.5,-h.ddz*2,CBC.dash,.35,h.rs*.5,3)}
+// the wind-up arc on the ground (a pool shared by everyone; it grows outward as the wind-up runs)
+const TELG=(()=>{const g=new THREE.BufferGeometry(),N=22,a=CMB.atk.arc*1.04,P=[0,0,0],I=[];for(let i=0;i<=N;i++){const t=-a+2*a*i/N;P.push(Math.sin(t),0,Math.cos(t))}
+  for(let i=1;i<=N;i++)I.push(0,i+1,i);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);return g})();
+const TELS={vertexShader:`varying vec2 vP;void main(){vP=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform float uP,uO,uA;uniform vec3 uC;varying vec2 vP;void main(){float r=length(vP),a=abs(atan(vP.x,vP.y))/uA;
+    float rim=smoothstep(.84,.97,r)*(1.-smoothstep(.985,1.,r)),side=smoothstep(.86,.98,a)*step(.12,r),fill=(1.-smoothstep(uP-.06,uP,r))*(.25+.55*r);
+    float al=(.13+rim*.85+side*.55+fill*.5)*uO;if(al<.01)discard;gl_FragColor=vec4(uC*(1.+rim*.5+fill*.25),al);
+#include <tonemapping_fragment>
+#include <encodings_fragment>
+}`};
+const TEL=[];for(let i=0;i<8;i++){const m=new THREE.Mesh(TELG,new THREE.ShaderMaterial({uniforms:{uP:{value:0},uO:{value:0},uA:{value:CMB.atk.arc*1.04},uC:{value:lin('#ff4a2a')}},
+  vertexShader:TELS.vertexShader,fragmentShader:TELS.fragmentShader,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.visible=false;m.renderOrder=3;m.frustumCulled=false;scene.add(m);TEL.push({m,h:null})}
+function cbTele(h){let t=TEL.find(t=>!t.h);if(!t)return;t.h=h;h.tel=t;t.m.visible=true;t.m.material.uniforms.uC.value=h===player?lin('#ffb02e'):lin('#ff3d2a');cbTeleStep(h)}
+function cbTeleStep(h){const t=h.tel;if(!t)return;const R=h.rs+cbReach(h)+.4,u=Math.min(1,h.akt/CMB.atk.wind),U=t.m.material.uniforms;U.uP.value=.15+.87*u;U.uO.value=Math.min(1,.5+u*1.2);
+  t.m.position.set(h.x,(h.jy||0)+.09,h.z);t.m.rotation.set(0,h.akf,0);t.m.scale.set(R,1,R)}
+function cbTeleOff(h){const t=h.tel;if(!t)return;t.h=null;t.m.visible=false;h.tel=null}
+function cbClear(){for(const t of TEL){if(t.h)t.h.tel=null;t.h=null;t.m.visible=false}}
+// bots: dodge an attack aimed at them (decided once per attack, after a reaction that depends on skill), and attack a rival they can
+// squash once it is in reach and in front. Casual bots react late, swing early or late and often forget to dodge; experts rarely do.
+const cbDodgeP=s=>clamp(.12+.72*s,.12,.8);
+function cbBot(b,dt){if(state!=='play'||b.stun>0||b.jmp)return;const s=b.sk==null?.5:b.sk;
+  if(b.dgP){b.dgP.t-=dt;if(b.dgP.t<=0){const P=b.dgP;b.dgP=null;if(P.a.ak&&P.a.akId===P.id)cbDodge(b,P.dx,P.dz)}}
+  else if(b.dcd<=0&&b.dsh<=0){for(const a of heads){if(a===b||a.ak!==1||a.akId===b.dgSeen)continue;const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);if(d>a.rs+b.rs+cbReach(a)+1.2)continue;
+      const fx=Math.sin(a.akf),fz=Math.cos(a.akf);if(d>(a.rs+b.rs)*.5&&(dx*fx+dz*fz)/(d||1)<Math.cos(CMB.atk.arc*1.25))continue;b.dgSeen=a.akId;
+      if(MODE.noSq||a.rs<b.rs*CMB.atk.sq||b.at.shield>0||b.prot>0)continue;
+      if(Math.random()<cbDodgeP(s)){const sd=Math.random()<.5?1:-1,l=d||1;b.dgP={a,id:a.akId,t:(.06+.36*(1-s))*rnd(.85,1.2),dx:-fz*sd+dx/l*.7,dz:fx*sd+dz/l*.7}}break}
+    // running from a bigger rival that is right behind: a skilled bot dashes away
+    if(!b.dgP&&b.tgt==='f'&&b.dcd<=0&&Math.random()<dt*(.2+1.1*s)){for(const o of heads)if(o!==b&&o.rs>=b.rs*1.12&&o.stun<=0&&Math.hypot(o.x-b.x,o.z-b.z)<b.rs+o.rs+cbReach(o)+1.5){cbDodge(b,b.tx-b.x,b.tz-b.z);break}}}
+  if(b.acd>0||b.ak||b.dsh>0){b.akW=0;return}let tgt=null,td=1e9;const R=cbReach(b),tol=CMB.atk.arc*(.55+.55*(1-s));
+  for(const o of heads){if(o===b||!o.alive||o.stun>0||o.jmp||o.prot>0||o.at.shield>0)continue;if(MODE.noSq?b.agg<1.2:b.rs<o.rs*CMB.atk.sq)continue;
+    const dx=o.x-b.x,dz=o.z-b.z,d=Math.hypot(dx,dz),slop=(1-s)*1.6*(Math.random()-.3);if(d>b.rs+o.rs+R*.85+slop)continue;
+    if(Math.abs(angD(Math.atan2(dx,dz),b.face))>tol)continue;if(d<td){td=d;tgt=o}}
+  if(!tgt){b.akW=0;return}b.akW+=dt;if(b.akW<(b.react||.2)*rnd(.6,1.3)+.04)return;b.akW=0;cbAttack(b,tgt)}
+// HUD: the Attack and Dodge buttons (same family as the ability buttons)
+const CBB=[{b:$('cbAtk')},{b:$('cbDg')}];for(const B of CBB){B.cw=B.b.querySelector('.cdw');B.n=B.b.querySelector('.cdn');B.ar=B.b.querySelector('.ar');B.st='';B.f=-1;B.sec=-1;B.a=-1}
+function cbHudReset(){for(const B of CBB){B.st='';B.sec=-1;B.f=B.a=-1;B.n.textContent='';B.b.classList.remove('cool','act','rdy','no','fire','pd')}}
+function cbHud(){if(!player)return;const P=player;for(let i=0;i<2;i++){const B=CBB[i],cd=i?P.dcd:P.acd,CD=i?CMB.dodge.cd:CMB.atk.cd,act=i?P.dsh>0:P.ak>0,cool=!act&&cd>0,st=act?'act':cool?'cool':'rdy';
+  if(st!==B.st){const was=B.st;B.b.classList.toggle('act',act);B.b.classList.toggle('cool',cool);B.st=st;B.sec=-1;if(!cool)B.n.textContent='';if(st==='rdy'&&was==='cool')abFlash(B.b,'rdy',900)}
+  if(cool){const f=Math.round(cd/CD*240)/240;if(f!==B.f){B.f=f;B.cw.style.setProperty('--f',f)}const s=cd>=1?Math.ceil(cd):Math.ceil(cd*10)/10;if(s!==B.sec){B.sec=s;B.n.textContent=cd>=1?s:s.toFixed(1)}}
+  else if(act){const a=i?P.dsh/CMB.dodge.dur:1-Math.min(1,(P.ak===1?P.akt:P.ak===2?CMB.atk.wind+P.akt:CMB.atk.wind+CMB.atk.act+P.akt)/(CMB.atk.wind+CMB.atk.act+CMB.atk.rec));
+    const q=Math.round(a*120)/120;if(q!==B.a){B.a=q;B.ar.style.setProperty('--a',q)}}}}
+function cbPress(i){if(state!=='play'||paused||!player)return;const ok=i?cbDodge(player,IN[0],IN[1]):cbAttack(player);if(ok){abFlash(CBB[i].b,'fire',500);buzz(i?10:14);return}
+  abFlash(CBB[i].b,'no',350);abSnd('deny');buzz(8)}
+CBB.forEach((B,i)=>{const b=B.b,up=()=>b.classList.remove('pd');
+  b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();b.classList.add('pd');cbPress(i)});
+  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);b.addEventListener('contextmenu',e=>e.preventDefault())});
+addEventListener('keydown',e=>{if(state!=='play'||paused||e.repeat)return;const k=e.key.toLowerCase(),i=k==='j'||k===' '?0:k==='k'||k==='shift'||k==='l'?1:-1;if(i<0)return;e.preventDefault();
+  const b=CBB[i].b;b.classList.add('pd');setTimeout(()=>b.classList.remove('pd'),120);if(i)inputDir(IN);cbPress(i)});
+
 /* ================= abilities =================
    Every character carries two. An ability runs for dur seconds, then its cooldown (cd) starts. Nothing can be triggered while
    squashed or in mid-air. Bots carry their own pair and play by exactly the same numbers.
@@ -3519,7 +3641,7 @@ function abEnd(h,id){h.ac[id]=ABIL[id].cd;if(id==='jump'&&h.jmp)jumpLand(h);abFx
 function abStun(h){if(!h.ab)return;for(const id of h.ab)if(h.at[id]>0&&id!=='smash'){h.at[id]=0;abEnd(h,id)}magDrop(h)}
 function abResetHead(h){if(!h.ab)return;if(h.jmp){const j=h.jmp;h.jmp=null;h.x=j.x1;h.z=j.z1}h.jy=0;h.land=0;magDrop(h);
   if(h.sw){const w=h.sw;for(let k=w.i;k<w.L.length;k++)w.L[k].alive=true;h.sw=null}for(const id of AB_IDS){h.at[id]=0;h.ac[id]=0}h.shX=h.shF=0;abFxOff(h)}
-function abReset(){for(const h of heads)abResetHead(h);MAGL.length=0;abFxClear();fovB=0;abHudReset()}
+function abReset(){for(const h of heads)abResetHead(h);MAGL.length=0;abFxClear();fovB=0;abHudReset();cbClear();cbHudReset()}
 
 /* ---- Far Jump: the longest landing (full length, then shorter) whose arc clears every wall on the way and whose spot is free ---- */
 function jumpStart(h,dir){const A=ABIL.jump,r=h.rs;let ax=0,az=0;
@@ -3682,7 +3804,13 @@ function abSnd(k){if(!AC)return;const t=AC.currentTime;try{
       g.gain.setValueAtTime(.0001,t+dl);g.gain.exponentialRampToValueAtTime(g0,t+dl+.012);g.gain.exponentialRampToValueAtTime(.0006,t+dl+du);o.connect(g);g.connect(AC.destination);o.start(t+dl);o.stop(t+dl+du+.05)},
     noise=(ft,f0,f1,du,g0,q)=>{const n=AC.createBufferSource(),bf=AC.createBiquadFilter(),g=AC.createGain();n.buffer=NB;bf.type=ft;bf.Q.value=q||1;bf.frequency.setValueAtTime(f0,t);bf.frequency.exponentialRampToValueAtTime(f1,t+du);
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(g0,t+du*.3);g.gain.exponentialRampToValueAtTime(.0006,t+du);n.connect(bf);bf.connect(g);g.connect(AC.destination);n.start(t);n.stop(t+du+.05)};
-  if(k==='speed'){noise('bandpass',450,2800,.5,.32,1.3);osc('triangle',260,820,.3,.06)}
+  if(k==='cbWind'){noise('bandpass',260,900,.2,.07,1.2);osc('triangle',180,330,.18,.03)}
+  else if(k==='cbSwing'){noise('bandpass',900,3400,.14,.2,1.1)}
+  else if(k==='cbHit'){osc('sine',150,48,.22,.42);noise('lowpass',2400,180,.16,.36,.8);osc('square',420,160,.08,.05)}
+  else if(k==='cbBonk'){osc('triangle',560,240,.13,.16);osc('sine',190,120,.16,.14)}
+  else if(k==='cbDash'){noise('highpass',1400,5200,.22,.17,.8);osc('sine',700,1300,.12,.025)}
+  else if(k==='cbWhiff'){noise('bandpass',2600,700,.16,.14,1.4);osc('triangle',880,1500,.11,.05)}
+  else if(k==='speed'){noise('bandpass',450,2800,.5,.32,1.3);osc('triangle',260,820,.3,.06)}
   else if(k==='jump'){osc('triangle',230,700,.22,.13);noise('bandpass',700,2200,.32,.14)}
   else if(k==='shield'){osc('sine',523,0,.55,.08);osc('sine',784,0,.6,.06,.05);osc('triangle',1046,1568,.22,.03,.1)}
   else if(k==='shieldEnd'){osc('sine',900,280,.24,.09);noise('highpass',3200,1600,.16,.05)}
@@ -3700,8 +3828,8 @@ function abBot(b,dt){if(state!=='play'||b.stun>0||b.jmp||!b.ab)return;b.abk-=dt;
 // value within a circle, compared with what an average block holds for this size (rookies misjudge it)
 function abRich(b,R,noBld){const r=b.rs,ti=tierIdx(r),ref=(DREF[ti-1]||1)*PI*R*R/(CELL*CELL);let v=0,n=0;
   gEach(b.x,b.z,R,o=>{if(!o.alive||o.need>r||o.pend||(noBld&&(o.bld||o.lmk)))return;const dx=o.x-b.x,dz=o.z-b.z;if(dx*dx+dz*dz<R*R){v+=o.val;n++}});return {v,n,k:v/Math.max(1,ref)}}
-function abThreat(b,s){let best=null,bd=1e9;for(const o of heads){if(o===b||o.stun>0||o.jmp||o.rs<b.rs*1.05)continue;const d=Math.hypot(o.x-b.x,o.z-b.z),
-    reach=(o.rs+b.rs)*1.1+2+(7+o.rs*1.05)*(.2+.45*s),app=((b.x-o.x)*o.vx+(b.z-o.z)*o.vz)/(d||1);if(d<reach&&(app>1||d<(o.rs+b.rs)*1.35)&&d<bd){bd=d;best=o}}return best}
+function abThreat(b,s){let best=null,bd=1e9;for(const o of heads){if(o===b||o.stun>0||o.jmp||o.rs<b.rs*CMB.atk.sq)continue;const d=Math.hypot(o.x-b.x,o.z-b.z),
+    reach=(o.rs+b.rs)*1.1+2+cbReach(o)+(7+o.rs*1.05)*(.15+.35*s),app=((b.x-o.x)*o.vx+(b.z-o.z)*o.vz)/(d||1);if(d<reach&&(o.ak===1||app>1||d<(o.rs+b.rs)*1.35)&&d<bd){bd=d;best=o}}return best}
 function abWant(b,id,s){const r=b.rs,late=timeLeft<5+3*s;
   if(Math.random()<(1-s)*.18)return id!=='jump'&&id!=='shield';   // rookies sometimes just press it
   if(id==='shield')return !!abThreat(b,s);
@@ -3766,8 +3894,10 @@ let NOW=0;function think(b){const s=b.sk==null?.7:b.sk,P=b.pf||PERS.grazer,ti=ti
   // final half-minute: everyone gets bolder about squashing smaller rivals, so places keep changing to the end
   let best=null,bs=0;const seeR=5+4*s,seeK=2.2+1.2*s,lg=state==='play'&&timeLeft<30?1+(30-timeLeft)/30*(.4+.8*s):1;
   for(const o of MODE.noSq?NOHEADS:heads){if(o===b||!o.alive)continue;const d=Math.hypot(o.x-b.x,o.z-b.z);
-    if(o.rs>=b.rs*1.05&&o.stun<=0&&b.prot<=0&&!(b.at.shield>0)&&!o.jmp&&d<seeR+o.rs*seeK){b.tx=clamp(b.x-(o.x-b.x)*3,-B,B);b.tz=clamp(b.z-(o.z-b.z)*3,-B,B);b.tgt='f';b.roam=false;b.think=.3+.2*(1-s);steer(b,b.tx,b.tz,s);return}
-    if(b.rs>=o.rs*1.05&&o.stun<=0&&o.prot<=0&&!(o.at.shield>0)&&d<(12+4*s+b.rs*4)*(lg>1?1.3:1)){const sc=(o.score*.12+60)/(d+4)*b.agg*lg;if(sc>bs){bs=sc;best=o}}}
+    // they can squash me if they are at least CMB.atk.sq of my size: run from a clearly bigger one, or from an equal when cautious
+    const theyCan=o.rs>=b.rs*CMB.atk.sq,iCan=b.rs>=o.rs*CMB.atk.sq;
+    if(theyCan&&(o.rs>=b.rs*1.12||b.agg<.75||o.ak)&&o.stun<=0&&b.prot<=0&&!(b.at.shield>0)&&!o.jmp&&d<seeR+o.rs*seeK){b.tx=clamp(b.x-(o.x-b.x)*3,-B,B);b.tz=clamp(b.z-(o.z-b.z)*3,-B,B);b.tgt='f';b.roam=false;b.think=.3+.2*(1-s);steer(b,b.tx,b.tz,s);return}
+    if(iCan&&o.stun<=0&&o.prot<=0&&!(o.at.shield>0)&&d<(12+4*s+b.rs*4)*(lg>1?1.3:1)){const sc=(o.score*.12+60)/(d+4)*b.agg*lg*(theyCan?.75:1);if(sc>bs){bs=sc;best=o}}}
   if(b.roam&&(Math.hypot(dcx(b.reg)-b.x,dcz(b.reg)-b.z)<CELL*.55||NOW>b.roamE))b.roam=false;
   b.regT-=el;if(!b.roam&&b.regT<=0){b.regT=(14-9*P.roam)*rnd(.8,1.2);const c=pickRegion(b,ti,s,P);if(c>=0){b.reg=c;b.roam=true;b.roamE=NOW+12}}
   // targets: value against distance, shaped by personality; skilled heads also weigh how rich the block around it is
@@ -3795,6 +3925,13 @@ function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6);
   else if(h.pop>0){h.pop-=dt;const u=h.pop/.4;fy=1+Math.sin(u*PI)*.22;fx=1-Math.sin(u*PI)*.1}
   if(h.jmp){const u=Math.min(1,h.jmp.t/h.jmp.d),k=Math.sin(u*PI);fy=1+.18*k;fx=1-.08*k;c.legL.rotation.x=-1*k;c.legR.rotation.x=.55*k;c.armL.rotation.x=c.armR.rotation.x=-2.4*k;c.armL.rotation.z=-.45*k;c.armR.rotation.z=.45*k;c.headP.rotation.x=-.2*k}
   else if(h.land>0){const u=1-h.land/.34,k=Math.sin(Math.min(1,u*1.7)*PI)*(1-u*.5);fy=1-.34*k;fx=1+.22*k}
+  // Attack: lean back (wind-up), smash the head forward, settle; Dodge: tucked dive along the dash
+  if(h.ak&&h.stun<=0){const A=CMB.atk;let q,e;
+    if(h.ak===1){q=Math.min(1,h.akt/A.wind);e=q*q*(3-2*q);c.headP.rotation.x=-.6*e;c.body.rotation.x=-.24*e;c.armL.rotation.x=c.armR.rotation.x=-2.6*e;c.armL.rotation.z=-.4*e;c.armR.rotation.z=.4*e;fy*=1-.13*e;fx*=1+.07*e}
+    else if(h.ak===2){q=Math.min(1,h.akt/A.act);e=1-Math.pow(1-q,3);c.headP.rotation.x=-.6+1.8*e;c.body.rotation.x=-.24+.7*e;c.armL.rotation.x=c.armR.rotation.x=-2.6+3.6*e;c.armL.rotation.z=-.4+.2*e;c.armR.rotation.z=.4-.2*e;fy*=1+.12*e;fx*=1-.05*e}
+    else{q=Math.min(1,h.akt/A.rec);e=(1-q)*(1-q);c.headP.rotation.x=1.2*e;c.body.rotation.x=.46*e;c.armL.rotation.x=c.armR.rotation.x=1*e}}
+  if(h.dsh>0&&h.stun<=0){const u=1-h.dsh/CMB.dodge.dur,k=Math.sin(Math.min(1,u*1.15)*PI);c.body.rotation.x=.5*k;c.headP.rotation.x=.3*k;c.armL.rotation.x=c.armR.rotation.x=1.5*k;c.armL.rotation.z=-.5*k;c.armR.rotation.z=.5*k;
+    c.legL.rotation.x=-.9*k;c.legR.rotation.x=.7*k;fy*=1-.16*k;fx*=1+.06*k}
   c.inner.scale.set(r*fx,r*fy,r*fx);
   if(h.stars){h.stars.visible=h.stun>0;if(h.stun>0){const y=r*(.75+.25*fy)+r*.45;for(let i=0;i<3;i++){const s=h.stars.children[i],a=T*4+i*TAU/3;s.position.set(Math.cos(a)*r*.8,y+Math.sin(T*6+i)*r*.08,Math.sin(a)*r*.8);s.rotation.set(0,-a,T*3);s.scale.setScalar(r*.2)}}
     h.bub.visible=h.prot>0;if(h.prot>0){const s=r*(2.05+Math.sin(T*8)*.05);h.bub.scale.set(s,s*1.05,s);h.bub.position.y=r*1.4;bubMat.opacity=.16+Math.sin(T*10)*.05}}}
@@ -3879,29 +4016,29 @@ const IN=[0,0,0];
 function update(dt,T){dbBudget=dbBudget0;NOW=T;PEDU.uPT.value=T;pedThreats();if(state==='play')denStep((objs.length>>5)+1);
   if(state==='play'){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;endGame()}}
   for(const h of heads){
-    let dx=0,dz=0,amt=0,gy=0;h.prot=Math.max(0,h.prot-dt);h.bnc=Math.max(0,h.bnc-dt);abTick(h,dt);
+    let dx=0,dz=0,amt=0,gy=0;h.prot=Math.max(0,h.prot-dt);h.bnc=Math.max(0,h.bnc-dt);abTick(h,dt);cbTick(h,dt);
     if(h.jmp)jumpStep(h,dt);else{
     if(h.stun>0){h.stun-=dt;if(h.stun<=0){h.stun=0;h.prot=PROT;h.pop=.4;if(h===player)boom(3)}}
-    else if(h.bot){abBot(h,dt);h.think-=dt;if(h.think<=0)think(h);let tx=h.tx,tz=h.tz;if(h.avT>0){h.avT-=dt;tx=h.wx;tz=h.wz}else if(h.tgt&&typeof h.tgt==='object'){const g=h.tgt;if(g.alive===false||g.stun>0||g.prot>0||(g.at&&g.at.shield>0))h.think=Math.min(h.think,h.react||0);else if(g.cc!==undefined){const dx=h.x-g.x,dz=h.z-g.z,lx=clamp(dx*g.cc-dz*g.cs,-g.hx,g.hx),lz=clamp(dx*g.cs+dz*g.cc,-g.hz,g.hz);tx=g.x+lx*g.cc+lz*g.cs;tz=g.z-lx*g.cs+lz*g.cc}else{const ld=(h.sk||0)*.5*Math.hypot(g.x-h.x,g.z-h.z)/(7+h.rs*1.05);tx=g.x+g.vx*ld;tz=g.z+g.vz*ld}}
+    else if(h.bot){abBot(h,dt);cbBot(h,dt);h.think-=dt;if(h.think<=0)think(h);let tx=h.tx,tz=h.tz;if(h.avT>0){h.avT-=dt;tx=h.wx;tz=h.wz}else if(h.tgt&&typeof h.tgt==='object'){const g=h.tgt;if(g.alive===false||g.stun>0||g.prot>0||(g.at&&g.at.shield>0))h.think=Math.min(h.think,h.react||0);else if(g.cc!==undefined){const dx=h.x-g.x,dz=h.z-g.z,lx=clamp(dx*g.cc-dz*g.cs,-g.hx,g.hx),lz=clamp(dx*g.cs+dz*g.cc,-g.hz,g.hz);tx=g.x+lx*g.cc+lz*g.cs;tz=g.z-lx*g.cs+lz*g.cc}else{const ld=(h.sk||0)*.5*Math.hypot(g.x-h.x,g.z-h.z)/(7+h.rs*1.05);tx=g.x+g.vx*ld;tz=g.z+g.vz*ld}}
       const l=Math.hypot(tx-h.x,tz-h.z);if(l>.3){dx=(tx-h.x)/l;dz=(tz-h.z)/l;amt=h.tgt==='f'||(h.tgt&&h.tgt.c)?1:h.pace||1}}
     else if(state==='play'){inputDir(IN);dx=IN[0];dz=IN[1];amt=IN[2]}
-    const wet=ocWater(h.x,h.z),sp=(7+h.rs*1.05)*amt*(wet?.6:1)*(h.at.speed>0?ABIL.speed.mul:1)*MODE.spd,k=Math.min(1,dt*(h.bnc>0?2.5:9));h.vx+=(dx*sp-h.vx)*k;h.vz+=(dz*sp-h.vz)*k;
-    h.x=clamp(h.x+h.vx*dt,-B,B);h.z=clamp(h.z+h.vz*dt,-B,B);
-    h.rs+=(Rof(h.gp)-h.rs)*Math.min(1,dt*3);const r=h.rs,swR=r*1.45,stunned=h.stun>0;
+    const wet=ocWater(h.x,h.z),sp=(7+h.rs*1.05)*amt*(wet?.6:1)*(h.at.speed>0?ABIL.speed.mul:1)*MODE.spd*cbMove(h),k=Math.min(1,dt*(h.bnc>0?2.5:9));h.vx+=(dx*sp-h.vx)*k;h.vz+=(dz*sp-h.vz)*k;
+    if(h.dsh>0){const s=(CMB.dodge.dist[0]+CMB.dodge.dist[1]*h.rs)/CMB.dodge.dur;h.vx=h.ddx*s;h.vz=h.ddz*s}
+    else if(h.ak===2){const s=CMB.atk.lunge[0]+CMB.atk.lunge[1]*h.rs;h.vx=Math.sin(h.akf)*s;h.vz=Math.cos(h.akf)*s}
+    h.rs+=(Rof(h.gp)-h.rs)*Math.min(1,dt*3);const r=h.rs,swR=r*1.45,stunned=h.stun>0,nS=h.dsh>0?Math.min(5,Math.ceil(Math.hypot(h.vx,h.vz)*dt/(r*.7+.05))):1;
+    for(let si=0;si<nS;si++){h.x=clamp(h.x+h.vx*dt/nS,-B,B);h.z=clamp(h.z+h.vz*dt/nS,-B,B);
     gEach(h.x,h.z,swR+1,o=>{if(!o.alive)return;const tiny=!stunned&&o.need<=r*.35,rr=tiny?swR:r;if(Math.abs(o.x-h.x)>o.br+rr||Math.abs(o.z-h.z)>o.br+rr)return;
       const ddx=h.x-o.x,ddz=h.z-o.z,lx=ddx*o.cc-ddz*o.cs,lz=ddx*o.cs+ddz*o.cc,qx=clamp(lx,-o.hx,o.hx),qz=clamp(lz,-o.hz,o.hz),nlx=lx-qx,nlz=lz-qz,d=Math.hypot(nlx,nlz);if(d>=rr)return;
       if(!stunned&&o.need<=r){contact(o,h);return}if(tiny)return;
       let px,pz;if(d<1e-4){const ex=o.hx-Math.abs(lx),ez=o.hz-Math.abs(lz);if(ex<ez){px=(Math.sign(lx)||1)*(ex+r);pz=0}else{px=0;pz=(Math.sign(lz)||1)*(ez+r)}}else{px=nlx/d*(r-d);pz=nlz/d*(r-d)}
-      h.x+=px*o.cc+pz*o.cs;h.z+=-px*o.cs+pz*o.cc});
-    const v=Math.hypot(h.vx,h.vz);if(v>.6&&!stunned)h.face=lerpA(h.face,Math.atan2(h.vx,h.vz),Math.min(1,dt*10));gy=wet?-Math.min(.6,h.rs*.18):0}
+      h.x+=px*o.cc+pz*o.cs;h.z+=-px*o.cs+pz*o.cc})}
+    const v=Math.hypot(h.vx,h.vz);if(v>.6&&!stunned&&!h.ak&&!h.dsh)h.face=lerpA(h.face,Math.atan2(h.vx,h.vz),Math.min(1,dt*10));gy=wet?-Math.min(.6,h.rs*.18):0}
     if(h.mq.length||h.at.magnet>0)magStep(h,dt);if(h.sw)smashStep(h,dt);
     flushBatch(h,dt);h.g.position.set(h.x,gy+h.jy,h.z);h.g.rotation.y=h.face;animChar(h,dt,T)}
   if(state==='play'&&player)pgTrack(player,dt);
   for(let i=0;i<heads.length;i++)for(let j=i+1;j<heads.length;j++){const a=heads[i],b=heads[j],ddx=a.x-b.x,ddz=a.z-b.z;if(a.jmp||b.jmp)continue;if(Math.abs(ddx)>a.rs+b.rs||Math.abs(ddz)>a.rs+b.rs)continue;const d=Math.hypot(ddx,ddz),m=(a.rs+b.rs)*.82;if(d>=m)continue;
-    const nx=d>1e-3?ddx/d:1,nz=d>1e-3?ddz/d:0,big=a.rs>=b.rs*1.05?a:b.rs>=a.rs*1.05?b:null,small=big===a?b:a;
-    const shB=big&&small.at.shield>0;if(big&&!shB&&!MODE.noSq&&big.stun<=0&&small.stun<=0&&small.prot<=0){squash(big,small);continue}
-    const p=(m-d)/2;a.x+=nx*p;a.z+=nz*p;b.x-=nx*p;b.z-=nz*p;
-    if((!big||shB||MODE.noSq)&&a.stun<=0&&b.stun<=0&&a.bnc<=0&&b.bnc<=0){bounce(a,b,nx,nz,shB);if(shB)shieldHit(small)}}
+    const nx=d>1e-3?ddx/d:1,nz=d>1e-3?ddz/d:0,ma=a.rs*a.rs,mb=b.rs*b.rs,wa=mb/(ma+mb),pen=m-d;a.x+=nx*pen*wa;a.z+=nz*pen*wa;b.x-=nx*pen*(1-wa);b.z-=nz*pen*(1-wa);
+    const rv=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(rv<-4&&a.stun<=0&&b.stun<=0&&a.bnc<=0&&b.bnc<=0&&!a.dsh&&!b.dsh&&!a.ak&&!b.ak)bounce(a,b,nx,nz,wa)}
   // simulation level of detail: things out of sight tick less often (people beyond the draw range every 8th frame)
   const fcx=camLook.x,fcz=camLook.z;for(let i=0;i<movers.length;i++){const o=movers[i];if(!o.alive||o.gone||o.die>=0||o.pend)continue;const d=Math.abs(o.x-fcx)+Math.abs(o.z-fcz),fr=o.ped?(d>110?8:d>70?2:1):d>150?4:1;
     if(fr>1&&(i+fc)%fr)continue;moveMover(o,dt*fr,T);mgMove(o)}
@@ -3979,7 +4116,7 @@ function updateOverlay(dt){ovW=app.clientWidth;ovH=app.clientHeight;
   for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.t+=dt;const p=project(q.x,q.y+q.t*4,q.z);if(q.t>q.L||!p){q.el.remove();pops.splice(i,1);continue}
     q.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`;q.el.style.opacity=Math.min(1,(q.L-q.t)*4)}
   if(player&&state==='play'){const dead=player.stun>0;$('dead').classList.toggle('hide',!dead);if(dead){$('deadBy').textContent='Squashed by '+player.stunBy+'!';$('deadN').textContent=Math.max(1,Math.ceil(player.stun))}}
-  if(state==='play'&&player){hudScore(dt);abHud()}
+  if(state==='play'&&player){hudScore(dt);abHud();cbHud()}
   hudT-=dt;if(hudT>0||state!=='play'||!player)return;hudT=.12;drawMini();
   if(CITY){const d=district(player.x,player.z);if(d!==player.dist){if(player.dist!=null)toast(DNAME[d]);player.dist=d}}
   hudTick()}
@@ -4731,7 +4868,7 @@ function startGame(){initAudio();paused=false;MODE=modeCfg();rsStop();$('tags').
   timeLeft=MAPS[save.map].time;state='play';$('start').classList.add('hide');$('end').classList.add('hide');$('panel').classList.add('hide');$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('abBar').classList.remove('hide');
   camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0;hudReset();pgMatchStart()}
 function endGame(){abReset();state='end';joy.on=false;$('joy').style.display='none';$('dead').classList.add('hide');$('mini').classList.add('hide');$('abBar').classList.add('hide');const rk=[...heads].sort((a,b)=>b.score-a.score),n=rk.indexOf(player)+1;
-  LASTR=pgMatchEnd({rank:n,n:heads.length,score:player.score,mode:MODE.id,map:MAPID,char:save.skin});earned=LASTR.r.coins;coinsUI();heroUI();
+  LASTR=pgMatchEnd({rank:n,n:heads.length,score:player.score,mode:MODE.id,map:MAPID,char:save.skin,atk:player.cbH,atkT:player.cbA,dg:player.cbD});earned=LASTR.r.coins;coinsUI();heroUI();
   $('rank').textContent='#'+n;$('of').textContent=n===1?'Biggest in town!':'out of '+heads.length+' players';$('hud').classList.add('hide');$('tags').style.visibility='hidden';
   try{rsPrep(LASTR)}catch(e){showErr(e,'results')}setTimeout(()=>{if(state!=='end')return;$('end').classList.remove('hide');rsPlay()},700)}
 $('play').addEventListener('click',startGame);$('again').addEventListener('click',startGame);
