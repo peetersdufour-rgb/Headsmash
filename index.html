@@ -2095,7 +2095,7 @@ const PEDD=[
    for(const s of[-1,1])a(pSm(q),1,HAI,s*.25,.94,.04,.09,.27,.11,0,0,s*.08);a(pCyl(q,.5,.5),1,FX0('#ecd296'),0,1.29,0,1,.025,1,-.12,0,0,{r:.9});a(pSph(q,0,PI*.5),1,FX0('#ecd296'),0,1.24,-.03,.3,.22,.3,-.12,0,0,{r:.9});
    a(pCyl(q,.305,.305),1,FX0('#ff7fa8'),0,1.28,-.03,1,.05,1,-.12,0,0);K.torso(a,q,TNT);a(pLat(q,'dress',[[0,.55],[.2,.55],[.22,.45],[.27,.27],[0,.26]]),0,TNT,0,0,0,1,1,.86);K.legs(a,q,SKN,SKN,{tr:.07,sr:.065});
    K.shoes(a,q,FX0('#c98a4a'),FX0('#8a5a30'),{flat:1});K.arms(a,q,SKN,{sr:.064})}}];
-const PEDT={};function pedT(d,q){const k=d.id+q;return PEDT[k]||(PEDT[k]={geo:pedBake(d,q),set:null})}
+const PEDT={};function pedT(d,q){const k=d.id+q;return PEDT[k]||(PEDT[k]=isoRand('pedT'+k,()=>({geo:pedBake(d,q),set:null})))}
 function pedSet(t){return t.set||(t.set=iset('ped'+(++TSN),t.geo,PEDMAT,{col:true,sty:true,st2:true}))}
 // appearance and placement choices come from their own seeded stream, so the city layout (seeded Math.random) never shifts
 let PRS=0x2f6e2b1;const pr=()=>{PRS^=PRS<<13;PRS>>>=0;PRS^=PRS>>17;PRS^=PRS<<5;PRS>>>=0;return PRS/4294967296},ppick=a=>a[pr()*a.length|0];
@@ -2617,7 +2617,7 @@ function spawnSurvey(){SPAWN.pts=[];if(!MAPS[MAPID].city)return;const q={};
 // live check at spawn time (objects may already have been eaten mid-match)
 function fairNow(x,z){const s=startScore(x,z),m=SPAWN.med;return s.vA>=m.vA*.75&&s.nA>=m.nA*.7}
 
-function buildCity(){const CP=cityPlan(),rr=Math.random,R=srand(20261207);Math.random=R;OC=new Uint8Array(OCN*OCN);const blds=[];
+function buildCity(){const CP=cityPlan(),rr=Math.random,R=srand(20261207);Math.random=R;PRS=0x2f6e2b1;OC=new Uint8Array(OCN*OCN);const blds=[];
  try{
   for(const r of CP.roads){ocPoly(r.pl,r.w/2+.5,O_ROAD);if(r.walk)ocPoly(r.pl,r.w/2+3,O_SIDE);if(r.bulb)ocDisc(r.bulb[0],r.bulb[1],8,O_ROAD)}
   ocPoly(CP.river,16,O_WATER);for(let a=0;a<TAU;a+=.05)ocSeg(LAKE[0],LAKE[1],LAKE[0]+Math.cos(a)*(lakeR(a)+3),LAKE[1]+Math.sin(a)*(lakeR(a)+3),1.2,O_WATER);
@@ -3026,7 +3026,7 @@ function groundFor(m,types){const M=MAPS[m],add=o=>{world.add(o);return o},dum=n
   const c=document.createElement('canvas');c.width=c.height=224;const x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k;x.fillStyle=m==='beach'?'#3fc1e8':'#6fbf55';x.fillRect(0,0,224,224);
   x.fillStyle=m==='beach'?'#f6e7c6':'#e6e0d2';x.fillRect(Q(-B),Q(-B),2*B*k,2*B*k);for(const t of types){x.fillStyle=MINIC[PADT[t.t]]||'#ccc';x.fillRect(Q(t.cx-14),Q(t.cz-14),28*k,28*k)}
   x.fillStyle=m==='beach'?'#b88a55':'#4b5163';for(const r of ROADS){x.fillRect(Q(-B),Q(r-4),2*B*k,8*k);x.fillRect(Q(r-4),Q(-B),8*k,2*B*k)}miniBase=c}
-function buildWorld(m){if(!MAPS[m])m='city';MAPID=m;applyTheme(m);scene.remove(world);for(const g of bGeo)g.dispose();for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}bGeo=[];objs=[];movers=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;
+function buildWorld(m){if(!MAPS[m])m='city';MAPID=m;applyTheme(m);scene.remove(world);for(const g of bGeo)g.dispose();for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}bGeo=[];objs=[];movers=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;
   const blds=buildCity();cityGround(blds);isetsBuild();mgBuild();cellsBuild();for(const o of movers)o.p0=[o.x,o.z,o.pt,o.dir,o.rot];spawnSurvey()}
 // a new round on the same map: put every object back instead of rebuilding the city
 function resetWorld(){dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;for(const o of objs){if(o.mg)magHome(o);o.alive=true;o.gone=false;o.die=-1;o.pend=false;o.grow=-1;o.ax=o.ay=o.az=1;o.wob=0;o.fa=1;o.occT=0;o.dirty=true;
