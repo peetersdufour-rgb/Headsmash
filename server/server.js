@@ -61,12 +61,14 @@ function cleanMe(me) {
   const out = {
     name: cleanText(me.name, 16) || 'Player',
     skin: cleanId(me.skin, 24) || 'robot',
-    hue: clampInt(me.hue, -360, 360, 0),
+    hue: clampInt(me.hue, 0, 9999, 0),        // a colour variant (0-359) or a finish (1001 and up)
     lvl: clampInt(me.lvl, 1, 999, 1),
     icon: cleanId(me.icon, 24),
     frame: cleanId(me.frame, 24),
     banner: cleanId(me.banner, 24),
     trail: cleanId(me.trail, 24),
+    fx: cleanId(me.fx, 24),                     // destruction effect
+    busy: me.busy ? 1 : 0,                      // still looking at the last match's results
     title: cleanText(me.title, 28),
     ab: Array.isArray(me.ab) ? me.ab.slice(0, 2).map(a => cleanId(a, 16)).filter(Boolean) : [],
   };

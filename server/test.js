@@ -76,8 +76,10 @@ const me = n => ({ name: n, skin: 'robot', hue: 0, lvl: 3, ab: ['speed', 'shield
     J.send({ t: 'kick', pid: 'p1' }); ok((await J.wait('err')).e === 'host', 'a guest cannot kick');
     H.send({ t: 'cfg', cfg: { mode: 'royale', map: 'neon', evil: 1 } });
     const c1 = await J.wait('cfg'); ok(c1 && c1.cfg.mode === 'royale' && c1.cfg.map === 'neon' && !c1.cfg.evil, 'host mode/map choice reaches the guest');
-    J.send({ t: 'me', me: me('Guesty2') });
+    J.send({ t: 'me', me: Object.assign(me('Guesty2'), { hue: 1005, fx: 'lava', busy: true }) });
     const m2 = await H.wait(m => m.t === 'mem' && m.mem.some(x => x.me.name === 'Guesty2')); ok(!!m2, 'a guest can update their character');
+    const g2 = m2 && m2.mem.find(x => x.me.name === 'Guesty2');
+    ok(g2 && g2.me.hue === 1005 && g2.me.fx === 'lava' && g2.me.busy === 1, 'skin finishes, destruction effect and results-screen status pass through');
 
     // ---- full room
     const extra = [];
