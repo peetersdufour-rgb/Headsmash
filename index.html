@@ -29,6 +29,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
 .hide{opacity:0!important;pointer-events:none!important}
 .coins{display:inline-flex;align-items:center;gap:6px;background:#1d2340;color:#fff;border-radius:99px;padding:5px 12px 5px 6px;font-size:18px;box-shadow:0 3px 0 #0004}
 .coins i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6b0,#ffc61a 45%,#d99000);box-shadow:inset 0 0 0 2px #b87800}
+#rotOv{display:none;position:fixed;inset:0;z-index:999;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;padding:20px;color:#fff;background:radial-gradient(circle at 50% 40%,#4b5bd0,#1d2340 72%);font-family:Nunito,sans-serif}
+#rotOv svg{width:96px;height:96px;filter:drop-shadow(0 6px 0 #0b0f2e66)}#rotOv .rph{transform-origin:32px 28px;animation:rph 2.4s cubic-bezier(.5,0,.3,1) infinite}@keyframes rph{0%,22%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
+#rotOv b{font:400 28px/1.05 'Lilita One',Nunito,sans-serif;letter-spacing:.4px;text-shadow:0 3px 0 #0b0f2e}#rotOv small{font:800 15px Nunito,sans-serif;color:#c9d0ff}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#rotOv{display:flex}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><div id="app">
 <canvas id="c"></canvas>
@@ -235,6 +239,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
 <canvas id="mini" class="hide" width="336" height="336"></canvas>
 <div id="abBar" class="hide"><div class="cbrow"><button class="abtn cb atk" id="cbAtk" aria-label="Attack (J or Space)"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#c-atk"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i></button><button class="abtn cb dg" id="cbDg" aria-label="Dodge (K or Shift)"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#c-dodge"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i></button></div><div class="abrow"><button class="abtn" id="ab0" aria-label="Ability 1"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#a-speed"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i><b class="atx"></b></button><button class="abtn" id="ab1" aria-label="Ability 2"><span class="ai"><svg class="ic" aria-hidden="true"><use href="#a-smash"/></svg></span><i class="cdw"></i><b class="cdn"></b><i class="ar"></i><b class="atx"></b></button></div></div>
 <div id="tags"></div>
+<div id="tut" class="hide"><div class="tglow" id="tutG0"></div><div class="tglow" id="tutG1"></div><div class="tarr" id="tutArr"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M12 3h16v19h9L20 45 3 22h9z" fill="url(#gGold)" stroke="#2a1250" stroke-width="3.5" stroke-linejoin="round"/><path d="M16.5 7.5v15" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></svg></div><div class="tedge" id="tutEdge"><svg viewBox="0 0 40 48" aria-hidden="true"><path d="M12 3h16v19h9L20 45 3 22h9z" fill="url(#gGold)" stroke="#2a1250" stroke-width="3.5" stroke-linejoin="round"/><path d="M16.5 7.5v15" stroke="#fff9" stroke-width="3" stroke-linecap="round"/></svg></div>
+  <div class="thand" id="tutHand"><span class="tjoy"><i></i></span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 5c3.2 0 5.4 2.3 5.4 5.5V27l1.6-.8c3.2-1.3 6.4.6 6.8 3.8l.9-.4c3.2-1.1 6.3.9 6.6 4l.9-.3c3.1-.8 6 1.4 6 4.5V50c0 7.4-6 12.6-13.4 12.6H33c-4.9 0-8.6-2-11.6-5.7L9.8 41.6c-2-2.7-1.2-6.1 1.6-7.3 2.3-1 4.7-.2 6.4 1.6l1.9 2V10.5C19.7 7.3 21.9 5 25 5z" fill="#fff" stroke="#2a1250" stroke-width="3.4" stroke-linejoin="round"/><path d="M30.4 27.4v8.4M38.8 30.6v6.6M47.2 34.4v5.6" fill="none" stroke="#2a1250" stroke-width="2.6" stroke-linecap="round"/><path d="M22.6 12v18" stroke="#dfe3ff" stroke-width="3" stroke-linecap="round"/></svg><i class="trip"></i></div>
+  <div class="tcard" id="tutCard" role="status" aria-live="polite"><div class="thd"><button class="tpz" id="tutPz" aria-label="Pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button><span class="tstep" id="tutN">STEP 1 OF 7</span><span class="tseg" id="tutSeg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><svg class="ic tgoal" aria-hidden="true"><use href="#i-crown"/></svg><button class="tskip" id="tutSkip">Skip Tutorial</button></div>
+    <div class="tbd"><span class="tic"><svg class="ic" aria-hidden="true"><use id="tutIcU" href="#t-move"/></svg></span><span class="ttx"><b id="tutT">Drag to move</b><small id="tutS"></small></span><span class="tct" id="tutC" hidden>0/3</span></div><div class="tkeys" id="tutK" hidden></div></div>
+  <div class="tok" id="tutOk"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><b id="tutOkT">Nice!</b></div></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="dead" class="hide lil out"><p id="deadBy">Smashed!</p><b id="deadN">5</b><p id="deadR">Recovering…</p></div>
 <div id="zWarn"><div id="zCard"><span class="za"><svg class="ic" id="zArr" aria-hidden="true"><use href="#z-arrow"/></svg></span><span><b>BACK TO THE ZONE!</b><small id="zTx">Lose a life in 5</small><i class="zbar"><i id="zBar"></i></i></span></div></div>
@@ -623,7 +632,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <symbol id="z-arrow" viewBox="0 0 48 48"><path d="M24 4.5L41.5 24H31.5v18.5h-15V24H6.5z" fill="url(#gPurple)" stroke="#20184a" stroke-width="2.8" stroke-linejoin="round"/><path d="M14 21.5L22 12.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/></symbol>
 <symbol id="i-users" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><path d="M23 42v-4.5c0-6 4.6-10.5 10.5-10.5S44 31.5 44 37.5V42z" fill="url(#gPurple)"/><circle cx="33.5" cy="17.5" r="7" fill="#ffd8b8"/><path d="M4 43v-5.5c0-7 5.4-12.5 12.5-12.5S29 30.5 29 37.5V43z" fill="url(#gBlue)"/><circle cx="16.5" cy="14.5" r="8.5" fill="#ffe2c8"/></g></symbol>
 <symbol id="i-eye" viewBox="0 0 48 48"><path d="M3 24S11 11 24 11s21 13 21 13-8 13-21 13S3 24 3 24z" fill="url(#gWhite)" stroke="#20184a" stroke-width="2.8" stroke-linejoin="round"/><circle cx="24" cy="24" r="8.5" fill="url(#gBlue)" stroke="#20184a" stroke-width="2.6"/><circle cx="24" cy="24" r="3.6" fill="#20184a"/><circle cx="21.3" cy="21.3" r="1.9" fill="#fff"/></symbol>
-<symbol id="lv-badge" viewBox="0 0 96 84"><g fill="url(#gGold)" stroke="#6b3f00" stroke-width="1.6"><ellipse cx="34.1" cy="71.8" rx="3.6" ry="7.6" transform="rotate(-95 34.1 71.8)"/><ellipse cx="24.4" cy="66.2" rx="3.6" ry="7.6" transform="rotate(-25 24.4 66.2)"/><ellipse cx="21.8" cy="63.6" rx="3.6" ry="7.6" transform="rotate(-66 21.8 63.6)"/><ellipse cx="15.9" cy="54.0" rx="3.6" ry="7.6" transform="rotate(3 15.9 54.0)"/><ellipse cx="14.3" cy="49.5" rx="3.6" ry="7.6" transform="rotate(-42 14.3 49.5)"/><ellipse cx="12.2" cy="36.4" rx="3.6" ry="7.6" transform="rotate(23 12.2 36.4)"/><ellipse cx="12.0" cy="29.3" rx="3.6" ry="7.6" transform="rotate(-26 12.0 29.3)"/><ellipse cx="61.9" cy="71.8" rx="3.6" ry="7.6" transform="rotate(275 61.9 71.8)"/><ellipse cx="71.6" cy="66.2" rx="3.6" ry="7.6" transform="rotate(205 71.6 66.2)"/><ellipse cx="74.2" cy="63.6" rx="3.6" ry="7.6" transform="rotate(246 74.2 63.6)"/><ellipse cx="80.1" cy="54.0" rx="3.6" ry="7.6" transform="rotate(177 80.1 54.0)"/><ellipse cx="81.7" cy="49.5" rx="3.6" ry="7.6" transform="rotate(222 81.7 49.5)"/><ellipse cx="83.8" cy="36.4" rx="3.6" ry="7.6" transform="rotate(157 83.8 36.4)"/><ellipse cx="84.0" cy="29.3" rx="3.6" ry="7.6" transform="rotate(206 84.0 29.3)"/></g><path d="M48 5l25 8v22c0 19-10.5 33-25 42C33.5 68 23 54 23 35V13z" fill="url(#gGold)" stroke="#2a1250" stroke-width="3.2" stroke-linejoin="round"/><path d="M48 11.5l19 6.2v17.6c0 14.6-7.8 25.6-19 33-11.2-7.4-19-18.4-19-33V17.7z" fill="url(#gNavy)" stroke="#1a1450" stroke-width="1.8" stroke-linejoin="round"/><path d="M31 20l17-5.4" stroke="#ffffff70" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="gm-laurel" viewBox="0 0 48 88"><path d="M40 82Q4 62 18 6" fill="none" stroke="#6b3f00" stroke-width="5.4" stroke-linecap="round"/><path d="M40 82Q4 62 18 6" fill="none" stroke="#f5b82e" stroke-width="2.4" stroke-linecap="round"/><g fill="url(#gGold)" stroke="#6b3f00" stroke-width="1.5" stroke-linejoin="round"><path d="M0 0Q8.5 -5.6 17.0 0Q8.5 5.6 0 0Z" transform="translate(33.3 77.6) rotate(-185)"/><path d="M0 0Q8.5 -5.6 17.0 0Q8.5 5.6 0 0Z" transform="translate(29.8 74.7) rotate(-95)"/><path d="M0 0Q7.8 -5.2 15.7 0Q7.8 5.2 0 0Z" transform="translate(25.1 69.8) rotate(-171)"/><path d="M0 0Q7.8 -5.2 15.7 0Q7.8 5.2 0 0Z" transform="translate(22.5 66.1) rotate(-81)"/><path d="M0 0Q7.2 -4.9 14.4 0Q7.2 4.9 0 0Z" transform="translate(19.2 60.2) rotate(-157)"/><path d="M0 0Q7.2 -4.9 14.4 0Q7.2 4.9 0 0Z" transform="translate(17.5 56.0) rotate(-68)"/><path d="M0 0Q6.5 -4.5 13.1 0Q6.5 4.5 0 0Z" transform="translate(15.5 49.1) rotate(-144)"/><path d="M0 0Q6.5 -4.5 13.1 0Q6.5 4.5 0 0Z" transform="translate(14.7 44.2) rotate(-55)"/><path d="M0 0Q5.9 -4.2 11.8 0Q5.9 4.2 0 0Z" transform="translate(14.1 36.4) rotate(-133)"/><path d="M0 0Q5.9 -4.2 11.8 0Q5.9 4.2 0 0Z" transform="translate(14.2 30.8) rotate(-46)"/><path d="M0 0Q5.2 -3.8 10.5 0Q5.2 3.8 0 0Z" transform="translate(14.9 22.0) rotate(-125)"/><path d="M0 0Q5.2 -3.8 10.5 0Q5.2 3.8 0 0Z" transform="translate(15.9 15.8) rotate(-38)"/><path d="M0 0Q6 -4.8 12 0Q6 4.8 0 0Z" transform="translate(18.0 6.0) rotate(-76)"/></g></symbol><symbol id="ic-clip" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="7" width="32" height="38" rx="5" fill="url(#gOrange)"/><rect x="12.5" y="12" width="23" height="29" rx="2.5" fill="#fff"/><rect x="17" y="4" width="14" height="8" rx="3" fill="url(#gSteel)"/><path d="M16 21l3 3 5-6M16 32l3 3 5-6" fill="none" stroke="#22b14c" stroke-width="3"/><path d="M27.5 22h4.5M27.5 33h4.5" fill="none" stroke="#8a90c4" stroke-width="2.6"/></g></symbol><symbol id="ic-event" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><rect x="6" y="9" width="36" height="33" rx="6" fill="#fff"/><path d="M6 15a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v5H6z" fill="url(#gRed)"/><rect x="13" y="4" width="5" height="10" rx="2.5" fill="url(#gSteel)"/><rect x="30" y="4" width="5" height="10" rx="2.5" fill="url(#gSteel)"/><path d="M24 23.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="url(#gGold)" stroke-width="2.2"/></g></symbol><symbol id="i-prof" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="10" width="40" height="30" rx="5" fill="url(#gSky)"/><rect x="18" y="5" width="12" height="9" rx="3" fill="url(#gSteel)"/><circle cx="16" cy="22" r="5" fill="#ffd8b8"/><path d="M8 34c0-4.5 3.6-7 8-7s8 2.5 8 7z" fill="url(#gOrange)"/><path d="M28 21h10M28 27h10M28 33h6" fill="none" stroke="#20184a" stroke-width="2.6"/></g></symbol><symbol id="i-coins" viewBox="0 0 48 48"><g stroke="#6b3f00" stroke-width="2.2"><path d="M5 31v5c0 3 6.3 5.5 14 5.5S33 39 33 36v-5" fill="url(#gGoldD)"/><ellipse cx="19" cy="31" rx="14" ry="5.5" fill="url(#gGold)"/><path d="M5 23v5c0 3 6.3 5.5 14 5.5S33 31 33 28v-5" fill="url(#gGoldD)"/><ellipse cx="19" cy="23" rx="14" ry="5.5" fill="url(#gGold)"/><circle cx="33" cy="19" r="10.5" fill="url(#gGold)"/><circle cx="33" cy="19" r="6" fill="none" stroke="#e8920c" stroke-width="2"/></g></symbol><symbol id="i-back" viewBox="0 0 48 48"><path d="M29 10L15 24l14 14" fill="none" stroke="#20184a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10L15 24l14 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-inf" viewBox="0 0 48 48"><path d="M24 24c-4-5-7-8-11-8a8 8 0 0 0 0 16c4 0 7-3 11-8s7-8 11-8a8 8 0 0 1 0 16c-4 0-7-3-11-8z" fill="none" stroke="#20184a" stroke-width="9" stroke-linecap="round"/><path d="M24 24c-4-5-7-8-11-8a8 8 0 0 0 0 16c4 0 7-3 11-8s7-8 11-8a8 8 0 0 1 0 16c-4 0-7-3-11-8z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></symbol><symbol id="i-clock" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><rect x="19.5" y="3.5" width="9" height="6.5" rx="2.2" fill="url(#gRed)"/><circle cx="24" cy="26.5" r="16.5" fill="url(#gWhite)"/></g><path d="M24 26.5v-9.5M24 26.5l6.5 4.2" stroke="#20184a" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="26.5" r="2.6" fill="#20184a"/><path d="M13 21a12 12 0 0 1 6-6" stroke="#5a4bd8" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/></symbol>
+<symbol id="lv-badge" viewBox="0 0 96 84"><g fill="url(#gGold)" stroke="#6b3f00" stroke-width="1.6"><ellipse cx="34.1" cy="71.8" rx="3.6" ry="7.6" transform="rotate(-95 34.1 71.8)"/><ellipse cx="24.4" cy="66.2" rx="3.6" ry="7.6" transform="rotate(-25 24.4 66.2)"/><ellipse cx="21.8" cy="63.6" rx="3.6" ry="7.6" transform="rotate(-66 21.8 63.6)"/><ellipse cx="15.9" cy="54.0" rx="3.6" ry="7.6" transform="rotate(3 15.9 54.0)"/><ellipse cx="14.3" cy="49.5" rx="3.6" ry="7.6" transform="rotate(-42 14.3 49.5)"/><ellipse cx="12.2" cy="36.4" rx="3.6" ry="7.6" transform="rotate(23 12.2 36.4)"/><ellipse cx="12.0" cy="29.3" rx="3.6" ry="7.6" transform="rotate(-26 12.0 29.3)"/><ellipse cx="61.9" cy="71.8" rx="3.6" ry="7.6" transform="rotate(275 61.9 71.8)"/><ellipse cx="71.6" cy="66.2" rx="3.6" ry="7.6" transform="rotate(205 71.6 66.2)"/><ellipse cx="74.2" cy="63.6" rx="3.6" ry="7.6" transform="rotate(246 74.2 63.6)"/><ellipse cx="80.1" cy="54.0" rx="3.6" ry="7.6" transform="rotate(177 80.1 54.0)"/><ellipse cx="81.7" cy="49.5" rx="3.6" ry="7.6" transform="rotate(222 81.7 49.5)"/><ellipse cx="83.8" cy="36.4" rx="3.6" ry="7.6" transform="rotate(157 83.8 36.4)"/><ellipse cx="84.0" cy="29.3" rx="3.6" ry="7.6" transform="rotate(206 84.0 29.3)"/></g><path d="M48 5l25 8v22c0 19-10.5 33-25 42C33.5 68 23 54 23 35V13z" fill="url(#gGold)" stroke="#2a1250" stroke-width="3.2" stroke-linejoin="round"/><path d="M48 11.5l19 6.2v17.6c0 14.6-7.8 25.6-19 33-11.2-7.4-19-18.4-19-33V17.7z" fill="url(#gNavy)" stroke="#1a1450" stroke-width="1.8" stroke-linejoin="round"/><path d="M31 20l17-5.4" stroke="#ffffff70" stroke-width="2.4" stroke-linecap="round"/></symbol><symbol id="gm-laurel" viewBox="0 0 48 88"><path d="M40 82Q4 62 18 6" fill="none" stroke="#6b3f00" stroke-width="5.4" stroke-linecap="round"/><path d="M40 82Q4 62 18 6" fill="none" stroke="#f5b82e" stroke-width="2.4" stroke-linecap="round"/><g fill="url(#gGold)" stroke="#6b3f00" stroke-width="1.5" stroke-linejoin="round"><path d="M0 0Q8.5 -5.6 17.0 0Q8.5 5.6 0 0Z" transform="translate(33.3 77.6) rotate(-185)"/><path d="M0 0Q8.5 -5.6 17.0 0Q8.5 5.6 0 0Z" transform="translate(29.8 74.7) rotate(-95)"/><path d="M0 0Q7.8 -5.2 15.7 0Q7.8 5.2 0 0Z" transform="translate(25.1 69.8) rotate(-171)"/><path d="M0 0Q7.8 -5.2 15.7 0Q7.8 5.2 0 0Z" transform="translate(22.5 66.1) rotate(-81)"/><path d="M0 0Q7.2 -4.9 14.4 0Q7.2 4.9 0 0Z" transform="translate(19.2 60.2) rotate(-157)"/><path d="M0 0Q7.2 -4.9 14.4 0Q7.2 4.9 0 0Z" transform="translate(17.5 56.0) rotate(-68)"/><path d="M0 0Q6.5 -4.5 13.1 0Q6.5 4.5 0 0Z" transform="translate(15.5 49.1) rotate(-144)"/><path d="M0 0Q6.5 -4.5 13.1 0Q6.5 4.5 0 0Z" transform="translate(14.7 44.2) rotate(-55)"/><path d="M0 0Q5.9 -4.2 11.8 0Q5.9 4.2 0 0Z" transform="translate(14.1 36.4) rotate(-133)"/><path d="M0 0Q5.9 -4.2 11.8 0Q5.9 4.2 0 0Z" transform="translate(14.2 30.8) rotate(-46)"/><path d="M0 0Q5.2 -3.8 10.5 0Q5.2 3.8 0 0Z" transform="translate(14.9 22.0) rotate(-125)"/><path d="M0 0Q5.2 -3.8 10.5 0Q5.2 3.8 0 0Z" transform="translate(15.9 15.8) rotate(-38)"/><path d="M0 0Q6 -4.8 12 0Q6 4.8 0 0Z" transform="translate(18.0 6.0) rotate(-76)"/></g></symbol><symbol id="ic-clip" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="7" width="32" height="38" rx="5" fill="url(#gOrange)"/><rect x="12.5" y="12" width="23" height="29" rx="2.5" fill="#fff"/><rect x="17" y="4" width="14" height="8" rx="3" fill="url(#gSteel)"/><path d="M16 21l3 3 5-6M16 32l3 3 5-6" fill="none" stroke="#22b14c" stroke-width="3"/><path d="M27.5 22h4.5M27.5 33h4.5" fill="none" stroke="#8a90c4" stroke-width="2.6"/></g></symbol><symbol id="ic-event" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><rect x="6" y="9" width="36" height="33" rx="6" fill="#fff"/><path d="M6 15a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v5H6z" fill="url(#gRed)"/><rect x="13" y="4" width="5" height="10" rx="2.5" fill="url(#gSteel)"/><rect x="30" y="4" width="5" height="10" rx="2.5" fill="url(#gSteel)"/><path d="M24 23.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="url(#gGold)" stroke-width="2.2"/></g></symbol><symbol id="i-prof" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="10" width="40" height="30" rx="5" fill="url(#gSky)"/><rect x="18" y="5" width="12" height="9" rx="3" fill="url(#gSteel)"/><circle cx="16" cy="22" r="5" fill="#ffd8b8"/><path d="M8 34c0-4.5 3.6-7 8-7s8 2.5 8 7z" fill="url(#gOrange)"/><path d="M28 21h10M28 27h10M28 33h6" fill="none" stroke="#20184a" stroke-width="2.6"/></g></symbol><symbol id="i-coins" viewBox="0 0 48 48"><g stroke="#6b3f00" stroke-width="2.2"><path d="M5 31v5c0 3 6.3 5.5 14 5.5S33 39 33 36v-5" fill="url(#gGoldD)"/><ellipse cx="19" cy="31" rx="14" ry="5.5" fill="url(#gGold)"/><path d="M5 23v5c0 3 6.3 5.5 14 5.5S33 31 33 28v-5" fill="url(#gGoldD)"/><ellipse cx="19" cy="23" rx="14" ry="5.5" fill="url(#gGold)"/><circle cx="33" cy="19" r="10.5" fill="url(#gGold)"/><circle cx="33" cy="19" r="6" fill="none" stroke="#e8920c" stroke-width="2"/></g></symbol><symbol id="i-back" viewBox="0 0 48 48"><path d="M29 10L15 24l14 14" fill="none" stroke="#20184a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10L15 24l14 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-inf" viewBox="0 0 48 48"><path d="M24 24c-4-5-7-8-11-8a8 8 0 0 0 0 16c4 0 7-3 11-8s7-8 11-8a8 8 0 0 1 0 16c-4 0-7-3-11-8z" fill="none" stroke="#20184a" stroke-width="9" stroke-linecap="round"/><path d="M24 24c-4-5-7-8-11-8a8 8 0 0 0 0 16c4 0 7-3 11-8s7-8 11-8a8 8 0 0 1 0 16c-4 0-7-3-11-8z" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></symbol><symbol id="t-move" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><ellipse cx="24" cy="36" rx="18" ry="7" fill="url(#gSteel)"/><path d="M21 34V19h6v15z" fill="url(#gSteel)"/><circle cx="24" cy="15" r="9" fill="url(#gRed)"/><path d="M19.5 11.5a5 5 0 0 1 4-2.4" fill="none" stroke="#fff9" stroke-width="2.6" stroke-linecap="round"/></g></symbol><symbol id="i-clock" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><rect x="19.5" y="3.5" width="9" height="6.5" rx="2.2" fill="url(#gRed)"/><circle cx="24" cy="26.5" r="16.5" fill="url(#gWhite)"/></g><path d="M24 26.5v-9.5M24 26.5l6.5 4.2" stroke="#20184a" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="26.5" r="2.6" fill="#20184a"/><path d="M13 21a12 12 0 0 1 6-6" stroke="#5a4bd8" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/></symbol>
 <!-- growth tiers: what you can smash next -->
 <symbol id="t-ppl" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><path d="M11 43v-5.5C11 30.6 16.8 25 24 25s13 5.6 13 12.5V43z" fill="url(#gBlue)"/><circle cx="24" cy="15" r="10" fill="#ffd8b8"/>
 <path d="M14.2 14.2C14.6 8.6 18.8 5 24 5s9.6 3.6 9.8 9.2c-3-.4-6.4-2.4-8-4.6-2 2.8-6.6 4.6-11.6 4.6z" fill="#5b3a26"/></g><circle cx="20.3" cy="16.4" r="1.6" fill="#20184a"/><circle cx="27.7" cy="16.4" r="1.6" fill="#20184a"/><path d="M15 33v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".6"/></symbol>
@@ -966,13 +975,56 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .evh{font:400 20px 'Lilita One',Nunito,sans-serif;color:#fff;margin:18px 4px 8px;letter-spacing:.4px}
 .evrow{display:flex;align-items:center;gap:10px;margin-bottom:9px}.evrow .mi{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}.evrow .mi .ic{font-size:32px}
 .evrow .mt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.evrow .mt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evrow .mt small{font:800 12.5px Nunito,sans-serif;color:#b9c0f0}
+/* ---- tutorial ---- */
+#tut{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.tuth{visibility:hidden!important;pointer-events:none!important}.tutin{animation:tutin .6s cubic-bezier(.3,1.7,.5,1)}@keyframes tutin{0%{opacity:0;scale:.3}100%{opacity:1;scale:1}}
+.tcard{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));width:min(350px,calc(100% - 20px));translate:-50% 0;pointer-events:auto;color:#2a1250;transition:top .4s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(#ffffff,#eceeff);border-radius:20px;padding:8px 11px 10px;box-shadow:inset 0 0 0 2.5px #2a1250,0 5px 0 #2a1250,0 12px 24px #0b0f2e66}
+.tcard.in{animation:tcin .5s cubic-bezier(.3,1.6,.5,1)}@keyframes tcin{0%{opacity:0;transform:translateY(-18px) scale(.9)}100%{opacity:1;transform:none}}
+.thd{display:flex;align-items:center;gap:7px;margin-bottom:7px}.tstep{font:400 11.5px 'Lilita One',Nunito,sans-serif;letter-spacing:.8px;color:#7a6fc4;white-space:nowrap}
+.tseg{flex:1;display:flex;gap:3px;min-width:40px}.tseg i{flex:1;height:8px;border-radius:4px;background:#d8daf4;box-shadow:inset 0 1px 1px #2a125022;transition:background .3s}
+.tseg i.done{background:linear-gradient(#86f56f,#23ad37)}.tseg i.on{background:linear-gradient(#ffe066,#f5a300);animation:tsegp 1s ease-in-out infinite}.tseg i.pop{animation:tsegd .55s cubic-bezier(.3,1.8,.5,1)}
+@keyframes tsegp{50%{opacity:.5}}@keyframes tsegd{40%{transform:scaleY(2)}}
+.tgoal{font-size:18px;flex:none;margin-left:-3px}
+.tpz{flex:none;width:28px;height:28px;margin:-3px -1px -3px -3px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:linear-gradient(#5a63b8,#2a3376);box-shadow:inset 0 0 0 2px #1d2340,0 2px 0 #1d2340;-webkit-tap-highlight-color:transparent}.tpz .ic{font-size:15px}.tpz:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px #1d2340}
+.tskip{border:0;background:#2a12501c;color:#4a3c9a;font:900 11.5px Nunito,sans-serif;padding:5px 10px;border-radius:99px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}.tskip:active{background:#2a125033}
+.tbd{display:flex;align-items:center;gap:10px}.tic{width:48px;height:48px;border-radius:15px;flex:none;display:grid;place-items:center;background:linear-gradient(#a08fff,#5a46e0);box-shadow:inset 0 0 0 2px #1e1460,inset 0 3px 0 #ffffff47,0 3px 0 #1e1460}.tic .ic{font-size:34px}
+.ttx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.ttx b{font:400 20px/1.08 'Lilita One',Nunito,sans-serif;color:#2a1250}.ttx small{font:800 13px/1.25 Nunito,sans-serif;color:#6a63a8}.ttx small[hidden]{display:none}
+.tct{flex:none;font:400 21px/1 'Lilita One',Nunito,sans-serif;color:#fff;background:linear-gradient(#ffb347,#f0570f);border-radius:13px;padding:6px 10px 7px;box-shadow:inset 0 0 0 2px #7a2a00,inset 0 2px 0 #fff6,0 2px 0 #7a2a00;text-shadow:0 2px 0 #7a2a00}
+.tct.bump{animation:tutin .4s cubic-bezier(.3,1.8,.5,1)}.tct[hidden]{display:none}
+.tcard.hot .tic{background:linear-gradient(#ff8a7a,#e2233a);animation:thot .45s ease-in-out infinite alternate}.tcard.hot .ttx b{color:#d61c3a}@keyframes thot{to{transform:scale(1.12)}}
+.tkeys{display:flex;gap:6px;justify-content:center;margin-top:8px}.tkeys[hidden]{display:none}.tkeys kbd{font:400 13px 'Lilita One',Nunito,sans-serif;color:#2a1250;background:#fff;border-radius:8px;padding:4px 9px 5px;min-width:14px;text-align:center;box-shadow:inset 0 0 0 2px #2a1250,0 3px 0 #2a1250}
+.tok{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 172px);display:flex;align-items:center;gap:6px;padding:8px 18px 9px 11px;border-radius:99px;background:linear-gradient(#86f56f,#23ad37);color:#fff;font:400 26px 'Lilita One',Nunito,sans-serif;text-shadow:0 2px 0 #0f5424;box-shadow:inset 0 0 0 2.5px #0f5424,inset 0 3px 0 #ffffff59,0 4px 0 #0f5424,0 12px 22px #0b0f2e55;opacity:0;translate:-50% 0;white-space:nowrap}
+.tok .ic{font-size:30px}.tok.on{animation:tok 1.15s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes tok{0%{opacity:0;transform:scale(.3)}16%{opacity:1;transform:scale(1.18)}28%{transform:scale(1)}78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}
+.tarr,.tedge{position:absolute;left:0;top:0;width:40px;height:48px;opacity:0;transition:opacity .2s;will-change:transform}.tarr svg,.tedge svg{width:100%;height:100%;overflow:visible}
+.tarr{margin:-50px 0 0 -20px}.tarr svg{animation:tarb .6s ease-in-out infinite alternate;filter:drop-shadow(0 5px 2px #0007)}@keyframes tarb{to{transform:translateY(-13px)}}
+.tedge{margin:-24px 0 0 -20px}.tedge svg{animation:tedp .6s ease-in-out infinite alternate;filter:drop-shadow(0 3px 2px #0007)}@keyframes tedp{to{transform:translateY(7px)}}
+.tglow{position:absolute;opacity:0;border-radius:50%;pointer-events:none;box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd23f,0 0 26px 10px #ffd23fb3;animation:tglow 1s ease-in-out infinite;transition:opacity .25s}
+@keyframes tglow{50%{box-shadow:0 0 0 3px #fff,0 0 0 10px #ffd23f,0 0 38px 18px #ffd23fcc}}
+.thand{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .25s;pointer-events:none}
+.thand svg{position:absolute;width:62px;height:62px;left:-24px;top:-5px;filter:drop-shadow(0 5px 3px #0007)}
+.thand .trip{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;border:4px solid #fff;opacity:0;box-sizing:border-box}
+.thand.tap{opacity:1}.thand.tap svg{animation:ttap 1.1s ease-in-out infinite}.thand.tap .trip{animation:trip 1.1s ease-out infinite}
+@keyframes ttap{0%,100%{transform:translate(16px,24px) rotate(-8deg)}40%{transform:none}55%{transform:scale(.86)}70%{transform:none}}
+@keyframes trip{0%,48%{opacity:0;transform:scale(.3)}56%{opacity:.95;transform:scale(.45)}100%{opacity:0;transform:scale(1.5)}}
+.thand .tjoy{display:none}.thand.drag{opacity:1}
+.thand.drag .tjoy{display:block;position:absolute;left:-50px;top:-50px;width:100px;height:100px;border-radius:50%;background:radial-gradient(#ffffff38,#ffffff14);box-shadow:inset 0 0 0 3px #ffffffa0,0 4px 14px #0004}
+.thand.drag .tjoy i{position:absolute;left:28px;top:28px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#dfe3ff);box-shadow:0 3px 0 #0003;animation:tdrag 2.4s ease-in-out infinite}
+.thand.drag svg{animation:tdrag 2.4s ease-in-out infinite}
+@keyframes tdrag{0%,8%{transform:none}30%,48%{transform:translate(0,-30px)}70%{transform:translate(28px,-8px)}92%,100%{transform:none}}
+#tutDone{position:absolute;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 36%,#4b5bd0f0,#1d2340f7 74%);padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));animation:tdin .45s ease-out}
+@keyframes tdin{from{opacity:0}}#tutDone canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#tutDone .rays{top:28%}
+#tutDone .tdart{width:min(250px,70vw);height:180px;margin-bottom:-6px;background-size:contain;background-repeat:no-repeat;background-position:center bottom;animation:lubadge .8s cubic-bezier(.3,1.6,.5,1) both}
+#tutDone h2{font-size:clamp(38px,11vw,50px);line-height:.92;animation:lubadge .7s .1s cubic-bezier(.3,1.6,.5,1) both}
+#tutDone .tdsub{margin:2px 0 4px;font:900 15px/1.4 Nunito,sans-serif;color:#dfe3ff}
+#tutDone .tdrw{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:6px}#tutDone .tdrw small{font:900 13px Nunito,sans-serif;color:#b9c0f0}
+#tutDone .tdc{display:flex;align-items:center;gap:8px;padding:8px 20px 9px 12px;border-radius:99px;background:linear-gradient(#3a2f8f,#241b63);box-shadow:inset 0 0 0 2.5px #ffd23f,0 4px 0 #160f45,0 0 24px #ffd23f80;animation:lubadge .7s .3s cubic-bezier(.3,1.6,.5,1) both}
+#tutDone .tdc .ic{font-size:38px}#tutDone .tdc b{font:400 34px 'Lilita One',Nunito,sans-serif;color:#ffd23f;text-shadow:0 3px 0 #7a4300}
+#tutDone .gb.big{width:100%;max-width:300px;display:flex;align-items:center;justify-content:center;gap:8px}#tutDone .gb .pi,#tutDone .gb .ic{font-size:26px;width:26px;height:26px}
+#tutDone .gb.white{text-shadow:none;font-size:25px}
+@media (max-height:720px){#tutDone .tdart{height:130px}}
 @media (max-height:720px){#start .row5 .gb{min-height:58px;font-size:11.5px;padding:4px 1px 6px}#start .row5 .gb .ic{font-size:30px}#lvPanel{min-height:62px;padding:4px 8px 5px 2px}#lvPanel .lvbg{width:62px;height:54px}#lvPanel .lvsh b{font-size:21px}#lvPanel .lvm img{height:32px}}
-.lsb.l{left:0}.lsb.r{right:0}
-.lsb .gb{width:54px;height:52px;border-radius:18px;padding:0;display:grid;place-items:center;pointer-events:none}
-.lsb .gb .ic{font-size:36px;filter:drop-shadow(0 2px 0 #24186e)}.lsb .gb::before{border-radius:14px 14px 50% 50%/14px 14px 12px 12px}
-.lsb.pd .gb{transform:translateY(4px) scale(.96)}
-.lsb>small{font:400 12.5px/1 'Lilita One',Nunito,sans-serif;color:#fff;letter-spacing:.4px;text-shadow:0 2px 0 #0b0f2e,1px 0 0 #0b0f2e,-1px 0 0 #0b0f2e,0 -1px 0 #0b0f2e;white-space:nowrap}
-.lsb .gb.mis{--c1:#ffb0a0;--c2:#ee4e5e;--lip:#b11f2e;--edge:#5e0b16}.lsb .gb.mode{--c1:#9fe0ff;--c2:#2f87e8;--lip:#1d5fb3;--edge:#0d2f6e}
 #lobStage .arrow{top:max(40%,106px)}
 
 /* ---- sheets shared parts ---- */
@@ -1232,7 +1284,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 
 <div id="maps" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="mapsT"><div class="ph"><button class="sbtn gb white" data-close="maps">Back</button><h2 class="lil" id="mapsT">World Map</h2></div><div id="mapProg" class="ncard"></div><div id="mapScroll"><div id="mapWorld"></div></div><div id="mapPrevBg"></div><div id="mapPrev" role="dialog" aria-modal="true" aria-labelledby="mpName"><div class="mpcov" id="mpCov"><img id="mpImg" alt=""><button class="mpx" id="mpX" aria-label="Close"></button></div><div class="mpin"><h3 id="mpName" class="lil"></h3><div id="mpReq" class="mpreq"></div><div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Map stars<small id="mpSt"></small></div><div id="mpObj"></div><button class="gb green big" id="mpGo">Select map</button></div></div></div>
 <div id="stats" class="sheet hide"><div class="ph"><button class="sbtn gb white" data-close="stats">Back</button><h2 class="lil">Stats</h2></div><div id="statGrid" class="sbody"></div></div>
-<div id="settings" class="sheet hide"><div class="ph"><button class="sbtn gb white" data-close="settings">Back</button><h2 class="lil">Settings</h2></div><div class="setl"><button class="gfxb lil" id="gfxBtn">Graphics: Auto</button><button class="gfxb lil" id="perfBtn">FPS meter: Off</button><button class="gfxb lil" id="stunBtn">Stun: 5s</button><button class="gfxb lil" id="haptBtn">Vibration: On</button><button class="gfxb lil" id="botsBtn">Rivals: 15</button></div><p class="note">Graphics: Auto keeps the picture as sharp as your phone can run at a smooth 60 fps. High is sharpest, Low saves battery. The FPS meter shows frame rate and resolution while you play. Stun is how long a squashed player stays flat. Vibration works where your browser supports it. Rivals is how many computer players join each match.</p></div>
+<div id="settings" class="sheet hide"><div class="ph"><button class="sbtn gb white" data-close="settings">Back</button><h2 class="lil">Settings</h2></div><div class="setl"><button class="gfxb lil" id="gfxBtn">Graphics: Auto</button><button class="gfxb lil" id="perfBtn">FPS meter: Off</button><button class="gfxb lil" id="stunBtn">Stun: 5s</button><button class="gfxb lil" id="haptBtn">Vibration: On</button><button class="gfxb lil" id="botsBtn">Rivals: 15</button><button class="gfxb lil" id="tutBtn">Replay Tutorial</button></div><p class="note">Graphics: Auto keeps the picture as sharp as your phone can run at a smooth 60 fps. High is sharpest, Low saves battery. The FPS meter shows frame rate and resolution while you play. Stun is how long a squashed player stays flat. Vibration works where your browser supports it. Rivals is how many computer players join each match.</p></div>
 <div id="lvr" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="lvrT"><div class="ph"><button class="sbtn gb white" data-close="lvr">Back</button><h2 class="lil" id="lvrT">Level Rewards</h2></div><div id="lvrBody" class="sbody"></div></div>
 <div id="mis" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="misT"><div class="ph"><button class="sbtn gb white" data-close="mis">Back</button><h2 class="lil" id="misT">Missions</h2><div class="coins lil"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span class="cv">0</span></div></div><div class="stabs" role="tablist"><button data-mt="d" role="tab">Daily<span class="dot" hidden></span></button><button data-mt="w" role="tab">Weekly<span class="dot" hidden></span></button><button data-mt="a" role="tab">Achievements</button></div><div id="misBody" class="sbody"></div></div>
 <div id="modes" class="sheet hide gm" role="dialog" aria-modal="true" aria-labelledby="modesT"><div class="gmbg" aria-hidden="true"></div><div class="gmh"><button class="gback press" data-close="modes" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><div class="gmt"><svg class="gcr" viewBox="0 0 70 58" aria-hidden="true"><path d="M7 21l15 12L35 8l13 25 15-12-6 27H13z" fill="url(#gGold)" stroke="#2a1250" stroke-width="3.6" stroke-linejoin="round"/><path d="M13 48h44l-1.6 7.5H14.6z" fill="url(#gGoldD)" stroke="#2a1250" stroke-width="3.4" stroke-linejoin="round"/><circle cx="35" cy="36" r="5.2" fill="#ff3d6e" stroke="#2a1250" stroke-width="2.4"/><circle cx="7" cy="21" r="4.2" fill="url(#gGold)" stroke="#2a1250" stroke-width="2.6"/><circle cx="35" cy="7.5" r="4.2" fill="url(#gGold)" stroke="#2a1250" stroke-width="2.6"/><circle cx="63" cy="21" r="4.2" fill="url(#gGold)" stroke="#2a1250" stroke-width="2.6"/></svg><svg class="lau l" aria-hidden="true"><use href="#gm-laurel"/></svg><i class="rbt l"></i><i class="rbt r"></i><h2 class="lil" id="modesT">Game Modes</h2><svg class="lau r" aria-hidden="true"><use href="#gm-laurel"/></svg></div></div><div id="modeBody" class="sbody"></div></div>
@@ -1245,6 +1297,8 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
   <p class="abnote">You take two abilities into every match. Pick them here before you play: they stay locked in until the match ends.</p></div></div>
 <div id="unlock" class="hide"><div class="rays"></div><div class="conf"></div><div class="ulbox"><h2 class="lil ut">MAP<br>UNLOCKED!</h2><div class="ulimg"><img id="ulImg" alt=""></div><div class="ulname lil" id="ulName"></div><p class="ulsub" id="ulSub"></p><button class="gb green big" id="ulGo">Explore now</button><button class="sbtn gb white" id="ulLater">Later</button></div></div>
 <div id="lvup" class="hide" role="dialog" aria-modal="true" aria-labelledby="luT"><div class="rays"></div><canvas id="luC"></canvas><div class="lubox"><h2 class="lil" id="luT">LEVEL UP!</h2><span class="lvb lg"><svg class="ic" aria-hidden="true"><use href="#ic-shield"/></svg><b id="luN">2</b></span><div class="from" id="luFrom"></div><span class="xbar"><i id="luBar"></i><em id="luXp"></em></span><p id="luP" hidden></p><div class="lurw" id="luRw"></div><button class="gb green big" id="luGo">Continue</button></div></div>
+<div id="tutDone" class="hide" role="dialog" aria-modal="true" aria-labelledby="tdT"><div class="rays"></div><canvas id="tdCv"></canvas><div class="lubox"><div class="tdart" id="tdArt"></div><h2 class="lil" id="tdT">TUTORIAL<br>COMPLETE!</h2><p class="tdsub">You can smash, grow, attack and dodge.<br>Time for a real match!</p>
+  <div class="tdrw" id="tdRw"></div><button class="gb green big" id="tdPlay"><svg class="pi" aria-hidden="true"><use href="#i-play"/></svg><span id="tdPlayT">Play First Match</span></button><button class="gb white big" id="tdHome"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Return to Lobby</button></div></div>
 <div id="panel" class="hide">
   <div class="ph"><button id="pback" class="sbtn gb white">Back</button><h2 id="ptitle" class="lil">Item shop</h2><div class="coins lil"><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><span class="cv">0</span></div></div>
   <div class="tabs"><button data-t="sk" class="on">Characters</button><button data-t="fx">Smash FX</button></div>
@@ -1252,6 +1306,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
   <div id="grid"></div>
 </div>
 </div>
+<div id="rotOv" role="alert"><svg viewBox="0 0 64 64" aria-hidden="true"><g class="rph"><rect x="20" y="5" width="24" height="45" rx="6" fill="#fff" stroke="#2a1250" stroke-width="3.5"/><rect x="24.5" y="11" width="15" height="31" rx="2.5" fill="#6d5cff"/><circle cx="32" cy="45.5" r="2" fill="#2a1250"/></g><path d="M53 36a22 22 0 0 1-13 20" fill="none" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round"/><path d="M42.5 50.5l-3 6.2 6.8.9" fill="none" stroke="#ffd23f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Turn your phone upright</b><small>Head Smash is played in portrait</small></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1541,7 +1596,7 @@ function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multi
     if(s.fim){const f=s.fim;f.count=s.fn;if(s.fn){upd(f.instanceMatrix,s.fn*16);if(s.fca)upd(f.instanceColor,s.fn*3);if(s.fsa)upd(f.geometry.attributes.bsty,s.fn*4);upd(f.geometry.attributes.ialpha,s.fn)}}}}
 /* ---- camera obstruction: fade whatever stands between the camera and the player ---- */
 const FADE=[];let occT=0;
-function occTest(o,ax,ay,az,bx,by,bz,m){if(o.gone||o.h<1.6||o.br<.7)return false;const c=o.cc,s=o.cs;let x0=(ax-o.x)*c-(az-o.z)*s,z0=(ax-o.x)*s+(az-o.z)*c,x1=(bx-o.x)*c-(bz-o.z)*s,z1=(bx-o.x)*s+(bz-o.z)*c;
+function occTest(o,ax,ay,az,bx,by,bz,m){if(o.gone||o.h<1.6||o.br<.7&&o.h<3)return false;const c=o.cc,s=o.cs;let x0=(ax-o.x)*c-(az-o.z)*s,z0=(ax-o.x)*s+(az-o.z)*c,x1=(bx-o.x)*c-(bz-o.z)*s,z1=(bx-o.x)*s+(bz-o.z)*c;
   let t0=0,t1=.96;const sl=(p0,p1,lo,hi)=>{const d=p1-p0;if(Math.abs(d)<1e-6)return p0>=lo&&p0<=hi;let a=(lo-p0)/d,b=(hi-p0)/d;if(a>b){const t=a;a=b;b=t}t0=Math.max(t0,a);t1=Math.min(t1,b);return t0<=t1};
   return sl(x0,x1,-o.hx-m,o.hx+m)&&sl(z0,z1,-o.hz-m,o.hz+m)&&sl(ay,by,0,o.h)}
 function occUpdate(dt){if(player&&state==='play'&&(occT-=dt)<=0){occT=.1;const ax=camera.position.x,ay=camera.position.y,az=camera.position.z,bx=player.x,by=player.rs*1.2,bz=player.z,L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/14));
@@ -3386,7 +3441,7 @@ function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(
   s.st=Object.assign({t3:0,objs:0,car:0,tree:0,bld:0,small:0,stone:0,sq:0,ab:0,sd:0,maxR:0,maxT:0,xpT:0,mis:0,hs:0,atk:0,atkT:0,dg:0,elim:0,ch:{},mp:{},md:{},abu:{},wm:{}},s.st&&typeof s.st==='object'?s.st:{});
   for(const k of['mm','skv','bestM'])if(!s[k]||typeof s[k]!=='object')s[k]={};delete s.cm;delete s.cmC;
   if(!MODES[s.mode])s.mode='classic';if(!s.mis||typeof s.mis!=='object')s.mis={};
-  for(const k of['life','wins','matches','best','ev'])if(typeof s[k]!=='number')s[k]=0}
+  for(const k of['life','wins','matches','best','ev'])if(typeof s[k]!=='number')s[k]=0;if(![0,1,2].includes(s.tut))s.tut=0;s.tutR=s.tutR?1:0}
 function pgMigrate(){const s=save;pgDefaults(s);if((s.v|0)>=PG_VER)return false;s.v=PG_VER;return true}
 
 /* ---- granting: one place, so nothing can be given twice; each caller records its claim in the same save write ---- */
@@ -3678,7 +3733,7 @@ function smashFX(o,cols,glow,ax,az,mult,dist){const far=dist>70,s=o.s,cat=o.cat|
 
 function ring(x,z,r,L){const d=RG[rgi++%RG.length];d.l=d.L=L||.5;d.r=r;d.m.position.set(x,.12,z);d.m.visible=true}
 const pops=[];function pop(txt,sub,x,y,z,cls){const el=document.createElement('div'),inn=document.createElement('i');el.className='pop lil out'+(sub?' big':'')+(cls?' '+cls:'');inn.textContent=txt;el.appendChild(inn);if(sub){const s=document.createElement('small');s.textContent=sub;inn.appendChild(s)}$('tags').appendChild(el);pops.push({el,x,y,z,t:0,L:sub?1.1:.9})}
-let toastT=0;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');toastT=1.8}
+let toastT=0,toastQ=0;function toast(t){if(toastQ)return;const e=$('toast');e.textContent=t;e.classList.add('on');toastT=1.8}
 let shake=0,punch=0;
 
 /* ================= audio ================= */
@@ -3746,7 +3801,7 @@ const PROT=3;let STUN=5;
 function contact(o,h){o.alive=false;o.pend=true;o.dirty=true;h.q.push(o);const p=h.slam<0?1:h.slam/h.SL;if(p>=.5){const big=o.need>=h.rs*.6;h.SL=(big?.34:.26)+Math.min(.3,h.rs*.02);h.slam=big?0:h.SL*.18}}
 function startDie(o){o.pend=false;o.wob=0;o.dirty=true;if(o.mg||dying.length>70||(player&&Math.abs(o.x-player.x)+Math.abs(o.z-player.z)>140)){hideObj(o);return}o.die=0;dying.push(o)}
 function hideObj(o){o.die=-1;o.gone=true;o.ax=o.ay=o.az=1;o.rt=o.lmk?rnd(26,34):o.bld?rnd(14,22):(o.drive||o.walk||o.path)?rnd(6,12):rnd(8,15);goneL.push(o)}
-function breakObj(o,h,batch){if(o.gone||o.die>=0)return;startDie(o);if(h===player)pgObj(o);const x2=h.at&&h.at.double>0,gv=o.val*(x2?ABIL.double.mul:1);h.score+=gv;h.gp+=o.val;const me=h===player,fx=me?FX.find(f=>f.id===save.fx):null;
+function breakObj(o,h,batch){if(o.gone||o.die>=0)return;startDie(o);if(h===player)pgObj(o);const x2=h.at&&h.at.double>0,gv=o.val*(x2?ABIL.double.mul:1);h.score+=gv;h.gp+=o.val*(TUT.on&&me0(h)?TUT.gk:1);if(TUT.on&&h===player)tutObj(o);const me=h===player,fx=me?FX.find(f=>f.id===save.fx):null;
   let ax=o.x-h.x,az=o.z-h.z;const al=Math.hypot(ax,az)||1,near=!player||Math.abs(o.x-player.x)+Math.abs(o.z-player.z)<90;
   const dist=player?Math.hypot(o.x-player.x,o.z-player.z):0,cols=fx&&fx.c?fx.c:o.cols;
   if(batch){h.bv+=gv;h.bn++;h.bx+=o.x;h.bz+=o.z;h.bh=Math.max(h.bh,o.h);if(near)smashFX(o,cols,fx&&fx.glow,ax/al,az/al,h.bn>6?.35:.7,dist);return}
@@ -3807,7 +3862,7 @@ function cbDodge(h,dx,dz){if(state!=='play'||!h.alive||h.stun>0||h.jmp||h.dcd>0|
 function cbTick(h,dt){if(h.acd>0)h.acd=Math.max(0,h.acd-dt);if(h.dcd>0)h.dcd=Math.max(0,h.dcd-dt);if(h.inv>0)h.inv=Math.max(0,h.inv-dt);if(h.stg>0)h.stg=Math.max(0,h.stg-dt);
   if(h.stun>0||h.jmp||!h.alive){if(h.ak){h.ak=0;cbTeleOff(h)}h.dsh=0;return}
   if(h.dsh>0){h.dsh=Math.max(0,h.dsh-dt);if(cbNear(h))cbTrail(h);if(h.dsh<=0){h.vx*=.3;h.vz*=.3}}   // the dash ends in a run, not a slide
-  if(!h.ak)return;const A=CMB.atk;h.akt+=dt;h.face=h.akf;
+  if(!h.ak)return;const A=CMB.atk;h.akt+=dt*(h.ak===1&&h.windK?h.windK:1);h.face=h.akf;
   // during the wind-up the swing can still be turned a little: the player with the stick, a bot by tracking its target (by skill)
   if(h.ak===1){if(h===player){if(IN[2]>.2)h.akf=lerpA(h.akf,Math.atan2(IN[0],IN[1]),Math.min(1,dt*5))}else if(h.akTg&&h.akTg.alive){const s=h.sk==null?.5:h.sk;h.akf=lerpA(h.akf,Math.atan2(h.akTg.x-h.x,h.akTg.z-h.z),Math.min(1,dt*(1+5*s)))}
     h.face=h.akf;cbTeleStep(h);if(h.akt>=A.wind){h.ak=2;h.akt-=A.wind;cbTeleOff(h);if(cbNear(h)&&(h===player||Math.hypot(h.x-player.x,h.z-player.z)<26))abSnd('cbSwing')}}
@@ -3825,7 +3880,7 @@ function cbResolve(a,o,nx,nz){const A=CMB.atk,me=a===player||o===player;
   if(o.at.shield>0){shieldHit(o);a.vx-=nx*8;a.vz-=nz*8;a.bnc=.3;if(me)pop('BLOCKED!',null,o.x,o.rs*2.6,o.z);return}
   if(o.prot>0){if(me)pop('SAFE!',null,o.x,o.rs*2.6,o.z,'miss');return}
   a.akHit=1;a.cbH++;
-  if(!MODE.noSq&&a.rs>=o.rs*A.sq){cbFx(a,o,'hit',nx,nz);squash(a,o);return}
+  if(!MODE.noSq&&a.rs>=o.rs*A.sq&&!(a.tb&&o===player)){cbFx(a,o,'hit',nx,nz);squash(a,o);return}
   const k=A.kb[0]+A.kb[1]*a.rs;o.vx+=nx*k;o.vz+=nz*k;o.stg=A.stagger;o.bnc=.35;a.vx-=nx*k*.25;a.vz-=nz*k*.25;cbFx(a,o,'bonk',nx,nz)}
 // effects: impact stars, rings, words, sounds (only near the camera)
 const CBC={hit:lin('#fff2a8'),hit2:lin('#ff9a3c'),dash:lin('#bff6ff'),dash2:lin('#5fd6ff'),bonk:lin('#ffd9a0')};
@@ -3876,7 +3931,7 @@ function cbHud(){if(!player)return;const P=player;for(let i=0;i<2;i++){const B=C
   if(cool){const f=Math.round(cd/CD*240)/240;if(f!==B.f){B.f=f;B.cw.style.setProperty('--f',f)}const s=cd>=1?Math.ceil(cd):Math.ceil(cd*10)/10;if(s!==B.sec){B.sec=s;B.n.textContent=cd>=1?s:s.toFixed(1)}}
   else if(act){const a=i?P.dsh/CMB.dodge.dur:1-Math.min(1,(P.ak===1?P.akt:P.ak===2?CMB.atk.wind+P.akt:CMB.atk.wind+CMB.atk.act+P.akt)/(CMB.atk.wind+CMB.atk.act+CMB.atk.rec));
     const q=Math.round(a*120)/120;if(q!==B.a){B.a=q;B.ar.style.setProperty('--a',q)}}}}
-function cbPress(i){if(state!=='play'||paused||!player)return;const ok=i?cbDodge(player,IN[0],IN[1]):cbAttack(player);if(ok){abFlash(CBB[i].b,'fire',500);buzz(i?10:14);return}
+function cbPress(i){if(state!=='play'||paused||!player||(TUT.on&&TUT.s<4+i))return;const ok=i?cbDodge(player,IN[0],IN[1]):cbAttack(player);if(ok){abFlash(CBB[i].b,'fire',500);buzz(i?10:14);return}
   abFlash(CBB[i].b,'no',350);abSnd('deny');buzz(8)}
 CBB.forEach((B,i)=>{const b=B.b,up=()=>b.classList.remove('pd');
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();b.classList.add('pd');cbPress(i)});
@@ -4299,13 +4354,13 @@ function moveMover(o,dt,T){if(o.ped){pedMove(o,dt);return}
     o.x=clamp(o.x+o.vx*dt,o.box[0],o.box[1]);o.z=clamp(o.z+o.vz*dt,o.box[2],o.box[3]);const mv=o.vx||o.vz;o.y=mv?Math.abs(Math.sin(T*12+o.x))*.08:0;if(mv)o.rot=Math.atan2(o.vx,o.vz);o.dirty=true}}
 const IN=[0,0,0];
 function update(dt,T){dbBudget=dbBudget0;NOW=T;PEDU.uPT.value=T;pedThreats();if(state==='play')denStep((objs.length>>5)+1);
-  if(state==='play'){if(Z.on)brStep(dt);else{timeLeft-=dt;if(timeLeft<=0){timeLeft=0;endGame()}}}
+  if(state==='play'){if(TUT.on)tutStep(dt);else if(Z.on)brStep(dt);else{timeLeft-=dt;if(timeLeft<=0){timeLeft=0;endGame()}}}
   for(const h of heads){
     if(h.out){if(h.outT>0){h.outT-=dt;animChar(h,dt,T);if(h.outT<=0)brPoof(h)}continue}   // eliminated: a last moment flattened, then gone
     let dx=0,dz=0,amt=0,gy=0;h.prot=Math.max(0,h.prot-dt);h.bnc=Math.max(0,h.bnc-dt);abTick(h,dt);cbTick(h,dt);
     if(h.jmp)jumpStep(h,dt);else{
     if(h.stun>0){h.stun-=dt;if(h.stun<=0){h.stun=0;h.prot=Z.on?BR.prot:PROT;h.pop=.4;if(h===player)boom(3)}}
-    else if(h.bot){abBot(h,dt);cbBot(h,dt);h.think-=dt;if(h.think<=0)think(h);let tx=h.tx,tz=h.tz;if(h.avT>0){h.avT-=dt;tx=h.wx;tz=h.wz}else if(h.tgt&&typeof h.tgt==='object'){const g=h.tgt;if(g.alive===false||g.stun>0||g.prot>0||(g.at&&g.at.shield>0))h.think=Math.min(h.think,h.react||0);else if(g.cc!==undefined){const dx=h.x-g.x,dz=h.z-g.z,lx=clamp(dx*g.cc-dz*g.cs,-g.hx,g.hx),lz=clamp(dx*g.cs+dz*g.cc,-g.hz,g.hz);tx=g.x+lx*g.cc+lz*g.cs;tz=g.z-lx*g.cs+lz*g.cc}else{const ld=(h.sk||0)*.5*Math.hypot(g.x-h.x,g.z-h.z)/(7+h.rs*1.05);tx=g.x+g.vx*ld;tz=g.z+g.vz*ld}}
+    else if(h.bot){if(h.tb)tutBot(h,dt);else{abBot(h,dt);cbBot(h,dt);h.think-=dt;if(h.think<=0)think(h)}let tx=h.tx,tz=h.tz;if(h.avT>0){h.avT-=dt;tx=h.wx;tz=h.wz}else if(h.tgt&&typeof h.tgt==='object'){const g=h.tgt;if(g.alive===false||g.stun>0||g.prot>0||(g.at&&g.at.shield>0))h.think=Math.min(h.think,h.react||0);else if(g.cc!==undefined){const dx=h.x-g.x,dz=h.z-g.z,lx=clamp(dx*g.cc-dz*g.cs,-g.hx,g.hx),lz=clamp(dx*g.cs+dz*g.cc,-g.hz,g.hz);tx=g.x+lx*g.cc+lz*g.cs;tz=g.z-lx*g.cs+lz*g.cc}else{const ld=(h.sk||0)*.5*Math.hypot(g.x-h.x,g.z-h.z)/(7+h.rs*1.05);tx=g.x+g.vx*ld;tz=g.z+g.vz*ld}}
       const l=Math.hypot(tx-h.x,tz-h.z);if(l>.3){dx=(tx-h.x)/l;dz=(tz-h.z)/l;amt=h.tgt==='f'||h.tgt==='z'||(h.tgt&&h.tgt.c)?1:h.pace||1}}
     else if(state==='play'){inputDir(IN);dx=IN[0];dz=IN[1];amt=IN[2]}
     const wet=ocWater(h.x,h.z),sp=(7+h.rs*1.05)*amt*(wet?.6:1)*(h.at.speed>0?ABIL.speed.mul:1)*MODE.spd*cbMove(h),k=Math.min(1,dt*(h.bnc>0?2.5:9));h.vx+=(dx*sp-h.vx)*k;h.vz+=(dz*sp-h.vz)*k;
@@ -4320,7 +4375,7 @@ function update(dt,T){dbBudget=dbBudget0;NOW=T;PEDU.uPT.value=T;pedThreats();if(
       h.x+=px*o.cc+pz*o.cs;h.z+=-px*o.cs+pz*o.cc})}
     const v=Math.hypot(h.vx,h.vz);if(v>.6&&!stunned&&!h.ak&&!h.dsh)h.face=lerpA(h.face,Math.atan2(h.vx,h.vz),Math.min(1,dt*10));gy=wet?-Math.min(.6,h.rs*.18):0}
     if(h.mq.length||h.at.magnet>0)magStep(h,dt);if(h.sw)smashStep(h,dt);
-    flushBatch(h,dt);h.g.position.set(h.x,gy+h.jy,h.z);h.g.rotation.y=h.face;animChar(h,dt,T)}
+    if(TUT.on)tutFence(h);flushBatch(h,dt);h.g.position.set(h.x,gy+h.jy,h.z);h.g.rotation.y=h.face;animChar(h,dt,T)}
   if(state==='play'&&player&&!player.out)pgTrack(player,dt);
   for(let i=0;i<heads.length;i++)for(let j=i+1;j<heads.length;j++){const a=heads[i],b=heads[j],ddx=a.x-b.x,ddz=a.z-b.z;if(a.jmp||b.jmp||a.out||b.out)continue;if(Math.abs(ddx)>a.rs+b.rs||Math.abs(ddz)>a.rs+b.rs)continue;const d=Math.hypot(ddx,ddz),m=(a.rs+b.rs)*.82;if(d>=m)continue;
     const nx=d>1e-3?ddx/d:1,nz=d>1e-3?ddz/d:0,ma=a.rs*a.rs,mb=b.rs*b.rs,wa=mb/(ma+mb),pen=m-d;a.x+=nx*pen*wa;a.z+=nz*pen*wa;b.x-=nx*pen*(1-wa);b.z-=nz*pen*(1-wa);
@@ -4392,7 +4447,7 @@ function brPoof(h){h.g.visible=false;const pseudo={x:h.x,z:h.z,hx:h.rs,hz:h.rs,h
   if(h===player||brNear(h)){pop('ELIMINATED!',null,h.x,h.rs*2.2,h.z,'elim');abSnd('elim')}}
 function brWinner(w){if(player.out&&!SPEC)SPEC=w;w.pop=.4;sparks(w.x,w.rs*2.4,w.z,'#ffd23f',26,8,9,.6,1);ring(w.x,w.z,w.rs*5,.8);
   if(w===player){brMsg('LAST ONE STANDING','VICTORY!','win');abSnd('win');buzz([30,60,30,60,60])}else brMsg('LAST ONE STANDING',w.name+' wins!','win')}
-function brMsg(s,b,cls){const m=$('brMsg');$('brMsgS').textContent=s;$('brMsgB').textContent=b;$('brMsgU').setAttribute('href',cls==='win'?'#i-crown':'#z-zone');m.className='';void m.offsetWidth;m.className='on'+(cls?' '+cls:'')}
+function brMsg(s,b,cls,ic){const m=$('brMsg');$('brMsgS').textContent=s;$('brMsgB').textContent=b;$('brMsgU').setAttribute('href',ic?'#'+ic:cls==='win'?'#i-crown':'#z-zone');m.className='';void m.offsetWidth;m.className='on'+(cls?' '+cls:'')}
 function brHearts(init){const el=$('brLv');if(init||el.childElementCount!==BR.lives)el.innerHTML=ICO('ic-heart').repeat(BR.lives);const L=player?player.lives|0:0;
   [...el.children].forEach((s,i)=>s.classList.toggle('off',i>=L));el.setAttribute('aria-label',L+(L===1?' life':' lives'));if(!init){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit')}}
 // the kill feed: who eliminated whom, and who the zone caught
@@ -4454,7 +4509,7 @@ function zoneDraw(T){ZV.U.uT.value=ZV.GU.uT.value=ZV.NU.uT.value=T%600;const r=M
 /* ================= camera, hud, minimap ================= */
 const camPos=new THREE.Vector3(0,110,140),camLook=new THREE.Vector3(),tmp=new THREE.Vector3();
 function updateCamera(dt,T){const P=camHead();
-  if(P&&state!=='menu'){const r=P.rs,ch=2.6+r*8.2,cd=6.2+r*6.6;tmp.set(P.x,ch,P.z+cd);camPos.lerp(tmp,Math.min(1,dt*4));camLook.lerp(tmp.set(P.x,r*1.3+.4,P.z-1.2-r),Math.min(1,dt*6));
+  if(P&&state!=='menu'){const r=P.rs,ch=2.6+r*8.2,cd=6.2+r*6.6;tmp.set(P.x,ch,P.z+cd);camPos.lerp(tmp,Math.min(1,dt*4));camLook.lerp(tmp.set(P.x,r*1.3+.4,P.z-1.2-r-(TUT.on&&state==='play'?1.8:0)),Math.min(1,dt*6));
     const D=Math.hypot(ch,cd);scene.fog.near=D+130;scene.fog.far=D+430}
   else{// lobby: a slow, low glide around the town square, the city rising behind it
     const a=T*.03+.7,R=31+Math.sin(T*.07)*1.5;tmp.set(Math.sin(a)*R,15.5+Math.sin(T*.11)*.8,Math.cos(a)*R);camPos.lerp(tmp,Math.min(1,dt*1.6));camLook.lerp(tmp.set(Math.sin(a-.75)*-20,9,Math.cos(a-.75)*-20),Math.min(1,dt*1.6));
@@ -5204,7 +5259,7 @@ function abHud(){if(!player||!player.ab)return;for(let i=0;i<2;i++){const B=ABB[
 const abFlash=(b,c,ms)=>{b.classList.remove(c);void b.offsetWidth;b.classList.add(c);clearTimeout(b['t'+c]);b['t'+c]=setTimeout(()=>b.classList.remove(c),ms)};
 function abReadyFx(i){const B=ABB[i];if(!B)return;abFlash(B.b,'rdy',900);abSnd('ready')}
 function abHudFire(id){const i=player&&player.ab?player.ab.indexOf(id):-1;if(i>=0)abFlash(ABB[i].b,'fire',500)}
-function abPress(i){if(state!=='play'||paused||!player||!player.ab)return;if(abUse(player,i))return;const id=player.ab[i];abFlash(ABB[i].b,'no',350);abSnd('deny');buzz(8);
+function abPress(i){if(state!=='play'||paused||!player||!player.ab||(TUT.on&&TUT.s<6))return;if(abUse(player,i))return;const id=player.ab[i];abFlash(ABB[i].b,'no',350);abSnd('deny');buzz(8);
   if(id==='jump'&&!player.jmp&&player.stun<=0&&!(player.at.jump>0)&&!(player.ac.jump>0))pop('NO ROOM!',null,player.x,player.rs*2.8,player.z)}
 ABB.forEach((B,i)=>{const b=B.b,up=()=>b.classList.remove('pd');
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();b.classList.add('pd');abPress(i)});
@@ -5402,9 +5457,158 @@ function endGame(){const br=Z.on;abReset();state='end';joy.on=false;$('joy').sty
   LASTR=pgMatchEnd({rank:n,n:heads.length,score:player.score,mode:MODE.id,map:MAPID,char:save.skin,atk:player.cbH,atkT:player.cbA,dg:player.cbD,elim:player.kills|0});earned=LASTR.r.coins;coinsUI();heroUI();
   $('rank').textContent='#'+n;$('of').textContent=n===1?(br?'Last one standing!':'Biggest in town!'):'out of '+heads.length+' players';$('hud').classList.add('hide');$('tags').style.visibility='hidden';
   try{rsPrep(LASTR)}catch(e){showErr(e,'results')}setTimeout(()=>{if(state!=='end')return;$('end').classList.remove('hide');rsPlay()},700)}
-$('play').addEventListener('click',()=>{if(LOBV){LOBV=null;heroUI()}startGame()});$('again').addEventListener('click',startGame);
+$('play').addEventListener('click',()=>{if(LOBV){LOBV=null;heroUI()}if(!save.tut)tutStart();else startGame()});$('again').addEventListener('click',startGame);
 $('home').addEventListener('click',()=>{rsStop();abReset();SPEC=null;state='menu';$('end').classList.add('hide');$('start').classList.remove('hide');resetWorld();clearHeads();heroUI();menuUI();
   if(LASTR&&LASTR.r.rank===1&&save.emote)setTimeout(()=>{if(state==='menu'&&!coverOpen())lobbyEmote(save.emote,true)},450);pgCelebrateSoon()});
+/* ================= tutorial: the first press of Play teaches the game by playing it (about 60-90 seconds) ================= */
+// Maple Hills is a quiet street of Suburban City: small things to smash, lamps and trees, and no traffic. The map itself is not changed:
+// a glowing fence keeps the lesson in one circle for a while, and the world is reset when the tutorial ends. Nothing here counts toward
+// stats, missions or records. save.tut: 0 not seen yet (the first Play starts it), 1 completed, 2 skipped; save.tutR: the reward was paid.
+const TUTC={x:-196,z:-34,R:15,goal:[.5,-6.5],reward:250};
+const TUT={on:false,s:0,k:0,t:0,wait:0,n:0,big:0,gk:1,bots:[],tg:null,gl:[],hand:null,lay:0,fz:0,used:{}};
+const TTOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+const TUTHUD=['scoreCard','pauseBtn','tm','lb','mini','cbAtk','cbDg','ab0','ab1'];
+const TPRAISE=['Nice!','Great!','Awesome!','Perfect!','Smashing!'],TUT_RACE=20;
+const me0=h=>h===player;
+function tutStart(){initAudio();paused=false;rsStop();MODE=MODES.classic;$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');
+  if(MAPID!=='city'||!objs.length)buildWorld('city');else resetWorld();
+  clearHeads();player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout());player.x=TUTC.x;player.z=TUTC.z;player.face=PI;player.prot=0;
+  clearFx();abReset();abHudSetup();abWarmup();try{makeAvatars()}catch(e){}
+  Object.assign(TUT,{on:true,s:0,k:0,t:0,wait:0,n:0,big:0,gk:.25,bots:[],tg:null,gl:[],hand:null,lay:0,fz:0,used:{},done:false,ct:-1,cb:0,lfU:0});PGT.on=false;toastQ=1;toastT=0;$('toast').classList.remove('on');
+  timeLeft=60;state='play';$('start').classList.add('hide');$('end').classList.add('hide');$('panel').classList.add('hide');$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('abBar').classList.remove('hide');
+  camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0;hudReset();brStart();
+  for(const id of TUTHUD)$(id).classList.add('tuth');tutFenceOn(true);$('tut').classList.remove('hide');tutGo(1)}
+function tutOff(){if(!TUT.on)return;TUT.on=false;TUT.s=0;TUT.tg=null;TUT.bots=[];$('tut').classList.add('hide');$('tutDone').classList.add('hide');
+  for(const id of TUTHUD)$(id).classList.remove('tuth','tutin');tutGlow([]);tutHand(null);tutFenceOn(false);toastQ=0;for(const id of['lvlUp','brMsg','tutCard'])$(id).style.top='';$('tutArr').style.opacity=$('tutEdge').style.opacity=0}
+// the instruction card: step number, the segmented progress bar, an icon, one short line and a hint
+function tutCard(n,o){const c=$('tutCard'),seg=[...$('tutSeg').children];$('tutN').textContent=n<8?`STEP ${n} OF 7`:'ALL DONE';seg.forEach((e,i)=>e.className=i<n-1||n>=8?'done':i===n-1?'on':'');
+  $('tutIcU').setAttribute('href','#'+o.ic);$('tutT').textContent=o.t;const s=$('tutS');s.textContent=o.s||'';s.hidden=!o.s;const cn=$('tutC');cn.hidden=!o.cnt;if(o.cnt)cn.textContent=o.cnt;
+  const k=$('tutK'),ks=!TTOUCH&&o.keys;k.hidden=!ks;if(ks)k.innerHTML=ks.map(x=>`<kbd>${x}</kbd>`).join('');c.className='tcard'+(o.hot?' hot':'');void c.offsetWidth;c.classList.add('in')}
+function tutShow(id){const e=$(id);if(!e.classList.contains('tuth'))return;TUT.lfU=performance.now()+900;e.classList.remove('tuth');e.classList.add('tutin');setTimeout(()=>e.classList.remove('tutin'),700)}
+function tutGlow(l){TUT.gl=l;TUT.lfU=Math.max(TUT.lfU||0,performance.now()+500);tutLayout()}
+function tutHand(m){TUT.hand=m;const h=$('tutHand');h.className='thand'+(m==='drag'?' drag':m?' tap':'');tutLayout()}
+function tutOk(t){$('lvlUp').classList.remove('on');const ok=$('tutOk');$('tutOkT').textContent=t||pick(TPRAISE);ok.classList.remove('on');void ok.offsetWidth;ok.classList.add('on');chime();buzz(20)}
+function tutWin(t){if(TUT.wait>0)return;tutOk(t);const seg=$('tutSeg').children[TUT.s-1];if(seg){seg.className='done';void seg.offsetWidth;seg.classList.add('pop')}TUT.tg=null;tutGlow([]);tutHand(null);TUT.wait=1.05}
+function tutGo(n){const P=player;TUT.s=n;TUT.k=0;TUT.t=0;TUT.wait=0;TUT.tg=null;TUT.n=0;TUT.big=0;TUT.lead=0;tutGlow([]);tutHand(null);
+  if(n>=8){tutComplete();return}
+  if(n===1){const g=TUTC.goal;TUT.goal={x:TUTC.x+g[0],z:TUTC.z+g[1]};TUT.tg={x:TUT.goal.x,z:TUT.goal.z,r:1.3,goal:1};tutHand('drag');
+    tutCard(1,{ic:'t-move',t:TTOUCH?'Drag to move':'Move with W A S D',s:'Walk into the glowing circle',keys:['W','A','S','D']})}
+  else if(n===2){TUT.gk=.25;tutShow('scoreCard');tutCard(2,{ic:'a-smash',t:'Smash 3 small things',s:'Just run into them!',cnt:'0/3'})}
+  else if(n===3){TUT.gk=1;tutGlow(['scoreCard']);tutCard(3,{ic:'ic-up',t:'Smashing makes you grow!',s:'Fill the bar to smash bigger things'})}
+  else if(n===4){tutShow('cbAtk');const [x,z]=tutSpot(4.6),b=tutBotAdd('Practice Bot',x,z,0);TUT.h0=P.cbH;TUT.tg={h:b};tutGlow(['cbAtk']);tutHand('cbAtk');
+    tutCard(4,{ic:'c-atk',t:TTOUCH?'Walk up and tap ATTACK':'Walk up and press SPACE',s:'Bigger players squash smaller ones',keys:['SPACE']})}
+  else if(n===5){tutShow('cbDg');TUT.say=1;const b=TUT.bots[0];if(b){b.prot=0;b.tbm='idle';TUT.tg={h:b}}tutGlow(['cbDg']);tutCard(5,{ic:'c-dodge',t:'Watch out, it attacks!',s:'Dodge when you see the red warning',keys:['SHIFT']})}
+  else if(n===6){tutShow('ab0');tutShow('ab1');for(const id of P.ab){P.ac[id]=0}TUT.a0=P.abUsed;TUT.used={};const b=TUT.bots[0];if(b)b.tbm='idle';tutAbCard(0)}
+  else if(n===7){tutShow('tm');tutShow('lb');tutShow('mini');timeLeft=TUT_RACE;const b0=TUT.bots[0],sk=tutSkins();
+    const r1=tutBotAdd('Rookie Rae',...tutSpot(6,1),sk[1]),r2=tutBotAdd('Rookie Rob',...tutSpot(7,2),sk[2]);for(const b of TUT.bots){b.tbm='wander';b.wt=rnd(.5,1.5)}
+    const base=P.score;r1.score=base+32;if(b0)b0.score=base+18;r2.score=base+9;try{makeAvatars()}catch(e){}hudReset();
+    tutGlow(['lb','tm']);tutCard(7,{ic:'i-trophy',t:'Be #1 when time runs out!',s:'Most points at 0:00 wins',cnt:'#'+tutRank()})}}
+function tutAbCard(i){const P=player,id=P.ab[i],A=ABIL[id];tutGlow(['ab'+i]);tutHand('ab'+i);
+  tutCard(6,{ic:A.ic,t:(Object.keys(TUT.used).length?'Now use ':'Use ')+A.n+'!',s:Object.keys(TUT.used).length?'Every ability recharges after use':A.d,keys:[i?'E':'Q']})}
+const tutRank=()=>1+heads.filter(h=>h!==player&&h.score>=player.score).length;
+function tutSkins(){const ids=['ninja','pumpkin','alien','robot'].filter(id=>id!==save.skin&&SK.some(k=>k.id===id));return ids.length>=3?ids:ids.concat(ids,ids)}
+// a free spot near the player, preferably up the screen (in front of the camera)
+function tutFree(x,z,r){let ok=Math.hypot(x-TUTC.x,z-TUTC.z)<TUTC.R-1.8;if(ok)gEach(x,z,r+2,o=>{if(!ok||!o.alive||o.need<=.5)return;const dx=x-o.x,dz=z-o.z,lx=dx*o.cc-dz*o.cs,lz=dx*o.cs+dz*o.cc;
+  if(Math.hypot(lx-clamp(lx,-o.hx,o.hx),lz-clamp(lz,-o.hz,o.hz))<r)ok=false});if(ok)for(const h of heads)if(Math.hypot(h.x-x,h.z-z)<h.rs+r+.6)ok=false;return ok}
+function tutSpot(d,k){const P=player;for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,2.7,-2.7,PI]){const a=PI+da+(k||0)*1.2;for(const f of[1,.8,1.25,.6]){const x=P.x+Math.sin(a)*d*f,z=P.z+Math.cos(a)*d*f;if(tutFree(x,z,1)&&tutLine(x,z))return[x,z]}}
+  for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,2.7,-2.7,PI]){const a=PI+da+(k||0)*1.2;for(const f of[1,.8,1.25,.6]){const x=P.x+Math.sin(a)*d*f,z=P.z+Math.cos(a)*d*f;if(tutFree(x,z,1))return[x,z]}}return[P.x+1.5,P.z-2.5]}
+function tutBotAdd(name,x,z,sk){const S=tutSkins(),b=addHead(name,true,typeof sk==='string'?sk:S[0],0);b.tb=1;b.sk=.5;b.react=.2;b.pace=.5;b.x=x;b.z=z;b.prot=0;b.gp=0;b.rs=.5;b.tx=x;b.tz=z;b.tbm='idle';
+  b.face=Math.atan2(player.x-x,player.z-z);b.g.position.set(x,0,z);dust(x,z,.6,.6,.6,1.8,8);ring(x,z,2.4,.45);ring(x,z,1.4,.3);boom(2);TUT.bots.push(b);try{makeAvatars()}catch(e){}return b}
+// practice bots never think for themselves: they stand, follow, step back or stroll, exactly as the lesson needs
+function tutBot(h,dt){const P=player;h.avT=0;h.tgt=null;h.tx=h.x;h.tz=h.z;if(!P||h.stun>0)return;const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz)||1;
+  if(h.tbm==='chase'){if(d>h.rs+P.rs+.8){h.tx=P.x;h.tz=P.z;h.pace=.7}}
+  else if(h.tbm==='back'){if(d<h.rs+P.rs+3.2){h.tx=h.x-dx/d*3;h.tz=h.z-dz/d*3;h.pace=.6}}
+  else if(h.tbm==='wander'){h.wt=(h.wt||0)-dt;if(h.wt<=0||h.wx2==null||Math.hypot(h.wx2-h.x,h.wz2-h.z)<1.2){h.wt=rnd(2.5,4.5);const a=rnd(0,TAU),r=rnd(3,TUTC.R-3);h.wx2=TUTC.x+Math.sin(a)*r;h.wz2=TUTC.z+Math.cos(a)*r}h.tx=h.wx2;h.tz=h.wz2;h.pace=.4;return}
+  if(!h.ak&&Math.hypot(h.vx,h.vz)<.6)h.face=lerpA(h.face,Math.atan2(dx,dz),Math.min(1,dt*6))}
+// everyone stays inside the lesson's circle; touching the fence makes it flash
+function tutFence(h){const dx=h.x-TUTC.x,dz=h.z-TUTC.z,d=Math.hypot(dx,dz),m=TUTC.R-.7-h.rs*.6;if(d<=m)return;h.x=TUTC.x+dx/d*m;h.z=TUTC.z+dz/d*m;const vn=(h.vx*dx+h.vz*dz)/d;if(vn>0){h.vx-=vn*dx/d;h.vz-=vn*dz/d}if(h===player)TUT.fz=.6}
+function tutObj(o){TUT.n++;if(o.need>.5)TUT.big++;if(TUT.wait>0)return;const c=$('tutC'),t=TUT.s===2?Math.min(3,TUT.n)+'/3':TUT.s===3&&TUT.k===2&&o.need>.5?Math.min(2,TUT.big)+'/2':'';
+  if(t){c.textContent=t;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}
+// the nearest thing worth smashing (or, in the race, the best value nearby) gets the arrow and a ring on the ground
+function tutAim(dt,f,val){const P=player,c=TUT.tg&&TUT.tg.o;TUT.ta=(TUT.ta||0)-dt;if(c&&c.alive&&!c.gone&&c.die<0&&!c.pend&&f(c)&&TUT.ta>0)return;TUT.ta=.5;const L=[];
+  gEach(P.x,P.z,TUTC.R*1.6,o=>{if(!o.alive||o.gone||o.die>=0||o.pend||o.walk||o.drive||o.path||o.bld||!f(o))return;if(Math.hypot(o.x-TUTC.x,o.z-TUTC.z)>TUTC.R-1)return;
+    const d=Math.hypot(o.x-P.x,o.z-P.z);L.push([val?d/(1+o.val*.25):d,o])});L.sort((a,b)=>a[0]-b[0]);
+  let best=null;for(let i=0;i<L.length&&i<10;i++)if(tutClear(L[i][1])){best=L[i][1];break}if(!best&&L.length)best=L[0][1];TUT.tg=best?{o:best}:null}
+const tutClear=o=>tutLine(o.x,o.z,o);
+function tutLine(tx,tz,o){const P=player,dx=tx-P.x,dz=tz-P.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.7)),m=P.rs*.8;let ok=true;
+  for(let i=1;i<n&&ok;i++){const x=P.x+dx*i/n,z=P.z+dz*i/n;gEach(x,z,m+.1,q=>{if(!ok||q===o||!q.alive||q.gone||q.walk||q.drive||q.path||q.need<=P.rs+.01)return;
+    const ex=x-q.x,ez=z-q.z,lx=ex*q.cc-ez*q.cs,lz=ex*q.cs+ez*q.cc;if(Math.abs(lx)<q.hx+m&&Math.abs(lz)<q.hz+m)ok=false})}return ok}
+function tutStep(dt){const P=player;if(!P)return;TUT.t+=dt;if(TUT.fz>0)TUT.fz=Math.max(0,TUT.fz-dt);
+  if(TUT.wait>0){TUT.wait-=dt;if(TUT.s===7)timeLeft=Math.max(0,timeLeft-dt);if(TUT.wait<=0)tutGo(TUT.s+1);return}
+  const s=TUT.s,can=o=>o.need<=P.rs+.01;
+  if(s===1){const g=TUT.goal;if(Math.hypot(P.x-g.x,P.z-g.z)<1.6)tutWin()}
+  else if(s===2){if(TUT.n>=3)tutWin();else tutAim(dt,can)}
+  else if(s===3){if(TUT.k===0){if(tierIdx(P.rs)>=2){TUT.k=1;TUT.kt=0;TUT.tg=null}else tutAim(dt,can)}
+    else if(TUT.k===1){TUT.kt+=dt;if(TUT.kt>1){TUT.k=2;TUT.big=0;tutGlow([]);tutCard(3,{ic:'t-lamp',t:'You can smash lamps now!',s:'Smash 2 lamps or mailboxes',cnt:'0/2'})}}
+    else if(TUT.big>=2)tutWin();else tutAim(dt,o=>o.need>.5&&can(o))}
+  else if(s===4){if(P.cbH>TUT.h0){const b=TUT.bots[0];if(b&&b.stun>1.4){b.stun=b.stunT=1.4}tutWin('Squashed!')}}
+  else if(s===5)tutDodge(dt);
+  else if(s===6){if(P.abUsed>TUT.a0){TUT.a0=P.abUsed;TUT.used[P.abLast]=1;const left=P.ab.filter(id=>!TUT.used[id]);if(!left.length)tutWin();else{tutOk();tutAbCard(P.ab.indexOf(left[0]))}}}
+  else if(s===7){timeLeft=Math.max(0,timeLeft-dt);const r=tutRank(),c=$('tutC'),t='#'+r;if(c.textContent!==t){c.textContent=t;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+    if(timeLeft<=0){if(r===1){tutWin('You win!');return}timeLeft=15;brMsg('+15 SECONDS','So close! Bonus time',null,'i-clock');chime()}
+    TUT.lt=(TUT.lt||0)-dt;if(TUT.lt<=0&&(r===1)!==!!TUT.lead){TUT.lead=r===1?1:0;TUT.lt=1.5;tutCard(7,TUT.lead?{ic:'i-trophy',t:"You're #1! Stay there",s:'Keep smashing until 0:00',cnt:'#1'}:{ic:'i-trophy',t:'Be #1 when time runs out!',s:'Most points at 0:00 wins',cnt:'#'+r})}
+    tutAim(dt,can,true)}}
+// the dodge lesson: the bot walks up, winds up slowly behind a red warning, and any dodge during the wind-up gets away
+function tutDodge(dt){const P=player,b=TUT.bots[0];if(!b)return;
+  if(TUT.k===0){if(b.stun>0)return;b.prot=0;b.tbm='chase';TUT.tg={h:b};if(!TUT.say){TUT.say=1;tutGlow(['cbDg']);tutHand(null);tutCard(5,{ic:'c-dodge',t:'Here it comes again!',s:'Dodge when you see the red warning',keys:['SHIFT']})}
+    const d=Math.hypot(P.x-b.x,P.z-b.z);if(d<b.rs+P.rs+1.1&&P.stun<=0&&!P.jmp&&!P.dsh){b.tbm='idle';b.acd=0;b.face=Math.atan2(P.x-b.x,P.z-b.z);b.windK=.22;
+      if(cbAttack(b,P)){TUT.k=1;P.dcd=0;TUT.tg=null;tutGlow(['cbDg']);tutHand('cbDg');tutCard(5,{ic:'c-dodge',t:TTOUCH?'Tap DODGE now!':'Press SHIFT now!',s:'Dash out of the red zone',keys:['SHIFT'],hot:1});abSnd('cbWind')}else b.windK=0}}
+  else if(TUT.k===1){if(P.dsh>0&&(b.ak===1||b.ak===2)){b.ak=0;b.windK=0;cbTeleOff(b);const d=Math.hypot(P.x-b.x,P.z-b.z)||1;cbFx(b,P,'dodge',(P.x-b.x)/d,(P.z-b.z)/d);tutWin('Dodged!');return}
+    if(!b.ak){b.windK=0;TUT.k=2;TUT.kt=0;b.tbm='back';tutHand(null);tutCard(5,{ic:'c-dodge',t:'Oops! Try again',s:'Dodge while the red zone grows',keys:['SHIFT']})}}
+  else if(TUT.k===2){TUT.kt+=dt;if(TUT.kt>1.7){TUT.k=0;TUT.say=0;b.tbm='chase';TUT.tg={h:b}}}}
+// fence, target ring and the beam of light over the first goal
+function tutFenceOn(on){if(!TUT.fence){const R=TUTC.R,inc='#include <tonemapping_fragment>\n#include <encodings_fragment>\n',vs='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+    TUT.fence=new THREE.Mesh(new THREE.CylinderGeometry(R,R,3.4,112,1,true),new THREE.ShaderMaterial({uniforms:{uT:{value:0},uF:{value:0},uC:{value:lin('#63d8ff')}},vertexShader:vs,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+      fragmentShader:'uniform float uT,uF;uniform vec3 uC;varying vec2 vU;void main(){float y=vU.y,s=step(.55,fract(vU.x*140.-y*2.5-uT*.5)),a=pow(1.-y,1.7)*(.16+.2*s)+smoothstep(.07,0.,y)*.45;a*=1.+uF*2.;gl_FragColor=vec4(uC*(1.1+uF*.8),a);\n'+inc+'}'}));
+    TUT.fence.position.set(TUTC.x,1.7,TUTC.z);TUT.fence.renderOrder=4;
+    TUT.mk=new THREE.Mesh(new THREE.RingGeometry(.74,1,56),new THREE.MeshBasicMaterial({color:lin('#ffd23f'),transparent:true,opacity:.95,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false}));TUT.mk.rotation.x=-PI/2;TUT.mk.renderOrder=4;
+    TUT.mk2=new THREE.Mesh(new THREE.CircleGeometry(.74,40),new THREE.MeshBasicMaterial({color:lin('#ffd23f'),transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));TUT.mk2.rotation.x=-PI/2;TUT.mk2.renderOrder=4;
+    TUT.beam=new THREE.Mesh(new THREE.CylinderGeometry(1,1,7,40,1,true),new THREE.ShaderMaterial({uniforms:{uC:{value:lin('#ffd23f')}},vertexShader:vs,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+      fragmentShader:'uniform vec3 uC;varying vec2 vU;void main(){gl_FragColor=vec4(uC,pow(1.-vU.y,2.2)*.5);\n'+inc+'}'}));TUT.beam.renderOrder=4}
+  for(const m of[TUT.fence,TUT.mk,TUT.mk2,TUT.beam]){if(on)scene.add(m);else scene.remove(m)}TUT.mk.visible=TUT.mk2.visible=TUT.beam.visible=false}
+// every frame: the arrow over the target (or at the screen edge, pointing at it), the ground ring, the fence glow
+const TPV=new THREE.Vector3();
+function tutFrame(dt){const now=performance.now()/1000,g=TUT.tg,arr=$('tutArr'),edge=$('tutEdge');if(TUT.fence){const U=TUT.fence.material.uniforms;U.uT.value=now%100;U.uF.value=TUT.fz||0}
+  let x=0,y=0,z=0,r=1,show=false;if(g&&state==='play'&&TUT.wait<=0){if(g.o){if(g.o.alive&&!g.o.gone){x=g.o.x;z=g.o.z;y=g.o.h+.5;r=Math.max(g.o.hx,g.o.hz)+.45;show=true}}else if(g.h){x=g.h.x;z=g.h.z;y=g.h.rs*3.6+.9;r=g.h.rs*1.5;show=true}else{x=g.x;z=g.z;y=1.6;r=g.r||1.2;show=true}}
+  const p=1+.07*Math.sin(now*6);TUT.mk.visible=TUT.mk2.visible=show;TUT.beam.visible=show&&!!(g&&g.goal);if(show){TUT.mk.position.set(x,.09,z);TUT.mk.scale.setScalar(r*p);TUT.mk2.position.set(x,.08,z);TUT.mk2.scale.setScalar(r*p);if(g.goal){TUT.beam.position.set(x,3.5,z);TUT.beam.scale.set(r*.95,1,r*.95)}}
+  if(!show){arr.style.opacity=edge.style.opacity=0}else{TPV.set(x,y,z).project(camera);let sx=(TPV.x*.5+.5)*ovW,sy=(-TPV.y*.5+.5)*ovH;const back=TPV.z>1;if(back){sx=ovW-sx;sy=ovH-sy}
+    const m=30,top=(TUT.cb||150)+14,bot=ovH-180,inside=!back&&sx>m&&sx<ovW-m&&sy>top&&sy<bot;
+    if(inside){arr.style.opacity=1;arr.style.transform=`translate(${sx}px,${sy}px)`;edge.style.opacity=0}
+    else{arr.style.opacity=0;const cx=ovW/2,cy=(top+bot)/2,dx=sx-cx,dy=sy-cy,k=Math.min(Math.abs((ovW/2-m)/(dx||1e-4)),Math.abs((dy<0?cy-top:bot-cy)/(dy||1e-4)),1);
+      edge.style.opacity=1;edge.style.transform=`translate(${cx+dx*k}px,${cy+dy*k}px) rotate(${Math.atan2(dy,dx)-PI/2}rad)`}}
+  TUT.lay-=dt;if(TUT.lay<=0||performance.now()<TUT.lfU){TUT.lay=.25;tutLayout()}}
+// where an element sits in the game column, ignoring any scale or slide animation it is playing (so the card goes straight to its final place)
+function tutBox(e){let x=0,y=0,n=e;while(n&&n!==app){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return{l:x,t:y,r:x+e.offsetWidth,b:y+e.offsetHeight}}
+function tutLayout(){const a=app.getBoundingClientRect(),c=$('tutCard'),cw=Math.min(350,ovW-20),L=(ovW-cw)/2,R=L+cw;let b=0;
+  if(TUT.on){for(const id of['scoreCard','pauseBtn','tm','brRow','lb']){const e=$(id);if(!e||e.classList.contains('tuth'))continue;const r=tutBox(e);if(r.r-r.l<2||r.b-r.t<2||r.r<L-6||r.l>R+6)continue;b=Math.max(b,r.b)}
+    const top=b?Math.round(b+10):0;if(TUT.ct!==top){TUT.ct=top;c.style.top=top?top+'px':''}const cb=Math.round((top||c.offsetTop)+c.offsetHeight);TUT.cb=cb;for(const id of['lvlUp','brMsg','tutOk'])$(id).style.top=(cb+16)+'px'}
+  for(let i=0;i<2;i++){const gl=$('tutG'+i),e=TUT.gl[i]&&$(TUT.gl[i]);if(!e||!TUT.on){gl.style.opacity=0;continue}const r=e.getBoundingClientRect(),pd=6,br=getComputedStyle(e).borderRadius,round=e.classList.contains('abtn')||br.includes('%');
+    Object.assign(gl.style,{opacity:1,left:(r.left-a.left-pd)+'px',top:(r.top-a.top-pd)+'px',width:(r.width+pd*2)+'px',height:(r.height+pd*2)+'px',borderRadius:round?'50%':((parseFloat(br)||16)+pd)+'px'})}
+  const hd=$('tutHand');if(TUT.hand==='drag'){hd.style.left=(ovW/2)+'px';hd.style.top=Math.round(Math.max(ovH*.76,ovH-190))+'px'}else if(TUT.hand){const e=$(TUT.hand),r=e.getBoundingClientRect();hd.style.left=(r.left-a.left+r.width/2)+'px';hd.style.top=(r.top-a.top+r.height/2)+'px'}}
+function tutComplete(){const first=!save.tutR;TUT.done=true;state='tdone';joy.on=false;joy.dx=joy.dy=0;$('joy').style.display='none';for(const k in keys)keys[k]=false;
+  save.tut=1;if(first){save.tutR=1;save.coins+=TUTC.reward}persist();coinsUI();tutCard(8,{ic:'i-crown',t:"You're ready!",s:'Tutorial complete'});brMsg('TUTORIAL','Complete!','win');boom(6);buzz(40);
+  setTimeout(()=>{if(TUT.on)tutDoneShow(first)},1500)}
+function tutDoneShow(first){$('hud').classList.add('hide');$('abBar').classList.add('hide');$('mini').classList.add('hide');$('tut').classList.add('hide');$('tdPlayT').textContent=save.matches?'Play Match':'Play First Match';
+  $('tdRw').innerHTML=first?`<span class="tdc">${ICO('i-coin')}<b id="tdN">+0</b></span><small>Tutorial reward</small>`:`<small>Reward already collected</small>`;
+  const art=$('tdArt');try{if(!GMA.wreck||GMAk!==save.skin+'@'+skinLook())gmChar('wreck')}catch(e){}art.style.backgroundImage=GMA.wreck?`url(${GMA.wreck})`:THUMB[save.skin]?`url(${THUMB[save.skin]})`:'';
+  $('tutDone').classList.remove('hide');try{confetti($('tdCv'),3200)}catch(e){}chime();
+  if(first){const t0=performance.now(),el=$('tdN'),f=()=>{const u=Math.min(1,(performance.now()-t0-500)/900);if(u>=0)el.textContent='+'+Math.round(TUTC.reward*(1-Math.pow(1-u,3)));if(u<1&&TUT.on)requestAnimationFrame(f);else if(u>=1)boom(3)};requestAnimationFrame(f)}
+  setTimeout(()=>$('tdPlay').focus(),60)}
+function tutLobby(){rsStop();abReset();SPEC=null;state='menu';$('hud').classList.add('hide');$('abBar').classList.add('hide');$('mini').classList.add('hide');$('end').classList.add('hide');$('start').classList.remove('hide');
+  resetWorld();clearHeads();heroUI();menuUI();coinsUI();pgCelebrateSoon()}
+$('tdPlay').addEventListener('click',()=>{tick();tutOff();startGame()});
+$('tdHome').addEventListener('click',()=>{tick();tutOff();tutLobby()});
+// skipping goes straight into the selected mode, and Play starts normal matches from then on
+$('tutPz').addEventListener('click',()=>{tick();pauseGame()});
+$('tutSkip').addEventListener('click',()=>{tick();if(!save.tut){save.tut=2;persist()}tutOff();startGame()});
+$('tutBtn').addEventListener('click',()=>{tick();sheet('settings',false);if(state==='menu')tutStart()});
+addEventListener('resize',()=>{if(TUT.on)setTimeout(tutLayout,60)});
+// the game column never scrolls: in a very short window, focusing a lobby control could scroll it and push the match HUD off screen
+app.addEventListener('scroll',()=>{if(app.scrollTop||app.scrollLeft){app.scrollTop=0;app.scrollLeft=0}},{passive:true});
+// phones held sideways see a 'turn your phone upright' card (the game is a portrait column); a running match pauses underneath it
+const ROTQ=matchMedia('(orientation:landscape) and (max-height:500px) and (pointer:coarse)');const rotChk=()=>{if(ROTQ.matches&&state==='play'&&!paused)pauseGame()};
+if(ROTQ.addEventListener)ROTQ.addEventListener('change',rotChk);else if(ROTQ.addListener)ROTQ.addListener(rotChk);
+
 /* ================= pause / leave match ================= */
 function clockTxt(t){const s=Math.ceil(t);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function pauseGame(){if(state!=='play'||paused)return;paused=true;joy.on=false;joy.dx=joy.dy=0;$('joy').style.display='none';for(const k in keys)keys[k]=false;
@@ -5412,13 +5616,13 @@ function pauseGame(){if(state!=='play'||paused)return;paused=true;joy.on=false;j
   try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}
 function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');try{if(AC)AC.resume()}catch(e){}}
 // abandoning records nothing (no coins, map points, wins or match stats) and tears the whole match down
-function leaveMatch(){const was=state==='play';PGT.on=false;paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');try{if(AC)AC.resume()}catch(e){}if(!was)return;
+function leaveMatch(){if(TUT.on)tutOff();const was=state==='play';PGT.on=false;paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');try{if(AC)AC.resume()}catch(e){}if(!was)return;
   state='menu';joy.on=false;joy.dx=joy.dy=0;$('joy').style.display='none';for(const k in keys)keys[k]=false;
   $('hud').classList.add('hide');$('mini').classList.add('hide');$('abBar').classList.add('hide');$('dead').classList.add('hide');$('tm').classList.remove('hot');$('toast').classList.remove('on');toastT=0;
   for(const q of pops)q.el.remove();pops.length=0;abReset();brStop();SPEC=null;clearHeads();resetWorld();clearFx();shake=punch=0;
   $('end').classList.add('hide');$('start').classList.remove('hide');heroUI();menuUI();coinsUI()}
 $('pauseBtn').addEventListener('click',pauseGame);$('pzResume').addEventListener('click',resumeGame);
-$('pzLeave').addEventListener('click',()=>$('pzConfirm').classList.remove('hide'));$('pzNo').addEventListener('click',()=>$('pzConfirm').classList.add('hide'));$('pzYes').addEventListener('click',leaveMatch);
+$('pzLeave').addEventListener('click',()=>{const t=TUT.on;$('pzQh').textContent=t?'Leave tutorial?':'Leave match?';$('pzQ').textContent=t?'You can play it again any time from Settings.':'Are you sure you want to leave? Your current match progress will be lost.';$('pzConfirm').classList.remove('hide')});$('pzNo').addEventListener('click',()=>$('pzConfirm').classList.add('hide'));$('pzYes').addEventListener('click',leaveMatch);
 addEventListener('keydown',e=>{if(state!=='play'||e.repeat)return;const k=e.key;if(k!=='Escape'&&k!=='p'&&k!=='P')return;e.preventDefault();
   if(!paused)pauseGame();else if(!$('pzConfirm').classList.contains('hide'))$('pzConfirm').classList.add('hide');else resumeGame()});
 // switching away from the app mid-match pauses it, so nobody gets squashed while they are gone
@@ -5448,7 +5652,7 @@ function loop(now){requestAnimationFrame(loop);try{loopBody(now)}catch(e){showEr
 let pfN=0,pfT=0,pfW=0;function perfTick(rdt){if(!save.perf)return;pfN++;pfT+=rdt;pfW=Math.max(pfW,rdt);if(pfT<.5)return;const i=renderer.info.render;
   $('perf').textContent=Math.round(pfN/pfT)+' fps  '+(pfT/pfN*1000).toFixed(1)+' ms  (worst '+Math.round(pfW*1000)+')\n'+i.calls+' draws  '+Math.round(i.triangles/1000)+'k tris\n'+prCur.toFixed(2)+'x  '+cv.width+'×'+cv.height+'  '+GQ[gqK].n;pfN=0;pfT=0;pfW=0}
 function glCheck(){try{for(const p of renderer.info.programs){if(p.diagnostics&&p.diagnostics.runnable===false){showErr(new Error('shader '+p.name+': '+(p.diagnostics.fragmentShader.log||p.diagnostics.vertexShader.log||p.diagnostics.programLog).slice(0,160)),'gl');if(bMat.onBeforeCompile){bMat.onBeforeCompile=()=>{};bMat.customProgramCacheKey=()=>'plain';bMat.needsUpdate=true}}}}catch(e){}}
-function loopBody(now){const c0=performance.now(),rdt=(now-last)/1000;const dt=Math.min(.05,rdt);last=now;if(paused){if(pauseDraw>0){pauseDraw--;renderFrame(T)}return}T+=dt;update(dt,T);updateCamera(dt,T);lobbyUpdate(dt);occUpdate(dt);renderObjs();pFlush(T);updateOverlay(dt);fc++;if(fc===20||fc===200)glCheck();
+function loopBody(now){const c0=performance.now(),rdt=(now-last)/1000;const dt=Math.min(.05,rdt);last=now;if(paused){if(pauseDraw>0){pauseDraw--;renderFrame(T)}return}T+=dt;update(dt,T);updateCamera(dt,T);lobbyUpdate(dt);occUpdate(dt);renderObjs();pFlush(T);updateOverlay(dt);if(TUT.on)tutFrame(dt);fc++;if(fc===20||fc===200)glCheck();
   renderer.shadowMap.autoUpdate=state!=='menu';if(state==='menu'&&fc%15===0)renderer.shadowMap.needsUpdate=true;cloudIM.position.x=((T*2.5)%300)-150;renderFrame(T);if(rdt>0&&rdt<.5)adaptRes(rdt,(performance.now()-c0)/1000);perfTick(rdt)}
 // a Home Screen copy can keep running an old cached page: on launch and whenever the app comes back, fetch the page fresh and,
 // if it has changed, reload (only from the lobby, never mid-match; at most once a minute so a stale cache can never loop)
