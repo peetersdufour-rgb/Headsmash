@@ -263,6 +263,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
     <h2 class="pztitle" id="pzTitle"><span class="w"><i>PAUSED</i><b>PAUSED</b></span></h2>
     <div class="pzinfo"><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><b id="pzScore">0</b></span><span class="pill"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><b id="pzTime">2:00</b></span></div>
     <button class="gb green" id="pzResume"><svg class="pi" aria-hidden="true"><use href="#i-play"/></svg>Resume</button>
+    <div class="pzq"><button class="pzt" id="pzSfx" role="switch" aria-checked="true"><svg class="ic" aria-hidden="true"><use href="#st-sound"/></svg><span>Sound<em>On</em></span></button><button class="pzt" id="pzHapt" role="switch" aria-checked="true"><svg class="ic" aria-hidden="true"><use href="#st-vib"/></svg><span>Vibration<em>On</em></span></button></div>
     <button class="gb" id="pzLeave"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Return to Lobby</button>
   </div>
   <div class="pzconfirm hide" id="pzConfirm" role="alertdialog" aria-modal="true" aria-labelledby="pzQh" aria-describedby="pzQ">
@@ -811,7 +812,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
   <p class="rskip" id="rsSkip"></p>
   <div class="bottom">
     <button id="again" class="gb green big">Play again</button>
-    <div class="row"><button class="sbtn gb white" id="home">Lobby</button></div>
+    <div class="row"><button class="sbtn gb white" id="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Return to Lobby</button></div>
   </div>
 </div>
 
@@ -1304,7 +1305,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #end.screen{justify-content:flex-start;gap:8px;padding-top:max(22px,calc(env(safe-area-inset-top) + 10px))}
 #end .rhead{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:4px}
 #end .rhead .best{font-size:16px}
-#end .rank{font-size:clamp(76px,22vw,112px);transition:font-size .35s}#end.compact .rank{font-size:clamp(52px,14vw,68px)}#end.compact .rhead .best{display:none}
+#end .rank{font-size:clamp(76px,22vw,112px);transition:font-size .35s;text-shadow:0 6px 0 #1b1250,3px 0 0 #1b1250,-3px 0 0 #1b1250,0 -3px 0 #1b1250,2px 2px 0 #1b1250,-2px 2px 0 #1b1250,2px -2px 0 #1b1250,-2px -2px 0 #1b1250}#end.compact .rank{font-size:clamp(52px,14vw,68px)}#end.compact .rhead .best{display:none}
 #end .rhead .sub{margin-top:8px}
 #end .rhead .vic{margin-top:8px;font:400 22px 'Lilita One';letter-spacing:1px;color:#fff;background:linear-gradient(#ff7a9e,#ff3d6e);padding:4px 18px 6px;border-radius:99px;box-shadow:0 4px 0 #9a1238,0 0 0 3px #fff;transform:rotate(-2deg)}
 #rsBody{flex:1;min-height:0;width:100%;max-width:400px;overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:8px;padding:4px 2px 6px;-webkit-mask:linear-gradient(#0000,#000 10px,#000 calc(100% - 14px),#0000);mask:linear-gradient(#0000,#000 10px,#000 calc(100% - 14px),#0000)}
@@ -1478,6 +1479,21 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .stepr button{width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;font:400 26px/1 'Lilita One',Nunito,sans-serif;color:#fff;background:linear-gradient(#9d8bff,#5b44dc);box-shadow:inset 0 0 0 2px #1e1460,inset 0 3px 0 1px #ffffff52,0 3px 0 #1e1460;display:grid;place-items:center;padding:0 0 3px}
 .stepr button:disabled{opacity:.35;cursor:default}.stepr button:active:not(:disabled),.seg button:active{transform:translateY(2px)}
 .setgo{flex:none;min-height:46px;font-size:18px;padding:0 18px;border-radius:16px}
+
+/* results: a readable placement header, records and achievement progress */
+#end .rhead{position:relative}
+#end .rhead::before{content:'';position:absolute;left:-90px;right:-90px;top:-40px;bottom:-26px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,#0b0f2ee6,#0b0f2eb3 50%,#0b0f2e00)}
+#end .rhead .best{color:#fff;font:400 17px 'Lilita One',Nunito,sans-serif;letter-spacing:.6px;text-shadow:0 2px 0 #1b1250,1px 0 0 #1b1250,-1px 0 0 #1b1250}
+.rrec{display:flex;align-items:center;gap:8px}.rrec span{flex:1;min-width:0;font:900 12.5px Nunito;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rrec b{font:400 18px 'Lilita One';color:var(--y)}
+#home{display:flex;align-items:center;justify-content:center;gap:8px}#home .ic{font-size:26px}
+/* pause: a card under the title, with sound and vibration switches */
+.pzbox{position:relative;padding:56px 18px 18px;border-radius:30px;background:linear-gradient(180deg,#5d55dc,#3d38ad 70%,#332f96);box-shadow:inset 0 0 0 3px #1b1250,inset 0 5px 0 2px #ffffff24,0 6px 0 #1b1250,0 18px 40px #0b0f2e99}
+.pzbox .pztitle{position:absolute;left:0;right:0;top:-38px}
+.pzq{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pzt{display:flex;align-items:center;gap:7px;min-height:52px;border:0;border-radius:16px;padding:0 10px;cursor:pointer;color:#fff;background:#ffffff1c;box-shadow:inset 0 0 0 2px #ffffff30;font:400 16px 'Lilita One',Nunito,sans-serif;letter-spacing:.3px;-webkit-tap-highlight-color:transparent}
+.pzt .ic{font-size:30px;flex:none;transition:opacity .2s,filter .2s}.pzt span{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pzt span{display:flex;flex-direction:column;gap:2px;line-height:1}.pzt em{display:block;font:900 12px/1 Nunito,sans-serif;font-style:normal;color:#9ff09a;letter-spacing:.2px}
+.pzt[aria-checked="false"] em{color:#c9cff5b3}.pzt[aria-checked="false"] .ic{opacity:.45;filter:grayscale(1)}.pzt:active{transform:translateY(2px)}
 </style>
 
 <div id="maps" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="mapsT"><div class="ph"><button class="gback press" data-close="maps" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="mapsT">World Map</h2></div><div id="mapProg" class="ncard"></div><div id="mapScroll"><div id="mapWorld"></div></div><div id="mapPrevBg"></div><div id="mapPrev" role="dialog" aria-modal="true" aria-labelledby="mpName"><div class="mpcov" id="mpCov"><img id="mpImg" alt=""><button class="mpx" id="mpX" aria-label="Close"></button></div><div class="mpin"><h3 id="mpName" class="lil"></h3><div id="mpReq" class="mpreq"></div><div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>Map stars<small id="mpSt"></small></div><div id="mpObj"></div><button class="gb green big" id="mpGo">Select map</button></div></div></div>
@@ -3671,7 +3687,7 @@ function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(
   for(const [l,id] of COS_START)if(!s[l].includes(id))s[l].push(id);   // a character's portrait icon comes with the character
   if(!TITLES[s.title]||!s.titles.includes(s.title))s.title='rookie';if(s.icon&&!s.icons.includes(s.icon))s.icon='';if(s.emote&&!s.emotes.includes(s.emote))s.emote='';
   for(const [k,l,T] of[['trail','trails',TRAILS],['frame','frames',FRAMES],['banner','banners',BANNERS]])if(!s[k]||!s[l].includes(s[k])||!T[s[k]])s[k]='';
-  s.st=Object.assign({t3:0,objs:0,car:0,tree:0,bld:0,small:0,stone:0,sq:0,ab:0,sd:0,maxR:0,maxT:0,xpT:0,mis:0,hs:0,atk:0,atkT:0,dg:0,elim:0,ch:{},mp:{},md:{},abu:{},wm:{}},s.st&&typeof s.st==='object'?s.st:{});
+  s.st=Object.assign({t3:0,objs:0,car:0,tree:0,bld:0,small:0,stone:0,sq:0,ab:0,sd:0,maxR:0,maxT:0,xpT:0,mis:0,hs:0,atk:0,atkT:0,dg:0,elim:0,ch:{},mp:{},md:{},abu:{},wm:{},rc:{}},s.st&&typeof s.st==='object'?s.st:{});
   for(const k of['mm','skv','bestM'])if(!s[k]||typeof s[k]!=='object')s[k]={};delete s.cm;delete s.cmC;
   if(!MODES[s.mode])s.mode='classic';if(!s.mis||typeof s.mis!=='object')s.mis={};
   for(const k of['life','wins','matches','best','ev'])if(typeof s[k]!=='number')s[k]=0;if(![0,1,2].includes(s.tut))s.tut=0;s.tutR=s.tutR?1:0}
@@ -3829,15 +3845,19 @@ function pgPay(C,r,M){const n=Math.max(2,r.n|0),rank=clamp(r.rank|0,1,n),P=M&&M.
 const pgSum=p=>p.reduce((a,x)=>a+x[1],0);
 function pgMatchEnd(r){ // r: {rank,n,score,mode,map,char,atk,atkT,dg,elim}; the destruction counters come from PGT
   PGT.on=false;Object.assign(r,{objs:PGT.objs|0,car:PGT.car|0,tree:PGT.tree|0,bld:PGT.bld|0,small:PGT.small|0,sq:PGT.sq|0,abu:PGT.abu||{},sd:PGT.sd||0,maxR:PGT.maxR||0,maxT:PGT.maxT|0});
-  const s=save,st=s.st,M=MODES[r.mode]||MODES.classic,lv0=pgLv(),xp0=s.xp,pend0=s.pend.length,c0=s.coins,coinP=pgPay(PRG.coins,r,M),evb=pgEvent(r);if(evb)coinP.push(["Today's event",EVT.coins]);r.coins=pgSum(coinP);s.coins+=r.coins;
+  const s=save,st=s.st,a0={};for(const a of ACH)if(!s.achD.includes(a.id))a0[a.id]=Math.min(a.g,+a.v()||0);
+  const M=MODES[r.mode]||MODES.classic,lv0=pgLv(),xp0=s.xp,pend0=s.pend.length,c0=s.coins,coinP=pgPay(PRG.coins,r,M),evb=pgEvent(r);if(evb)coinP.push(["Today's event",EVT.coins]);r.coins=pgSum(coinP);s.coins+=r.coins;
   s.matches++;if(r.rank===1){s.wins++;st.wm[r.mode]=(st.wm[r.mode]||0)+1}s.life+=r.score;st.atk+=r.atk|0;st.atkT+=r.atkT|0;st.dg+=r.dg|0;st.elim+=r.elim|0;
   st.t3+=r.rank<=3?1:0;for(const k of['objs','car','tree','bld','small','sq'])st[k]+=r[k];st.sd+=r.sd;for(const a in r.abu){st.abu[a]=(st.abu[a]||0)+r.abu[a];st.ab+=r.abu[a]}
   st.maxR=Math.max(st.maxR,r.maxR);st.maxT=Math.max(st.maxT,r.maxT);st.ch[r.char]=(st.ch[r.char]||0)+1;st.mp[r.map]=(st.mp[r.map]||0)+1;st.md[r.mode]=(st.md[r.mode]||0)+1;
   const rec=[],pb=s.bestM[r.mode]||0;if(r.score>pb){if(pb>0){rec.push('score');if(r.mode==='classic')st.hs++}s.bestM[r.mode]=r.score;if(r.mode==='classic')s.best=Math.max(s.best,r.score)}
+  // personal records for one match (the first match only sets them, quietly)
+  if(!st.rc||typeof st.rc!=='object')st.rc={};for(const k of['objs','sq','atk','elim']){const v=r[k]|0,p=st.rc[k]|0;if(v>p){if(p>0)rec.push(k);st.rc[k]=v}}
   const xpP=pgPay(PRG.xp,r,M);if(evb)xpP.push(["Today's event",EVT.xp]);const xpM=pgSum(xpP);pgAddXP(xpM);
   // missions, map mastery (Classic only, so a star means the same for everyone), achievements
   const mis=pgMisApply(r),mm=r.mode==='classic'?pgMMApply(r):null,ach=pgAchCheck();persist();
-  return {r,c0,xp0,lv0,xpM,xpP,coinP,xp1:s.xp,lv1:pgLv(),mis,mm,ach,rec,lvls:s.pend.slice(pend0)}}
+  const achP=ACH.filter(a=>a.id in a0&&!s.achD.includes(a.id)).map(a=>({id:a.id,b:a0[a.id],a:Math.min(a.g,+a.v()||0),g:a.g})).filter(x=>x.a>x.b).sort((x,y)=>y.a/y.g-x.a/x.g).slice(0,3);
+  return {r,c0,xp0,lv0,xpM,xpP,coinP,xp1:s.xp,lv1:pgLv(),mis,mm,ach,achP,rec,lvls:s.pend.slice(pend0)}}
 for(const k in MODES)MODES[k].id=k,MODES[k].spd=MODES[k].spd||1;
 const NOHEADS=[];
 const SK=[{id:'robot',n:'Robo-Bonk',r:0,p:0},{id:'pumpkin',n:'Pumpkin Jack',r:1,p:1500},{id:'ninja',n:'Shadow Ninja',r:2,p:3000},{id:'alien',n:'Alien',r:3,p:5000}];
@@ -5411,7 +5431,7 @@ function varThumbs(root,scr){if(root._vt)return;const todo=VARS.filter(v=>!THUMB
 /* ---- statistics ---- */
 function renderStats(){const s=save,st=s.st,p=pfCur(),I=lvInfo(s.xp),rate=s.matches?Math.round(s.wins/s.matches*100):0,T=(ic,v,n)=>`<div class="stt">${ICO(ic)}<b>${v}</b><small>${n}</small></div>`;
   const top=o=>{let k=null,v=0;for(const x in o)if(o[x]>v){v=o[x];k=x}return k},fc=top(st.ch),fm=top(st.mp),mx=pgMaxed(st.maxR),ti=mx?TIERS.length:st.maxT;
-  const tier=ti>0?TIERS[Math.min(ti,TIERS.length)-1]:null,FC=fc&&SK.find(k=>k.id===fc),hi=Math.max(s.best||0,...Object.values(s.bestM||{}).map(v=>+v||0));
+  const tier=ti>0?TIERS[Math.min(ti,TIERS.length)-1]:null,FC=fc&&SK.find(k=>k.id===fc),hi=Math.max(s.best||0,...Object.values(s.bestM||{}).map(v=>+v||0)),rc=st.rc||{};
   let h=`<div class="ncard sthead${bnCls(s)}" style="${bnSty(s)}"><span class="pav av${frCls(s)}" style="${pfSty(p.c)}${frSty(s)}">${avHTML(p,s,I.L)}</span><span class="mt"><b class="n">${esc(p.n)}</b><span class="tt">${esc(TITLES[s.title]||'Rookie')}</span>`+
     `<span class="xbar"><i style="width:${I.p*100}%"></i><em>${I.max?'Max level':'Level '+I.L+' · '+fmt(I.into)+' / '+fmt(I.need)+' XP'}</em></span></span></div>`+
     `<div class="ncard stp"><h4>${ICO('i-trophy')}Career</h4><div class="stg">${T('i-ctrl',fmt(s.matches),'Matches')}${T('i-crown',fmt(s.wins),'Wins')}${T('i-trend',rate+'%','Win rate')}`+
@@ -5419,6 +5439,8 @@ function renderStats(){const s=save,st=s.st,p=pfCur(),I=lvInfo(s.xp),rate=s.matc
       `${T('i-star',fmt(hi),'Highest score')}${T('ic-up',I.L,'Level')}${T('ic-xp',fmt(st.xpT||0),'Total XP')}</div></div>`+
     `<div class="ncard stp"><h4>${ICO('c-atk')}Combat</h4><div class="stg">${T('c-atk',fmt(st.atk),'Attacks landed')}${T('c-dodge',fmt(st.dg),'Dodges')}${T('i-trend',st.atkT?Math.round(st.atk/st.atkT*100)+'%':'–','Hit rate')}`+
       `${T('ic-squash',fmt(st.sq),'Squashes')}${T('m-royale',fmt(st.elim),'Eliminations')}${T('a-smash',fmt(st.ab),'Abilities used')}</div></div>`+
+    `<div class="ncard stp"><h4>${ICO('i-star')}Best in one match</h4><div class="stg">${T('ic-mode',fmt(s.bestM.classic||0),'Classic score')}${T('m-royale',fmt(s.bestM.royale||0),'Royale score')}${T('ic-crate',fmt(rc.objs|0),'Objects')}`+
+      `${T('ic-squash',fmt(rc.sq|0),'Squashes')}${T('c-atk',fmt(rc.atk|0),'Attacks landed')}${T('z-zone',fmt(rc.elim|0),'Eliminations')}</div></div>`+
     `<div class="ncard stp"><h4>${ICO('ic-crate')}Destruction</h4><div class="stg">${T('ic-crate',fmt(st.objs),'Objects')}${T('t-car',fmt(st.car),'Cars')}${T('t-house',fmt(st.bld),'Buildings')}`+
       `${T('t-tree',fmt(st.tree),'Trees')}${T(tier?tier[3]:'t-ppl',mx?'Max':tier?tier[2]:'None','Largest size')}${T('a-speed',fmt(st.sd)+' m','Speed Boost')}</div></div>`+
     `<div class="ncard stp"><h4>${ICO('i-chars')}Favourites</h4><div class="fav"><div>${FC&&THUMB[fc]?`<img alt="" src="${THUMB[fc]}">`:`<span class="fph">${ICO('i-chars')}</span>`}<span class="mt"><b>${FC?esc(FC.n):'None yet'}</b><small>${FC?fmt(st.ch[fc])+' matches':'Play a match'}</small></span></div>`+
@@ -5455,6 +5477,10 @@ function rsPrep(R){RS.R=R;RS.q=[];RS.tw=[];RS.done=false;$('rsBody').innerHTML='
     setTimeout(()=>d.querySelectorAll('[data-to]').forEach(i=>{i.style.transition='width .7s cubic-bezier(.3,.8,.3,1)';i.style.width=i.dataset.to+'%'}),f?0:80);if(!f&&R.mis.some(c=>c.done))chime();return 850});
   if(R.mm)RS.q.push(f=>{const m=R.mm,nx=MMS.findIndex((o,i)=>!(m.a>>i&1));
     rsRow('mm',ICO(MAPS[m.m].ic),`<small>${esc(MAPS[m.m].n)} stars</small><b>${starsHTML(m.s1,m.s1>m.s0?m.s0+1:0)}</b><small>${m.s1>m.s0?'New star'+(m.s1-m.s0>1?'s':'')+'!':nx>=0?'Next: '+MMS[nx].n(m.m):'Every star earned!'}</small>`,null);if(m.s1>m.s0&&!f)chime();return 750});
+  const RCN={objs:'Most objects in one match',sq:'Most squashes in one match',atk:'Most attacks landed in one match',elim:'Most eliminations in one match'},rk=R.rec.filter(k=>RCN[k]);
+  if(rk.length)RS.q.push(f=>{rsRow('rc',ICO('i-trophy'),`<small>New personal record${rk.length>1?'s':''}</small>${rk.map(k=>`<span class="rrec"><span>${RCN[k]}</span><b>${fmt(r[k]|0)}</b></span>`).join('')}`,null);if(!f){chime();buzz([20,30])}return 700});
+  if(R.achP&&R.achP.length)RS.q.push(f=>{const rows=R.achP.map(x=>{const a=ACH.find(y=>y.id===x.id);return a?`<span class="rmis">${ICO(a.ic)}<span>${esc(a.n)} · ${fmt(x.a)} / ${fmt(x.g)}</span><span class="xbar"><i style="width:${x.b/x.g*100}%" data-to="${x.a/x.g*100}"></i></span></span>`:''}).join('');
+    const d=rsRow('ap',ICO('ic-medal'),`<small>Achievement progress</small>${rows}`,null);setTimeout(()=>d.querySelectorAll('[data-to]').forEach(i=>{i.style.transition='width .7s cubic-bezier(.3,.8,.3,1)';i.style.width=i.dataset.to+'%'}),f?0:80);return 700});
   for(const id of R.ach)RS.q.push(f=>{const a=ACH.find(x=>x.id===id);if(!a)return 0;rsRow('ac',`<span class="badge c${a.c}" style="width:44px;height:44px">${ICO(a.ic)}</span>`,`<small>Achievement unlocked</small><b>${esc(a.n)}</b>`,null);if(!f){chime();buzz([20,40])}return 700})}
 function rsNext(){if(!RS.q.length){rsDone();return}const f=RS.q.shift();let d=0;try{d=f(false)}catch(e){showErr(e,'results')}RS.timer=setTimeout(rsNext,d)}
 function rsPlay(){$('rsSkip').textContent='Tap to skip';RS.timer=setTimeout(rsNext,250)}
@@ -6166,8 +6192,11 @@ if(ROTQ.addEventListener)ROTQ.addEventListener('change',rotChk);else if(ROTQ.add
 
 /* ================= pause / leave match ================= */
 function clockTxt(t){const s=Math.ceil(t);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function pzQ(){for(const [id,on] of[['pzSfx',save.sfx!==false],['pzHapt',save.hapt!==false]]){const b=$(id);b.setAttribute('aria-checked',on?'true':'false');b.querySelector('em').textContent=on?'On':'Off'}}
+$('pzSfx').addEventListener('click',()=>{save.sfx=save.sfx===false;persist();updGfx();pzQ()});
+$('pzHapt').addEventListener('click',()=>{save.hapt=save.hapt===false;persist();updHapt();pzQ();buzz(20)});
 function pauseGame(){if(state!=='play'||paused)return;paused=true;joy.on=false;joy.dx=joy.dy=0;$('joy').style.display='none';for(const k in keys)keys[k]=false;
-  $('pzScore').textContent=player?player.score.toLocaleString():'0';$('pzTime').textContent=clockTxt(Z.on?Z.T:timeLeft);$('pzConfirm').classList.add('hide');$('pause').classList.remove('hide');
+  pzQ();$('pzScore').textContent=player?player.score.toLocaleString():'0';$('pzTime').textContent=clockTxt(Z.on?Z.T:timeLeft);$('pzConfirm').classList.add('hide');$('pause').classList.remove('hide');
   try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}
 function resumeGame(){if(!paused)return;paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');try{if(AC)AC.resume()}catch(e){}}
 // abandoning records nothing (no coins, map points, wins or match stats) and tears the whole match down
