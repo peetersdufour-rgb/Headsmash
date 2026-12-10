@@ -1,0 +1,13 @@
+#!/bin/bash
+# copy the repo page into the test site: local three.js, plus a debug eval hook at the end of the game's block scope
+S=/tmp/claude-0/s/017389373754/scratchpad/site
+SRC=${1:-/home/user/Headsmash/index.html}
+cp /home/user/Headsmash/*.png /home/user/Headsmash/manifest.webmanifest $S/ 2>/dev/null
+python3 - "$SRC" "$S/index.html" <<'PY'
+import sys
+s=open(sys.argv[1]).read()
+s=s.replace('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','three.min.js')
+i=s.rfind('requestAnimationFrame(loop);')
+s=s[:i]+'window.__ev=s=>eval(s);'+s[i:]
+open(sys.argv[2],'w').write(s)
+PY

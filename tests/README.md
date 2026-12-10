@@ -1,0 +1,44 @@
+# Test scripts (development only; the game never loads these)
+
+Browser tests written with Playwright. They were run from a scratch folder, so the paths inside
+them point to `/tmp/claude-0/s/017389373754/scratchpad`. To run them somewhere else, change that
+path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in the party tests.
+
+## Setup
+
+1. Make a folder for the test site (the scripts call it `site/`) and put three.js r128 in it as
+   `three.min.js` (from `https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`).
+2. `./sync.sh` copies `index.html` into the test site, switches it to the local three.js, and adds a
+   small hook (`window.__ev`) that lets the tests read and drive the game.
+3. Serve the site: `cd site && python3 -m http.server 8765`.
+4. Run a test: `node smoke.js`, or several in a row: `./runall.sh cbtest.js brtest.js` (summary in
+   `runall.out`, full logs in `logs_<test>.out`). `OUT=lane.out ./runlane.sh ...` does the same
+   into another summary file, so two lists can run side by side.
+
+## The suites
+
+| Script | What it checks |
+|---|---|
+| smoke.js | A skin with a finish, a few seconds of a match, no errors |
+| cbtest.js | Attack and Dodge: player and bots, squash, knock-back, shield, cooldowns |
+| brtest.js | Battle Royale: lives, zone, eliminations, spectating, results |
+| abtest.js | The six abilities, combinations, pause / resume / restart / leave |
+| restest.js | Results screen: placement, rewards, records, Play again, Return to Lobby |
+| tuttest.js | First-time tutorial flow, rewards, skip, replay, leaving |
+| tutlayout.js | Tutorial cards never cover the controls, at five screen sizes |
+| pgtest.js | Progression: XP, levels, rewards, map unlocks, the one-time reset |
+| maptest.js | Every map builds and plays |
+| pftest.js | Player profiles on one device |
+| settest.js | Settings switches and the options they control |
+| cztest.js | Locker and Shop tabs, previews, a purchase, bundles, equipping |
+| trtest.js | Movement trails in a real match |
+| frtest.js | Profile frames and banners |
+| celtest.js | Level-up and unlock celebrations |
+| ptoffline.js | The live site with no party server: Party screens explain parties are coming, solo still plays |
+| ptui.js | Party screens with the local party server: hub, host, join (wrong and right code), room on both sides, pickers, kick, leave, rejoin |
+
+## Party tests
+
+Start the party server first: `cd server && npm install && PORT=8787 node server.js`. The party
+tests open the game with `?party=ws://localhost:8787/party`; the game accepts that override only on
+`localhost`, never on the live site.

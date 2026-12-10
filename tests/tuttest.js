@@ -1,0 +1,98 @@
+// tutorial test: node tuttest.js [shots]
+const {chromium}=require('playwright');
+const SHOTS=process.argv[2]==='shots';
+let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
+async function newPage(b,save){const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:SHOTS?2:1,hasTouch:true,isMobile:true});
+  await ctx.addInitScript(sv=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
+    localStorage.setItem('headsmash-save',JSON.stringify(Object.assign({v:3,coins:100,xp:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',mode:'classic',name:'Noah'},sv)))},save);
+  const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text().slice(0,200))});
+  await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()&&introGone'),null,{timeout:120000});
+  await p.evaluate(()=>__ev("for(const id of['lvup','unlock'])$(id).classList.add('hide');save.pend=[];save.pendMaps=[];0"));await p.waitForTimeout(400);return p}
+const ev=(p,s)=>p.evaluate(s=>__ev(s),s);
+// a scripted player: steer with the virtual stick toward the current target, attack, dodge and use abilities when asked
+const DRIVER=`window.__tutDrive=function(until,maxT){const dt=1/30;let t=0;const log=[];let last=TUT.s;
+  const press=f=>{paused=false;f();paused=true};
+  const go=(x,z)=>{const dx=x-player.x,dz=z-player.z,l=Math.hypot(dx,dz)||1;joy.on=l>.4;joy.dx=dx/l*40;joy.dy=dz/l*40};
+  while(t<maxT&&TUT.on&&state==='play'&&TUT.s<until){T+=dt;t+=dt;const s=TUT.s,b=TUT.bots[0];joy.on=false;
+    if(TUT.wait<=0){
+      if(s===1)go(TUT.goal.x,TUT.goal.z);
+      else if((s===2||s===3||s===7)&&TUT.tg&&TUT.tg.o)go(TUT.tg.o.x,TUT.tg.o.z);
+      else if(s===7&&TUT.bots[1])go(TUT.bots[1].x,TUT.bots[1].z);
+      else if(s===4&&b){go(b.x,b.z);if(Math.hypot(b.x-player.x,b.z-player.z)<player.rs+b.rs+1.2&&player.acd<=0&&!player.ak)press(()=>cbPress(0))}
+      else if(s===5&&b){if(TUT.k===1&&b.ak===1&&b.akt>.15)press(()=>cbPress(1))}
+      else if(s===6){const i=player.ab.findIndex(id=>!TUT.used[id]);if(i>=0&&player.ac[player.ab[i]]<=0&&!player.jmp&&!player.at[player.ab[i]])press(()=>abPress(i))}
+      if(s===7&&b&&Math.hypot(b.x-player.x,b.z-player.z)<player.rs+b.rs+1.2&&player.acd<=0&&!player.ak)press(()=>cbPress(0))}
+    update(dt,T);updateCamera(dt,T);updateOverlay(dt);tutFrame(dt);if(TUT.s!==last){log.push([last,+t.toFixed(1)]);last=TUT.s}}
+  joy.on=false;return JSON.stringify({t:+t.toFixed(1),s:TUT.s,log,state,card:$('tutT').textContent})};0`;
+async function shot(p,name){if(!SHOTS)return;await ev(p,"pauseDraw=2;0");await p.waitForTimeout(500);await p.screenshot({path:'shots/'+name+'.png'})}
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+  // 1) fresh player: the lobby opens normally; the first Play starts the tutorial
+  let p=await newPage(b,{});
+  ok(await ev(p,"state==='menu'&&!TUT.on&&$('tut').classList.contains('hide')&&save.tut===0"),'fresh save opens the normal lobby, no tutorial yet');
+  await p.click('#play',{force:true});await p.waitForTimeout(600);
+  ok(await ev(p,"TUT.on&&TUT.s===1&&state==='play'&&!$('tut').classList.contains('hide')"),'first Play press starts the tutorial');
+  ok(await ev(p,"heads.length===1&&MAPID==='city'&&Math.hypot(player.x-TUTC.x,player.z-TUTC.z)<.1"),'only the player, in the Maple Hills circle');
+  ok(await ev(p,"['tm','lb','cbAtk','cbDg','ab0','ab1'].every(id=>$(id).classList.contains('tuth'))"),'match HUD hidden until each part is taught');
+  const st0=await ev(p,"JSON.stringify({m:save.matches,w:save.wins,life:save.life,best:save.best,c:save.coins,xp:save.xp})");const alive0=await ev(p,"objs.filter(o=>o.alive&&!o.gone).length");
+  await ev(p,DRIVER);await ev(p,"paused=true;0");await shot(p,'tut1');
+  let total=0;const names={2:'smash',3:'grow',4:'attack',5:'dodge',6:'abilities',7:'compete',8:'done'};
+  for(let want=2;want<=8;want++){
+    // take a picture in the middle of each step (a little way in)
+    const mid=JSON.parse(await ev(p,`__tutDrive(${want},want===4||want===5?0:0)`.replace('want===4||want===5?0:0','0')));
+    const r=JSON.parse(await ev(p,`__tutDrive(${want},40)`));total+=r.t;
+    ok(r.s>=want,`step ${want-1} completed in ${r.t}s (now step ${r.s}${r.s<want?', card: '+r.card:''})`);
+    if(r.s<want)break;
+    if(want<8){await ev(p,`__tutDrive(99,${want===5?1.6:want===4?1.3:1.4})`);await shot(p,'tut_'+names[want])}}
+  console.log('scripted play time',total.toFixed(1),'s');
+  await ev(p,"paused=false;0");const shown=await p.waitForFunction(()=>__ev("state==='tdone'&&!$('tutDone').classList.contains('hide')"),null,{timeout:10000}).then(()=>true,()=>false);
+  ok(shown,'completion screen shows');
+  await p.waitForTimeout(1600);await shot(p,'tut_complete');
+  const st1=JSON.parse(await ev(p,"JSON.stringify({m:save.matches,w:save.wins,life:save.life,best:save.best,c:save.coins,xp:save.xp,tut:save.tut,tutR:save.tutR,txt:$('tdRw').textContent,play:$('tdPlayT').textContent})"));const s0=JSON.parse(st0);
+  ok(st1.c===s0.c+250,'250 coins on first completion ('+s0.c+' -> '+st1.c+')');ok(st1.tut===1&&st1.tutR===1,'completion saved');
+  ok(st1.m===s0.m&&st1.w===s0.w&&st1.life===s0.life&&st1.best===s0.best&&st1.xp===s0.xp,'no stats, XP or records from the tutorial');
+  ok(/Play First Match/.test(st1.play),'button reads Play First Match');
+  const persisted=await ev(p,"JSON.parse(localStorage.getItem(saveKey())).tut");ok(persisted===1,'completion is in storage');
+  await p.click('#tdPlay',{force:true});await p.waitForTimeout(800);
+  ok(await ev(p,"state==='play'&&!TUT.on&&heads.length===botCount()+1&&$('tut').classList.contains('hide')&&!['tm','lb','cbAtk','ab0','pauseBtn'].some(id=>$(id).classList.contains('tuth'))"),'Play First Match starts a normal match with the full HUD');
+  ok(await ev(p,"objs.filter(o=>o.alive&&!o.gone).length")===alive0,'the city is whole again in the next match (no objects missing from the tutorial)');
+  ok(await ev(p,"!scene.children.includes(TUT.fence)&&!scene.children.includes(TUT.beam)"),'the tutorial fence and markers are gone');
+  await ev(p,"pauseGame();0");await p.click('#pzLeave',{force:true});ok(await ev(p,"$('pzQh').textContent==='Leave match?'"),'leave question in a normal match still says match');await p.click('#pzNo',{force:true});await ev(p,"resumeGame();0");
+  await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
+  await p.click('#play',{force:true});await p.waitForTimeout(600);ok(await ev(p,"state==='play'&&!TUT.on"),'later Play presses start normal matches');
+  await ev(p,"leaveMatch();0");
+  // replay from Settings: no second reward
+  const c1=await ev(p,"save.coins");await ev(p,"sheet('settings',true);0");await p.waitForTimeout(300);await p.click('#tutBtn',{force:true});await p.waitForTimeout(500);
+  ok(await ev(p,"TUT.on&&TUT.s===1"),'Replay Tutorial in Settings starts it again');
+  await ev(p,DRIVER);await ev(p,"paused=true;0");const rr=JSON.parse(await ev(p,"__tutDrive(8,200)"));ok(rr.s===8,'replay completes ('+rr.t+'s)');
+  await ev(p,"paused=false;0");await p.waitForFunction(()=>__ev("state==='tdone'&&!$('tutDone').classList.contains('hide')"),null,{timeout:10000}).catch(()=>{});
+  ok(await ev(p,`save.coins===${c1}&&/already/.test($('tdRw').textContent)`),'replay pays no second reward');
+  ok(/Play Match|Play First Match/.test(await ev(p,"$('tdPlayT').textContent")),'play button label: '+await ev(p,"$('tdPlayT').textContent"));
+  await p.click('#tdHome',{force:true});await p.waitForTimeout(600);ok(await ev(p,"state==='menu'&&!$('start').classList.contains('hide')&&!TUT.on&&heads.length===0"),'Return to Lobby goes back to the lobby');
+  ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
+  await p.context().close();
+  // 2) skip: goes straight into the selected mode and is remembered
+  p=await newPage(b,{mode:'speed'});await p.click('#play',{force:true});await p.waitForTimeout(500);await p.click('#tutSkip',{force:true});await p.waitForTimeout(800);
+  ok(await ev(p,"state==='play'&&!TUT.on&&MODE.id==='speed'&&heads.length===botCount()+1&&save.tut===2"),'Skip starts the selected mode (Speed Madness) and saves the skip');
+  await ev(p,"leaveMatch();0");await p.click('#play',{force:true});await p.waitForTimeout(500);ok(await ev(p,"state==='play'&&!TUT.on"),'after skipping, Play starts normal matches');
+  ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));await p.context().close();
+  // 3) leaving mid-tutorial from the pause menu: back to the lobby, nothing saved, Play offers the tutorial again
+  p=await newPage(b,{});await p.click('#play',{force:true});await p.waitForTimeout(500);
+  ok(await ev(p,"$('pauseBtn').classList.contains('tuth')&&getComputedStyle($('tutPz')).display!=='none'"),'the pause button sits in the tutorial card');
+  await p.click('#tutPz',{force:true});await p.waitForTimeout(200);ok(await ev(p,"paused&&!$('pause').classList.contains('hide')"),'card pause button pauses');
+  await p.click('#pzLeave',{force:true});ok(await ev(p,"$('pzQh').textContent==='Leave tutorial?'"),'leave question names the tutorial');await p.click('#pzYes',{force:true});await p.waitForTimeout(500);
+  ok(await ev(p,"state==='menu'&&!TUT.on&&save.tut===0&&$('tut').classList.contains('hide')&&!$('tm').classList.contains('tuth')"),'leaving mid-tutorial returns to the lobby and keeps the tutorial for next time');
+  await p.click('#play',{force:true});await p.waitForTimeout(500);ok(await ev(p,"TUT.on&&TUT.s===1"),'Play offers the tutorial again');
+  ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
+  await p.context().close();
+  // 4) nothing advances without the action; a practice bot never squashes the player; the race adds time when the player is not #1 at 0:00
+  p=await newPage(b,{});await p.click('#play',{force:true});await p.waitForTimeout(400);
+  await ev(p,"paused=true;window.__idle=function(sec){const dt=1/30;for(let t=0;t<sec;t+=dt){T+=dt;joy.on=false;update(dt,T);updateCamera(dt,T);tutFrame(dt)}return TUT.s};0");
+  for(const s of[1,2,3,4,5,6]){if(s===4)await ev(p,"player.gp=6;0");if(s===5)await ev(p,"player.gp=0;player.rs=.5;0");if(s>1)await ev(p,`tutGo(${s});0`);const r=await ev(p,"__idle(14)");ok(r===s,`step ${s}: 14 s without the action does not advance (still step ${r})`)}
+  ok(await ev(p,"player.stun<=0&&TUT.bots[0].cbH>=1"),'the practice bot hit the idle player several times and never squashed them (bonks only)');
+  await ev(p,"tutGo(7);0");await ev(p,"__idle(0.2)");
+  ok(await ev(p,"tutRank()>1&&Math.abs(timeLeft-TUT_RACE)<.5"),'race starts behind the rookies with the 20 s clock');
+  const s7=JSON.parse(await ev(p,"__idle(TUT_RACE+.5);JSON.stringify({s:TUT.s,t:timeLeft,msg:$('brMsgB').textContent})"));
+  ok(s7.s===7&&s7.t>13&&s7.t<15.1&&/Bonus/.test(s7.msg),'not #1 at 0:00: bonus time, the step goes on ('+JSON.stringify(s7)+')');
+  await ev(p,"player.score+=500;0");const s8=await ev(p,"__idle(16.5)");ok(s8===8||await ev(p,"state==='tdone'"),'#1 when the clock hits 0:00 wins the race');
+  ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
+  console.log(fails?fails+' FAILED':'ALL PASS');await b.close()})();

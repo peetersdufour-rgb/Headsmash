@@ -1,6 +1,16 @@
 # Head Smash overhaul: progress checklist
 
-Working branch: `claude/friendly-pasteur-lbx5zw`. Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
+Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
+Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
+
+## Where things stand (10 December 2026)
+
+- **Live:** everything under "Done" below, for solo play.
+- **Parties:** the server and the screens are built, and the match code is wired into the game. They are
+  switched off on the live site because no party server is online yet. Tapping Party opens the Party
+  screen, and Host or Join say "Parties are almost here … Solo play works as usual."
+- **Not tested yet:** a real party match between two devices. Do not set `PARTY_URL` before the tests
+  under "Remaining" pass.
 
 ## Done
 - [x] Git checkpoint before starting
@@ -24,18 +34,40 @@ Working branch: `claude/friendly-pasteur-lbx5zw`. Restore point before the overh
       coins only, prices in one table, no duplicate purchases, owned items marked, confirmation dialog and an "Unlocked!" celebration
 - [x] Movement trails drawn behind players in matches (bots wear some too); profile frames and banners shown on the lobby avatar, Profile, Stats and the map pin
 - [x] Fix: hidden in-game buttons no longer catch taps meant for lobby buttons; the smash emote's impact no longer gets skipped at low frame rates
+- [x] Supporting screens restyled with a shared header and background (profile, stats, missions, achievements, rewards, maps, abilities)
+- [x] Settings rebuilt with switches, including a sound-effects option
+- [x] Results: placement, rewards, achievement progress, personal records; the pause menu is a card with sound and vibration switches
+- [x] Stats: wins per mode, combat numbers, level and XP, best-in-one-match records
+- [x] World builds are identical on every device and every rebuild (needed so a party shares one world)
+- [x] Party server (`server/`): private rooms, six-digit codes that expire when the room closes, host and kick, leave, reconnect grace,
+      rate limits, room-code validation, version check. `cd server && npm test`: 47 checks pass. Deploy steps: `server/README.md`
+- [x] Party screens in the game: Party hub (as in the reference), Join with six code boxes and paste, Waiting Room (code with copy
+      and share, players with level and character, host crown, kick, mode and map pickers that only offer the host's unlocked maps,
+      how many bots will fill the 16 places, Start Match)
+- [x] Party match code (host runs the match; guests send their controls, see their own moves at once and everyone else smoothly
+      about a tenth of a second behind; destruction shared by object number; abilities, combat, Battle Royale, scores, results each
+      player records for themselves, Back to Party). Written and wired in, **not yet tested between two devices**
 
-## In progress / remaining
-- [ ] Private multiplayer parties: room server, 6-digit codes, waiting room, host-run matches, sync, deploy notes
-- [ ] Restyle supporting screens (profile, stats, missions, achievements, rewards, maps, settings, abilities, pause, results)
-- [ ] Results: placement, rewards, records, Play Again / Return to Lobby (party returns to waiting room)
-- [ ] New stats (Classic wins, BR wins, top-three finishes, attacks, dodges, favourites)
-- [ ] Performance pass, full test run, publish, handover notes
+## Remaining
+1. Party screens test (`tests/ptui.js`): it stops at the step that picks Battle Royale in the mode picker
+   (`[data-pm="br"]` was not found). Check which id the Battle Royale mode has, fix the test, run it to the end.
+2. Two-browser match tests against the local party server: start and countdown; movement and prediction; destruction seen the same on
+   both screens; every ability; attack, dodge and squash; Battle Royale lives, zone and eliminations; timer; scores and each player's
+   results; Back to Party; a guest leaving mid-match (a bot takes over); the host leaving (the party closes for everyone); reconnecting
+   within the grace period; a guest's app going to the background and back; phone-sized screens.
+3. Fix what those tests find, and check the host's frame rate with eight players.
+4. Put the party server online: a free Render web service as described in `server/README.md` (needs the owner's Render account), then set
+   `PARTY_URL` near the top of the parties section in `index.html` to its `wss://…/party` address and publish.
+5. Final performance pass and the full test run (see `tests/README.md`), then the handover summary.
 
-## Test scripts (local, in the session scratchpad; not part of the game)
-- tuttest.js: tutorial flow, rewards, skip, replay, leaving, idle steps never advance, race bonus time (48 checks)
-- tutlayout.js: tutorial card never covers HUD controls at 5 screen sizes; goal visible; sideways-phone card
-- tuthuman.js: human-paced playthroughs (reads each card, wobbly steering, one missed dodge): 48-60 s
-- cztest.js: every Locker and Shop tab, detail previews, a purchase (charged once), a bundle you cannot afford, equip, reload (at 390x844, 360x640, 1280x720)
-- trtest.js: every trail in a real match, bots wearing trails, no WebGL errors
-- frtest.js: frames and banners on the lobby, Profile and Stats; locked ones say how to get them; choices survive a reload
+## Known limits of the party design (to explain to players)
+- The host's game runs the match, so the host must keep the game open and in front. If the host's app goes to the background, the
+  match waits for everyone until they come back (guests see "Waiting for the host…"). If the host's connection is gone for more
+  than about 25 seconds, the party closes.
+- Up to 8 people per party; bots fill the rest of the 16 places. No public matchmaking, chat or voice.
+
+## How to resume
+- The game is one file, `index.html`. The party code sits in two sections near the end of the script: search for
+  "parties: private rooms with friends" and "party matches: one simulation". The shared party state (`NET`) is declared at the top
+  of the script.
+- Tests and how to run them: `tests/README.md`. Party server: `server/README.md`.
