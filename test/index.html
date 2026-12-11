@@ -1788,7 +1788,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-11e';
+const BUILD='2026-12-11f';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -4432,23 +4432,25 @@ function bounce(a,b,nx,nz,wa){const k=(5+Math.max(a.rs,b.rs)*1.1)*2;a.vx+=nx*k*w
    everyone else's). The circle is exactly the reach of the smash and it does not move: the attacker is rooted while it leans back and
    raises its head and the circle fills from the middle (CMB.atk.wind). Then the head comes down: everyone inside the circle at that
    moment is hit, unless they dashed clear of it or are mid-dodge. A dodge in the last CMB.dodge.perfect seconds is a perfect dodge.
-   What a hit does depends only on sizes and states, the same for everyone: a rival at least CMB.atk.sq of the attacker's size is
-   squished; a bigger rival is staggered and knocked back (which breaks off its own wind-up); a vulnerable rival is squished whatever
-   the sizes. An attack that hits nobody misses: the attacker is stuck for CMB.atk.vul with its head in the ground under golden stars,
-   anyone can squish it then, and a counter that starts during that time is always allowed to land. Every squish is the usual one
+   What a hit does depends only on sizes and states, the same for everyone: a rival that is smaller, or at most a little bigger (the
+   attacker is at least CMB.atk.sq of its size), is squished; a bigger rival is staggered and knocked back (which breaks off its own
+   wind-up); a vulnerable rival is squished whatever the sizes. From the moment the head comes down the attacker moves freely again,
+   hit or miss: full speed, Dodge, abilities and smashing things all work; only a new Attack waits for its cooldown. An attack that
+   hits nobody misses: for CMB.atk.vul the attacker is dazed under golden stars, and all that changes is that anyone may squish it
+   then, whatever the sizes (it is not slowed or held); a counter that starts during that time is always allowed to land. Every squish is the usual one
    (squash(): flattened for the stun time, then a moment of protection; the attacker scores the usual bonus). There are no catch-up
    rules: nobody gets extra growth, speed or points for being behind, and bots use exactly the same numbers and rules.
    Times are seconds; radius and dash distance are [base, per unit of character radius]. */
 const CMB={
-  atk:{wind:.6,imp:.15,rec:.25,cd:2,vul:1,rad:[1.6,1.25],ahead:.9,edge:.55,sq:.9,kb:[12,1.8],stagger:.55,assist:.95,recMove:.55,smashRad:1.3},
+  atk:{wind:.6,imp:.15,rec:.25,cd:2,vul:1,rad:[1.6,1.25],ahead:.9,edge:.55,sq:.9,kb:[12,1.8],stagger:.55,assist:.95,smashRad:1.3},
   dodge:{cd:3,dur:.22,dist:[5.5,1.2],inv:.32,perfect:.3}};
 let CBID=0;
 const angD=(a,b)=>((a-b+PI)%TAU+TAU)%TAU-PI;
 const cbRad=h=>(CMB.atk.rad[0]+CMB.atk.rad[1]*h.rs)*(h.at&&h.at.smash>0?CMB.atk.smashRad:1);
 const cbIn=(o,x,z,R)=>Math.hypot(o.x-x,o.z-z)<=R+CMB.atk.edge*o.rs;   // inside a circle: its centre within the radius plus part of its own body
-const cbMove=h=>h.ak===1||h.ak===2||h.vul>0?0:h.ak===3?CMB.atk.recMove:h.stg>0?.45:1;
+const cbMove=h=>h.ak===1?0:h.stg>0?.45:1;   // rooted only for the wind-up; from the impact on (hit or miss, dazed or not) full speed
 const cbNear=h=>!player||h===player||Math.abs(h.x-player.x)+Math.abs(h.z-player.z)<70;
-const cbFree=h=>state==='play'&&h.alive&&!h.out&&h.stun<=0&&!h.jmp&&!(h.vul>0);
+const cbFree=h=>state==='play'&&h.alive&&!h.out&&h.stun<=0&&!h.jmp;
 // attacks in their wind-up: exactly what everyone can see on the ground (bots read only this, never intentions)
 const AKS=[],CBP=[];
 function cbInit(h){h.acd=0;h.dcd=0;h.ak=0;h.akt=0;h.akf=0;h.akId=0;h.akX=0;h.akZ=0;h.akR=0;h.akN=0;h.akP=0;h.dsh=0;h.ddx=0;h.ddz=0;h.inv=0;h.stg=0;h.vul=0;h.vulAt=-9;
@@ -4457,7 +4459,7 @@ function cbDone(h){for(let i=AKS.length-1;i>=0;i--)if(AKS[i].h===h)AKS.splice(i,
 // an attack that never lands (its owner was squished, knocked about or jumped): it is spent all the same
 function cbCancel(h){if(!h.ak)return;h.ak=0;cbTeleOff(h);cbDone(h);h.acd=Math.max(h.acd,CMB.atk.cd)}
 // press Attack: the circle locks where the character faces (the player gets a little aim help toward a rival roughly in front)
-function cbAttack(h,tg,cx,cz){if(!cbFree(h)||h.acd>0||h.ak||h.dsh>0)return false;const A=CMB.atk,R=cbRad(h),off=A.ahead*h.rs;let f=h.face,X=null,Z2=null;
+function cbAttack(h,tg,cx,cz){if(!cbFree(h)||h.vul>0||h.acd>0||h.ak||h.dsh>0)return false;const A=CMB.atk,R=cbRad(h),off=A.ahead*h.rs;let f=h.face,X=null,Z2=null;
   if(Number.isFinite(cx)&&Number.isFinite(cz)&&Math.hypot(cx-h.x,cz-h.z)<off+3.5){X=cx;Z2=cz;if(Math.hypot(cx-h.x,cz-h.z)>.05)f=Math.atan2(cx-h.x,cz-h.z)}   // a party friend's own aim, where their screen put it
   else if(h===player||h.net){let best=null,bd=1e9;for(const o of heads){if(o===h||!o.alive||o.out||o.stun>0||o.jmp)continue;const dx=o.x-h.x,dz=o.z-h.z,d=Math.hypot(dx,dz);if(d>off+R+o.rs*A.edge+1.5)continue;
       if(Math.abs(angD(Math.atan2(dx,dz),f))<A.assist&&d<bd){bd=d;best=o}}if(best)f=Math.atan2(best.x-h.x,best.z-h.z)}
@@ -4466,8 +4468,9 @@ function cbAttack(h,tg,cx,cz){if(!cbFree(h)||h.acd>0||h.ak||h.dsh>0)return false
   h.ak=1;h.akt=0;h.akWd=h.tbW||A.wind;h.akf=f;h.face=f;h.akX=X;h.akZ=Z2;h.akR=R;h.akId=++CBID;h.akN=0;h.akP=0;h.cbA++;h.akTg=tg||null;h.vx*=.2;h.vz*=.2;
   AKS.push({h,id:h.akId,x:X,z:Z2,R,t0:NOW,vh:heads.filter(o=>o!==h&&o.vul>0&&cbIn(o,X,Z2,R))});   // dazed rivals inside: held until this one lands
   if(cbNear(h)){cbTele(h);if(h===player||Math.hypot(h.x-player.x,h.z-player.z)<26)abSnd('cbWind')}if(NET.h)netEv(4,h.hi);return true}
-// press Dodge: a dash where the stick points (or straight ahead), invulnerable for a moment. Not while attacking or dazed.
-function cbDodge(h,dx,dz){if(!cbFree(h)||h.dcd>0||h.dsh>0||h.ak)return false;let l=Math.hypot(dx||0,dz||0);if(l<.1){const k=AKS.find(k=>k.h!==h&&cbIn(h,k.x,k.z,k.R)),ex=k?h.x-k.x:0,ez=k?h.z-k.z:0,el=Math.hypot(ex,ez);   // no direction: out of the circle it is standing in, or straight ahead
+// press Dodge: a dash where the stick points (or straight ahead), invulnerable for a moment. Not during your own wind-up; after the
+// impact (hit or miss) and while dazed it works as usual.
+function cbDodge(h,dx,dz){if(!cbFree(h)||h.dcd>0||h.dsh>0||h.ak===1)return false;let l=Math.hypot(dx||0,dz||0);if(l<.1){const k=AKS.find(k=>k.h!==h&&cbIn(h,k.x,k.z,k.R)),ex=k?h.x-k.x:0,ez=k?h.z-k.z:0,el=Math.hypot(ex,ez);   // no direction: out of the circle it is standing in, or straight ahead
     if(k&&el>.05){dx=ex;dz=ez;l=el}else{const f=k?h.face+PI:h.face;dx=Math.sin(f);dz=Math.cos(f);l=1}}
   dx/=l;dz/=l;const D=CMB.dodge;h.dsh=D.dur;h.dshAt=NOW;h.ddx=dx;h.ddz=dz;h.inv=D.inv;h.dcd=D.cd;h.face=Math.atan2(dx,dz);
   h.dgIn=AKS.filter(k=>k.h!==h&&cbIn(h,k.x,k.z,k.R)).map(k=>k.id);   // the warnings it was standing in when it dashed
@@ -4476,11 +4479,11 @@ function cbTick(h,dt){if(h.acd>0)h.acd=Math.max(0,h.acd-dt);if(h.dcd>0)h.dcd=Mat
   if(h.stun>0||h.jmp||!h.alive||h.out){if(h.ak)cbCancel(h);h.dsh=0;if(h.vul>0&&h.stun>0){h.vul=0;h.acd=Math.max(h.acd,CMB.atk.cd)}return}
   if(h.dsh>0){h.dsh=Math.max(0,h.dsh-dt);if(cbNear(h))cbTrail(h);if(h.dsh<=0){h.vx*=.3;h.vz*=.3}}   // the dash ends in a run, not a slide
   if(h.vul>0){if(!AKS.some(k=>k.vh.includes(h)))h.vul-=dt;if(h.vul<=0){h.vul=0;h.acd=CMB.atk.cd}}   // a counter that began while it was dazed always gets to land
-  if(!h.ak)return;const A=CMB.atk;h.akt+=dt;h.face=h.akf;
+  if(!h.ak)return;const A=CMB.atk;h.akt+=dt;if(h.ak===1)h.face=h.akf;
   if(h.ak===1){cbTeleStep(h);const W=h.akWd||A.wind;if(h.akt>=W){h.akt-=W;h.ak=2;cbTeleOff(h,true);cbSlam(h);if(!NET.g)cbImpact(h);cbDone(h)}}   // the warning has run its course: now the head comes down
   else if(h.ak===2){if(h.akt>=A.imp&&!(h.akP>0)){h.akt=0;if(NET.g||h.akN>0)h.ak=3;else{h.ak=0;cbMiss(h)}}}
   else if(h.ak===3&&h.akt>=A.rec){h.ak=0;h.acd=A.cd}}
-// nobody hit: stuck with the head in the ground for a moment, and anyone may squish it
+// nobody hit: dazed for a moment under golden stars. It moves, dodges and uses abilities as usual; anyone may squish it meanwhile
 function cbMiss(h){h.vul=CMB.atk.vul;h.vulAt=NOW;h.acd=0;if(cbNear(h)){dust(h.akX,h.akZ,h.rs*.5,h.rs*.5,h.rs*.6,h.rs*1.4,5);if(h===player){pop('MISSED!',null,h.x,h.rs*2.6,h.z,'miss');abSnd('cbDaze');buzz(10)}else if(Math.hypot(h.x-player.x,h.z-player.z)<30)abSnd('cbDaze')}
   netEv(17,h.hi)}
 // the head lands: everyone inside the locked circle (who is not mid-dodge) is hit once; anyone who dashed out of it dodged it
@@ -4569,7 +4572,7 @@ function cbBot(b,dt){if(!cbFree(b))return;const s=b.sk==null?.5:b.sk,A=CMB.atk;
     if(runT<left*.9&&Math.random()<.15+.7*s){b.cbS={id:k.id,t,walk:1};break}   // close to the edge: simply walk out
     if(b.dcd>0||Math.random()>.38+.45*s)break;                               // forgets, freezes or has no dodge ready
     const plan=s>.45?k.t0+A.wind-rnd(.07,.3):t;b.cbS={id:k.id,t:Math.max(t,plan)};break}
-  if(b.acd>0||b.ak||b.dsh>0||b.cbS){b.akW=0;return}
+  if(b.acd>0||b.ak||b.dsh>0||b.cbS||b.vul>0){b.akW=0;return}
   // a dazed rival nearby: anyone may squish it, whatever the sizes; a counter needs noticing, deciding and getting into range
   const R=cbRad(b),off=A.ahead*b.rs;let tgt=null,td=1e9;
   for(const o of heads){if(o===b||!o.alive||o.out||o.stun>0||o.jmp||o.prot>0||o.at.shield>0)continue;const vul=o.vul>0;
@@ -4623,7 +4626,7 @@ function botAbil(h){const L=(BOTAB[h.prof]||BOTAB.grazer).map(p=>p.filter(abOpen
 function abInit(h,ids){if(h.fx2){for(const k of['sh','mg','au'])if(h.fx2[k])h.g.remove(h.fx2[k]);h.fx2=null}h.ab=ids.slice(0,2);h.at={};h.ac={};for(const id of AB_IDS){h.at[id]=0;h.ac[id]=0}h.jmp=null;h.jy=0;h.land=0;h.mq=[];h.mAcc=0;h.sw=null;h.abk=rnd(1.5,3);h.abL='';h.shX=0;h.shF=0;h.abUsed=0}
 
 // returns true when it fires; false (and nothing is spent) when it cannot be used right now
-function abUse(h,i,dir){const id=h.ab&&h.ab[i],A=ABIL[id];if(!A||state!=='play'||!h.alive||h.stun>0||h.vul>0||h.jmp||h.at[id]>0||h.ac[id]>0)return false;
+function abUse(h,i,dir){const id=h.ab&&h.ab[i],A=ABIL[id];if(!A||state!=='play'||!h.alive||h.stun>0||h.jmp||h.at[id]>0||h.ac[id]>0)return false;
   if(id==='jump'&&!jumpStart(h,dir))return false;
   h.at[id]=id==='jump'?h.jmp.d:A.dur;h.abUsed++;h.abLast=id;if(h===player)pgAb(id);if(id==='smash'){if(NET.g)abFxWave(h,abR(ABIL.smash.R,h.rs));else smashStart(h)}abFxStart(h,id);
   if(NET.h){const j=h.jmp;if(id==='jump'&&j)netEv(9,h.hi,i,nq2(j.x0),nq2(j.z0),nq2(j.x1),nq2(j.z1),nq3(j.d),nq2(j.H));else netEv(9,h.hi,i)}return true}
@@ -4901,7 +4904,7 @@ let NOW=0;function think(b){const s=b.sk==null?.7:b.sk,P=b.pf||PERS.grazer,ti=ti
   let best=null,bs=0;const seeR=5+4*s,seeK=2.2+1.2*s,lg=Z.on?BR.hunt[Math.min(Z.st,BR.hunt.length-1)]*(1+.25*s):state==='play'&&timeLeft<30?1+(30-timeLeft)/30*(.4+.8*s):1;
   for(const o of MODE.noSq?NOHEADS:heads){if(o===b||!o.alive)continue;const d=Math.hypot(o.x-b.x,o.z-b.z);
     // they can squash me if they are at least CMB.atk.sq of my size: run from a clearly bigger one, or from an equal when cautious.
-    // A dazed rival can be squashed by anyone, and cannot hurt anyone while it is stuck
+    // A dazed rival can be squashed by anyone, and cannot hurt anyone while it is dazed (its attack is not ready)
     const dz=o.vul>0,theyCan=o.rs>=b.rs*CMB.atk.sq&&!dz,iCan=b.rs>=o.rs*CMB.atk.sq||dz;
     if(theyCan&&(o.rs>=b.rs*1.12||b.agg<.75||o.ak===1||(b.lives>0&&b.lives<BR.lives))&&o.stun<=0&&b.prot<=0&&!(b.at.shield>0)&&!o.jmp&&d<seeR+o.rs*seeK){b.tx=clamp(b.x-(o.x-b.x)*3,-B,B);b.tz=clamp(b.z-(o.z-b.z)*3,-B,B);b.tgt='f';b.roam=false;b.think=.3+.2*(1-s);steer(b,b.tx,b.tz,s);return}
     if(iCan&&o.stun<=0&&o.prot<=0&&!(o.at.shield>0)&&(!Z.on||brSafeIn(o.x,o.z,b))&&d<(12+4*s+b.rs*4)*(lg>1?1.3:1)){const sc=(o.score*.12+60)/(d+4)*b.agg*lg*(theyCan?.75:1)*(dz?2.5:1);if(sc>bs){bs=sc;best=o}}}
@@ -4935,8 +4938,9 @@ function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6);
   else if(h.pop>0){h.pop-=dt;const u=h.pop/.4;fy=1+Math.sin(u*PI)*.22;fx=1-Math.sin(u*PI)*.1}
   if(h.jmp){const u=Math.min(1,h.jmp.t/h.jmp.d),k=Math.sin(u*PI);fy=1+.18*k;fx=1-.08*k;c.legL.rotation.x=-1*k;c.legR.rotation.x=.55*k;c.armL.rotation.x=c.armR.rotation.x=-2.4*k;c.armL.rotation.z=-.45*k;c.armR.rotation.z=.45*k;c.headP.rotation.x=-.2*k}
   else if(h.land>0){const u=1-h.land/.34,k=Math.sin(Math.min(1,u*1.7)*PI)*(1-u*.5);fy=1-.34*k;fx=1+.22*k}
-  // Attack: rooted wind-up (crouch, lean back, the big head raised, a shiver just before), the heavy slam forward, then it settles.
-  // Dazed after a miss: head stuck in the ground, legs kicking, golden stars circling. Dodge: tucked dive along the dash
+  // Attack: rooted wind-up (crouch, lean back, the big head raised, a shiver just before), the heavy slam forward, then it settles
+  // (free to move from the slam on). Dazed after a miss: the head comes back up the same way, then a dizzy wobble under golden stars
+  // while it walks and runs as usual. Dodge: tucked dive along the dash
   if(h.ak&&h.stun<=0){const A=CMB.atk;let q,e;
     if(h.ak===1){q=Math.min(1,h.akt/(h.akWd||A.wind));e=q*q*(3-2*q);const sh=q>.7?Math.sin(T*58+h.ph)*.055*(q-.7)/.3:0,up=Math.max(0,(q-.86)/.14);
       c.headP.rotation.x=-.85*e+sh;c.headP.rotation.z=sh*.7;c.body.rotation.x=-.36*e;c.armL.rotation.x=c.armR.rotation.x=-2.95*e;c.armL.rotation.z=-.58*e;c.armR.rotation.z=.58*e;
@@ -4944,9 +4948,9 @@ function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6);
     else if(h.ak===2){q=Math.min(1,h.akt/A.imp);const s1=Math.min(1,q/.38);e=1-Math.pow(1-s1,3);const land=q>.38?Math.sin((q-.38)/.62*PI):0;
       c.headP.rotation.x=-.85+2.2*e;c.body.rotation.x=-.36+1*e;c.armL.rotation.x=c.armR.rotation.x=-2.95+4.3*e;c.armL.rotation.z=-.58+.38*e;c.armR.rotation.z=.58-.38*e;
       fy*=q<.38?1+.16*e:1-.22*land;fx*=q<.38?1-.06*e:1+.13*land}
-    else{q=Math.min(1,h.akt/A.rec);e=(1-q)*(1-q);c.headP.rotation.x=1.35*e;c.body.rotation.x=.64*e;c.armL.rotation.x=c.armR.rotation.x=1.35*e}}
-  else if(h.vul>0&&h.stun<=0){const w=Math.sin(T*9+h.ph),k=Math.sin(T*17+h.ph);c.headP.rotation.x=1.18+k*.05;c.headP.rotation.z=w*.13;c.body.rotation.x=.64;c.body.rotation.z=w*.09;
-    c.armL.rotation.x=1.1+Math.sin(T*13+h.ph)*.8;c.armR.rotation.x=1.1-Math.sin(T*13+h.ph)*.8;c.armL.rotation.z=-.7;c.armR.rotation.z=.7;c.legL.rotation.x=k*.65;c.legR.rotation.x=-k*.65;fy*=.93;fx*=1.04}
+    else{q=Math.min(1,h.akt/A.rec);cbUp(c,(1-q)*(1-q))}}
+  else if(h.vul>0&&h.stun<=0){const A=CMB.atk,u=Math.min(1,Math.max(0,A.vul-h.vul)/A.rec),e=(1-u)*(1-u),w=Math.sin(T*9+h.ph);cbUp(c,e);
+    c.headP.rotation.z+=w*.17*(1-e);c.body.rotation.z+=w*.06*(1-e)}
   if(h.dsh>0&&h.stun<=0){const u=1-h.dsh/CMB.dodge.dur,k=Math.sin(Math.min(1,u*1.15)*PI);c.body.rotation.x=.5*k;c.headP.rotation.x=.3*k;c.armL.rotation.x=c.armR.rotation.x=1.5*k;c.armL.rotation.z=-.5*k;c.armR.rotation.z=.5*k;
     c.legL.rotation.x=-.9*k;c.legR.rotation.x=.7*k;fy*=1-.16*k;fx*=1+.06*k}
   c.inner.scale.set(r*fx,r*fy,r*fx);
@@ -4957,6 +4961,8 @@ function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6);
   if(h.stars){const dz=h.vul>0&&h.stun<=0;h.stars.visible=h.stun>0||dz;if(h.stars.visible){const y=r*(.75+.25*fy)+r*(dz?1.25:.45),rr=r*(dz?.95:.8),sc=r*(dz?.27:.2);for(let i=0;i<3;i++){const s=h.stars.children[i],a=T*(dz?5.5:4)+i*TAU/3;s.position.set(Math.cos(a)*rr,y+Math.sin(T*6+i)*r*.08,Math.sin(a)*rr);s.rotation.set(0,-a,T*3);s.scale.setScalar(sc)}}
     h.bub.visible=h.prot>0;if(h.prot>0){const s=r*(2.05+Math.sin(T*8)*.05);h.bub.scale.set(s,s*1.05,s);h.bub.position.y=r*1.4;bubMat.opacity=.16+Math.sin(T*10)*.05}}}
 const mix1=(a,b,t)=>a+(b-a)*t;
+// after the slam the head comes back up into the usual walk or run (e: 1 = the slam's last pose, 0 = moving as usual)
+function cbUp(c,e){if(e<=0)return;c.headP.rotation.x+=(1.35-c.headP.rotation.x)*e;c.body.rotation.x+=(.64-c.body.rotation.x)*e;c.armL.rotation.x+=(1.35-c.armL.rotation.x)*e;c.armR.rotation.x+=(1.35-c.armR.rotation.x)*e}
 function respawnObj(o){if(o.drive2||o.walkP){o.pt=rnd(0,o.path.len);pathPos(o)}else if(o.drive){const r=pick(ROADS);if(o.axis==='x'){o.x=rnd(-B,B);o.z=r+1.6*o.dir}else{o.z=rnd(-B,B);o.x=r-1.6*o.dir}}else if(o.walk){o.x=rnd(o.box[0],o.box[1]);o.z=rnd(o.box[2],o.box[3])}
   for(const h of heads)if(h.alive&&Math.abs(h.x-o.x)<h.rs+o.br+3&&Math.abs(h.z-o.z)<h.rs+o.br+3){o.rt=3;return false}
   if(o.ped)pedReset(o);if(o.mk!==undefined)mgMove(o);o.gone=false;o.alive=true;o.die=-1;o.grow=0;o.ax=o.ay=o.az=.001;o.wob=0;o.dirty=true;growing.push(o);netEv(3,o.oi,nq1(o.x),nq1(o.z),o.path?nq1(o.pt):-1,o.dir||0);return true}
@@ -5055,7 +5061,7 @@ function update(dt,T){dbBudget=dbBudget0;NOW=T;PEDU.uPT.value=T;pedThreats();if(
       if(!stunned&&o.need<=r){contact(o,h);return}if(tiny)return;
       let px,pz;if(d<1e-4){const ex=o.hx-Math.abs(lx),ez=o.hz-Math.abs(lz);if(ex<ez){px=(Math.sign(lx)||1)*(ex+r);pz=0}else{px=0;pz=(Math.sign(lz)||1)*(ez+r)}}else{px=nlx/d*(r-d);pz=nlz/d*(r-d)}
       h.x+=px*o.cc+pz*o.cs;h.z+=-px*o.cs+pz*o.cc})}
-    const v=Math.hypot(h.vx,h.vz);if(v>.6&&!stunned&&!h.ak&&!h.dsh&&!(h.vul>0))h.face=lerpA(h.face,Math.atan2(h.vx,h.vz),Math.min(1,dt*10));gy=wet?-Math.min(.6,h.rs*.18):0}
+    const v=Math.hypot(h.vx,h.vz);if(v>.6&&!stunned&&h.ak!==1&&!h.dsh)h.face=lerpA(h.face,Math.atan2(h.vx,h.vz),Math.min(1,dt*10));gy=wet?-Math.min(.6,h.rs*.18):0}
     if(h.mq.length||h.at.magnet>0)magStep(h,dt);if(h.sw)smashStep(h,dt);
     if(TUT.on)tutFence(h);flushBatch(h,dt);h.g.position.set(h.x,gy+h.jy,h.z);h.g.rotation.y=h.face;animChar(h,dt,T);if(h.trail)trailStep(h,dt,gy+h.jy)}
   if(state==='play'&&player&&!player.out&&!NET.w)pgTrack(player,dt);
@@ -6505,12 +6511,14 @@ function tutBotAdd(name,x,z,sk){const S=tutSkins(),b=addHead(name,true,typeof sk
 function tutBotDel(b){const i=heads.indexOf(b);if(i<0)return;if(b.ak)cbCancel(b);cbTeleOff(b);dust(b.x,b.z,b.rs,b.rs,b.rs,b.rs*2.4,10);ring(b.x,b.z,b.rs*2.4,.4);
   scene.remove(b.g);b.tag.remove();heads.splice(i,1);TUT.bots.splice(TUT.bots.indexOf(b),1);if(TUT.tg&&TUT.tg.h===b)TUT.tg=null;b.alive=false;try{makeAvatars()}catch(e){}hudReset()}
 // the combat lesson: a practice bot more than twice your size drops in. Its first wind-ups are slower than in a match (1.4 s, then 1.1 s)
-function tutBigAdd(){const P=player,R=Math.max(1.6,P.rs*2.15),[x,z]=tutSpot(8.5,0),b=tutBotAdd('Big Bot',x,z,tutSkins()[1]);let lo=0,hi=5e4;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(Rof(m)<R)lo=m;else hi=m}
+function tutBigAdd(){const P=player,R=Math.max(1.6,P.rs*2.15),[x,z]=tutBigSpot(R),b=tutBotAdd('Big Bot',x,z,tutSkins()[1]);let lo=0,hi=5e4;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(Rof(m)<R)lo=m;else hi=m}
   b.gp=Math.round(lo);b.rs=Rof(b.gp);b.big=1;b.tbm='idle';b.acd=0;b.wt=1.1;ring(x,z,b.rs*3,.5);ring(x,z,b.rs*1.8,.35);dust(x,z,b.rs,b.rs,b.rs,b.rs*3,14);boom(5);return b}
-// practice bots never think for themselves: they stand, follow, step back or stroll, exactly as the lesson needs
+// practice bots never think for themselves: they stand, follow, step back, walk round you, stroll or sway about dizzily, exactly as the lesson needs
 function tutBot(h,dt){const P=player;h.avT=0;h.tgt=null;h.tx=h.x;h.tz=h.z;if(!P||h.stun>0)return;const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz)||1;
   if(h.tbm==='chase'){if(d>h.rs+P.rs+.8){h.tx=P.x;h.tz=P.z;h.pace=.7}}
   else if(h.tbm==='back'){if(d<h.rs+P.rs+3.2){h.tx=h.x-dx/d*3;h.tz=h.z-dz/d*3;h.pace=.6}}
+  else if(h.tbm==='go'){if(Math.hypot(h.gx-h.x,h.gz-h.z)>.4){h.tx=h.gx;h.tz=h.gz;h.pace=.7}}
+  else if(h.tbm==='daze'){h.dzT=(h.dzT||0)+dt;const a=(h.dzA||0)+PI/2,o=Math.sin(h.dzT*1.6)*.8;h.tx=(h.dzX??h.x)+Math.sin(a)*o;h.tz=(h.dzZ??h.z)+Math.cos(a)*o;h.pace=.2}   // shuffles side to side across your way, slowly
   else if(h.tbm==='wander'){h.wt=(h.wt||0)-dt;if(h.wt<=0||h.wx2==null||Math.hypot(h.wx2-h.x,h.wz2-h.z)<1.2){h.wt=rnd(2.5,4.5);const a=rnd(0,TAU),r=rnd(3,TUTC.R-3);h.wx2=TUTC.x+Math.sin(a)*r;h.wz2=TUTC.z+Math.cos(a)*r}h.tx=h.wx2;h.tz=h.wz2;h.pace=.4;return}
   if(!h.ak&&Math.hypot(h.vx,h.vz)<.6)h.face=lerpA(h.face,Math.atan2(dx,dz),Math.min(1,dt*6))}
 // everyone stays inside the lesson's circle; touching the fence makes it flash
@@ -6526,6 +6534,20 @@ const tutClear=o=>tutLine(o.x,o.z,o);
 function tutLine(tx,tz,o){const P=player,dx=tx-P.x,dz=tz-P.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.7)),m=P.rs*.8;let ok=true;
   for(let i=1;i<n&&ok;i++){const x=P.x+dx*i/n,z=P.z+dz*i/n;gEach(x,z,m+.1,q=>{if(!ok||q===o||!q.alive||q.gone||q.walk||q.drive||q.path||q.need<=P.rs+.01)return;
     const ex=x-q.x,ez=z-q.z,lx=ex*q.cc-ez*q.cs,lz=ex*q.cs+ez*q.cc;if(Math.abs(lx)<q.hx+m&&Math.abs(lz)<q.hz+m)ok=false})}return ok}
+// room to dash out of a circle along (fx,fz): no house, wall or fence in the way of most of a Dodge
+function tutRoom(fx,fz){const P=player,L=(CMB.dodge.dist[0]+CMB.dodge.dist[1]*P.rs)*.8,x=P.x+fx*L,z=P.z+fz*L;return Math.hypot(x-TUTC.x,z-TUTC.z)<TUTC.R-1-P.rs*.6&&tutLine(x,z)}
+// a straight walk for h: nothing in the way that it cannot smash, and inside the fence
+function tutWay(h,x0,z0,x1,z1){const dx=x1-x0,dz=z1-z0,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.7)),m=h.rs*.9,F=TUTC.R-.7-h.rs*.6;let ok=true;
+  for(let i=1;i<=n&&ok;i++){const x=x0+dx*i/n,z=z0+dz*i/n;if(Math.hypot(x-TUTC.x,z-TUTC.z)>F)return false;
+    gEach(x,z,m+.1,q=>{if(!ok||!q.alive||q.gone||q.walk||q.drive||q.path||q.need<=h.rs+.01)return;const ex=x-q.x,ez=z-q.z,lx=ex*q.cc-ez*q.cs,lz=ex*q.cs+ez*q.cc;if(Math.abs(lx)<q.hx+m&&Math.abs(lz)<q.hz+m)ok=false})}return ok}
+// the next stretch of the Big Bot's walk round you (at most ~50 degrees at a time, never through you) toward the nearest side with room
+// behind you to dash out; none: null, and it comes straight at you as before
+function tutRound(b,r){const P=player,a0=Math.atan2(b.x-P.x,b.z-P.z);
+  for(const da of[.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4,1.75,-1.75,2.1,-2.1,2.45,-2.45,2.8,-2.8,PI]){const a=a0+da;if(!tutRoom(-Math.sin(a),-Math.cos(a)))continue;
+    const s=a0+clamp(da,-.9,.9),x=P.x+Math.sin(s)*r,z=P.z+Math.cos(s)*r;if(tutWay(b,b.x,b.z,x,z))return[x,z]}return null}
+// where the Big Bot drops in: in sight, with a clear walk to you and room behind you to dash out of its circle
+function tutBigSpot(R){const P=player,h={rs:R};for(const f of[1,.85,1.2])for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,2.7,-2.7,PI]){const a=PI+da,x=P.x+Math.sin(a)*8.5*f,z=P.z+Math.cos(a)*8.5*f,e=R+P.rs+1;
+    if(tutFree(x,z,1)&&tutLine(x,z)&&tutRoom(-Math.sin(a),-Math.cos(a))&&tutWay(h,x,z,P.x+Math.sin(a)*e,P.z+Math.cos(a)*e))return[x,z]}return tutSpot(8.5,0)}
 function tutStep(dt){const P=player;if(!P)return;TUT.t+=dt;if(TUT.fz>0)TUT.fz=Math.max(0,TUT.fz-dt);
   if(TUT.wait>0){TUT.wait-=dt;if(TUT.s===7)timeLeft=Math.max(0,timeLeft-dt);if(TUT.wait<=0)tutGo(TUT.s+1);return}
   const s=TUT.s,can=o=>o.need<=P.rs+.01;
@@ -6542,18 +6564,22 @@ function tutStep(dt){const P=player;if(!P)return;TUT.t+=dt;if(TUT.fz>0)TUT.fz=Ma
     TUT.lt=(TUT.lt||0)-dt;if(TUT.lt<=0&&(r===1)!==!!TUT.lead){TUT.lead=r===1?1:0;TUT.lt=1.5;tutCard(7,TUT.lead?{ic:'i-trophy',t:"You're #1! Stay there",s:'Keep smashing until 0:00',cnt:'#1'}:{ic:'i-trophy',t:'Be #1 when time runs out!',s:'Most points at 0:00 wins',cnt:'#'+r})}
     tutAim(dt,can,true)}}
 // the fight lesson: the Big Bot walks up and winds up behind a red circle. Dodge it (out of the circle, or with a dash as it fills) and it
-// misses: dazed, with golden stars, so anyone can squash it whatever the sizes. In the lesson it stays dazed until you counter.
+// misses: dazed, with golden stars, so anyone can squash it whatever the sizes. Like everyone it can still move while dazed (here it
+// sways about slowly, close by); in the lesson it stays dazed until you counter.
 // A practice bot never squashes the player (a hit is only a bonk), so a missed dodge just tries again.
 function tutFight(dt){const P=player,b=TUT.bots[0];if(!b)return;const A=CMB.atk;
-  if(TUT.k===0){b.wt-=dt;if(b.stun>0||b.wt>0)return;b.prot=0;b.tbm='chase';TUT.tg={h:b};const d=Math.hypot(P.x-b.x,P.z-b.z),reach=A.ahead*b.rs+cbRad(b)*.6;
-    if(d<Math.max(reach,b.rs+P.rs+1.2)&&P.stun<=0&&!P.jmp&&!P.dsh&&!P.ak&&!(P.vul>0)){b.tbm='idle';b.acd=0;b.face=Math.atan2(P.x-b.x,P.z-b.z);b.tbW=TUT.tries?1.1:1.4;
-      if(cbAttack(b,P)){TUT.k=1;TUT.tries++;TUT.p0=P.cbP;P.dcd=0;TUT.tg=null;tutGlow(['cbDg']);tutHand('cbDg');
+  if(TUT.k===0){b.wt-=dt;if(b.stun>0||b.wt>0)return;b.prot=0;TUT.tg={h:b};const dx=P.x-b.x,dz=P.z-b.z,d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,reach=A.ahead*b.rs+cbRad(b)*.6,near=Math.max(reach,b.rs+P.rs+1.2);
+    // it only winds up where you have room to dash straight out of its circle (what Dodge does with the stick untouched); with a wall
+    // or a house at your back it first walks round you to a side that has room
+    const go=!tutRoom(ux,uz)&&tutRound(b,Math.max(near*.95,Math.min(d,near+2)));if(go){b.tbm='go';b.gx=go[0];b.gz=go[1]}else b.tbm='chase';
+    if(!go&&d<near&&P.stun<=0&&!P.jmp&&!P.dsh&&!P.ak&&!(P.vul>0)){b.tbm='idle';b.acd=0;b.face=Math.atan2(dx,dz);b.tbW=TUT.tries?1.1:1.4;
+      if(cbAttack(b,P,b.x+ux*A.ahead*b.rs,b.z+uz*A.ahead*b.rs)){TUT.k=1;TUT.tries++;TUT.p0=P.cbP;P.dcd=0;TUT.tg=null;tutGlow(['cbDg']);tutHand('cbDg');
         tutCard(5,{ic:'c-dodge',t:TTOUCH?'Red circle! Tap DODGE!':'Red circle! Press SHIFT!',s:'Best: just before it fills = PERFECT DODGE',keys:['SHIFT'],hot:1})}}}
-  else if(TUT.k===1){if(b.vul>0){TUT.k=2;TUT.t2=0;P.acd=0;b.vul=Math.max(b.vul,.8);TUT.tg={h:b};tutOk(P.cbP>TUT.p0?'Perfect dodge!':'Dodged!');tutShow('cbAtk');tutGlow(['cbAtk']);tutHand('cbAtk');
-      tutCard(5,{ic:'c-atk',t:'It missed! Stars = it can\'t move',s:TTOUCH?'Anyone can squash it now. Tap ATTACK!':'Anyone can squash it now. Press SPACE!',keys:['SPACE'],hot:1});return}
+  else if(TUT.k===1){if(b.vul>0){TUT.k=2;TUT.t2=0;P.acd=0;b.vul=Math.max(b.vul,.8);TUT.tg={h:b};b.tbm='daze';b.dzX=b.x;b.dzZ=b.z;b.dzT=0;b.dzA=Math.atan2(P.x-b.x,P.z-b.z);tutOk(P.cbP>TUT.p0?'Perfect dodge!':'Dodged!');tutShow('cbAtk');tutGlow(['cbAtk']);tutHand('cbAtk');
+      tutCard(5,{ic:'c-atk',t:'It missed! Stars = open to a counter',s:TTOUCH?'Any size can squash it now. Tap ATTACK!':'Any size can squash it now. Press SPACE!',keys:['SPACE'],hot:1});return}
     if(!b.ak){TUT.k=3;TUT.kt=0;b.tbm='back';tutHand(null);tutCard(5,{ic:'c-dodge',t:'Bonk! Try again',s:'Dodge as soon as you see red',keys:['SHIFT']})}}
   else if(TUT.k===2){if(b.stun>0){tutWin('You beat a giant!');return}
-    if(b.vul>0&&b.vul<.8)b.vul=.8;b.tbm='idle';if(!(P.vul>0)&&!P.ak&&P.acd>.6)P.acd=.6;   // stays dazed for the lesson; a missed swing is quickly ready again
+    if(b.vul>0&&b.vul<.8)b.vul=.8;if(!(P.vul>0)&&!P.ak&&P.acd>.6)P.acd=.6;   // stays dazed for the lesson; a missed swing is quickly ready again
     if(P.vul>0&&!TUT.miss){TUT.miss=1;tutCard(5,{ic:'c-atk',t:'Missed! Get closer',s:'Then attack again while it has stars',keys:['SPACE']})}}
   else if(TUT.k===3){TUT.kt+=dt;if(TUT.kt>1.6){TUT.k=0;b.wt=0;b.tbm='chase';TUT.tg={h:b};tutCard(5,{ic:'c-dodge',t:'Here it comes again!',s:'Watch the ground for its red circle',keys:['SHIFT']})}}}
 // fence, target ring and the beam of light over the first goal
