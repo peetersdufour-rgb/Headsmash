@@ -1788,7 +1788,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-11f';
+const BUILD='2026-12-11g';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -4862,14 +4862,14 @@ const PERS={grazer:{agg:.55,big:0,clu:.35,roam:.25,rad:.85},explorer:{agg:.8,big
 // how often attention drifts, target choice, pace on the stick, how well abilities, Attack and Dodge are timed. Never speed, size,
 // growth, scoring or cooldowns, and never the player's level: there is no catch-up help in either direction.
 // (The 50/35/12/3 starting mix proved too hard in play, so most of the field is now casual and an expert shows up in about one match in three.)
-const BOT_TIERS=[{id:'casual',share:.60,s:[.03,.16]},{id:'average',share:.30,s:[.18,.32]},{id:'skilled',share:.08,s:[.33,.45]},{id:'expert',share:.02,s:[.48,.6]}];
+const BOT_TIERS=[{id:'casual',share:.60,s:[.03,.15]},{id:'average',share:.30,s:[.16,.28]},{id:'skilled',share:.08,s:[.28,.38]},{id:'expert',share:.02,s:[.4,.5]}];
 // how forgiving rivals are, in one place. Each knob acts through a rival's skill s (0..1) and only on its decisions: how hard it pushes the
 // stick (pace), how often its attention drifts off (drift), how noisy its choice of the next thing to smash is (noise), how keen it is to
 // chase smaller rivals (agg, chase range, the bolder final half-minute), how well it lines up an attack (aim: it swings when the target is
 // within aim of the circle) and how long it takes to commit (akWait), how often it walks or dashes out of a warning (walkOut, dodge), how
 // often it goes for a dazed rival (counter) and how well it uses abilities (abEvery: seconds between looks, abPress: a rookie pressing
 // one for no reason). Same for every match and every player.
-const BOTK={pace:[.55,.4],drift:[.62,.3],noise:1.5,agg:[.55,.45],chase:[10,4,3.5],late:[.25,.6],aim:[1.3,.5],akWait:.8,walkOut:[.1,.65],dodge:[.3,.45],counter:[.15,.6],abEvery:[2.6,1.4],abPress:.35};
+const BOTK={pace:[.55,.4],drift:[.62,.3],noise:1.5,agg:[.62,.5],chase:[11,4,3.8],late:[.25,.6],aim:[1.3,.5],akWait:.8,walkOut:[.1,.65],dodge:[.3,.45],counter:[.15,.6],abEvery:[2.6,1.4],abPress:.35};
 // what is left to smash, per 24 m block and per growth stage (prefix sums, rebuilt once a second)
 const DNC=Math.ceil(2*B/CELL)+2,DEN=new Float32Array(DNC*DNC*12),DENB=new Float32Array(DNC*DNC*12),DREF=new Float32Array(12);let denI=0;
 const dci=(x,z)=>clamp(Math.floor((x+B)/CELL)+1,0,DNC-1)*DNC+clamp(Math.floor((z+B)/CELL)+1,0,DNC-1),dcx=c=>(Math.floor(c/DNC)-.5)*CELL-B,dcz=c=>(c%DNC-.5)*CELL-B;

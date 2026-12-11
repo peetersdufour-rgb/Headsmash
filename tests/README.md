@@ -20,7 +20,7 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | Script | What it checks |
 |---|---|
 | smoke.js | A skin with a finish, a few seconds of a match, no errors |
-| cbtest.js | Combat: locked warning circles (blue/red), wind-up, full speed from the impact on (hit or miss: running, turning, Dodge, abilities and smashing things while dazed; only Attack waits), misses and dazed time, counters, perfect dodges, the usual squish, bot reactions (a dazed bot still runs), HUD and keys |
+| cbtest.js | Combat: locked warning circles (blue/red), wind-up, full speed from the impact on (hit or miss: running, turning, Dodge, abilities and smashing things while dazed; only Attack waits), misses and dazed time, counters, perfect dodges, the usual squish, bot reactions (a dazed bot still runs), HUD and keys, and a live bot match (the forgiving bots land only a few hits, so it plays up to four stretches of 100 s until there has been a hit, a miss and a squish) |
 | brtest.js | Battle Royale: lives, zone, eliminations, spectating, results |
 | abtest.js | The six abilities, combinations, pause / resume / restart / leave |
 | restest.js | Results screen: placement, rewards, records, Play again, Return to Lobby |

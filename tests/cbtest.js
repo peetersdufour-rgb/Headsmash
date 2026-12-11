@@ -145,9 +145,14 @@ await E('player.ak=0;player.vul=0;player.acd=2;STEP(10);cbHud()');const st=await
 await p.screenshot({path:'/tmp/claude-0/s/017389373754/scratchpad/shots/cb_hud.png'});
 // 12. a live match: bots attack, land hits, miss, dodge; squishes happen and nobody leaves a Classic match
 await E('leaveMatch()');await E("save.mode='classic';startGame()");await p.waitForTimeout(300);
-await E('paused=true');const live=await E(`(()=>{let miss=0,sq=0,out=0;const m0=cbMiss,s0=squash;cbMiss=h=>{miss++;return m0(h)};squash=(a,b,...r)=>{sq++;return s0(a,b,...r)};
+// (the bots are forgiving since 2026-12-11g: in 100 s a field throws about a dozen attacks and lands only a few, sometimes none,
+// so this plays up to four stretches of 100 s, each in a new match, until there has been at least one hit, one miss and one squish)
+const live={a:0,h:0,d:0,miss:0,sq:0,out:0,runs:0};
+for(let run=0;run<4&&!(live.a>6&&live.h>0&&live.miss>0&&live.sq>0);run++){if(run){await E('paused=false;leaveMatch()');await E("save.mode='classic';startGame()");await p.waitForTimeout(200)}
+  await E('paused=true');const r=await E(`(()=>{let miss=0,sq=0,out=0;const m0=cbMiss,s0=squash;cbMiss=h=>{miss++;return m0(h)};squash=(a,b,...r)=>{sq++;return s0(a,b,...r)};
   for(let i=0;i<60*100;i++){T+=1/60;update(1/60,T)}cbMiss=m0;squash=s0;let a=0,h=0,d=0;for(const x of heads){if(x.out||!x.alive)out++;if(!x.bot)continue;a+=x.cbA;h+=x.cbH;d+=x.cbD}return {a,h,d,miss,sq,out}})()`);
-console.log('100 s of bots:',JSON.stringify(live));ok(live.a>6&&live.h>2&&live.miss>0,'bots attack, land hits and miss ('+live.a+' thrown, '+live.h+' landed, '+live.miss+' missed, '+live.d+' dodged)');
+  console.log('100 s of bots:',JSON.stringify(r));for(const k in r)live[k]+=r[k];live.runs++}
+ok(live.a>6&&live.h>0&&live.miss>0,'bots attack, land hits and miss ('+live.a+' thrown, '+live.h+' landed, '+live.miss+' missed, '+live.d+' dodged in '+live.runs*100+' s)');
 ok(live.sq>0&&live.out===0,'squishes happen ('+live.sq+') and nobody is ever out of a Classic match');
 await E('paused=false;leaveMatch()');
 ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));

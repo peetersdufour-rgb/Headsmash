@@ -5,20 +5,22 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
 ## Where things stand (11 December 2026)
 
-- **Live (root of the site):** build 2026-12-11b, released at the owner's request ("Release the game for now").
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's newest build (2026-12-11f: the new combat,
-  easier bots, the Party screen fix, a brighter lobby backdrop and a larger lobby character, cleaner combat texts, parties
-  connected to the owner's party server, and since 2026-12-11f full movement right after a smash, hit or miss). It keeps its own saves, shows a TEST badge (tap it for a device report), and if a start ever fails
-  to finish, the next start opens a report saying which step it reached and starts with lighter graphics. New work goes there first
-  and reaches the live game only after the owner approves it.
+- **Live (root of the site):** build 2026-12-11g, released at the owner's request ("After you finish doing that release the game"):
+  the new combat, full movement right after a smash (hit or miss), much easier bots, the Party screen fix, a brighter lobby backdrop
+  and a larger lobby character, cleaner combat texts and parties connected to the owner's party server. Progress made on the
+  previous live build carries over untouched (no new progress reset; checked by opening a 2026-12-11b save in 2026-12-11g).
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves the same build (2026-12-11g). It keeps its own saves,
+  shows a TEST badge (tap it for a device report), and if a start ever fails to finish, the next start opens a report saying which
+  step it reached and starts with lighter graphics. New work goes there first and reaches the live game only after the owner
+  approves it.
 - **Parties:** server, screens and match code are built and tested between two browsers. The owner's party server runs on Render
   (`https://headsmash-party.onrender.com`, free plan, sleeps when idle), and from build 2026-12-11e the game connects to it
-  (`PARTY_URL` in `index.html`); the live game (2026-12-11b) still has parties switched off. Checked from here: the server answers
+  (`PARTY_URL` in `index.html`); since 2026-12-11g the live game does too. Checked from here: the server answers
   `/health` and accepts the game's address (github.io) and refuses others. Not checked from here: a real party over the internet,
-  because this work environment's network cannot open WebSocket connections; the owner tries it on two phones with the test copy.
+  because this work environment's network cannot open WebSocket connections; the owner tries it on two phones.
   Server change in the same build: on Render the per-visitor limits now use the visitor address Cloudflare reports (`CF-Connecting-IP`)
   instead of the last proxy in `X-Forwarded-For`, which could have counted many players behind one proxy address as one visitor.
-  Render deploys `server/` from `main` by itself; this change went there with the test copy (the live game is unchanged), and
+  Render deploys `server/` from `main` by itself; this change went there with the 2026-12-11e test copy, and
   `/health` now shows `"ip":"header"`, so Render does pass each visitor's own address.
 
 ## Combat (build 2026-12-11c; free movement after a smash since 2026-12-11f)
@@ -41,12 +43,22 @@ All timings are in the `CMB` table in `index.html` (search "const CMB").
   match. Battle Royale: a squish costs a life, and only losing all three lives eliminates. (Growth orbs were tried and removed at the
   owner's request.)
 - **Bots** play by the same rules and see only what a player sees (the circles), with human-like reaction times (even an expert
-  takes about a third of a second to react, never less than a quarter), imperfect dodges and aim. Mix: 50% casual, 35% average, 12% skilled, 3% expert (an expert in about every
-  other match). Nothing scales with the player's level or record.
-- **Win rates** (simulated, offline Classic, 40 matches each, the player driven by the bot brain at a stand-in skill):
-  beginner 0.3: 13% wins, top 3 in 63%; average 0.5: 48% wins; experienced 0.7: 73% wins. Free movement after a smash
-  (2026-12-11f) does not make the bots harder: on the same 20 seeds, previous build -> new, wins of 20 (top 3): beginner 0.3:
-  5 -> 9 (14 -> 15); average 0.5: 10 -> 12 (16 -> 19); experienced 0.7: 14 -> 14 (18 -> 18).
+  takes about a third of a second to react, never less than a quarter), imperfect dodges and aim. Since 2026-12-11g they are much
+  easier (the owner still found the 50/35/12/3 mix too hard at level 4): a field of 15 has 9 casual, 4-5 average and 1-2 skilled
+  rivals, and an expert in about one match in three (shares 60/30/8/2; skill ranges casual 0.03-0.15, average 0.16-0.28, skilled
+  0.28-0.38, expert 0.4-0.5, all in `BOT_TIERS`). How forgiving they are sits in one table, `BOTK` in `index.html`: an easier pace
+  on the stick, attention that drifts off more often, a noisier choice of what to smash next, less eager to chase smaller rivals and
+  only a little bolder in the last half-minute, looser aim and a slower commit to an attack, fewer escapes from a warning circle and
+  fewer counters, abilities used less well. Never speed, size, growth, scoring or cooldowns. Nothing scales with the player's level
+  or record, and nothing helps a player who is behind (or holds back a player who is ahead).
+- **Win rates** (simulated, offline Classic on Suburban City, the player driven by the bot brain at a stand-in skill; the same 20
+  seeds on 2026-12-11f -> 2026-12-11g, wins of 20 (top 3)): weak phone player (skill 0.12, stick at 85%): 0 -> 9 (6 -> 14);
+  beginner 0.3: 8 -> 17 (13 -> 19); average 0.5: 12 -> 19 (19 -> 20); experienced 0.7: 14 -> 19 (18 -> 20). With these settings
+  strong players win nearly every match; if that turns out too easy, the expert share and range in `BOT_TIERS` are the first things
+  to raise (an expert shows up in about one match in three and then usually finishes in the top 3). Battle Royale, weak phone
+  player: 2026-12-11f, 6 matches: no wins, top 3 in 2, average place 7.8 of 16; 2026-12-11g, 12 matches: 2 wins, top 3 in 5,
+  average place 6.2. Making bots hunt less as the zone closes was tried and made no measurable difference (the closing zone brings
+  everyone together anyway), so it was left out.
 - **Tutorial** (7 steps): move, smash, grow, attack (your blue circle), dodge a Big Bot's red circle (slower on the first tries),
   see it dazed under stars after it misses (it sways about, as dazed characters can move, but stays dazed for the lesson) and squash
   it with a counter although it is more than twice your size, abilities, a race. The Big Bot only winds up where you have room to
@@ -117,8 +129,8 @@ Causes, each confirmed by switching it off alone:
       (tests/ptoffline.js)
 
 ## Remaining
-1. The owner tests build 2026-12-11f on the test copy, including a party on two phones (Host on one, Join with the code on the
-   other); release it to the live game after their OK.
+1. The owner tries a party on two phones (Host on one, Join with the code on the other); parties are live since 2026-12-11g but
+   have only been tested between two browsers here.
 
 ## Known limits of the party design (to explain to players)
 - The host's game runs the match, so the host must keep the game open and in front. If the host's app goes to the background, the
