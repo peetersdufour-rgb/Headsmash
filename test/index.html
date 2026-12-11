@@ -1559,8 +1559,8 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .ptsteps li b{font:900 clamp(10.5px,2.9vw,13px)/1.15 Nunito,sans-serif;color:#fff;text-shadow:0 1px 0 #2a1250}
 .ptsteps li.ar{flex:0 0 10px;height:14px;align-self:center;margin-top:-18px;background:#fff;opacity:.75;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 2l6 5-6 5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M2 2l6 5-6 5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .ptfoot{margin:2px 6px 0;color:#e9e4ff;font:700 12.5px/1.35 Nunito,sans-serif;text-align:center;opacity:.92}
-/* busy / connecting card over the hub */
-.ptbusy{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#0b0f2e8c;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+/* busy / connecting card, in front of the Party and Join screens */
+.ptbusy{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#0b0f2e8c;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .ptbc{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(86vw,330px);padding:22px 18px 18px;border-radius:24px;background:linear-gradient(#ffffff,#e6e9fb);box-shadow:inset 0 0 0 3px #fff,0 0 0 3px #4c5594,0 8px 0 #2b2f66,0 18px 30px #0b0f2e80;text-align:center}
 .ptbc b{font:400 21px 'Lilita One',Nunito,sans-serif;color:#2b2f66}
 .ptbc small{font:700 13px/1.35 Nunito,sans-serif;color:#5b6098;min-height:1.3em}
@@ -1742,7 +1742,6 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
     </ol>
     <p class="ptfoot">Up to 8 friends in one room. Bots fill the rest of the 16 places, and everyone keeps their own coins, XP and progress.</p>
   </div>
-  <div class="ptbusy hide hid2" id="ptBusy" role="status" aria-live="polite"><div class="ptbc"><i class="ptspin" aria-hidden="true"></i><b id="ptBusyT">Connecting…</b><small id="ptBusyS"></small><button class="gb white" id="ptBusyX">Cancel</button></div></div>
 </div>
 
 <div id="pjoin" class="sheet hide hid2 gm pty" role="dialog" aria-modal="true" aria-labelledby="pjT"><div class="gmbg" aria-hidden="true"></div><div class="gmh"><button class="gback press" data-close="pjoin" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><div class="gmt"><svg class="gcr" viewBox="0 0 70 58" aria-hidden="true"><path d="M7 21l15 12L35 8l13 25 15-12-6 27H13z" fill="url(#gGold)" stroke="#2a1250" stroke-width="3.6" stroke-linejoin="round"/><path d="M13 48h44l-1.6 7.5H14.6z" fill="url(#gGoldD)" stroke="#2a1250" stroke-width="3.4" stroke-linejoin="round"/><circle cx="35" cy="36" r="5.2" fill="#ff3d6e" stroke="#2a1250" stroke-width="2.4"/><circle cx="7" cy="21" r="4.2" fill="url(#gGold)" stroke="#2a1250" stroke-width="2.6"/><circle cx="35" cy="7.5" r="4.2" fill="url(#gGold)" stroke="#2a1250" stroke-width="2.6"/><circle cx="63" cy="21" r="4.2" fill="url(#gGold)" stroke="#2a1250" stroke-width="2.6"/></svg><svg class="lau l" aria-hidden="true"><use href="#gm-laurel"/></svg><i class="rbt l"></i><i class="rbt r"></i><h2 class="lil" id="pjT">Join Party</h2><svg class="lau r" aria-hidden="true"><use href="#gm-laurel"/></svg></div></div>
@@ -1772,6 +1771,9 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 
 <div id="ptPick" class="ptpick hide hid2" role="dialog" aria-modal="true" aria-labelledby="ppT"><div class="ppc"><div class="pph"><h3 id="ppT">Choose</h3><button class="ppx press" id="ppX" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#p-kick"/></svg></button></div><div class="ppb" id="ppB"></div></div></div>
 
+<!-- connecting to the party server: above every party screen (Host starts from the Party screen, Join from the Join screen) -->
+<div class="ptbusy hide hid2" id="ptBusy" role="status" aria-live="polite"><div class="ptbc"><i class="ptspin" aria-hidden="true"></i><b id="ptBusyT">Connecting…</b><small id="ptBusyS"></small><button class="gb white" id="ptBusyX">Cancel</button></div></div>
+
 <div id="ptMsg" class="ptmsg hide hid2" role="alertdialog" aria-modal="true" aria-labelledby="pmH" aria-describedby="pmP"><div class="pmc"><span class="pmi" id="pmI"></span><h3 id="pmH"></h3><p id="pmP"></p><div class="pmrow" id="pmRow"></div></div></div>
 
 <div id="ptNet" class="ptnet hide hid2" role="status" aria-live="polite"><i class="ptspin" aria-hidden="true"></i><span><b id="pnT">Reconnecting…</b><small id="pnS"></small></span></div>
@@ -1786,7 +1788,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-11d';
+const BUILD='2026-12-11e';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -6693,7 +6695,7 @@ if(TESTB){document.title='Head Smash (test)';const b=document.createElement('but
    The party server (server/ in the repository) owns the rooms: codes, members, host, kicks, expiry. In a match the host's game runs
    the one simulation everybody plays in; guests send their controls and draw what the host sends (see the sync section below).
    Solo play never touches any of this. */
-const PARTY_URL='';   // the party server, for example 'wss://headsmash-party.onrender.com/party' (see server/README.md)
+const PARTY_URL='wss://headsmash-party.onrender.com/party';   // the owner's party server on Render (free plan: it sleeps when idle and wakes on the first visit; see server/README.md)
 function ptServer(){let u='';try{const loc=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname),q=new URLSearchParams(location.search).get('party');
     if(loc&&q&&/^wss?:\/\/[^\s"'<>]+$/i.test(q))localStorage.setItem('headsmash-party',q);if(loc)u=localStorage.getItem('headsmash-party')||''}catch(e){}return u||PARTY_URL}
 // the same game build on every device (the world is built identically, so objects share ids)
@@ -6714,6 +6716,8 @@ function ptSend(o){const w=NET.ws;if(!w||w.readyState!==1)return false;try{w.sen
 function ptConnect(go,quiet){const url=ptServer();if(!url){ptBusy(false);ptMsg('p-wifi','Parties are almost here','The party server isn\'t online yet, so rooms can\'t be opened. Solo play works as usual.',[['OK','white']]);return}
   if(NET.ws&&NET.hi&&NET.ws.readyState===1){go();return}
   NET.want=go;NET.tries=0;NET.t0=performance.now();if(!quiet)ptBusy(true,'Connecting…','');
+  // a sleeping server can hold the first attempt for a while: say so after a few seconds rather than wait for that attempt to give up
+  clearTimeout(NET.wakeT);NET.wakeT=setTimeout(()=>{if(NET.want===go&&!NET.hi&&!$('ptBusy').classList.contains('hide'))ptBusy(true,'Waking up the party server…','This can take up to a minute the first time.')},4000);
   try{const hu=url.replace(/^ws/i,'http').replace(/\/party.*$/,'/health');fetch(hu,{cache:'no-store',mode:'cors'}).catch(()=>{})}catch(e){}
   ptOpen()}
 function ptOpen(){clearTimeout(NET.timer);const url=ptServer();let w;try{w=new WebSocket(url)}catch(e){ptRetry();return}

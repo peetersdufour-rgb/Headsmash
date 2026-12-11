@@ -14,7 +14,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function client(opts = {}) {
   return new Promise((res, rej) => {
-    const ws = new WebSocket(URL, { origin: opts.origin === undefined ? ORIGIN : opts.origin, headers: opts.ip ? { 'x-forwarded-for': opts.ip } : {} });
+    const ws = new WebSocket(opts.url || URL, { origin: opts.origin === undefined ? ORIGIN : opts.origin, headers: Object.assign(opts.ip ? { 'x-forwarded-for': opts.ip } : {}, opts.headers || {}) });
     const c = { ws, q: [], waiters: [] };
     ws.on('message', d => {
       const m = JSON.parse(d.toString());
@@ -164,6 +164,24 @@ const me = n => ({ name: n, skin: 'robot', hue: 0, lvl: 3, ab: ['speed', 'shield
     big.send('x'.repeat(70 * 1024)); await sleep(300); ok(closedBig, 'oversized messages close the connection');
 
     await H3.close(); await G2.close();
+
+    // ---- on Render every visitor arrives through Cloudflare: the limits use the address Cloudflare reports, not the proxy's
+    const PORT2 = PORT + 1, URL2 = 'ws://127.0.0.1:' + PORT2 + '/party';
+    const srv2 = spawn(process.execPath, [path.join(__dirname, 'server.js')], { env: Object.assign({}, process.env, { PORT: PORT2, QUIET: '1', RENDER: 'true' }), stdio: 'inherit' });
+    await sleep(600);
+    try {
+      const src = async h => (await (await fetch('http://127.0.0.1:' + PORT2 + '/health', { headers: h })).json()).ip;
+      const viaProxy = await src({ 'x-forwarded-for': '198.51.100.7, 172.70.1.1' }), viaHeader = await src({ 'cf-connecting-ip': '198.51.100.7', 'x-forwarded-for': '198.51.100.7, 172.70.1.1' });
+      ok(viaProxy === 'forwarded' && viaHeader === 'header', '/health says where the address came from, never the address (' + viaProxy + ', ' + viaHeader + ')');
+      const many = []; let refused = 0;
+      for (let i = 0; i < 30; i++) { try { many.push(await client({ url: URL2, ip: '198.51.100.' + i + ', 172.70.1.1', headers: { 'cf-connecting-ip': '198.51.100.' + i } })); } catch (e) { refused++; } }
+      ok(refused === 0, '30 visitors behind the same proxy address are not counted as one visitor (' + refused + ' refused)');
+      for (const c of many) await c.close();
+      const same = []; let refused2 = 0;
+      for (let i = 0; i < 26; i++) { try { same.push(await client({ url: URL2, ip: '172.70.1.' + i, headers: { 'cf-connecting-ip': '203.0.113.9' } })); } catch (e) { if (/429/.test(e.message)) refused2++; } }
+      ok(refused2 === 2, 'one visitor is still limited to 24 connections, whichever proxy they come through (' + refused2 + ' refused)');
+      for (const c of same) await c.close();
+    } finally { srv2.kill('SIGTERM'); }
   } catch (e) { fails++; console.log('FAIL exception', e && e.stack || e); }
   srv.kill('SIGTERM');
   console.log(fails ? 'FAILED ' + fails + ' (passed ' + passes + ')' : 'ALL PASS (' + passes + ')');
