@@ -5,7 +5,7 @@ const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:
 await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
   localStorage.setItem('headsmash-save',JSON.stringify({v:3,coins:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',mode:'royale',abil:['shield','jump']}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
-await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()&&introGone'),null,{timeout:120000});
+await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
 const E=s=>p.evaluate(s=>__ev(s),s);let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
 const shot=async n=>{await E('paused=false');await p.waitForTimeout(450);await p.screenshot({path:'shots/br_'+n+'.png'});await E('paused=true')};
 const fresh=async()=>{await E("save.mode='royale';startGame()");await p.waitForTimeout(300);

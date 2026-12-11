@@ -3,14 +3,38 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (10 December 2026)
+## Where things stand (11 December 2026)
 
-- **Live:** everything under "Done" below, for solo play.
-- **Parties:** the server and the screens are built, and the match code is wired into the game. They are
-  switched off on the live site because no party server is online yet. Tapping Party opens the Party
-  screen, and Host or Join say "Parties are almost here … Solo play works as usual."
-- **Not tested yet:** a real party match between two devices. Do not set `PARTY_URL` before the tests
-  under "Remaining" pass.
+- **Live (root of the site):** the previous game (restored from `8f36247`), because the overhaul crashed Safari on an iPhone
+  ("A problem repeatedly occurred"). It stays live until the update is approved.
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's game. It keeps its own saves (it copies the
+  live progress once, then never touches the live saves), shows a TEST badge (tap it for a device report), and if a start ever fails
+  to finish, the next start opens a report saying which step it reached and starts with lighter graphics.
+- **Parties:** server, screens and match code are built; switched off on the live site (no party server online yet). Do not set
+  `PARTY_URL` before the two-device tests under "Remaining" pass.
+
+## The iPhone crash (found and fixed)
+
+Safari's page process ran out of memory and iOS closed it; after two closures Safari shows "A problem repeatedly occurred".
+Measured in real WebKit (WebKitGTK 2.52, the engine Safari uses) at an iPhone Pro Max screen (440x956 at 3x):
+
+| Build | Peak memory of the page process |
+|---|---|
+| Live game (`8f36247`) | 2.3-2.4 GB |
+| Overhaul as first published (`847ca6b`) | 3.2-3.5 GB, killed under a 2.2 GB cap |
+| This branch now | 1.83-1.86 GB, lobby and a full 16-player match under the 2.2 GB cap |
+
+Causes, each confirmed by switching it off alone:
+1. Hidden screens stayed in Safari's rendering. Every screen was hidden only by transparency, so Safari kept the layers of more than
+   30 full-screen screens and ran their animations. The worst were the spinning rays behind the celebration screens, each twice the
+   screen size (at 3x, about 130 MB each). The overhaul added screens and rays, which pushed the total past the limit. Removing just
+   the rays saved about 1.1 GB. Fix: a hidden screen leaves rendering when its fade-out ends, and its animations stop. Screens that
+   start hidden are marked in the page, so they are never drawn. The rays are now sized to just cover the screen.
+2. Character pictures were made by resizing the full-screen 3D canvas to 3x and back about 20 times in a row (+380 MB). They are now
+   drawn without resizing it.
+3. All eight character models were built at start-up in four background workers, all running inside the page process at once. Now
+   only the player's character and the four bot models are built at start-up, one at a time, in one worker that closes when idle.
+   Other characters are built when a screen shows them; the lobby shows a loading ring while one builds.
 
 ## Done
 - [x] Git checkpoint before starting

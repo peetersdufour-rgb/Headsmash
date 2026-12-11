@@ -5,7 +5,7 @@ const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:
 await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
   localStorage.setItem('headsmash-save',JSON.stringify({v:3,coins:500,xp:2000,tut:2,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',mode:'classic',abil:['shield','jump']}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e.stack||e).slice(0,500)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
-await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()&&introGone'),null,{timeout:180000});
+await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
 const E=s=>p.evaluate(s=>__ev(s),s);let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");await p.waitForTimeout(500);
 await p.tap('#gearBtn');await p.waitForTimeout(600);ok(await E("!$('settings').classList.contains('hide')"),'gear opens Settings');
@@ -25,7 +25,7 @@ await E("initAudio();0");s=await st();ok(s.amg===0,'audio started later stays mu
 await p.tap('#sfxBtn');s=await st();ok(s.sfx&&s.amg===1,'sound effects back on');await p.tap('#sfxBtn');
 await p.tap('#haptBtn');s=await st();ok(!s.hapt&&s.haptA==='false','vibration off');
 await p.screenshot({path:'shots/set_1.png'});
-await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()&&introGone'),null,{timeout:180000});
+await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
 s=await st();console.log(JSON.stringify(s));ok(s.bots===7&&s.STUN===10&&s.gqK==='high'&&s.perf&&!s.sfx&&!s.hapt&&s.segB==='7'&&s.segG==='high'&&s.perfA==='true'&&s.sfxA==='false'&&s.haptA==='false','everything survives a reload and shows correctly');
 await E("initAudio();0");ok((await E('AMG.gain.value'))===0,'muted after reload too');
 await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");

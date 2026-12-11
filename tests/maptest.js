@@ -5,7 +5,7 @@ const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:
 await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
   localStorage.setItem('headsmash-save',JSON.stringify({coins:1000,owned:['robot','classic'],skin:'robot',fx:'classic',best:9000,map:'city',v:3,xp:3600,lvClaim:9,maps:['city','tropical'],wins:3,matches:12}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
-await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()&&introGone'),null,{timeout:120000});
+await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
 const E=s=>p.evaluate(s=>__ev(s),s);let ok=0,bad=0;const chk=(n,c)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+n)};
 // tap through the welcome / level-up / new-map celebrations like a player would, until none is waiting
 for(let k=0;k<30;k++){const s=await E("({lv:!$('lvup').classList.contains('hide'),ul:!$('unlock').classList.contains('hide'),q:!!save.welcome||save.pend.length>0||save.pendMaps.length>0})");

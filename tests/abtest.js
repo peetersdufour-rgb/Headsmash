@@ -2,14 +2,14 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
-await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()'),null,{timeout:100000});
+await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()'),null,{timeout:100000});
 const E=s=>p.evaluate(s=>__ev(s),s);let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 await E(`(()=>{const i=document.getElementById('intro');if(i)i.remove();
   window.STEP=(n,mv)=>{for(let i=0;i<n;i++){if(mv)keys[mv]=true;T+=1/30;update(1/30,T);updateCamera(1/30,T);lobbyUpdate(1/30)}if(mv)keys[mv]=false;updateOverlay(1/30)};
   window.NEW=(ab,g)=>{save.abil=ab;startGame();paused=true;pauseDraw=0;for(const h of heads)if(h!==player){h.x=player.x+400;h.z=player.z+400;h.think=99;h.abk=99}  // rivals parked far away
     if(g){player.gp=player.score=g;player.rs=Rof(g)}player.prot=0;STEP(5)};
   window.LOAD=ab=>{abInit(player,ab);abHudSetup()};
-  window.BLOCKED=h=>{let bad=null;gEach(h.x,h.z,h.rs+2,o=>{if(!o.alive||o.need<=h.rs||bad)return;const ex=h.x-o.x,ez=h.z-o.z,lx=ex*o.cc-ez*o.cs,lz=ex*o.cs+ez*o.cc,qx=lx-clamp(lx,-o.hx,o.hx),qz=lz-clamp(lz,-o.hz,o.hz);if(qx*qx+qz*qz<(h.rs*.8)*(h.rs*.8))bad=o});return bad};})()`);
+  window.BLOCKED=(h,still)=>{let bad=null;gEach(h.x,h.z,h.rs+2,o=>{if(!o.alive||o.need<=h.rs||bad||(still&&o.mk!==undefined))return;const ex=h.x-o.x,ez=h.z-o.z,lx=ex*o.cc-ez*o.cs,lz=ex*o.cs+ez*o.cc,qx=lx-clamp(lx,-o.hx,o.hx),qz=lz-clamp(lz,-o.hz,o.hz);if(qx*qx+qz*qz<(h.rs*.8)*(h.rs*.8))bad=o});return bad};})()`);
 
 // ---- speed
 let r=JSON.parse(await E(`(()=>{NEW(['speed','smash'],300);const W=()=>ocWater(player.x,player.z)?.6:1;STEP(20,'w');const v0=Math.hypot(player.vx,player.vz)/W();abUse(player,0);STEP(20,'w');const v1=Math.hypot(player.vx,player.vz)/W();
@@ -52,11 +52,12 @@ r=JSON.parse(await E(`(()=>{NEW(['magnet','speed'],1200);STEP(20);abUse(player,0
   return JSON.stringify({inq,stun:player.stun,at:player.at.magnet,cd:player.ac.magnet,q:player.mq.length,mg:objs.filter(o=>o.mg&&o.mg.h===player).length,pend:objs.filter(o=>o.pend&&!o.alive&&o.mg).length})})()`));
 ok(r.stun>0&&r.at===0&&r.cd>0&&r.q===0&&r.mg===0,'magnet: squashed mid-pull ('+r.inq+' in flight) ends it and drops the catches');
 
-// ---- far jump: always lands clear of walls and inside the map; never inside a building
+// ---- far jump: always lands clear of walls and inside the map; never inside a building (traffic is left out of the check after
+// landing: a car can drive up to the player in the 40 steps that follow)
 r=JSON.parse(await E(`(()=>{const res={n:0,ok:0,fail:0,bad:0,out:0,short:0,len:0};for(const g of[0,300,1500,6000]){NEW(['jump','speed'],g);
   for(let k=0;k<40;k++){const a=Math.random()*TAU;player.x=clamp(player.x+rnd(-60,60),-B+5,B-5);player.z=clamp(player.z+rnd(-60,60),-B+5,B-5);STEP(1);if(BLOCKED(player))continue;
     player.ac.jump=0;player.at.jump=0;const x0=player.x,z0=player.z;const f=abUse(player,0,[Math.sin(a),Math.cos(a)]);res.n++;if(!f){res.fail++;continue}STEP(40);
-    const L=Math.hypot(player.x-x0,player.z-z0),D=abR(ABIL.jump.D,player.rs);res.len+=L/D;if(L<D*.3)res.short++;{const o=BLOCKED(player);if(o){res.bad++;(res.d=res.d||[]).push({mk:o.mk!==undefined,need:+o.need.toFixed(2),rs:+player.rs.toFixed(2),stun:player.stun>0,jmp:!!player.jmp,dx:+(player.x-x0).toFixed(1),dz:+(player.z-z0).toFixed(1),hx:o.hx,hz:o.hz})}}if(Math.abs(player.x)>B||Math.abs(player.z)>B){res.out++;(res.d=res.d||[]).push({out:1,x:player.x,z:player.z,B})}if(!player.jmp)res.ok++}}
+    const L=Math.hypot(player.x-x0,player.z-z0),D=abR(ABIL.jump.D,player.rs);res.len+=L/D;if(L<D*.3)res.short++;{const o=BLOCKED(player,1);if(o){res.bad++;(res.d=res.d||[]).push({mk:o.mk!==undefined,need:+o.need.toFixed(2),rs:+player.rs.toFixed(2),stun:player.stun>0,jmp:!!player.jmp,dx:+(player.x-x0).toFixed(1),dz:+(player.z-z0).toFixed(1),hx:o.hx,hz:o.hz})}}if(Math.abs(player.x)>B||Math.abs(player.z)>B){res.out++;(res.d=res.d||[]).push({out:1,x:player.x,z:player.z,B})}if(!player.jmp)res.ok++}}
   return JSON.stringify(res)})()`));
 ok(r.bad===0&&r.out===0,'jump: '+r.ok+' landings, none inside a wall or off the map ('+r.fail+' refused for lack of room)'+(r.d?' '+JSON.stringify(r.d):''));ok(r.ok>0&&r.len/r.ok>.8,'jump: average length '+(r.len/r.ok*100).toFixed(0)+'% of full');
 r=JSON.parse(await E(`(()=>{NEW(['jump','speed'],300);let wall=null;gEach(player.x,player.z,120,o=>{if(!wall&&o.bld&&o.need>player.rs&&o.h>20&&o.hx>4&&o.hz>4)wall=o});if(!wall)return '{}';

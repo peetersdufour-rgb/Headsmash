@@ -7,7 +7,7 @@ try{
   const G=await player(b,{name:'Sam',skin:'pumpkin',xp:1200});
   // the hub
   await H.E("partyOpen();0");await sleep(2500);ok(await vis(H,'party'),'hub opens');
-  ok(await H.E("!!$('ptArt').dataset.u"),'hub art rendered');
+  {const t0=Date.now();try{await waitE(H,"!!$('ptArt').dataset.u",60000,'hub art')}catch(e){}ok(await H.E("!!$('ptArt').dataset.u"),'hub art rendered (its three characters are built on demand: '+((Date.now()-t0)/1000+2.5).toFixed(1)+'s after opening)')}
   await H.p.screenshot({path:SH+'pt_hub.png'});
   // host a room
   await H.p.click('#ptHost');await waitE(H,"!$('proom').classList.contains('hide')&&NET.code.length===6",30000,'room opens');
@@ -31,7 +31,7 @@ try{
   await sleep(800);await H.p.screenshot({path:SH+'pt_room_host2.png'});await G.p.screenshot({path:SH+'pt_room_guest.png'});
   // host changes the mode and map; the guest's room follows
   await H.p.click('#prMode');await sleep(400);await H.p.screenshot({path:SH+'pt_pick_mode.png'});
-  await H.p.click('[data-pm="br"]');await waitE(G,"NET.cfg.mode==='br'",10000,'guest sees the mode');ok(true,'mode change reaches the guest');
+  await H.p.click('[data-pm="royale"]');await waitE(G,"NET.cfg.mode==='royale'",10000,'guest sees the mode');ok(true,'mode change reaches the guest');
   await H.p.click('#prMap');await sleep(400);await H.p.screenshot({path:SH+'pt_pick_map.png'});
   const locked=await H.E("Object.keys(MAPS).filter(id=>!pgMapOpen(id)).length");ok(locked>=0,'locked maps for the host: '+locked);
   ok(await H.E("[...$('ppB').querySelectorAll('[data-pp]')].every(b=>b.disabled===!pgMapOpen(b.dataset.pp))"),'only open maps can be picked');

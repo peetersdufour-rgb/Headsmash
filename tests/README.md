@@ -36,6 +36,9 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | celtest.js | Level-up and unlock celebrations |
 | ptoffline.js | The live site with no party server: Party screens explain parties are coming, solo still plays |
 | ptui.js | Party screens with the local party server: hub, host, join (wrong and right code), room on both sides, pickers, kick, leave, rejoin |
+| ptmatch.js | A party match between two browsers: start and countdown, the same field, movement with instant response, shared destruction, scores, timer, abilities, attack and dodge, results, Back to Party, then a guest leaving mid-match |
+| ptmatch2.js | Three players: Battle Royale (zone, lives, elimination, places), a guest in the background and back, a dropped connection that reconnects, the host leaving (the party closes and its code stops working) |
+| ptperf8.js | A full party (host and seven guests): a ninth player is refused, the host's work per frame, messages a second and data per guest, everyone in step |
 
 ## Party tests
 
