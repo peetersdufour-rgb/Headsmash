@@ -4852,7 +4852,7 @@ const PERS={grazer:{agg:.55,big:0,clu:.35,roam:.25,rad:.85},explorer:{agg:.8,big
 // skill tiers: share of the field and the skill range (0..1) a rival of that tier is dealt. Skill only changes decisions: reaction time,
 // how often attention drifts, target choice, pace on the stick, how well abilities, Attack and Dodge are timed. Never speed, size,
 // growth, scoring or cooldowns, and never the player's level: there is no catch-up help in either direction.
-const BOT_TIERS=[{id:'casual',share:.50,s:[.05,.2]},{id:'average',share:.35,s:[.22,.38]},{id:'skilled',share:.12,s:[.42,.56]},{id:'expert',share:.03,s:[.6,.74]}];
+const BOT_TIERS=[{id:'casual',share:.50,s:[.05,.2]},{id:'average',share:.35,s:[.22,.36]},{id:'skilled',share:.12,s:[.36,.48]},{id:'expert',share:.03,s:[.52,.64]}];
 // what is left to smash, per 24 m block and per growth stage (prefix sums, rebuilt once a second)
 const DNC=Math.ceil(2*B/CELL)+2,DEN=new Float32Array(DNC*DNC*12),DENB=new Float32Array(DNC*DNC*12),DREF=new Float32Array(12);let denI=0;
 const dci=(x,z)=>clamp(Math.floor((x+B)/CELL)+1,0,DNC-1)*DNC+clamp(Math.floor((z+B)/CELL)+1,0,DNC-1),dcx=c=>(Math.floor(c/DNC)-.5)*CELL-B,dcz=c=>(c%DNC-.5)*CELL-B;
@@ -6979,7 +6979,8 @@ function ptHostIn(from,d){const M=NET.M;if(!M||!M.host||!d||typeof d!=='object')
   const m=Array.isArray(d.m)?d.m:null;if(m){let x=ptNum(m[0]/100,-1,1,0),z=ptNum(m[1]/100,-1,1,0),a=ptNum(m[2]/100,0,1,0);const l=Math.hypot(x,z);if(l>1e-3){x/=l;z/=l}else a=0;h.nin[0]=x;h.nin[1]=z;h.nin[2]=a}
   if(Array.isArray(d.a)&&!NET.w)for(const x of d.a.slice(0,4))if(Array.isArray(x)&&h.nact.length<6)h.nact.push(x.slice(0,6))}
 function netActs(h){const A=h.nact;h.nact=[];if(h.noff||state!=='play')return;
-  for(const a of A){const k=a[0];if(k==='k')cbAttack(h);else if(k==='d')cbDodge(h,ptNum(a[1]/100,-1,1,0),ptNum(a[2]/100,-1,1,0));
+  for(const a of A){const k=a[0];if(k==='k')cbAttack(h,null,ptNum(a[1]/10,-B,B,NaN),ptNum(a[2]/10,-B,B,NaN));
+    else if(k==='d'){if(cbDodge(h,ptNum(a[1]/100,-1,1,0),ptNum(a[2]/100,-1,1,0))){const t=Number(a[3])/1000,M=NET.M;if(M&&Number.isFinite(t)&&t<=M.clk+.05&&t>=M.clk-1.5)h.dgT=t}}
     else if(k==='b'){const x1=a.length>5?ptNum(a[4]/10,-B,B,NaN):NaN,z1=a.length>5?ptNum(a[5]/10,-B,B,NaN):NaN;abUse(h,a[1]===1?1:0,[ptNum(a[2]/100,-1,1,0),ptNum(a[3]/100,-1,1,0),x1,z1])}}}
 // a guest's Far Jump lands where their screen showed it, if that landing is possible here too
 function jumpTry(h,x1,z1){const A=ABIL.jump,r=h.rs,D=abR(A.D,r),H=abR(A.H,r);x1=clamp(x1,-B+r+1,B-r-1);z1=clamp(z1,-B+r+1,B-r-1);const L=Math.hypot(x1-h.x,z1-h.z);if(L<D*.25||L>D*1.06+2)return false;
@@ -6997,7 +6998,7 @@ function netFlush(){const M=NET.M;M.evT=NETR.ev;if(!M.ev.length)return;ptSend({t
 // one character: place, size, score and the state of everything it is doing
 function netHS(h){const a=h.ab||[],f=(h.alive?1:0)|(h.out?2:0)|(h.zo?4:0)|(h.g.visible?8:0)|(h.bot?16:0)|(h.jmp?32:0);
   return [nq2(h.x),nq2(h.z),nq2(h.face),nq3(h.rs),Math.round(h.score),Math.round(h.gp),f,nq2(h.stun),nq2(h.stunT),nq2(h.prot),nq2(h.jy||0),h.slam>=0?nq3(h.slam):-1,nq3(h.SL),h.ak|0,nq3(h.akt||0),nq2(h.akf||0),nq3(h.dsh||0),
-    h.lives|0,nq2(h.zt||0),h.kills|0,h.place|0,nq1(h.at[a[0]]||0),nq1(h.at[a[1]]||0),nq2(h.land||0),nq2(h.inv||0)]}
+    h.lives|0,nq2(h.zt||0),h.kills|0,h.place|0,nq1(h.at[a[0]]||0),nq1(h.at[a[1]]||0),nq2(h.land||0),nq2(h.inv||0),nq1(h.akX||0),nq1(h.akZ||0),nq2(h.akR||0),nq2(h.vul||0)]}
 const netZoneArr=()=>[nq1(Z.cx),nq1(Z.cz),nq1(Z.r),nq1(Z.ax),nq1(Z.az),nq1(Z.ar),nq1(Z.nx),nq1(Z.nz),nq1(Z.nr),Z.st,Z.ph,nq2(Z.t),nq2(Z.g),nq1(Z.T),nq2(Z.end)];
 function netSnap(){const M=NET.M,d={k:'s',t:M.ms,tl:nq1(timeLeft),h:heads.map(netHS),a:[]};
   if(Z.on)d.z=netZoneArr();
@@ -7069,6 +7070,7 @@ function netRecon(a,s){const M=NET.M,P=player;if(!Array.isArray(s)||!P)return;co
       if(P.at[id]<=0&&Math.abs(P.ac[id]-hc)>.35)P.ac[id]=hc}
     const ac=(Number(a[5])||0)/10,dc=(Number(a[6])||0)/10;if(!P.ak&&Math.abs(P.acd-ac)>.35)P.acd=ac;if(P.dsh<=0&&Math.abs(P.dcd-dc)>.35)P.dcd=dc}
   const hp=s[9]/100;if(Math.abs(P.prot-hp)>.4)P.prot=hp;
+  const hv=(Number(s[28])||0)/100;if(hv>.15&&!(P.vul>0)&&M.now-M.pAtk>.5){if(P.ak){P.ak=0;cbTeleOff(P)}P.vul=hv;P.vulAt=NOW;P.acd=0}else if(hv<=0&&P.vul>.3&&M.now-M.sqT>.3)P.vul=0;
   const hs=s[7]/100;if(hs>0&&P.stun<=0&&M.now-M.sqT>.5){P.stun=hs;P.stunT=Math.max(hs,s[8]/100);P.vx=P.vz=0;qDrop(P)}else if(hs<=0&&P.stun>.3&&M.now-M.sqT>.6)P.stun=0;
   const t0=M.seqT.get(seq);if(t0==null||P.out)return;const tp=t0+since,pp=netHistAt(tp);if(!pp)return;
   const ex=s[0]/100-pp[1],ez=s[1]/100-pp[2],e=Math.hypot(ex,ez);if(e<.15)return;
@@ -7117,7 +7119,7 @@ function netApply(e){const M=NET.M,H=i=>heads[i|0]||null;try{switch(e[0]){
   case 14:{const h=H(e[2]);if(!h||h.out)return;brOut(h,e[3]>=0?H(e[3]):null);h.place=e[4]|0;if(h===player)brHearts();return}
   case 15:{const h=H(e[2]);if(h){h.place=1;brWinner(h)}Z.end=BR.end;return}
   case 16:{if(e[2]===1){brMsg('ZONE','The zone is shrinking!');abSnd('zShrink')}else{brMsg('THE ZONE SHRINKS IN '+BR.warn,'Head for the white circle');abSnd('zWarn')}return}
-  case 17:{const h=H(e[2]);if(h===player)pop('MISS',null,h.x+Math.sin(h.akf)*h.rs*2,h.rs*2.3,h.z+Math.cos(h.akf)*h.rs*2,'miss');return}
+  case 17:{const h=H(e[2]);if(h===player&&!(h.vul>0)){if(h.ak){h.ak=0;cbTeleOff(h)}h.vul=CMB.atk.vul;h.vulAt=NOW;h.acd=0;pop('MISSED!',null,h.x,h.rs*2.6,h.z,'miss');abSnd('cbDaze');buzz(10)}return}
   case 18:{const h=H(e[2]);if(!h||!h.pal)return;h.pal=false;h.bot=true;h.tag.className='tag lil out';const r=HUD.rows.get(h);if(r)r.el.classList.remove('pal');toast(h.name+' left the party');return}}}
   catch(err){showErr(err,'party event '+e[0])}}
 function netBrkIn(o,h){const M=NET.M;
@@ -7133,8 +7135,10 @@ function netResIn(e){const a=heads[e[3]|0],o=heads[e[4]|0];if(!a||!o)return;cons
   switch(e[2]){case 0:cbFx(a,o,'dodge',nx,nz);return;
     case 1:shieldHit(o);a.bnc=.3;if(me)pop('BLOCKED!',null,o.x,o.rs*2.6,o.z);return;
     case 2:if(me)pop('SAFE!',null,o.x,o.rs*2.6,o.z,'miss');return;
-    case 3:if(a===player)a.akHit=1;cbFx(a,o,'hit',nx,nz);return;
-    case 4:if(a===player)a.akHit=1;o.stg=CMB.atk.stagger;o.bnc=.35;cbFx(a,o,'bonk',nx,nz);return}}
+    case 3:if(a===player)a.akN++;cbFx(a,o,'hit',nx,nz);return;
+    case 4:if(a===player)a.akN++;o.stg=CMB.atk.stagger;o.bnc=.35;if(o.ak===1&&o===player){o.ak=0;cbTeleOff(o);o.acd=CMB.atk.cd}cbFx(a,o,'bonk',nx,nz);return;
+    case 5:cbFx(a,o,'perfect',nx,nz);return;
+    case 6:if(a===player)a.akN++;cbFx(a,o,'counter',nx,nz);return}}
 function netAbIn(e){const h=heads[e[2]|0];if(!h||!h.ab)return;const j=e[3]?1:0,id=h.ab[j];if(!ABIL[id])return;
   if(h===player){if(id==='jump'&&e.length>9&&h.jmp){h.jmp.x1=e[6]/100;h.jmp.z1=e[7]/100}return}
   if(id==='jump'&&e.length>9){h.jmp={x0:e[4]/100,z0:e[5]/100,x1:e[6]/100,z1:e[7]/100,t:0,d:clamp(e[8]/1000,.2,2),H:clamp(e[9]/100,0,40)};h.abE=NET.M.now;h.at.jump=h.jmp.d;abFxStart(h,'jump')}}
@@ -7180,12 +7184,13 @@ function netPup(h,dt,T){const M=NET.M,S=M.sb;let gy=0;
       h.stun=tm(7,100);h.stunT=Math.max(h.stun,(b[7]>a[7]+1?b[8]:a[8])/100||1);h.prot=tm(9,100);h.jy=Math.max(0,L(10,100));h.lives=a[17];h.kills=a[19];h.place=a[20];h.inv=tm(24,100);h.land=tm(23,100);
       // the head-butt and the attack run on fixed timings, so they continue smoothly between updates
       h.SL=(a[12]||340)/1000;let sl=-1;if(a[11]>=0)sl=a[11]/1000+e0;else if(b[11]>=0)sl=b[11]/1000-e1;h.slam=sl>=0&&sl<h.SL?sl:-1;
-      const A=CMB.atk,ph=[0,0,A.wind,A.wind+A.act],tot=A.wind+A.act+A.rec;let el=-1,akf=a[15]/100;if(a[13]>0)el=ph[a[13]]+a[14]/1000+e0;else if(b[13]>0){el=ph[b[13]]+b[14]/1000-e1;akf=b[15]/100}
-      const ak0=h.ak;if(el>=0&&el<tot){h.ak=el<A.wind?1:el<A.wind+A.act?2:3;h.akt=el-ph[h.ak];h.akf=akf}else h.ak=0;
+      const A=CMB.atk,ph=[0,0,A.wind,A.wind+A.imp],tot=A.wind+A.imp+A.rec;let el=-1,akf=a[15]/100,ak=a;if(a[13]>0)el=ph[a[13]]+a[14]/1000+e0;else if(b[13]>0){el=ph[b[13]]+b[14]/1000-e1;akf=b[15]/100;ak=b}
+      const ak0=h.ak;if(el>=0&&el<tot){h.ak=el<A.wind?1:el<A.wind+A.imp?2:3;h.akt=el-ph[h.ak];h.akf=akf;if(ak[27]>0){h.akX=ak[25]/10;h.akZ=ak[26]/10;h.akR=ak[27]/100}}else h.ak=0;
+      h.vul=tm(28,100);
       const d0=h.dsh;h.dsh=a[16]>0?Math.max(0,a[16]/1000-e0):b[16]>0?Math.max(0,b[16]/1000-e1):0;if(h.dsh>CMB.dodge.dur)h.dsh=0;
       // what the others see and hear when it starts
       const near=cbNear(h)&&Math.hypot(h.x-player.x,h.z-player.z)<26;
-      if(h.ak===1&&ak0!==1){if(cbNear(h))cbTele(h);if(near)abSnd('cbWind')}else if(h.ak===2&&ak0===1&&near)abSnd('cbSwing');
+      if(h.ak===1&&ak0!==1){if(cbNear(h))cbTele(h);if(near)abSnd('cbWind')}else if(h.ak>=2&&ak0===1){cbTeleOff(h,true);cbSlam(h)}
       if(h.ak!==1&&h.tel)cbTeleOff(h);if(h.tel)cbTeleStep(h);
       if(h.dsh>0&&d0<=0){h.ddx=Math.sin(h.face);h.ddz=Math.cos(h.face);if(cbNear(h)){dust(h.x,h.z,h.rs*.6,h.rs*.6,h.rs,h.rs*1.6,6);ring(h.x,h.z,h.rs*2.4,.3);if(near)abSnd('cbDash')}}
       if(h.dsh>0&&cbNear(h)){const v=Math.hypot(h.vx,h.vz)||1;h.ddx=h.vx/v;h.ddz=h.vz/v;cbTrail(h)}

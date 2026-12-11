@@ -20,11 +20,11 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | Script | What it checks |
 |---|---|
 | smoke.js | A skin with a finish, a few seconds of a match, no errors |
-| cbtest.js | Attack and Dodge: player and bots, squash, knock-back, shield, cooldowns |
+| cbtest.js | Combat: locked warning circles (blue/red), wind-up, misses and dazed time, counters, perfect dodges, the usual squish, bot reactions, HUD and keys |
 | brtest.js | Battle Royale: lives, zone, eliminations, spectating, results |
 | abtest.js | The six abilities, combinations, pause / resume / restart / leave |
 | restest.js | Results screen: placement, rewards, records, Play again, Return to Lobby |
-| tuttest.js | First-time tutorial flow, rewards, skip, replay, leaving |
+| tuttest.js | First-time tutorial flow (with the dodge-and-counter lesson against a Big Bot), rewards, skip, replay, leaving |
 | tutlayout.js | Tutorial cards never cover the controls, at five screen sizes |
 | pgtest.js | Progression: XP, levels, rewards, map unlocks, the one-time reset |
 | maptest.js | Every map builds and plays |
@@ -36,7 +36,7 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | celtest.js | Level-up and unlock celebrations |
 | ptoffline.js | The live site with no party server: Party screens explain parties are coming, solo still plays |
 | ptui.js | Party screens with the local party server: hub, host, join (wrong and right code), room on both sides, pickers, kick, leave, rejoin |
-| ptmatch.js | A party match between two browsers: start and countdown, the same field, movement with instant response, shared destruction, scores, timer, abilities, attack and dodge, results, Back to Party, then a guest leaving mid-match |
+| ptmatch.js | A party match between two browsers: start and countdown, the same field, movement with instant response, shared destruction, scores, timer, abilities, attack and dodge, red circles locked in the same place on both screens, misses and dazed stars, results, Back to Party, then a guest leaving mid-match |
 | ptmatch2.js | Three players: Battle Royale (zone, lives, elimination, places), a guest in the background and back, a dropped connection that reconnects, the host leaving (the party closes and its code stops working) |
 | ptperf8.js | A full party (host and seven guests): a ninth player is refused, the host's work per frame, messages a second and data per guest, everyone in step |
 
