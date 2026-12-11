@@ -31,7 +31,7 @@ try{
   await sleep(800);await H.p.screenshot({path:SH+'pt_room_host2.png'});await G.p.screenshot({path:SH+'pt_room_guest.png'});
   // host changes the mode and map; the guest's room follows
   await H.p.click('#prMode');await sleep(400);await H.p.screenshot({path:SH+'pt_pick_mode.png'});
-  await H.p.click('[data-pm="br"]');await waitE(G,"NET.cfg.mode==='br'",10000,'guest sees the mode');ok(true,'mode change reaches the guest');
+  await H.p.click('[data-pm="royale"]');await waitE(G,"NET.cfg.mode==='royale'",10000,'guest sees the mode');ok(true,'mode change reaches the guest');
   await H.p.click('#prMap');await sleep(400);await H.p.screenshot({path:SH+'pt_pick_map.png'});
   const locked=await H.E("Object.keys(MAPS).filter(id=>!pgMapOpen(id)).length");ok(locked>=0,'locked maps for the host: '+locked);
   ok(await H.E("[...$('ppB').querySelectorAll('[data-pp]')].every(b=>b.disabled===!pgMapOpen(b.dataset.pp))"),'only open maps can be picked');
