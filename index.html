@@ -352,7 +352,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #coinBtn{cursor:pointer;padding-right:4px;gap:6px}#coinBtn .cv{min-width:40px;text-align:left}
 #coinBtn .plus{font-size:33px;margin:0 0 0 2px;filter:drop-shadow(0 2px 0 #0b0f2e)}
 #gearBtn{width:46px;height:46px;border-radius:50%;padding:0;display:grid;place-items:center}
-#gearBtn .ic{font-size:31px;filter:drop-shadow(0 2px 0 #24186e)}#gearBtn::before{left:6px;right:6px;top:4px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%}
+#gearBtn .ic{font-size:31px;filter:drop-shadow(0 2px 0 #24186e)}@media (max-width:370px){#profBtn{max-width:calc(100% - 176px);gap:6px}#profBtn .pnm b{font-size:16.5px}#coinBtn{gap:4px}#coinBtn .cv{min-width:0;font-size:17px}#coinBtn .plus{font-size:29px}#gearBtn{width:42px;height:42px}#gearBtn .ic{font-size:28px}.topbar .tr{gap:6px}}#gearBtn::before{left:6px;right:6px;top:4px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%}
 /* ---- lobby layout (the 3D character is drawn by WebGL behind the #lobStage box) ---- */
 #start.screen{background:none;gap:6px;justify-content:flex-start;padding-left:14px;padding-right:14px}
 #start .topbar{flex:none}
@@ -876,7 +876,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
   box-shadow:inset 0 0 0 2.5px #ffffffd0,inset 0 0 0 5px var(--rc),0 5px 0 #1b1250,0 10px 18px #0b0f2e59}
 .r4>.cbg::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#ffffff6a 48%,#fff0 60%);background-size:260% 100%;animation:mysh 3.4s linear infinite}
 @keyframes mysh{from{background-position:130% 0}to{background-position:-130% 0}}
-.cart{background-position:center bottom;background-size:contain;background-repeat:no-repeat;opacity:0;transform:translateY(8px) scale(.96);transition:opacity .4s,transform .45s cubic-bezier(.3,1.5,.5,1)}.cart.on{opacity:1;transform:none}
+.cart{background-position:center bottom;background-size:contain;background-repeat:no-repeat;opacity:0;transform:translateY(8px) scale(.96);transition:opacity .4s,transform .45s cubic-bezier(.3,1.5,.5,1)}.cart.on{opacity:1;transform:none}.cart.cwt{opacity:1;transform:none;background:none!important;transition:opacity .3s;pointer-events:none}.cart.cwt::before{display:none}.cart.cwt::after{content:'';position:absolute;left:50%;top:50%;width:min(30px,40%);aspect-ratio:1;box-sizing:border-box;transform:translate(-50%,-50%);border-radius:50%;border:4px solid #ffffff59;border-top-color:#ffd23f;animation:cwrot .8s linear infinite;filter:drop-shadow(0 2px 3px #0004)}.cart.on+.cart.cwt{opacity:0}@keyframes cwrot{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .cart:not(.on)::before{content:'';position:absolute;left:28%;right:28%;bottom:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffffff80,#fff0 70%);animation:cload 1.1s ease-in-out infinite alternate}
 @keyframes cload{from{opacity:.3;transform:scale(.85)}to{opacity:.9;transform:scale(1.05)}}
 .cc .cart{position:absolute;left:3%;right:3%;top:2%;bottom:31%}
@@ -938,10 +938,10 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .bdh{position:relative;display:flex;align-items:center;gap:8px;margin-bottom:10px}.bdh b{font:400 24px/1 'Lilita One',Nunito,sans-serif;letter-spacing:.3px;text-shadow:0 3px 0 #1b1250,2px 0 0 #1b1250,-2px 0 0 #1b1250,0 -2px 0 #1b1250,2px 3px 0 #1b1250,-2px 3px 0 #1b1250}
 .bdits{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .bdit{position:relative;display:block;aspect-ratio:.78}.bdit>.cbg{border-radius:14px;box-shadow:inset 0 0 0 2px #ffffffc0,inset 0 0 0 3.5px var(--rc),0 3px 0 #1b1250}
-.bdit .cart{position:absolute;left:3%;right:3%;top:3%;bottom:24%}.bdit .cfx,.bdit .ctr{position:absolute;left:8%;top:5%;width:84%;height:66%}
+.bdit .cart{position:absolute;left:3%;right:3%;top:3%;bottom:27%}.bdit .cfx,.bdit .ctr{position:absolute;left:8%;top:5%;width:84%;height:66%}
 .bdit .cfr,.bdit .cic{position:absolute;left:0;right:0;top:10%;margin:auto;width:64%}.bdit .cfr .pav{font-size:15px}
 .bdit .cbn{position:absolute;left:8%;right:8%;top:16%;height:38%;padding:3px 5px}.bdit .cbn b{font-size:9px}.bdit .cti{position:absolute;left:4%;right:4%;top:12%;height:44%}.bdit .cti b{font-size:9px;padding:4px 5px}
-.bdit small{position:absolute;left:3px;right:3px;bottom:5px;font:900 9.5px/1.1 Nunito,sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 0 #1b1250,1px 0 0 #1b1250,-1px 0 0 #1b1250}
+.bdit small{position:absolute;left:3px;right:3px;bottom:4px;font:900 9.5px/1.05 Nunito,sans-serif;text-align:center;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 1px 0 #1b1250,1px 0 0 #1b1250,-1px 0 0 #1b1250}
 .bdit.got>.cbg,.bdit.got>.cart,.bdit.got>svg,.bdit.got>span:not(.bdok){filter:saturate(.45) brightness(.82)}.bdok{position:absolute;top:2px;right:2px;font-size:21px;line-height:0}
 .bdft{position:relative;display:flex;align-items:center;gap:10px;margin-top:12px}.bdw{flex:1;font:900 12.5px/1.3 Nunito,sans-serif;color:#fff;text-shadow:0 1px 0 #1b1250}
 .bdft .cbtn,.bdft .cown{flex:none;width:118px;height:42px;font-size:20px}.bdft .cbtn .ic{font-size:25px}
@@ -1026,7 +1026,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .pchip .ic{font-size:19px}.pchip.xp{color:#9fe6ff}.pchip.co{color:#ffe27a}
 .rwi{position:relative;display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:16px;background:linear-gradient(#5b67c9,#36408f);box-shadow:inset 0 0 0 2px #0b0f2e,inset 0 3px 0 1px #ffffff26,0 3px 0 #0b0f2e99;overflow:hidden}
 .rwi>.ic{font-size:38px;filter:drop-shadow(0 2px 0 #0b0f2e66)}.rwi>img{width:100%;height:100%;object-fit:cover;display:block}
-.rwi>.rsw{position:absolute;inset:7px;border-radius:50%;box-shadow:inset 0 -5px 0 #0003,0 0 0 2px #0b0f2e}
+.rwi>.rsw{position:absolute;inset:7px;border-radius:50%;box-shadow:inset 0 -5px 0 #0003,0 0 0 2px #0b0f2e}.rwi>.ctr{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px)}.rwi>.rfr{position:absolute;inset:8px;border-radius:50%;box-shadow:0 0 0 2px #0b0f2e}.rwi>.rfr::after{content:'';position:absolute;inset:6px;border-radius:50%;background:#2a3170;box-shadow:inset 0 2px 0 #0004,0 0 0 2px #0b0f2e}.rwi>.rbn{position:absolute;left:6px;right:6px;top:13px;bottom:13px;border-radius:7px;box-shadow:0 0 0 2px #0b0f2e,inset 0 -4px 0 #0002}
 .rwi.r1{background:linear-gradient(#6fb3ff,#2f6fe0)}.rwi.r2{background:linear-gradient(#c79bff,#7a3fe0)}.rwi.r3{background:linear-gradient(#ffd56b,#e48a00)}.rwi.map{background:linear-gradient(#9be3ff,#3a8ee8)}
 .rwi.coin{background:linear-gradient(#ffe7a0,#f4b524)}.rwi.coin>b{position:absolute;bottom:2px;left:0;right:0;text-align:center;font:400 11px 'Lilita One';color:#fff;text-shadow:0 1px 0 #6b3f00,1px 0 0 #6b3f00,-1px 0 0 #6b3f00}
 .rwi.coin>.ic{font-size:32px;margin-top:-8px}
@@ -1225,7 +1225,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .lvrow .lvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .lvrow .lvt b{font:400 16.5px/1.1 'Lilita One',Nunito,sans-serif;letter-spacing:.3px;overflow:hidden;text-overflow:ellipsis}
 .lvrow .lvt small{font:900 12px Nunito,sans-serif;color:var(--mute)}
-.lvrow .rws{display:flex;gap:6px}
+.lvrow .rws{display:flex;gap:6px}.lvrow.many{flex-wrap:wrap;row-gap:6px}.lvrow.many .rws{order:1}.lvrow.many .lst{order:2;margin-left:auto}.lvrow.many .lvt{order:3;flex-basis:100%;padding-left:44px}
 .lvrow .lst{flex:none;width:34px;height:34px;display:grid;place-items:center;font-size:30px;padding:0;margin:0;background:none;box-shadow:none}
 .lvrow.done{opacity:.72}.lvrow.done .rwi{filter:saturate(.7)}
 .lvrow.next{background:linear-gradient(180deg,#4a57b8,#303a8a);animation:pgglow 2s ease-in-out infinite}
@@ -1337,7 +1337,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .rrow .rv.co{color:#ffe27a}.rrow .rv.xp{color:#9fe6ff}
 .rrow .chips{display:flex;flex-wrap:wrap;gap:4px}.rrow .chips .pchip{height:20px;font-size:12px;padding:0 7px}
 .rrow.lv .lvb{width:44px;height:48px}
-.rrow.lv.up{animation:pgin .32s both,lvflash .9s .1s}
+.rrow.lv.up{animation:pgin .32s both,lvflash .9s .1s}@media (max-height:720px){#rsBody{gap:6px}.rrow{padding:5px 10px 5px 6px;gap:8px}.rrow .ri{width:38px;height:38px;border-radius:12px}.rrow .ri .ic{font-size:29px}.rrow .mt{gap:2px}.rrow .rv{font-size:23px}.rrow.lv .lvb{width:38px;height:42px}.rrow .chips .pchip{height:18px;font-size:11px}}
 @keyframes lvflash{30%{box-shadow:var(--cardsh),0 0 0 4px #ffd23f,0 0 26px 6px #ffd23f80}}
 .rmis{display:flex;align-items:center;gap:8px}.rmis .ic{font-size:24px;flex:none}.rmis span{flex:1;min-width:0;font:900 12px Nunito;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rmis .xbar{width:74px;height:11px;flex:none}
 .rmis .ptag{flex:none}
@@ -1525,6 +1525,16 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .ptglow{position:absolute;left:50%;top:56%;width:78%;height:72%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fff7c9cc,#ffd76b66 45%,#ffb34700 75%)}
 .ptart{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center bottom;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .5s,transform .6s cubic-bezier(.3,1.5,.5,1)}
 .ptart.on{opacity:1;transform:none}.ptart.on~.ptwait{display:none}
+.ptstage{position:absolute;left:50%;bottom:0;width:100%;height:100%;transform:translateX(-50%)}
+.ptc{position:absolute;background-size:100% 100%;background-repeat:no-repeat;animation:ptBob 2.3s ease-in-out infinite;will-change:transform}
+.ptsh{position:absolute;aspect-ratio:3.2;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#12063ac4,#12063a7a 42%,#12063a26 74%,#12063a00);animation:ptBobS 2.3s ease-in-out infinite}
+.ptc.ptid1{animation:ptBreath 2.9s ease-in-out -.8s infinite}.ptsh.ptid1{animation:ptBreathS 2.9s ease-in-out -.8s infinite}
+.ptc.ptid2{animation:ptSway 3.4s ease-in-out -1.7s infinite}.ptsh.ptid2{animation:none}
+@keyframes ptBob{0%,100%{transform:none}50%{transform:translateY(-3%) scale(.99,1.012)}}
+@keyframes ptBobS{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-50%) scale(.86);opacity:.8}}
+@keyframes ptBreath{0%,100%{transform:none}50%{transform:scale(1.014,1.028)}}
+@keyframes ptBreathS{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-50%) scale(1.04)}}
+@keyframes ptSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 @keyframes ptspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .ptbig2{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;z-index:2}
 .ptbig{--e:#7a3a00;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:clamp(150px,22dvh,190px);padding:12px 8px 14px;border:0;border-radius:24px;cursor:pointer;
@@ -1675,7 +1685,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #lb .row.pal .pt{color:#fff}
 @media (min-width:700px){.ptb{max-width:560px;margin:0 auto;width:100%}.prfoot{max-width:560px;margin:0 auto;width:100%}}
 @media (max-height:640px){.pthero{height:150px}.ptbig{min-height:132px}.ptsteps{padding:8px 6px}}
-@media (prefers-reduced-motion:reduce){.ptrays,.ptspin{animation:none}.ptart,.ppc,.pmc{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){.ptrays,.ptspin{animation:none}.ptart,.ppc,.pmc,.ptc,.ptsh{transition:none;animation:none}}
 /* a party match: loading, the countdown, the menu that does not pause */
 .ptload{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:#0b0f2ecc}
 .ptcd{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:45;pointer-events:none;text-align:center;color:#fff}
@@ -5322,7 +5332,7 @@ const bannerArt=id=>`<span class="cbn" style="background:${BANNERS[id].g}"><b>${
 const titleArt=id=>`<span class="cti"><b>${esc(TITLES[id])}</b></span>`;
 const iconArt=id=>`<span class="cic">${icoHTML(ICONS[id][0])}</span>`;
 function cosArt(t,id){switch(t){case'char':case'look':case'skin':case'emote':{if(t==='emote'&&!id)return noneArt(t);const k=cartKey(t,id),u=CART[k];if(u===undefined)cartWant(k);
-    return `<span class="cart${u?' on':''}" data-ca="${k}"${u?` data-u="${u}" style="background-image:url(${u})"`:''}></span>`}
+    return `<span class="cart${u?' on':''}" data-ca="${k}"${u?` data-u="${u}" style="background-image:url(${u})"`:''}></span>${u?'':'<span class="cart cwt" aria-hidden="true"></span>'}`}   // a loading ring until the picture is made
   case'fx':return fxArt(FX.find(f=>f.id===id)||FX[0]);case'trail':return id?trailArt(id):noneArt(t);case'frame':return frameArt(id);case'banner':return bannerArt(id);case'title':return titleArt(id);case'icon':return iconArt(id);
   case'bundle':{const it=cosItem(t,id);return `<span class="cbun">${it.all.map(([t2,i2])=>`<span class="cbi r${cosItem(t2,i2).r}">${cosArt(t2,i2)}</span>`).join('')}</span>`}}return ''}
 
@@ -5508,10 +5518,11 @@ const ISLE={};   // floating island pictures per map (drawn by the world map)
 const fmt=n=>Math.round(n).toLocaleString(),esc=t=>pfEsc(t);
 const lvB=(L,cls,dim)=>`<span class="lvb${cls?' '+cls:''}${dim?' dim':''}"><svg class="ic" aria-hidden="true"><use href="#ic-shield"/></svg><b>${L}</b></span>`;
 // rewards: a picture tile, a name and a kind
-const RWK={coins:'Coins',xp:'Experience',skin:'Exclusive look',char:'Rare character',fx:'Destruction effect',map:'New map',title:'Player title',icon:'Profile icon',emote:'Emote'};
+const RWK={coins:'Coins',xp:'Experience',skin:'Exclusive look',char:'Rare character',fx:'Destruction effect',map:'New map',title:'Player title',icon:'Profile icon',emote:'Emote',trail:'Movement trail',frame:'Profile frame',banner:'Profile banner'};
 function rwName(r){switch(r.t){case'coins':return fmt(r.n)+' coins';case'xp':return fmt(r.n)+' XP';case'skin':{const v=varOf(r.id);return v?v.n:r.id}
   case'char':{const k=SK.find(s=>s.id===r.id);return k?k.n:r.id}case'fx':{const f=FX.find(f=>f.id===r.id);return f?f.n:r.id}case'map':return MAPS[r.id]?MAPS[r.id].n:r.id;
-  case'title':return TITLES[r.id]||r.id;case'icon':return(ICONS[r.id]||[0,r.id])[1];case'emote':return EMOTES[r.id]||r.id}return''}
+  case'title':return TITLES[r.id]||r.id;case'icon':return(ICONS[r.id]||[0,r.id])[1];case'emote':return EMOTES[r.id]||r.id;
+  case'trail':return TRAILS[r.id]?TRAILS[r.id].n:r.id;case'frame':return FRAMES[r.id]?FRAMES[r.id].n:r.id;case'banner':return BANNERS[r.id]?BANNERS[r.id].n:r.id}return''}
 function icoHTML(id){if(id.startsWith('pc-')){const t=THUMB[id.slice(3)];return t?`<img alt="" src="${t}">`:ICO('ic-frame')}return ICO(id)}
 function rwTile(r){switch(r.t){case'coins':return `<span class="rwi coin">${ICO('i-coin')}<b>${r.n>=1000?(r.n/1000).toFixed(r.n%1000?1:0)+'K':r.n}</b></span>`;
   case'xp':return `<span class="rwi">${ICO('ic-xp')}</span>`;
@@ -5520,7 +5531,10 @@ function rwTile(r){switch(r.t){case'coins':return `<span class="rwi coin">${ICO(
   case'fx':{const f=FX.find(f=>f.id===r.id)||FX[0];return `<span class="rwi r${f.r}"><span class="rsw" style="background:${f.sw}"></span></span>`}
   case'map':return `<span class="rwi map">${ICO(MAPS[r.id]?MAPS[r.id].ic:'i-maps')}</span>`;
   case'title':return `<span class="rwi">${ICO('ic-title')}</span>`;case'icon':return `<span class="rwi">${icoHTML((ICONS[r.id]||['ic-frame'])[0])}</span>`;
-  case'emote':return `<span class="rwi r2">${ICO('ic-emote')}</span>`}return `<span class="rwi">${ICO('ic-gift')}</span>`}
+  case'emote':return `<span class="rwi r2">${ICO('ic-emote')}</span>`;
+  case'trail':{const T=TRAILS[r.id];return T?`<span class="rwi r${T.r}">${trailArt(r.id)}</span>`:`<span class="rwi">${ICO('ic-trail')}</span>`}
+  case'frame':{const F=FRAMES[r.id];return F?`<span class="rwi r${F.r}"><span class="rfr" style="background:${F.g}"></span></span>`:`<span class="rwi">${ICO('ic-frame')}</span>`}
+  case'banner':{const N=BANNERS[r.id];return N?`<span class="rwi r${N.r}"><span class="rbn" style="background:${N.g}"></span></span>`:`<span class="rwi">${ICO('ic-gift')}</span>`}}return `<span class="rwi">${ICO('ic-gift')}</span>`}
 // where each unlockable comes from (shown on locked items)
 const RSRC=(()=>{const o={},add=(t,id,s)=>{const k=t+':'+id;if(!o[k])o[k]=s};
   for(let L=2;L<=LV_MAX;L++)for(const r of LVR[L]||[])if(r.id)add(r.t,r.id,'Level '+L+' reward');
@@ -5542,7 +5556,7 @@ const avHTML=(p,s,L)=>`<span class="pvi">${avInner(p,s)}</span>${lvB(L)}`;
 function profUI(){const p=pfCur(),a=$('profAv'),L=pgLv();a.innerHTML=avHTML(p,save,L);a.style.cssText=pfSty(p.c)+frSty();a.className='pav av'+frCls();$('profNm').textContent=p.n;
   $('profTt').textContent=TITLES[save.title]||'Rookie';$('profBtn').setAttribute('aria-label',p.n+', level '+L+' - profile')}
 let LVSHOWN=-1;
-const rwIco=r=>({coins:'i-coins',xp:'ic-xp',skin:'ic-skin',fx:'ic-fx',title:'ic-title',icon:'ic-frame',emote:'ic-emote',trail:'ic-fx',frame:'ic-frame',banner:'ic-frame',char:'i-chars',map:r.id&&MAPS[r.id]?MAPS[r.id].ic:'i-maps'}[r.t]||'ic-gift');
+const rwIco=r=>({coins:'i-coins',xp:'ic-xp',skin:'ic-skin',fx:'ic-fx',title:'ic-title',icon:'ic-frame',emote:'ic-emote',trail:'ic-trail',frame:'ic-frame',banner:'ic-frame',char:'i-chars',map:r.id&&MAPS[r.id]?MAPS[r.id].ic:'i-maps'}[r.t]||'ic-gift');
 let ISLEQ=0;
 function lvPanelUI(){const I=lvInfo(save.xp),nx=pgNextReward(),nm=pgNextMap(),bar=$('lvBar');
   $('lvNum').textContent=I.L;$('lvXp').textContent=I.max?'Max level':fmt(I.into)+' / '+fmt(I.need)+' XP';
@@ -5562,7 +5576,7 @@ function lvrRender(){const I=lvInfo(save.xp),L=I.L;let h=`<div class="ncard lvhe
   for(let n=2;n<=LV_MAX;n++){if(!LVR[n]||!LVR[n].length)continue;const done=n<=save.lvClaim,rw=done?LVR[n]:LVR[n].map(pgResolve),next=n===L+1,map=rw.find(r=>r.t==='map'),cls=(done?' done':'')+(next?' next':'');
     if(map){const im=ISLE[map.id];if(!im)isleWant(map.id);h+=`<div class="ncard lvrow map${cls}" data-l="${n}"><span class="mbg" style="background-image:url(${mapThumb(map.id)})"></span><img class="misl${im?' iok':''}" data-isle="${map.id}" alt="" src="${im||BLANK}">`+
       `<span class="in">${lvB(n)}<span class="lvt"><small>NEW MAP</small><b>${esc(MAPS[map.id].n)}</b><small>${save.maps.includes(map.id)?'Unlocked':'Unlocks at level '+n}</small></span></span></div>`;continue}
-    h+=`<div class="ncard lvrow${cls}" data-l="${n}">${lvB(n,'sm',!done&&!next)}<span class="rws">${rw.map(rwTile).join('')}</span><span class="lvt"><b>${rw.map(r=>esc(rwName(r))).join(' + ')}</b><small>${rw.map(r=>RWK[r.t]).join(' · ')}</small></span>`+
+    h+=`<div class="ncard lvrow${cls}${rw.length>2?' many':''}" data-l="${n}">${lvB(n,'sm',!done&&!next)}<span class="rws">${rw.map(rwTile).join('')}</span><span class="lvt"><b>${rw.map(r=>esc(rwName(r))).join(' + ')}</b><small>${rw.map(r=>RWK[r.t]).join(' · ')}</small></span>`+
       `<span class="lst">${done?ICO('i-check'):''}</span></div>`}
   $('lvrBody').innerHTML=h;varThumbs($('lvrBody'),'lvr')}
 function lvrOpen(){lvrRender();sheet('lvr',true);const b=$('lvrBody'),t=b.querySelector('.lvrow.next')||b.querySelector(`.lvrow[data-l="${Math.min(LV_MAX,pgLv())}"]`);if(t)b.scrollTop=Math.max(0,t.offsetTop-b.clientHeight*.4)}
@@ -5640,13 +5654,13 @@ function modesRender(){$('modeBody').innerHTML=GMORD.filter(k=>MODES[k]).map(gmC
 function gmOpen(){modesRender();sheet('modes',true);$('modeBody').scrollTop=0;gmBgFill();setTimeout(gmArtMake,90)}
 // 3D art: a snapshot of the city plus the player's character posed for each mode, rendered into an image with transparency
 const GMA={};let GMAk='',GMAc='',GMQ=null;
-function artImg(W,H,draw,opaque){const ss=2,w=Math.round(W*ss),h=Math.round(H*ss),rt=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat});rt.texture.encoding=THREE.sRGBEncoding;
+function artImg(W,H,draw,opaque,raw){const ss=2,w=Math.round(W*ss),h=Math.round(H*ss),rt=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat});rt.texture.encoding=THREE.sRGBEncoding;
   const cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha(),st=renderer.getScissorTest();renderer.setScissorTest(false);renderer.setRenderTarget(rt);renderer.setClearColor(0x000000,0);renderer.clear();
   try{draw(rt)}finally{renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);renderer.setScissorTest(st)}
   const px=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(rt,0,0,w,h,px);rt.dispose();
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),id=x.createImageData(w,h);for(let y=0;y<h;y++)id.data.set(px.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);x.putImageData(id,0,0);
   const c2=document.createElement('canvas');c2.width=Math.round(W);c2.height=Math.round(H);const x2=c2.getContext('2d');x2.imageSmoothingEnabled=true;x2.imageSmoothingQuality='high';x2.drawImage(c,0,0,c2.width,c2.height);
-  return opaque?c2.toDataURL('image/jpeg',.84):c2.toDataURL('image/png')}
+  c.width=c.height=0;if(raw)return c2;return opaque?c2.toDataURL('image/jpeg',.84):c2.toDataURL('image/png')}
 // poses and camera per mode: az/el are the camera's angles around the character (radians), z the zoom
 const GMPOSE={classic:{az:.62,el:.16,p:c=>{c.g.rotation.y=.25;c.legL.rotation.x=1.05;c.legR.rotation.x=-.95;c.armL.rotation.x=-1.25;c.armR.rotation.x=1.1;c.armL.rotation.z=.25;c.armR.rotation.z=-.25;c.inner.rotation.x=.2;c.headP.rotation.x=-.1;c.headP.rotation.y=-.18}},
   royale:{az:.34,el:.12,p:c=>{c.g.rotation.y=-.12;c.armL.rotation.z=.62;c.armR.rotation.z=-.3;c.armR.rotation.x=-2.5;c.legL.rotation.z=.14;c.legR.rotation.z=-.14;c.headP.rotation.z=-.1;c.headP.rotation.x=-.08}},
@@ -5791,7 +5805,7 @@ function rsNext(){if(!RS.q.length){rsDone();return}const f=RS.q.shift();let d=0;
 function rsPlay(){$('rsSkip').textContent='Tap to skip';RS.timer=setTimeout(rsNext,250)}
 function rsSkip(){if(RS.done)return;clearTimeout(RS.timer);for(const t of RS.tw)t.end();while(RS.q.length){const f=RS.q.shift();try{f(true)}catch(e){}}for(const t of RS.tw)t.end();rsDone()}
 function rsStop(){clearTimeout(RS.timer);RS.q=[];for(const t of RS.tw)t.fin=true;RS.tw=[];RS.done=true}
-function rsDone(){if(RS.done)return;RS.done=true;$('rsSkip').textContent='';const e=$('endCv'),a=parseInt(e.textContent.replace(/\D/g,''))||0,z=save.coins;if(a!==z)tween(500,u=>e.textContent=fmt(a+(z-a)*u));setTimeout(()=>{if(state==='end')pgCelebrate()},450)}
+function rsDone(){if(RS.done)return;RS.done=true;$('rsSkip').textContent='';{const b=$('rsBody');if(b.scrollHeight>b.clientHeight+8)setTimeout(()=>{if(state==='end')b.scrollTo({top:0,behavior:'smooth'})},650)}const e=$('endCv'),a=parseInt(e.textContent.replace(/\D/g,''))||0,z=save.coins;if(a!==z)tween(500,u=>e.textContent=fmt(a+(z-a)*u));setTimeout(()=>{if(state==='end')pgCelebrate()},450)}
 $('end').addEventListener('click',e=>{if(!e.target.closest('button'))rsSkip()});
 
 /* ---- celebrations: welcome after the upgrade, level-ups, new maps (queued in the save, removed once seen) ---- */
@@ -6683,21 +6697,49 @@ function ptLeave(){if(NET.ws&&NET.hi)ptSend({t:'leave'});const w=NET.ws;setTimeo
 function partyOpen(){if(state!=='menu')return;if(NET.code){ptRoomOpen();return}sheet('party',true);$('party').querySelector('.sbody').scrollTop=0;gmBgFill2('party');setTimeout(ptArtMake,80)}
 function gmBgFill2(id){const e=document.querySelector('#'+id+' .gmbg');if(!e)return;if(!GMA.bg)try{gmCity()}catch(x){}if(GMA.bg&&e.dataset.u!==GMA.bg){e.style.backgroundImage=`url(${GMA.bg})`;e.dataset.u=GMA.bg;e.classList.add('on')}}
 // the hub's art: three of the game's characters together, rendered once
-let PTART='',PTARTq=false;
-function ptArtMake(){const el=$('ptArt');if(PTART){if(el.dataset.u!==PTART){el.style.backgroundImage=`url(${PTART})`;el.dataset.u=PTART;el.classList.add('on')}return}
+let PTART=null,PTARTq=false;
+function ptArtMake(){const el=$('ptArt');if(PTART){if(el.dataset.k!==PTART.k)ptArtPut(el);else ptArtFit();return}
   if(PTARTq)return;for(const id of['ninja','robot','pumpkin'])if(FIGLIB.has(id)&&!FIGC[id]){figWant(id);setTimeout(()=>{if(!$('party').classList.contains('hide'))ptArtMake()},400);return}
   PTARTq=true;try{PTART=ptArtRender()}catch(e){showErr(e,'party art')}PTARTq=false;if(PTART)ptArtMake()}
 function ptArtRender(){const {ts}=thumbStudio(),bg=ts.background;ts.background=null;const rim=new THREE.DirectionalLight('#ffe6a8',1.6);rim.position.set(2.5,3,-4);ts.add(rim);
-  const C=[['ninja',-1.05,.12,.42],['robot',0,-.05,0],['pumpkin',1.05,.12,-.42]].map(([id,x,z,ry])=>{const c=makeChar(id,false,0);c.g.position.set(x,0,z);c.g.rotation.y=ry;c.g.traverse(m=>{if(m.isMesh)m.castShadow=true});ts.add(c.g);return c});
+  const key=ts.children.find(o=>o.isDirectionalLight&&o.castShadow),cat=ts.children.find(o=>o.material&&o.material.isShadowMaterial),kp=key.position.clone(),kt=key.target.position.clone();
+  const C=[['ninja',.3],['robot',0],['pumpkin',-.3]].map(([id,ry])=>{const c=makeChar(id,false,0);c.g.rotation.y=ry;c.g.traverse(m=>{if(m.isMesh)m.castShadow=true});ts.add(c.g);return c});
   try{const [n,r,p]=C;
     n.armR.rotation.x=-1.9;n.armR.rotation.z=-.5;n.armL.rotation.x=.6;n.legL.rotation.x=.35;n.legR.rotation.x=-.3;n.headP.rotation.z=.1;
     r.armR.rotation.x=-2.9;r.armR.rotation.z=-.15;r.armL.rotation.z=.55;r.legL.rotation.z=.12;r.legR.rotation.z=-.12;r.headP.rotation.x=-.08;r.g.scale.setScalar(1.12);
     p.armL.rotation.x=-1.4;p.armL.rotation.z=.45;p.armR.rotation.x=.4;p.legL.rotation.x=-.3;p.legR.rotation.x=.35;p.headP.rotation.z=-.1;
+    // a real gap between neighbours, measured from each posed character's own width: heads and raised arms never touch, and the idle sway has room
+    const B=C.map(c=>{c.g.updateMatrixWorld(true);return new THREE.Box3().setFromObject(c.g)}),gap=.2;
+    r.g.position.set(0,0,.08);n.g.position.set(B[1].min.x-gap-B[0].max.x,0,-.1);p.g.position.set(B[1].max.x+gap-B[2].min.x,0,-.1);
     const grp=new THREE.Group();for(const c of C)grp.add(c.g);ts.add(grp);grp.updateMatrixWorld(true);
-    const bb=new THREE.Box3().setFromObject(grp),ce=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),d=sz.x*3.4,A=1.75;
-    const cam=new THREE.PerspectiveCamera(22,A,.1,100);cam.position.set(ce.x+Math.sin(.12)*d,ce.y+Math.sin(.1)*d,ce.z+Math.cos(.12)*d);cam.lookAt(ce);artFrame(cam,grp,.94,A);
-    const W=Math.min(560,Math.round(app.clientWidth*1.1));return artImg(W,Math.round(W/A),()=>renderer.render(ts,cam))}
-  finally{for(const c of C){if(c.g.parent)c.g.parent.remove(c.g);c.g.traverse(m=>{if(m.isMesh&&!m.geometry.userData.keep&&!c.fig)m.geometry.dispose()})}ts.remove(rim);ts.background=bg}}
+    const bb=new THREE.Box3().setFromObject(grp),ce=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),d=sz.x*3.4,A0=2;
+    const cam=new THREE.PerspectiveCamera(22,A0,.1,100);cam.position.set(ce.x+Math.sin(.12)*d,ce.y+Math.sin(.1)*d,ce.z+Math.cos(.12)*d);cam.lookAt(ce);artFrame(cam,grp,.9,A0);
+    const W=Math.min(1000,Math.round(app.clientWidth*1.12*Math.min(2,Math.max(1,devicePixelRatio||1)))),H=Math.round(W/A0),v=new THREE.Vector3(),px=q=>{q.project(cam);return[(q.x+1)/2*W,(1-q.y)/2*H]};
+    if(cat)cat.visible=false;   // each character gets its own soft ground shadow on the page instead (it stays put while they idle)
+    const R=C.map(c=>{for(const o of C)o.g.visible=o===c;
+      const gx=c.g.position.x,gz=c.g.position.z;key.position.set(kp.x+gx,kp.y,kp.z+gz);key.target.position.set(kt.x+gx,kt.y,kt.z+gz);key.target.updateMatrixWorld();   // same light, its shadow map centred on this character
+      const b=new THREE.Box3().setFromObject(c.g);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+      for(let k=0;k<8;k++){const [X,Y]=px(v.set(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z));x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+      const full=artImg(W,H,()=>renderer.render(ts,cam),false,true),fx2=full.getContext('2d'),m=Math.max(2,Math.round(H*.012));
+      // trim to the pixels actually drawn (the box corners reach past the silhouette), keeping a small soft margin
+      x0=Math.max(0,Math.floor(x0));y0=Math.max(0,Math.floor(y0));x1=Math.min(W,Math.ceil(x1));y1=Math.min(H,Math.ceil(y1));
+      const d0=fx2.getImageData(x0,y0,x1-x0,y1-y0).data,bw=x1-x0;let a0=1e9,a1=-1,b0=1e9,b1=-1;
+      for(let y=0;y<y1-y0;y++)for(let x=0;x<bw;x++)if(d0[(y*bw+x)*4+3]>8){if(x<a0)a0=x;if(x>a1)a1=x;if(y<b0)b0=y;if(y>b1)b1=y}
+      if(a1>=0){const X0=Math.max(0,x0+a0-m),Y0=Math.max(0,y0+b0-m);x1=Math.min(W,x0+a1+1+m);y1=Math.min(H,y0+b1+1+m);x0=X0;y0=Y0}
+      const cw=x1-x0,ch=y1-y0,cc=document.createElement('canvas');cc.width=cw;cc.height=ch;cc.getContext('2d').drawImage(full,x0,y0,cw,ch,0,0,cw,ch);full.width=full.height=0;
+      const [fx,fy]=px(v.set(gx,0,gz)),[ax]=px(v.set(gx-.5*c.g.scale.x,0,gz)),[bx2]=px(v.set(gx+.5*c.g.scale.x,0,gz));
+      const u=cc.toDataURL('image/png');cc.width=cc.height=0;return{u,x0,y0,x1,y1,fx,fy,sw:Math.abs(bx2-ax)*1.5}});
+    // the picture is the three characters' own box: centred as a group, feet on its bottom edge
+    const X0=Math.min(...R.map(q=>q.x0)),X1=Math.max(...R.map(q=>q.x1)),Y0=Math.min(...R.map(q=>q.y0)),Y1=Math.max(...R.map(q=>q.y1)),GW=X1-X0,GH=Y1-Y0;
+    return{k:'pa'+Date.now(),A:GW/GH,parts:R.map(q=>({u:q.u,x:(q.x0-X0)/GW,y:(q.y0-Y0)/GH,w:(q.x1-q.x0)/GW,h:(q.y1-q.y0)/GH,ox:(q.fx-q.x0)/(q.x1-q.x0),oy:(q.fy-q.y0)/(q.y1-q.y0),fx:(q.fx-X0)/GW,fy:(q.fy-Y0)/GH,sw:q.sw/GW}))}}
+  finally{for(const c of C){if(c.g.parent)c.g.parent.remove(c.g);c.g.traverse(m=>{if(m.isMesh&&!m.geometry.userData.keep&&!c.fig)m.geometry.dispose()})}ts.remove(rim);ts.background=bg;if(cat)cat.visible=true;key.position.copy(kp);key.target.position.copy(kt);key.target.updateMatrixWorld()}}
+// lay the three characters out over the hero: each on its own layer with its own shadow and idle motion; the layer box keeps the picture's shape (like background-size:contain, feet on the bottom)
+function ptArtPut(el){const P=PTART;el.textContent='';const st=document.createElement('span');st.className='ptstage';
+  P.parts.forEach((q,i)=>{const sh=document.createElement('i'),c=document.createElement('span');sh.className='ptsh ptid'+i;sh.style.cssText=`left:${(q.fx*100).toFixed(2)}%;top:${(q.fy*100).toFixed(2)}%;width:${(q.sw*100).toFixed(2)}%`;
+    c.className='ptc ptid'+i;c.style.cssText=`left:${(q.x*100).toFixed(2)}%;top:${(q.y*100).toFixed(2)}%;width:${(q.w*100).toFixed(2)}%;height:${(q.h*100).toFixed(2)}%;background-image:url(${q.u});transform-origin:${(q.ox*100).toFixed(1)}% ${(q.oy*100).toFixed(1)}%`;st.append(sh,c)});
+  el.append(st);el.dataset.k=P.k;ptArtFit();el.classList.add('on')}
+function ptArtFit(){const el=$('ptArt'),st=el&&el.firstChild;if(!st||!PTART||!st.classList||!st.classList.contains('ptstage'))return;const bw=el.clientWidth,bh=el.clientHeight;if(!bw||!bh)return;const lift=Math.round(Math.min(30,bh*.11)),w=Math.min(bw-Math.max(30,bw*.08),(bh-lift-Math.max(8,bh*.05))*PTART.A);st.style.width=w.toFixed(1)+'px';st.style.height=(w/PTART.A).toFixed(1)+'px';st.style.bottom=lift+'px'}
+addEventListener('resize',()=>{if(PTART)ptArtFit()});
 function ptBusy(on,t,s){$('ptBusy').classList.toggle('hide',!on);if(on){$('ptBusyT').textContent=t||'Connecting…';$('ptBusyS').textContent=s||''}}
 $('ptBusyX').addEventListener('click',()=>{NET.want=null;ptHangUp();ptBusy(false)});
 // a small dialog: icon, title, text and buttons [label, colour, action]
