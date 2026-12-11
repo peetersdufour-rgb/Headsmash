@@ -7,7 +7,7 @@ try{
   const G=await player(b,{name:'Sam',skin:'pumpkin',xp:1200});
   // the hub
   await H.E("partyOpen();0");await sleep(2500);ok(await vis(H,'party'),'hub opens');
-  {const t0=Date.now();try{await waitE(H,"!!$('ptArt').dataset.u",60000,'hub art')}catch(e){}ok(await H.E("!!$('ptArt').dataset.u"),'hub art rendered (its three characters are built on demand: '+((Date.now()-t0)/1000+2.5).toFixed(1)+'s after opening)')}
+  {const t0=Date.now();try{await waitE(H,"!!$('ptArt').dataset.k",60000,'hub art')}catch(e){}ok(await H.E("!!$('ptArt').dataset.k&&$('ptArt').querySelectorAll('.ptc').length===3&&$('ptArt').querySelectorAll('.ptsh').length===3"),'hub art rendered: three characters, each with its own shadow (built on demand: '+((Date.now()-t0)/1000+2.5).toFixed(1)+'s after opening)')}
   await H.p.screenshot({path:SH+'pt_hub.png'});
   // host a room
   await H.p.click('#ptHost');await waitE(H,"!$('proom').classList.contains('hide')&&NET.code.length===6",30000,'room opens');

@@ -68,9 +68,32 @@ try{
   ok(await H.E(`(h=>h.ak>0||h.acd>0)(heads.find(h=>h.net==='${gp}'))`),'guest\'s attack reaches the host');
   await sleep(1500);await G.E("joy.on=true;joy.dx=40;joy.dy=0;0");await sleep(200);await G.E("player.dcd=0;cbPress(1);0");await sleep(200);
   ok(await H.E(`(h=>h.dsh>0||h.dcd>0)(heads.find(h=>h.net==='${gp}'))`),'guest\'s dodge reaches the host');await G.E("joy.on=false;joy.dx=joy.dy=0;0");
+  // the new combat on both screens: a rival's red circle is locked in the same place, a miss leaves the guest dazed, dazed stars show
+  await sleep(2600);
+  const bi=await H.E(`(()=>{const G=heads.find(h=>h.net==='${gp}');for(const h of heads)if(h.bot&&h!==G&&Math.hypot(h.x-G.x,h.z-G.z)<40){h.x=clamp(G.x+(h.x>G.x?45:-45),-B+5,B-5);h.think=0}
+    const b=heads.find(h=>h.bot&&!h.net&&h.alive&&h.stun<=0);b.x=clamp(G.x+3,-B+5,B-5);b.z=G.z;b.acd=0;b.cbOff=1;window.__cb0=window.__cb0||cbBot;cbBot=(x,dt)=>{if(x.cbOff)return;__cb0(x,dt)};b.think=1e9;b.tx=b.x;b.tz=b.z;b.tgt='w';
+    G.prot=0;cbAttack(b,G);return b.hi})()`);
+  const ring=await waitE(G,`heads[${bi}].ak===1&&!!heads[${bi}].tel&&heads[${bi}].tel.m.visible&&heads[${bi}].tel.m.material.uniforms.uC.value===TELC.foe`,3000,'red circle on the guest').then(()=>true,()=>false);
+  const cH=JSON.parse(await H.E(`JSON.stringify([heads[${bi}].akX,heads[${bi}].akZ,heads[${bi}].akR])`)),cG=JSON.parse(await G.E(`JSON.stringify([heads[${bi}].akX,heads[${bi}].akZ,heads[${bi}].akR])`));
+  ok(ring&&Math.abs(cH[0]-cG[0])<.15&&Math.abs(cH[1]-cG[1])<.15&&Math.abs(cH[2]-cG[2])<.05,'a rival\'s red circle shows on the guest\'s screen, locked where the host has it ('+cH.map(v=>v.toFixed(1))+' / '+cG.map(v=>v.toFixed(1))+')');
+  await sleep(2500);
+  await H.E(`(()=>{const G=heads.find(h=>h.net==='${gp}'),b=heads[${bi}];b.x=clamp(G.x+60,-B+5,B-5);b.vul=0;b.stun=0;b.acd=0;b.ak=0;cbAttack(b,null);return 0})()`);
+  const daz=await waitE(G,`heads[${bi}].vul>0&&heads[${bi}].stars.visible`,4000,'dazed rival on the guest').then(()=>true,()=>false);ok(daz,'a rival that missed is dazed under golden stars on the guest\'s screen too');
+  await waitE(G,"player.alive&&player.stun<=0&&!player.ak&&!(player.vul>0)",8000,'guest free');await G.E("player.acd=0;cbPress(0);0");
+  const gmiss=await waitE(G,"player.vul>0",4000,'guest dazed after a miss').then(()=>true,()=>false);
+  ok(gmiss&&await H.E(`(h=>h.vul>0||h.acd>0)(heads.find(h=>h.net==='${gp}'))`),'the guest\'s own miss leaves them dazed on their screen and in the host\'s match');
+  ok(!(await G.E("cbAttack(player)")),'a dazed guest cannot attack');
+  // ... but is not held: it runs on its own screen and in the host's match
+  const gq=`JSON.stringify((h=>[h.x,h.z,h.vul])(heads.find(h=>h.net==='${gp}')))`;
+  const gm0=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm0=JSON.parse(await H.E(gq));
+  await G.E("joy.on=true;joy.dx=40;joy.dy=0;0");await sleep(450);
+  const gm1=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm1=JSON.parse(await H.E(gq));await G.E("joy.on=false;joy.dx=joy.dy=0;0");
+  const gd=Math.hypot(gm1[0]-gm0[0],gm1[1]-gm0[1]),hd=Math.hypot(hm1[0]-hm0[0],hm1[1]-hm0[1]);
+  ok(gm0[2]>0&&gd>1&&hd>.8,'a dazed guest still runs: moved '+gd.toFixed(1)+' on their screen and '+hd.toFixed(1)+' in the host\'s match (dazed there too: '+(hm0[2]>0)+')');
+  await H.E("cbBot=window.__cb0||cbBot;0");
   // the end: both see results with their own place, then go back to the party room
   await H.E("timeLeft=4;0");await waitE(H,"state==='end'",20000,'host match ends');await waitE(G,"state==='end'",20000,'guest match ends');
-  await sleep(1200);ok(await vis(H,'end')&&await vis(G,'end'),'results on both');
+  const rsOn=async P=>waitE(P,"!$('end').classList.contains('hide')",9000,'results').then(()=>true,()=>false);ok(await rsOn(H)&&await rsOn(G),'results on both');
   await sleep(1500);ok(await H.E("ERRS.length===0")&&await G.E("ERRS.length===0"),'no error box on either screen after the end '+JSON.stringify([await H.E("ERRS"),await G.E("ERRS")]));
   ok(await G.E("heads.filter(h=>h.pup).every(h=>Number.isFinite(h.x)&&h.g.visible!==undefined)&&(player.cel!==undefined||player.celZ!==undefined)"),'guest: the others stand where they stopped and the own character celebrates');
   ok(await G.E("$('again').textContent")==='Back to Party','guest\'s button: '+await G.E("$('again').textContent"));
