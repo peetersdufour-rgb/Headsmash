@@ -6,12 +6,18 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 ## Where things stand (11 December 2026)
 
 - **Live (root of the site):** build 2026-12-11b, released at the owner's request ("Release the game for now").
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's newest build (2026-12-11d: the new combat,
-  easier bots, the Party screen fix, a brighter lobby backdrop and a larger lobby character, cleaner combat texts). It keeps its own saves, shows a TEST badge (tap it for a device report), and if a start ever fails
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's newest build (2026-12-11e: the new combat,
+  easier bots, the Party screen fix, a brighter lobby backdrop and a larger lobby character, cleaner combat texts, and parties
+  connected to the owner's party server). It keeps its own saves, shows a TEST badge (tap it for a device report), and if a start ever fails
   to finish, the next start opens a report saying which step it reached and starts with lighter graphics. New work goes there first
   and reaches the live game only after the owner approves it.
-- **Parties:** server, screens and match code are built and tested between two browsers; switched off on the live site until a party
-  server is online (the owner deploys it on Render, see `server/README.md`, then `PARTY_URL` is set and tested on the test copy first).
+- **Parties:** server, screens and match code are built and tested between two browsers. The owner's party server runs on Render
+  (`https://headsmash-party.onrender.com`, free plan, sleeps when idle), and from build 2026-12-11e the game connects to it
+  (`PARTY_URL` in `index.html`); the live game (2026-12-11b) still has parties switched off. Checked from here: the server answers
+  `/health` and accepts the game's address (github.io) and refuses others. Not checked from here: a real party over the internet,
+  because this work environment's network cannot open WebSocket connections; the owner tries it on two phones with the test copy.
+  Server change in the same build: on Render the per-visitor limits now use the visitor address Cloudflare reports (`CF-Connecting-IP`)
+  instead of the last proxy in `X-Forwarded-For`, which could have counted many players behind one proxy address as one visitor.
 
 ## Combat (build 2026-12-11c)
 
@@ -95,12 +101,16 @@ Causes, each confirmed by switching it off alone:
       about a tenth of a second behind; destruction shared by object number; abilities, combat, Battle Royale, scores, results each
       player records for themselves, Back to Party). Tested between two browsers on the local party server (tests/ptmatch.js,
       ptmatch2.js, ptperf8.js); not yet tested on two real phones over the internet
+- [x] Connected to the owner's Render server (build 2026-12-11e). While a sleeping server wakes up, the Party screen says "Waking up the
+      party server…" after 4 seconds and opens the room as soon as it answers; after about 75 seconds without an answer it says it can't
+      reach the server. The connecting overlay is now in front of the Join screen too (it was hidden behind it, with its Cancel button)
+      (tests/ptoffline.js)
 
 ## Remaining
-1. The owner tests build 2026-12-11d on the test copy; release it to the live game after their OK.
-2. Party server online: a free Render web service as described in `server/README.md` (needs the owner's Render account), then set
-   `PARTY_URL` (search "const PARTY_URL" in `index.html`) to its `wss://…/party` address on the test copy first, test on two phones,
-   then release.
+1. The owner tests build 2026-12-11e on the test copy, including a party on two phones (Host on one, Join with the code on the
+   other); release it to the live game after their OK.
+2. The server change above reaches Render when `server/` on `main` changes (Render deploys `main`); `/health` then shows
+   `"ip":"header"`.
 
 ## Known limits of the party design (to explain to players)
 - The host's game runs the match, so the host must keep the game open and in front. If the host's app goes to the background, the

@@ -62,23 +62,17 @@ takes up to a minute to wake it up (the Party screen shows "Waking up the party 
    free plan. (Or choose **New > Web Service**, pick the repository, set Root Directory `server`,
    Build Command `npm ci`, Start Command `npm start`, Instance Type Free.)
 3. When it is live, open `https://<your-service>.onrender.com/health` in a browser. It should show `{"ok":true,...}`.
-4. Connect the game: in `index.html`, find the line
+4. Connect the game. This is already done for the owner's service: `index.html` contains
 
    ```
-   const PARTY_URL='';
+   const PARTY_URL='wss://headsmash-party.onrender.com/party';
    ```
 
-   and put your server's address in it, with `wss://` and `/party`:
+   If the server ever moves (another service name, another host or a custom domain), put its address in that line,
+   with `wss://` and `/party`, and add the game's address to `ALLOWED_ORIGINS` if the game moves too.
 
-   ```
-   const PARTY_URL='wss://<your-service>.onrender.com/party';
-   ```
-
-   Commit and push to `main`; GitHub Pages publishes it within a minute or two. Every player's game then uses it.
-
-   To try parties on your phones before every player gets them, make the same change in `test/index.html`
-   (the test copy at `https://peetersdufour-rgb.github.io/Headsmash/test/`) first. The live game is not affected,
-   and the server already accepts that address (same site).
+   New builds go to the test copy at `https://peetersdufour-rgb.github.io/Headsmash/test/` first, so parties can be
+   tried on phones before every player gets them. The server accepts both the test copy and the live game (same site).
 
    On your own computer you can also try a server without changing any file: serve the game folder on port 8765
    and open `http://localhost:8765/index.html?party=wss://<your-service>.onrender.com/party`. The game accepts a
@@ -93,6 +87,7 @@ takes up to a minute to wake it up (the Party screen shows "Waking up the party 
 | `ALLOWED_ORIGINS` | the GitHub Pages site, `localhost:8765`, `capacitor://localhost`, `ionic://localhost` | Comma-separated pages that may connect. `*` allows any. |
 | `ALLOW_NO_ORIGIN` | off | `1` lets clients without an Origin header connect (some native wrappers and tools). |
 | `TRUST_PROXY` | `1` | Number of proxies in front of the server, used to find each visitor's address for the limits. `0` when nothing is in front. |
+| `CLIENT_IP_HEADER` | `cf-connecting-ip` on Render, otherwise none | A header the hosting platform itself sets to the visitor's address. When a request has it, the limits use it instead of counting proxies. Set it only for a header the platform overwrites, because a visitor can send any header. `/health` shows which one was used (`"ip":"header"`, `"forwarded"` or `"socket"`), never the address. |
 | `MAX_ROOMS` | `1000` | Rooms open at the same time. |
 
 If the game moves to another address (a custom domain, or an iOS app built with Capacitor), add that origin

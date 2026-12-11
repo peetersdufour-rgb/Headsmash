@@ -23,6 +23,9 @@ const ORIGINS = (process.env.ALLOWED_ORIGINS ||
 const ALLOW_ANY_ORIGIN = ORIGINS.includes('*');
 const ALLOW_NO_ORIGIN = process.env.ALLOW_NO_ORIGIN === '1';   // native apps / test tools without an Origin header
 const PROXY_HOPS = Math.max(0, +(process.env.TRUST_PROXY ?? 1) || 0);   // hosting platforms put the visitor's address in X-Forwarded-For (0: not behind a proxy)
+// a header the platform's own front door sets to the visitor's address. Render serves every site through Cloudflare, which writes
+// CF-Connecting-IP itself; there X-Forwarded-For also carries the proxies' addresses, so counting hops could group many visitors as one
+const IP_HEADER = String(process.env.CLIENT_IP_HEADER ?? (process.env.RENDER ? 'cf-connecting-ip' : '')).trim().toLowerCase();
 
 const LIM = {
   humans: 8,              // real players per room (bots fill the rest of the 16 places)
@@ -293,12 +296,16 @@ function originOk(o) {
   if (!o) return ALLOW_NO_ORIGIN;
   return ALLOW_ANY_ORIGIN || ORIGINS.includes(o);
 }
-// the address the platform's proxy saw (counted from the right: anything further left could be made up by the client)
-function clientIp(req) {
+// the visitor's address, used only for the limits above: the platform's own header when it has one, else the address the
+// platform's proxy saw (counted from the right: anything further left could be made up by the client)
+function ipSource(req) {
+  const h = IP_HEADER && req.headers[IP_HEADER];
+  if (typeof h === 'string' && h.trim() && h.length <= 64 && !h.includes(',')) return ['header', h.trim()];
   const f = PROXY_HOPS && req.headers['x-forwarded-for'];
-  if (f) { const L = String(f).split(',').map(s => s.trim()).filter(Boolean); const ip = L[Math.max(0, L.length - PROXY_HOPS)]; if (ip) return ip; }
-  return req.socket.remoteAddress || '?';
+  if (f) { const L = String(f).split(',').map(s => s.trim()).filter(Boolean); const ip = L[Math.max(0, L.length - PROXY_HOPS)]; if (ip) return ['forwarded', ip]; }
+  return ['socket', req.socket.remoteAddress || '?'];
 }
+const clientIp = req => ipSource(req)[1];
 
 const server = http.createServer((req, res) => {
   const o = req.headers.origin;
@@ -307,7 +314,7 @@ const server = http.createServer((req, res) => {
   if (req.url === '/health' || req.url.startsWith('/health?')) {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     let players = 0; for (const r of rooms.values()) players += r.mem.size;
-    res.end(JSON.stringify({ ok: true, v: PROTO, rooms: rooms.size, players }));
+    res.end(JSON.stringify({ ok: true, v: PROTO, rooms: rooms.size, players, ip: ipSource(req)[0] }));   // where the limits found this visitor's address (never the address itself)
     return;
   }
   res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });

@@ -34,7 +34,7 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | trtest.js | Movement trails in a real match |
 | frtest.js | Profile frames and banners |
 | celtest.js | Level-up and unlock celebrations |
-| ptoffline.js | The live site with no party server: Party screens explain parties are coming, solo still plays |
+| ptoffline.js | Party connection problems: the game uses the Render server; a sleeping server (a local stand-in that holds connections, then starts) shows "Waking up" after 4 s and the room opens once it is up; the connecting overlay is in front of the Party and Join screens; Cancel stops trying; a server that never answers ends with "Can't reach the party server" after about 75 s; no address explains parties are not online; solo still plays (about 3 minutes) |
 | ptui.js | Party screens with the local party server: hub, host, join (wrong and right code), room on both sides, pickers, kick, leave, rejoin |
 | ptmatch.js | A party match between two browsers: start and countdown, the same field, movement with instant response, shared destruction, scores, timer, abilities, attack and dodge, red circles locked in the same place on both screens, misses and dazed stars, results, Back to Party, then a guest leaving mid-match |
 | ptmatch2.js | Three players: Battle Royale (zone, lives, elimination, places), a guest in the background and back, a dropped connection that reconnects, the host leaving (the party closes and its code stops working) |
