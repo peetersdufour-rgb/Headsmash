@@ -1524,7 +1524,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
   background:repeating-conic-gradient(from 0deg,#fff4c21f 0 7deg,#fff0 7deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 18%,#0000 72%);mask:radial-gradient(closest-side,#000 18%,#0000 72%);animation:ptspin 40s linear infinite}
 .ptglow{position:absolute;left:50%;top:56%;width:78%;height:72%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fff7c9cc,#ffd76b66 45%,#ffb34700 75%)}
 .ptart{position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center bottom;opacity:0;transform:translateY(10px) scale(.96);transition:opacity .5s,transform .6s cubic-bezier(.3,1.5,.5,1)}
-.ptart.on{opacity:1;transform:none}
+.ptart.on{opacity:1;transform:none}.ptart.on~.ptwait{display:none}
 @keyframes ptspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .ptbig2{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;z-index:2}
 .ptbig{--e:#7a3a00;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:clamp(150px,22dvh,190px);padding:12px 8px 14px;border:0;border-radius:24px;cursor:pointer;
@@ -1718,7 +1718,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <div id="buyOk" class="hide hid2" role="dialog" aria-modal="true" aria-labelledby="boT"><div class="rays"></div><canvas id="boC"></canvas><div class="lubox"><h2 class="lil" id="boT">UNLOCKED!</h2><div class="boart" id="boArt"></div><div class="bonm" id="boNm"></div><div class="bdk" id="boK"></div><div class="bolist" id="boList"></div><button class="gb green big" id="boEq">Equip now</button><button class="gb white big" id="boOk">Later</button></div></div>
 <div id="party" class="sheet hide hid2 gm pty" role="dialog" aria-modal="true" aria-labelledby="ptT"><div class="gmbg" aria-hidden="true"></div><div class="gmh"><button class="gback press" data-close="party" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><div class="gmt"><svg class="gcr" viewBox="0 0 70 58" aria-hidden="true"><path d="M7 21l15 12L35 8l13 25 15-12-6 27H13z" fill="url(#gGold)" stroke="#2a1250" stroke-width="3.6" stroke-linejoin="round"/><path d="M13 48h44l-1.6 7.5H14.6z" fill="url(#gGoldD)" stroke="#2a1250" stroke-width="3.4" stroke-linejoin="round"/><circle cx="35" cy="36" r="5.2" fill="#ff3d6e" stroke="#2a1250" stroke-width="2.4"/><circle cx="7" cy="21" r="4.2" fill="url(#gGold)" stroke="#2a1250" stroke-width="2.6"/><circle cx="35" cy="7.5" r="4.2" fill="url(#gGold)" stroke="#2a1250" stroke-width="2.6"/><circle cx="63" cy="21" r="4.2" fill="url(#gGold)" stroke="#2a1250" stroke-width="2.6"/></svg><svg class="lau l" aria-hidden="true"><use href="#gm-laurel"/></svg><i class="rbt l"></i><i class="rbt r"></i><h2 class="lil" id="ptT">Party</h2><svg class="lau r" aria-hidden="true"><use href="#gm-laurel"/></svg></div></div>
   <div class="sbody ptb">
-    <div class="pthero" aria-hidden="true"><i class="ptrays"></i><i class="ptglow"></i><span class="ptart" id="ptArt"></span></div>
+    <div class="pthero" aria-hidden="true"><i class="ptrays"></i><i class="ptglow"></i><span class="ptart" id="ptArt"></span><i class="lobwait ptwait"></i></div>
     <div class="ptbig2">
       <button class="ptbig host press" id="ptHost"><span class="pbi"><svg class="ic" aria-hidden="true"><use href="#p-group"/></svg></span><b>Host Party</b><small>Create a private room and invite friends</small></button>
       <button class="ptbig join press" id="ptJoin"><span class="pbi"><svg class="ic" aria-hidden="true"><use href="#p-ticket"/></svg></span><b>Join Party</b><small>Enter a room code to join a game</small></button>
@@ -4371,7 +4371,8 @@ const TIERS=[[.45,'people & cones','People','t-ppl'],[.8,'lamps & mailboxes','La
 const WORDS=['SMASH!','BONK!','CRUSH!','KABOOM!','WHAM!','DEMOLISHED!'];
 const PROT=3;let STUN=5;
 function contact(o,h){o.alive=false;o.pend=true;o.dirty=true;h.q.push(o);const p=h.slam<0?1:h.slam/h.SL;if(p>=.5){const big=o.need>=h.rs*.6;h.SL=(big?.34:.26)+Math.min(.3,h.rs*.02);h.slam=big?0:h.SL*.18}}
-function startDie(o){o.pend=false;o.wob=0;o.dirty=true;if(o.mg||dying.length>70||(player&&Math.abs(o.x-player.x)+Math.abs(o.z-player.z)>140)){hideObj(o);return}o.die=0;dying.push(o)}
+function startDie(o){o.alive=false;o.pend=false;o.wob=0;o.dirty=true;   // not alive from here on (a guest breaks other players' smashes straight from the host's word)
+  if(o.mg||dying.length>70||(player&&Math.abs(o.x-player.x)+Math.abs(o.z-player.z)>140)){hideObj(o);return}o.die=0;dying.push(o)}
 function hideObj(o){o.die=-1;o.gone=true;o.ax=o.ay=o.az=1;o.rt=o.lmk?rnd(26,34):o.bld?rnd(14,22):(o.drive||o.walk||o.path)?rnd(6,12):rnd(8,15);if(!NET.g)goneL.push(o)}
 function breakObj(o,h,batch){if(o.gone||o.die>=0)return;if(NET.g&&!netBrk(o,h))return;startDie(o);const x2=h.at&&h.at.double>0,gv=o.val*(x2?ABIL.double.mul:1);
   if(!NET.g){if(h===player)pgObj(o);h.score+=gv;h.gp+=o.val*(TUT.on&&me0(h)?TUT.gk:1);if(TUT.on&&h===player)tutObj(o);if(NET.h)netEv(1,o.oi,h.hi,nq1(o.x),nq1(o.z))}   // a guest's score comes from the host
@@ -4954,7 +4955,7 @@ function update(dt,T){dbBudget=dbBudget0;NOW=T;PEDU.uPT.value=T;pedThreats();if(
   for(const h of heads){
     if(h.out){if(h.outT>0){h.outT-=dt;animChar(h,dt,T);if(h.outT<=0)brPoof(h)}continue}   // eliminated: a last moment flattened, then gone
     if(NET.w){h.g.position.set(h.x,0,h.z);h.g.rotation.y=h.face;animChar(h,dt,T);continue}   // party match: everyone waits for the countdown
-    if(h.pup){netPup(h,dt,T);continue}   // on a guest's screen, everyone else is placed from the host's updates
+    if(h.pup){if(NET.M)netPup(h,dt,T);else netPupRest(h,dt,T);continue}   // on a guest's screen, everyone else is placed from the host's updates (after the end: where they stopped)
     let dx=0,dz=0,amt=0,gy=0;h.prot=Math.max(0,h.prot-dt);h.bnc=Math.max(0,h.bnc-dt);if(h.nact&&h.nact.length)netActs(h);abTick(h,dt);cbTick(h,dt);
     if(h.jmp)jumpStep(h,dt);else{
     if(h.stun>0){h.stun-=dt;if(h.stun<=0){h.stun=0;h.prot=Z.on?BR.prot:PROT;h.pop=.4;if(h===player)boom(3)}}
@@ -6545,7 +6546,7 @@ const introTick=setInterval(()=>{const t=performance.now()-introT0,ok=figLobbyOk
 let introBlock=0;addEventListener('click',e=>{if(performance.now()<introBlock){e.stopPropagation();e.preventDefault()}},true);
 intro.addEventListener('pointerdown',e=>{e.preventDefault();introBlock=performance.now()+700;if(performance.now()-introT0>900&&(figLobbyOk()||performance.now()-introT0>4000)){initAudio();boom(6);introEnd()}});
 figOnReady=id=>{const sk=SK.filter(k=>k.id===id);if(sk.length)makeThumbs(sk);heroUI();if(CARTQ.length&&!CARTT)cartStep();if(id.endsWith('~lo')&&figLoAll())setTimeout(()=>{try{makeAvatars()}catch(e){}},400);
-  if(!id.endsWith('~lo')){if(!$('lvr').classList.contains('hide'))varThumbs($('lvrBody'),'lvr');if(!$('stats').classList.contains('hide'))try{renderStats()}catch(e){}if(!$('party').classList.contains('hide')&&NET.code)try{ptRoomRender()}catch(e){}}};
+  if(!id.endsWith('~lo')){if(!$('lvr').classList.contains('hide'))varThumbs($('lvrBody'),'lvr');if(!$('lvup').classList.contains('hide'))varThumbs($('luRw'),'lvup');if(!$('stats').classList.contains('hide'))try{renderStats()}catch(e){}if(!$('party').classList.contains('hide')&&NET.code)try{ptRoomRender()}catch(e){}}};
 for(const [n,f] of[['figs',figPreload],['world',()=>buildWorld(save.map)],['heads',clearHeads],['ui',()=>{try{pgMisRoll()}catch(e){}coinsUI();heroUI();updGfx();updHapt();menuUI();if(PROF.list.length>1)pfOpen();pgCelebrateSoon()}]]){try{BOOT.mark(n);f()}catch(e){showErr(e,n);renderer.setScissorTest(false);resize()}}
 BOOT.mark('booted');
 // screens and overlays hidden with "hide" are only transparent, so they can fade. Once the fade is over they are also taken out of
@@ -7041,6 +7042,8 @@ function netGStep(dt){const M=NET.M;M.now=performance.now()/1000;
   timeLeft=Math.max(0,timeLeft-dt);if(!Z.on)return;Z.T+=dt;if(Z.end>0){Z.end=Math.max(0,Z.end-dt);return}const S=BR.st[Z.st];
   if(Z.ph===0)Z.t=Math.max(0,Z.t-dt);else if(Z.ph===1&&S){Z.t=Math.min(S.s,Z.t+dt);const u=Z.t/S.s;Z.cx=mix1(Z.ax,Z.nx,u);Z.cz=mix1(Z.az,Z.nz,u);Z.r=mix1(Z.ar,Z.nr,u)}
   for(const h of heads)if(!h.out)h.zo=Math.hypot(h.x-Z.cx,h.z-Z.cz)>Z.r;const P=player;if(P&&!P.out&&P.zo&&P.stun<=0)P.zt=Math.min(Z.g,P.zt+dt)}
+// after a party match has ended on a guest's screen: no more updates come, so the others stand where they were (and celebrate)
+function netPupRest(h,dt,T){h.vx*=.8;h.vz*=.8;h.stun=Math.max(0,h.stun-dt);h.jy=0;h.ak=0;h.dsh=0;h.slam=-1;h.g.position.set(h.x,0,h.z);h.g.rotation.y=h.face;animChar(h,dt,T)}
 // everyone else on a guest's screen: placed between the two host updates around the picture's moment
 function netPup(h,dt,T){const M=NET.M,S=M.sb;let gy=0;
   if(S.length){const rt=M.rt;let i=S.length-1;while(i>0&&S[i].t>rt)i--;const s0=S[i],s1=S[Math.min(S.length-1,i+1)],a=s0.h[h.hi],b=s1.h[h.hi]||a;
