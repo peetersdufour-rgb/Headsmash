@@ -6,8 +6,8 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 ## Where things stand (11 December 2026)
 
 - **Live (root of the site):** build 2026-12-11b, released at the owner's request ("Release the game for now").
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's newest build (2026-12-11c: the new combat,
-  easier bots, the Party screen fix). It keeps its own saves, shows a TEST badge (tap it for a device report), and if a start ever fails
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's newest build (2026-12-11d: the new combat,
+  easier bots, the Party screen fix, a brighter lobby backdrop and a larger lobby character, cleaner combat texts). It keeps its own saves, shows a TEST badge (tap it for a device report), and if a start ever fails
   to finish, the next start opens a report saying which step it reached and starts with lighter graphics. New work goes there first
   and reaches the live game only after the owner approves it.
 - **Parties:** server, screens and match code are built and tested between two browsers; switched off on the live site until a party
@@ -19,8 +19,8 @@ All timings are in the `CMB` table in `index.html` (search "const CMB").
 - **Attack:** a circle is locked on the ground just in front (blue for your own attacks, red for everyone else's; its radius is the real
   reach and grows with size). The attacker is rooted, leans back and raises its head while the circle fills (0.6 s), then the head
   comes down with a shockwave (impact 0.15 s, recovery 0.25 s), then a 2 s cooldown (about 3 s from one attack to the next).
-- **Outcomes:** a rival at least 90% of the attacker's size is squished; a bigger rival is staggered and knocked back (breaking off its
-  own wind-up); an attack that hits nobody misses: the attacker is stuck and vulnerable for 1 s under golden stars, and anyone can
+- **Outcomes:** a rival that is smaller, or at most about 10% bigger (the attacker is at least 90% of its size), is squished; a bigger
+  rival is staggered and knocked back (breaking off its own wind-up); an attack that hits nobody misses: the attacker is stuck and vulnerable for 1 s under golden stars, and anyone can
   squish it whatever the sizes. A counter that starts in that second always gets to land ("COUNTER SMASH!").
 - **Dodge:** a dash (3 s cooldown) out of the circle avoids the hit; a dash in the last 0.3 s is a PERFECT DODGE (the dash's
   invulnerability covers the hit). A dodge with no direction dashes out of the circle you stand in.
@@ -45,7 +45,7 @@ Measured in real WebKit (WebKitGTK 2.52, the engine Safari uses) at an iPhone Pr
 |---|---|
 | Live game (`8f36247`) | 2.3-2.4 GB |
 | Overhaul as first published (`847ca6b`) | 3.2-3.5 GB, killed under a 2.2 GB cap |
-| This branch now | 1.83-1.86 GB, lobby and a full 16-player match under the 2.2 GB cap |
+| This branch now | 1.83-1.86 GB, lobby and a full 16-player match under the 2.2 GB cap (build 2026-12-11c with the new combat: 1.84 GB) |
 
 Causes, each confirmed by switching it off alone:
 1. Hidden screens stayed in Safari's rendering. Every screen was hidden only by transparency, so Safari kept the layers of more than
@@ -97,7 +97,7 @@ Causes, each confirmed by switching it off alone:
       ptmatch2.js, ptperf8.js); not yet tested on two real phones over the internet
 
 ## Remaining
-1. The owner tests build 2026-12-11c on the test copy; release it to the live game after their OK.
+1. The owner tests build 2026-12-11d on the test copy; release it to the live game after their OK.
 2. Party server online: a free Render web service as described in `server/README.md` (needs the owner's Render account), then set
    `PARTY_URL` (search "const PARTY_URL" in `index.html`) to its `wss://…/party` address on the test copy first, test on two phones,
    then release.

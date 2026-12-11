@@ -1786,7 +1786,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-11c';
+const BUILD='2026-12-11d';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -4310,6 +4310,10 @@ function smashFX(o,cols,glow,ax,az,mult,dist){const far=dist>70,s=o.s,cat=o.cat|
   else{if(!far)big(.35);bits(o,cols,far?4:Math.min(26,8+s*6),6,8,.26,0);dust(o.x,o.z,o.hx,o.hz,o.h,s,2)}}
 
 function ring(x,z,r,L){const d=RG[rgi++%RG.length];d.l=d.L=L||.5;d.r=r;d.m.position.set(x,.12,z);d.m.visible=true}
+// the lowest edge of the bar along the top of the screen (score, timer, leaderboard, pause, tutorial card), measured once a second:
+// floating texts stay below it so none slides under a button
+let popTopV=0,popTopT=-9;function popTop(){const t=performance.now();if(t-popTopT>1000){popTopT=t;let m=0;const a=app.getBoundingClientRect().top;
+  for(const id of['scoreCard','tm','lb','pauseBtn','brRow','tut']){const e=$(id);if(!e||e.offsetParent===null)continue;const r=e.getBoundingClientRect();if(r.height>0&&r.bottom-a<ovH*.4)m=Math.max(m,r.bottom-a)}popTopV=m}return popTopV}
 const pops=[];function pop(txt,sub,x,y,z,cls){const el=document.createElement('div'),inn=document.createElement('i');el.className='pop lil out'+(sub?' big':'')+(cls?' '+cls:'');inn.textContent=txt;el.appendChild(inn);if(sub){const s=document.createElement('small');s.textContent=sub;inn.appendChild(s)}$('tags').appendChild(el);pops.push({el,x,y,z,t:0,L:sub?1.1:.9})}
 let toastT=0,toastQ=0;function toast(t){if(toastQ)return;const e=$('toast');e.textContent=t;e.classList.add('on');toastT=1.8}
 let shake=0,punch=0;
@@ -4411,7 +4415,7 @@ function squash(a,b,sd,bn,ctr){sd=sd||STUN;if(a===player||b===player)buzz(45);if
   if(a.slam<0&&!a.ak){a.SL=.34+Math.min(.32,a.rs*.022);a.slam=a.SL*.45}const dl=Math.hypot(b.x-a.x,b.z-a.z)||1,pseudo={x:b.x,z:b.z,hx:b.rs,hz:b.rs,h:b.rs*2,s:b.rs*2.2};
   debris(pseudo,b.c.cols,false,(b.x-a.x)/dl,(b.z-a.z)/dl,.6);dust(b.x,b.z,b.rs,b.rs,b.rs,b.rs*2.5);ring(b.x,b.z,b.rs*4.5,.6);ring(b.x,b.z,b.rs*2.4,.45);
   const word=ctr?'COUNTER SMASH!':'SQUASHED!';
-  if(a===player){toast((ctr?'Counter smash on ':'You squashed ')+b.name+'!');boom(9);shake=1.4;punch=6;pop(word,'+'+shown,b.x,b.rs*2.6,b.z,ctr?'ctr':x2&&'dbl')}
+  if(a===player){if(!ctr)toast('You squashed '+b.name+'!');boom(9);shake=1.4;punch=6;pop(word,'+'+shown,b.x,b.rs*2.6,b.z,ctr?'ctr':x2&&'dbl')}
   else if(b===player){boom(7);shake=1.6;punch=4;joy.on=false;$('joy').style.display='none';if(ctr)pop('COUNTERED!',null,b.x,b.rs*2.6,b.z,'miss')}
   else if(player&&Math.hypot(b.x-player.x,b.z-player.z)<60)pop(word,null,b.x,b.rs*2.6,b.z,ctr?'ctr':'');
   if(Z.on&&!NET.g)brLife(b,a)}
@@ -5249,7 +5253,8 @@ function hudTick(){const P=player,ti=tierIdx(P.rs),mx=P.rs>=RMAX-.05;
 function updateOverlay(dt){ovW=app.clientWidth;ovH=app.clientHeight;
   for(const h of heads){if(h.out){if(h.tag.style.display!=='none'){h.tag.style.display='none';h.rc.style.display='none'}continue}if(h.stun>0){h.rc.style.display='block';h.rc.style.background=`conic-gradient(#ffd23f ${(1-h.stun/h.stunT)*360}deg,#1d234099 0)`}else if(h.rc.style.display!=='none')h.rc.style.display='none';const p=project(h.x,h.rs*(h.stun>0?1.6:3.3)+.4+h.c.body.position.y*h.rs,h.z);if(!p){h.tag.style.display='none';continue}h.tag.style.display='';h.tag.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%)`}
   for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.t+=dt;const p=project(q.x,q.y+q.t*4,q.z);if(q.t>q.L||!p){q.el.remove();pops.splice(i,1);continue}
-    q.el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`;q.el.style.opacity=Math.min(1,(q.L-q.t)*4)}
+    if(q.w==null){q.w=q.el.offsetWidth||0;q.h=q.el.offsetHeight||0}const hw=q.w/2+6,px=q.w&&ovW>2*hw?clamp(p[0],hw,ovW-hw):p[0],py=Math.max(p[1],popTop()+q.h/2+4);   // whole on screen, below the top bar
+    q.el.style.transform=`translate(${px}px,${py}px) translate(-50%,-50%)`;q.el.style.opacity=Math.min(1,(q.L-q.t)*4)}
   if(player&&state==='play'){const dead=player.stun>0&&!player.out;$('dead').classList.toggle('hide',!dead);if(dead){$('deadBy').textContent='Squashed by '+player.stunBy+'!';$('deadN').textContent=Math.max(1,Math.ceil(player.stun));
     const L=Z.on?player.lives:0,rt=Z.on?L+(L===1?' life left':' lives left'):'Recovering…';if($('deadR').textContent!==rt)$('deadR').textContent=rt}}
   if(state==='play'&&player){hudScore(dt);if(!player.out){abHud();cbHud()}if(Z.on){brWarn();kfTick(dt)}}
@@ -6287,7 +6292,7 @@ try{(()=>{const L=LOB,s=L.scene;s.add(L.root);s.environment=envTex;
   // backdrop treatment: a soft vignette plus a darker floor band, so the character and the buttons read first
   const vq=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{uY:{value:.42}},
     vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:'varying vec2 vU;uniform float uY;void main(){vec2 q=(vU-vec2(.5,uY))*vec2(1.,.75);float v=smoothstep(.2,.8,length(q)),b=smoothstep(.36,0.,vU.y),t=smoothstep(.86,1.,vU.y);gl_FragColor=vec4(.03,.04,.14,clamp(.08+v*.42+b*.34+t*.12,0.,.8));}'}));
+    fragmentShader:'varying vec2 vU;uniform float uY;void main(){vec2 q=(vU-vec2(.5,uY))*vec2(1.,.75);float v=smoothstep(.2,.8,length(q)),b=smoothstep(.36,0.,vU.y),t=smoothstep(.86,1.,vU.y);gl_FragColor=vec4(.03,.04,.14,clamp(.04+v*.38+b*.32+t*.1,0.,.75));}'}));
   vq.frustumCulled=false;L.vig.add(vq);L.vq=vq})()}catch(e){showErr(e,'lobby')}
 // each character has its own little repertoire of idles and reactions
 const BLINK={robot:1,pumpkin:1},EMOS={robot:['wave','beep','spin','smash','look'],pumpkin:['wobble','hop','look','smash','cheer'],ninja:['flip','look','wave','smash','spin'],alien:['wave','hop','cheer','look','spin','smash']};
@@ -6330,7 +6335,7 @@ function coverOpen(){for(const id of['locker','shop','buyDlg','buyOk','maps','st
 function lobbyUpdate(dt){const L=LOB,ST=L.stage;L.on=state==='menu'&&(!!ST||!$('start').classList.contains('hide'));L.cov=L.on&&!ST&&coverOpen()?L.cov+dt:0;L.draw=L.on&&L.cov<.4;if(!L.draw)return;
   lobbyChar();const ar=app.getBoundingClientRect(),r=(ST?ST.el:$('lobStage')).getBoundingClientRect(),W=ar.width,H=ar.height;if(r.height<40||!W){L.draw=false;return}L.t+=dt;
   const cam=L.cam;if(cam.aspect!==W/H){cam.aspect=W/H;cam.updateProjectionMatrix()}const D=14,wpp=2*D*Math.tan(cam.fov*PI/360)/H;
-  const px=r.left-ar.left+r.width/2,feet=r.bottom-ar.top-(ST?34:46),avail=feet-(r.top-ar.top)-4,charPx=ST?Math.min(avail*.8,W*.6):Math.min(avail*.92,W*.5),S=charPx*wpp/(L.H*1.06);
+  const px=r.left-ar.left+r.width/2,feet=r.bottom-ar.top-(ST?34:46),avail=feet-(r.top-ar.top)-4,charPx=ST?Math.min(avail*.8,W*.6):Math.min(avail*.92,W*.6),S=charPx*wpp/(L.H*1.06);
   L.root.position.set((px-W/2)*wpp,(H/2-feet)*wpp,-D);L.root.rotation.x=L.tilt;L.root.scale.setScalar(S);if(STP.m)STP.u.uPx.value=S*D/wpp*renderer.getPixelRatio();
   L.vq.material.uniforms.uY.value=1-(r.top-ar.top+r.height*.45)/H;L.motesU.uT.value=L.t;L.motesU.uPx.value=Math.max(2,S/wpp*.03)*renderer.getPixelRatio();
   L.halo.material.opacity=.75+.25*Math.sin(L.t*2.1);L.ringGlow.material.opacity=.85+.15*Math.sin(L.t*3.3);stpTick(dt);
@@ -6369,15 +6374,17 @@ function lobbyBg(){const pr=renderer.getPixelRatio(),W=Math.max(2,Math.round(app
       fragmentShader:'uniform sampler2D tex;uniform vec2 dir;varying vec2 vU;void main(){float r=.6+.6*smoothstep(.18,.95,vU.y);vec3 c=texture2D(tex,vU).rgb*.2;'+
         'c+=(texture2D(tex,vU+dir*r*1.38).rgb+texture2D(tex,vU-dir*r*1.38).rgb)*.244;c+=(texture2D(tex,vU+dir*r*3.23).rgb+texture2D(tex,vU-dir*r*3.23).rgb)*.1;'+
         'c+=(texture2D(tex,vU+dir*r*5.1).rgb+texture2D(tex,vU-dir*r*5.1).rgb)*.056;gl_FragColor=vec4(c,1.);}'});
-    LBG.copy=new THREE.ShaderMaterial({uniforms:{tex:{value:LBG.rt.texture}},vertexShader:vs,depthTest:false,depthWrite:false,toneMapped:false,
-      fragmentShader:'uniform sampler2D tex;varying vec2 vU;void main(){gl_FragColor=vec4(texture2D(tex,vU).rgb,1.);}'});
+    LBG.copy=new THREE.ShaderMaterial({uniforms:{tex:{value:LBG.rt.texture},g:{value:1}},vertexShader:vs,depthTest:false,depthWrite:false,toneMapped:false,
+      // a richer grade for the backdrop alone (the match keeps its own look): more colour, a touch more contrast, a little warmth
+      fragmentShader:'uniform sampler2D tex;uniform float g;varying vec2 vU;void main(){vec3 c=texture2D(tex,vU).rgb;float l=dot(c,vec3(.2126,.7152,.0722));'+
+        'vec3 d=clamp((mix(vec3(l),c,1.32)-.5)*1.07+.5,0.,1.)*vec3(1.05,1.,.94);gl_FragColor=vec4(mix(c,d,g),1.);}'});
     LBG.q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),LBG.copy);LBG.q.frustumCulled=false;LBG.sc=new THREE.Scene();LBG.sc.add(LBG.q);LBG.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1)}
   if(LBG.rt.width!==W||LBG.rt.height!==H){LBG.rt.setSize(W,H);LBG.rt2.setSize(W,H)}
   renderer.setRenderTarget(LBG.rt);renderer.render(scene,camera);
   const u=LBG.blur.uniforms;LBG.q.material=LBG.blur;u.tex.value=LBG.rt.texture;u.dir.value.set(1/W,0);renderer.setRenderTarget(LBG.rt2);renderer.render(LBG.sc,LBG.cam);
   u.tex.value=LBG.rt2.texture;u.dir.value.set(0,1/H);renderer.setRenderTarget(LBG.rt);renderer.render(LBG.sc,LBG.cam);
   LBG.q.material=LBG.copy;renderer.setRenderTarget(null);renderer.render(LBG.sc,LBG.cam)}
-function lobbyRender(){const ex=renderer.toneMappingExposure;renderer.toneMappingExposure=ex*.8;if(LOB.draw&&!window.__noDof)lobbyBg();else renderer.render(scene,camera);renderer.toneMappingExposure=ex;
+function lobbyRender(){const ex=renderer.toneMappingExposure;renderer.toneMappingExposure=ex*.9;if(LOB.draw&&!window.__noDof)lobbyBg();else renderer.render(scene,camera);renderer.toneMappingExposure=ex;
   if(!LOB.draw)return;renderer.autoClear=false;renderer.render(LOB.vig,LOB.cam);if(LOB.ch){renderer.clearDepth();renderer.render(LOB.scene,LOB.cam)}renderer.autoClear=true}
 // tap the character for a reaction from its repertoire
 $('lobStage').addEventListener('click',e=>{if(e.target.closest('button')||!LOB.ch)return;initAudio();const list=EMOS[LOB.id]||['hop'];
@@ -6540,7 +6547,7 @@ function tutFight(dt){const P=player,b=TUT.bots[0];if(!b)return;const A=CMB.atk;
     if(d<Math.max(reach,b.rs+P.rs+1.2)&&P.stun<=0&&!P.jmp&&!P.dsh&&!P.ak&&!(P.vul>0)){b.tbm='idle';b.acd=0;b.face=Math.atan2(P.x-b.x,P.z-b.z);b.tbW=TUT.tries?1.1:1.4;
       if(cbAttack(b,P)){TUT.k=1;TUT.tries++;TUT.p0=P.cbP;P.dcd=0;TUT.tg=null;tutGlow(['cbDg']);tutHand('cbDg');
         tutCard(5,{ic:'c-dodge',t:TTOUCH?'Red circle! Tap DODGE!':'Red circle! Press SHIFT!',s:'Best: just before it fills = PERFECT DODGE',keys:['SHIFT'],hot:1})}}}
-  else if(TUT.k===1){if(b.vul>0){TUT.k=2;TUT.t2=0;P.acd=0;b.vul=Math.max(b.vul,.8);TUT.tg={h:b};tutOk(P.cbP>TUT.p0?'Perfect dodge!':'Dodged!');tutGlow(['cbAtk']);tutHand('cbAtk');
+  else if(TUT.k===1){if(b.vul>0){TUT.k=2;TUT.t2=0;P.acd=0;b.vul=Math.max(b.vul,.8);TUT.tg={h:b};tutOk(P.cbP>TUT.p0?'Perfect dodge!':'Dodged!');tutShow('cbAtk');tutGlow(['cbAtk']);tutHand('cbAtk');
       tutCard(5,{ic:'c-atk',t:'It missed! Stars = it can\'t move',s:TTOUCH?'Anyone can squash it now. Tap ATTACK!':'Anyone can squash it now. Press SPACE!',keys:['SPACE'],hot:1});return}
     if(!b.ak){TUT.k=3;TUT.kt=0;b.tbm='back';tutHand(null);tutCard(5,{ic:'c-dodge',t:'Bonk! Try again',s:'Dodge as soon as you see red',keys:['SHIFT']})}}
   else if(TUT.k===2){if(b.stun>0){tutWin('You beat a giant!');return}
