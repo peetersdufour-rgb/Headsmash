@@ -98,7 +98,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d2340 radial-gradien
 .pop{position:absolute;left:0;top:0;font-size:24px;color:var(--y);white-space:nowrap;text-align:center;line-height:1}
 .pop>i{display:block;font-style:normal;animation:pin .26s cubic-bezier(.3,1.8,.5,1) both}@keyframes pin{0%{transform:scale(.2)}100%{transform:scale(1)}}
 .pop.big{font-size:40px;color:#fff}.pop.big small{display:block;font-size:24px;color:var(--y)}
-.pop.miss{font-size:19px;color:#e4e9ff}.pop.pdg>i{color:#8ff6ff;filter:drop-shadow(0 0 7px #19c8ffcc)}.pop.ctr>i{color:#ffd23f;filter:drop-shadow(0 0 8px #ff9a00cc)}.pop.ctr{font-size:30px}.pop.big.ctr{font-size:38px}.pop.orb{font-size:17px}.pop.orb>i{color:#ff9fd3;filter:drop-shadow(0 0 5px #ff2f9a99)}
+.pop.miss{font-size:19px;color:#e4e9ff}.pop.pdg>i{color:#8ff6ff;filter:drop-shadow(0 0 7px #19c8ffcc)}.pop.ctr>i{color:#ffd23f;filter:drop-shadow(0 0 8px #ff9a00cc)}.pop.ctr{font-size:30px}.pop.big.ctr{font-size:38px}
 #joy{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:#ffffff30;border:3px solid #ffffff90;display:none;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;box-shadow:0 4px 0 #1d234044}
 #perf{position:absolute;right:8px;bottom:max(10px,env(safe-area-inset-bottom));z-index:30;font:700 11px/1.3 ui-monospace,Menlo,monospace;color:#fff;background:#0b0f24b3;padding:5px 8px;border-radius:9px;pointer-events:none;white-space:pre}
@@ -4187,7 +4187,7 @@ function botLooks(n){const all=[];for(const k of SK)for(const h of(VARH[k.id]||[
   for(const o of out)if(Math.random()<.25){const v=VARS.filter(v=>v.b===o.id);if(v.length)o.hue=FIN[pick(v).f]}return shuffle(out.map(o=>({id:o.id,hue:o.hue})))}
 // every field is dealt from the same mixture of skill tiers (BOT_TIERS), whatever the player's level, map or record. Counts follow the
 // shares as closely as the field size allows (the leftover places go by chance, weighted by what is left over), so a field of 15
-// has about 4-5 casual, 6-7 average and 3 skilled rivals, and an expert in roughly three matches out of four.
+// has 7-8 casual, 5-6 average and 1-2 skilled rivals, and an expert in about every other match (never one in every match).
 // Personalities are dealt round so every field has a mix.
 function botTierCounts(n){const T=BOT_TIERS,c=T.map(t=>Math.floor(n*t.share)),fr=T.map((t,i)=>n*t.share-c[i]);let left=n-c.reduce((a,x)=>a+x,0);
   while(left>0){const tot=fr.reduce((a,x)=>a+x,0);let r=Math.random()*tot,i=0;while(i<T.length-1&&r>fr[i]){r-=fr[i];i++}c[i]++;fr[i]=0;left--;if(fr.every(x=>x<=0))fr.fill(1)}return c}
@@ -4406,17 +4406,14 @@ const starMat=new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xffb000,e
 function fxGroup(h){if(h.stars)return;h.stars=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(STARG,starMat);m.scale.setScalar(.22);h.stars.add(m)}h.stars.visible=false;h.g.add(h.stars);
   h.bub=new THREE.Mesh(G.sphL,bubMat);h.bub.visible=false;h.g.add(h.bub)}
 function squash(a,b,sd,bn,ctr){sd=sd||STUN;if(a===player||b===player)buzz(45);if(a===player)pgSq();abStun(b);if(b.ak)cbCancel(b);b.dsh=0;b.vul=0;
-  // half of the growth it earned this match comes off and scatters as orbs (a Giant Mode start is not earned, so it stays)
-  let drop=0;if(!NET.g){drop=Math.floor(Math.max(0,b.gp-(MODE.gp||0))*CMB.orb.share);b.gp-=drop}
-  const x2=a.at&&a.at.double>0,bonus=bn||Math.round(CMB.orb.pts[0]+CMB.orb.pts[1]*drop),shown=bonus*(x2?ABIL.double.mul:1);
-  if(!NET.g)a.score+=shown;netEv(7,a.hi,b.hi,bonus,nq1(sd),ctr?1:0);b.stun=sd;b.stunT=sd;b.stunBy=a.name;b.vx=b.vy=0;b.vz=0;qDrop(b);b.slam=-1;
+  const bonus=bn||40+Math.round(b.score*.12),x2=a.at&&a.at.double>0,shown=bonus*(x2?ABIL.double.mul:1);
+  if(!NET.g){a.score+=shown;a.gp+=bonus}netEv(7,a.hi,b.hi,bonus,nq1(sd),ctr?1:0);b.stun=sd;b.stunT=sd;b.stunBy=a.name;b.vx=b.vy=0;b.vz=0;qDrop(b);b.slam=-1;
   if(a.slam<0&&!a.ak){a.SL=.34+Math.min(.32,a.rs*.022);a.slam=a.SL*.45}const dl=Math.hypot(b.x-a.x,b.z-a.z)||1,pseudo={x:b.x,z:b.z,hx:b.rs,hz:b.rs,h:b.rs*2,s:b.rs*2.2};
   debris(pseudo,b.c.cols,false,(b.x-a.x)/dl,(b.z-a.z)/dl,.6);dust(b.x,b.z,b.rs,b.rs,b.rs,b.rs*2.5);ring(b.x,b.z,b.rs*4.5,.6);ring(b.x,b.z,b.rs*2.4,.45);
   const word=ctr?'COUNTER SMASH!':'SQUASHED!';
   if(a===player){toast((ctr?'Counter smash on ':'You squashed ')+b.name+'!');boom(9);shake=1.4;punch=6;pop(word,'+'+shown,b.x,b.rs*2.6,b.z,ctr?'ctr':x2&&'dbl')}
   else if(b===player){boom(7);shake=1.6;punch=4;joy.on=false;$('joy').style.display='none';if(ctr)pop('COUNTERED!',null,b.x,b.rs*2.6,b.z,'miss')}
   else if(player&&Math.hypot(b.x-player.x,b.z-player.z)<60)pop(word,null,b.x,b.rs*2.6,b.z,ctr?'ctr':'');
-  if(!NET.g&&drop>0)orbDrop(b,drop);
   if(Z.on&&!NET.g)brLife(b,a)}
 // objects a head was about to swallow when it was interrupted stay in the world
 function qDrop(h){for(const o of h.q){if(!o.pend)continue;o.alive=true;o.pend=false;o.ax=o.ay=o.az=1;o.wob=0;o.dirty=true}h.q.length=0}
@@ -4432,15 +4429,13 @@ function bounce(a,b,nx,nz,wa){const k=(5+Math.max(a.rs,b.rs)*1.1)*2;a.vx+=nx*k*w
    What a hit does depends only on sizes and states, the same for everyone: a rival at least CMB.atk.sq of the attacker's size is
    squished; a bigger rival is staggered and knocked back (which breaks off its own wind-up); a vulnerable rival is squished whatever
    the sizes. An attack that hits nobody misses: the attacker is stuck for CMB.atk.vul with its head in the ground under golden stars,
-   anyone can squish it then, and a counter that starts during that time is always allowed to land. A squished character drops half of
-   the growth it earned this match as orbs that the others can collect. There are no catch-up rules: nobody gets extra growth, speed
-   or points for being behind, and bots use exactly the same numbers and rules.
+   anyone can squish it then, and a counter that starts during that time is always allowed to land. Every squish is the usual one
+   (squash(): flattened for the stun time, then a moment of protection; the attacker scores the usual bonus). There are no catch-up
+   rules: nobody gets extra growth, speed or points for being behind, and bots use exactly the same numbers and rules.
    Times are seconds; radius and dash distance are [base, per unit of character radius]. */
 const CMB={
   atk:{wind:.6,imp:.15,rec:.25,cd:2,vul:1,rad:[1.6,1.25],ahead:.9,edge:.55,sq:.9,kb:[12,1.8],stagger:.55,assist:.95,recMove:.55,smashRad:1.3},
-  dodge:{cd:3,dur:.22,dist:[5.5,1.2],inv:.32,perfect:.3},
-  // orbs: share of the growth earned this match that a squish drops, how many pieces, how long they last, squash points [base, per growth dropped]
-  orb:{share:.5,min:3,max:14,life:14,fly:.55,pull:2.2,pts:[30,.3]}};
+  dodge:{cd:3,dur:.22,dist:[5.5,1.2],inv:.32,perfect:.3}};
 let CBID=0;
 const angD=(a,b)=>((a-b+PI)%TAU+TAU)%TAU-PI;
 const cbRad=h=>(CMB.atk.rad[0]+CMB.atk.rad[1]*h.rs)*(h.at&&h.at.smash>0?CMB.atk.smashRad:1);
@@ -4462,11 +4457,12 @@ function cbAttack(h,tg,cx,cz){if(!cbFree(h)||h.acd>0||h.ak||h.dsh>0)return false
       if(Math.abs(angD(Math.atan2(dx,dz),f))<A.assist&&d<bd){bd=d;best=o}}if(best)f=Math.atan2(best.x-h.x,best.z-h.z)}
   else if(tg){const s=h.sk==null?.5:h.sk;f=Math.atan2(tg.x-h.x,tg.z-h.z)+rnd(-1,1)*(1-s)*.6}   // bots aim by skill
   if(X===null){X=h.x+Math.sin(f)*off;Z2=h.z+Math.cos(f)*off}
-  h.ak=1;h.akt=0;h.akf=f;h.face=f;h.akX=X;h.akZ=Z2;h.akR=R;h.akId=++CBID;h.akN=0;h.akP=0;h.cbA++;h.akTg=tg||null;h.vx*=.2;h.vz*=.2;
+  h.ak=1;h.akt=0;h.akWd=h.tbW||A.wind;h.akf=f;h.face=f;h.akX=X;h.akZ=Z2;h.akR=R;h.akId=++CBID;h.akN=0;h.akP=0;h.cbA++;h.akTg=tg||null;h.vx*=.2;h.vz*=.2;
   AKS.push({h,id:h.akId,x:X,z:Z2,R,t0:NOW,vh:heads.filter(o=>o!==h&&o.vul>0&&cbIn(o,X,Z2,R))});   // dazed rivals inside: held until this one lands
   if(cbNear(h)){cbTele(h);if(h===player||Math.hypot(h.x-player.x,h.z-player.z)<26)abSnd('cbWind')}if(NET.h)netEv(4,h.hi);return true}
 // press Dodge: a dash where the stick points (or straight ahead), invulnerable for a moment. Not while attacking or dazed.
-function cbDodge(h,dx,dz){if(!cbFree(h)||h.dcd>0||h.dsh>0||h.ak)return false;let l=Math.hypot(dx||0,dz||0);if(l<.1){dx=Math.sin(h.face);dz=Math.cos(h.face);l=1}
+function cbDodge(h,dx,dz){if(!cbFree(h)||h.dcd>0||h.dsh>0||h.ak)return false;let l=Math.hypot(dx||0,dz||0);if(l<.1){const k=AKS.find(k=>k.h!==h&&cbIn(h,k.x,k.z,k.R)),ex=k?h.x-k.x:0,ez=k?h.z-k.z:0,el=Math.hypot(ex,ez);   // no direction: out of the circle it is standing in, or straight ahead
+    if(k&&el>.05){dx=ex;dz=ez;l=el}else{const f=k?h.face+PI:h.face;dx=Math.sin(f);dz=Math.cos(f);l=1}}
   dx/=l;dz/=l;const D=CMB.dodge;h.dsh=D.dur;h.dshAt=NOW;h.ddx=dx;h.ddz=dz;h.inv=D.inv;h.dcd=D.cd;h.face=Math.atan2(dx,dz);
   h.dgIn=AKS.filter(k=>k.h!==h&&cbIn(h,k.x,k.z,k.R)).map(k=>k.id);   // the warnings it was standing in when it dashed
   if(cbNear(h)){dust(h.x,h.z,h.rs*.6,h.rs*.6,h.rs,h.rs*1.6,6);ring(h.x,h.z,h.rs*2.4,.3);if(h===player||Math.hypot(h.x-player.x,h.z-player.z)<26)abSnd('cbDash')}return true}
@@ -4475,7 +4471,7 @@ function cbTick(h,dt){if(h.acd>0)h.acd=Math.max(0,h.acd-dt);if(h.dcd>0)h.dcd=Mat
   if(h.dsh>0){h.dsh=Math.max(0,h.dsh-dt);if(cbNear(h))cbTrail(h);if(h.dsh<=0){h.vx*=.3;h.vz*=.3}}   // the dash ends in a run, not a slide
   if(h.vul>0){if(!AKS.some(k=>k.vh.includes(h)))h.vul-=dt;if(h.vul<=0){h.vul=0;h.acd=CMB.atk.cd}}   // a counter that began while it was dazed always gets to land
   if(!h.ak)return;const A=CMB.atk;h.akt+=dt;h.face=h.akf;
-  if(h.ak===1){cbTeleStep(h);if(h.akt>=A.wind){h.akt-=A.wind;h.ak=2;cbTeleOff(h,true);cbSlam(h);if(!NET.g)cbImpact(h);cbDone(h)}}   // the warning has run its course: now the head comes down
+  if(h.ak===1){cbTeleStep(h);const W=h.akWd||A.wind;if(h.akt>=W){h.akt-=W;h.ak=2;cbTeleOff(h,true);cbSlam(h);if(!NET.g)cbImpact(h);cbDone(h)}}   // the warning has run its course: now the head comes down
   else if(h.ak===2){if(h.akt>=A.imp&&!(h.akP>0)){h.akt=0;if(NET.g||h.akN>0)h.ak=3;else{h.ak=0;cbMiss(h)}}}
   else if(h.ak===3&&h.akt>=A.rec){h.ak=0;h.acd=A.cd}}
 // nobody hit: stuck with the head in the ground for a moment, and anyone may squish it
@@ -4545,44 +4541,13 @@ const TELC={me:lin('#2f8cff'),foe:lin('#ff3b2f')};
 const TEL=[];for(let i=0;i<16;i++){const m=new THREE.Mesh(TELG,new THREE.ShaderMaterial({uniforms:{uP:{value:0},uO:{value:0},uR:{value:1},uT:{value:0},uF:{value:0},uC:{value:TELC.foe}},
   vertexShader:TELS.vertexShader,fragmentShader:TELS.fragmentShader,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.visible=false;m.renderOrder=3;m.frustumCulled=false;scene.add(m);TEL.push({m,h:null,f:0})}
 function cbTele(h){if(h.tel)return;let t=TEL.find(t=>!t.h&&t.f<=0);if(!t)return;t.h=h;h.tel=t;t.f=0;const U=t.m.material.uniforms;U.uC.value=h===player?TELC.me:TELC.foe;U.uF.value=0;U.uO.value=0;t.m.visible=true;cbTeleStep(h)}
-function cbTeleStep(h){const t=h.tel;if(!t)return;const u=Math.min(1,h.akt/CMB.atk.wind),U=t.m.material.uniforms,R=h.akR||cbRad(h);U.uP.value=.03+.97*u;U.uO.value=Math.min(1,.35+u*4);U.uR.value=R;U.uT.value=NOW;
+function cbTeleStep(h){const t=h.tel;if(!t)return;const u=Math.min(1,h.akt/(h.akWd||CMB.atk.wind)),U=t.m.material.uniforms,R=h.akR||cbRad(h);U.uP.value=.03+.97*u;U.uO.value=Math.min(1,.35+u*4);U.uR.value=R;U.uT.value=NOW;
   t.m.position.set(h.akX,.09,h.akZ);t.m.scale.set(R,1,R)}
 // flash: it stays a moment, bright, as the head comes down
 function cbTeleOff(h,flash){const t=h.tel;if(!t)return;t.h=null;h.tel=null;if(flash&&t.m.visible){t.f=.22;const U=t.m.material.uniforms;U.uP.value=1}else{t.f=0;t.m.visible=false}}
 function cbTelFrame(dt){for(const t of TEL){if(t.f<=0)continue;t.f-=dt;const U=t.m.material.uniforms,k=Math.max(0,t.f/.22);U.uF.value=k*k;U.uO.value=k;if(t.f<=0){t.f=0;t.m.visible=false}}}
-function cbClear(){for(const t of TEL){if(t.h)t.h.tel=null;t.h=null;t.f=0;t.m.visible=false}AKS.length=0;CBP.length=0;orbClear()}
-/* ---- growth orbs: a squished character drops half of the growth it earned this match; anyone else can pick them up ----
-   The amount is moved, never made: what the orbs hold comes off the one who dropped it, pieces that nobody collects fade away,
-   and the one who dropped them cannot take them back. */
-const ORB=[],ORBN=160;let ORBID=0;
-const orbMat=new THREE.MeshStandardMaterial({color:0xff7cc4,emissive:0xff2f9a,emissiveIntensity:1.25,roughness:.3,metalness:0}),orbGlowMat=new THREE.MeshBasicMaterial({color:0xff6fbf,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending});
-const ORBM=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,2),orbMat,ORBN),ORBG=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),orbGlowMat,ORBN);
-for(const m of[ORBM,ORBG]){m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);scene.add(m)}ORBG.renderOrder=4;
-const orbR=v=>Math.min(.62,.2+.075*Math.sqrt(v));
-// a spot an orb can rest on that small characters can reach (not inside a building)
-function orbSpot(x0,z0,x,z){for(let k=0;k<4;k++){let ok=Math.abs(x)<B-1&&Math.abs(z)<B-1;if(ok)gEach(x,z,1.5,o=>{if(!ok||!o.alive||o.need<=.6)return;const dx=x-o.x,dz=z-o.z,lx=dx*o.cc-dz*o.cs,lz=dx*o.cs+dz*o.cc;
-      if(Math.abs(lx)<o.hx+.4&&Math.abs(lz)<o.hz+.4)ok=false});if(ok)return[x,z];x=x0+(x-x0)*.55;z=z0+(z-z0)*.55}return[x0,z0]}
-// burst: the pieces fly out from where it was squished (a bigger character bursts wider and into more pieces)
-function orbDrop(b,amt){amt=Math.floor(amt);if(amt<=0)return;const C=CMB.orb,n=clamp(Math.round(2+Math.sqrt(amt)/2.2),C.min,C.max),base=Math.floor(amt/n),spread=1.6+b.rs*1.7,L=[];let left=amt-base*n;
-  for(let i=0;i<n;i++){const v=base+(left>0?1:0);left--;if(v<=0)continue;const a=i/n*TAU+rnd(-.35,.35),d=spread*rnd(.45,1.05),[x,z]=orbSpot(b.x,b.z,b.x+Math.sin(a)*d,b.z+Math.cos(a)*d);L.push([v,x,z])}
-  const id0=ORBID+1;orbBurst(b,b.x,b.z,id0,L);if(NET.h){const f=[];for(const [v,x,z] of L)f.push(v,nq1(x),nq1(z));netEv(19,b.hi,nq1(b.x),nq1(b.z),id0,f)}}
-function orbBurst(b,x0,z0,id0,L){const h0=b?b.rs*1.1:1;let id=id0;for(const [v,x,z] of L){ORBID=Math.max(ORBID,id);ORB.push({id:id++,own:b,v,x0,z0,y0:h0,x1:x,z1:z,x:x0,z:z0,y:h0,t:0,alive:true,vx:0,vz:0,r:orbR(v)});if(ORB.length>ORBN)ORB.shift()}
-  if(b&&cbNear(b)){const big=Math.min(1,b.rs/4);sparks(x0,h0,z0,lin('#ff7cc4'),10+(big*16|0),5+b.rs*2,3,.35+b.rs*.12,.6);ring(x0,z0,(1.6+b.rs*1.7)*1.1,.5);if(player&&Math.hypot(x0-player.x,z0-player.z)<30)abSnd('orbBurst')}}
-function orbClear(){ORB.length=0;ORBM.count=ORBG.count=0}
-// pick-ups (decided by the host or on your own in Solo) and the look of every orb
-const OM=new THREE.Matrix4(),OQ=new THREE.Quaternion(),OS=new THREE.Vector3(),OP=new THREE.Vector3();
-function orbStep(dt){const C=CMB.orb;let n=0;
-  for(let i=ORB.length-1;i>=0;i--){const o=ORB[i];o.t+=dt;if(!o.alive||o.t>C.life){o.alive=false;ORB.splice(i,1);continue}
-    const f=Math.min(1,o.t/C.fly),e=1-(1-f)*(1-f);if(f<1){o.x=o.x0+(o.x1-o.x0)*e;o.z=o.z0+(o.z1-o.z0)*e;o.y=o.y0*(1-f)+Math.sin(f*PI)*(1.2+o.r*3)+.55*f}else o.y=.55+Math.sin(NOW*3+o.id)*.12;
-    if(!NET.g&&state==='play'&&f>.7)for(const h of heads){if(h===o.own||!h.alive||h.out||h.stun>0)continue;const dx=h.x-o.x,dz=h.z-o.z,d=Math.hypot(dx,dz),reach=h.rs+o.r+.25;
-      if(d<reach){orbTake(o,h);break}const pull=h.rs+C.pull+(h.at&&h.at.magnet>0?abR(ABIL.magnet.R,h.rs)*.6:0);if(d<pull){const sp=(6+4*h.rs)*dt/d;o.x+=dx*Math.min(1,sp);o.z+=dz*Math.min(1,sp);o.x1=o.x;o.z1=o.z}}}
-  if(!ORB.length&&!ORBM.count)return;
-  for(const o of ORB){if(!o.alive||n>=ORBN)continue;if(player&&Math.abs(o.x-player.x)+Math.abs(o.z-player.z)>110)continue;const blink=o.t>C.life-2.5?(Math.sin(o.t*22)>0?1:.35):1,s=o.r*(f0(o.t)*blink);
-    OP.set(o.x,o.y,o.z);OS.set(s,s,s);OM.compose(OP,OQ,OS);ORBM.setMatrixAt(n,OM);OS.multiplyScalar(1.9+Math.sin(NOW*5+o.id)*.15);OM.compose(OP,OQ,OS);ORBG.setMatrixAt(n,OM);n++}
-  ORBM.count=ORBG.count=n;ORBM.instanceMatrix.needsUpdate=ORBG.instanceMatrix.needsUpdate=true}
-const f0=t=>t<.12?t/.12:1;
-function orbTake(o,h){o.alive=false;const i=ORB.indexOf(o);if(i>=0)ORB.splice(i,1);if(!NET.g){h.gp+=o.v;if(NET.h)netEv(20,o.id,h.hi)}orbFx(o,h)}
-function orbFx(o,h){if(!cbNear(h))return;sparks(o.x,o.y,o.z,lin('#ffb3dc'),5,2.5,1.5,.25,.35);if(h===player){pop('+'+o.v,null,o.x,o.y+h.rs+.6,o.z,'orb');abSnd('orb')}}
+function cbClear(){for(const t of TEL){if(t.h)t.h.tel=null;t.h=null;t.f=0;t.m.visible=false}AKS.length=0;CBP.length=0}
+
 // bots read only what everyone can see: warning circles on the ground and dazed rivals. Each one notices after a reaction time of its
 // own (slow for rookies, never instant), may misjudge where to dash, and quite often does nothing at all. Same rules, same timings.
 const cbReact=s=>(.18+.55*Math.pow(1-s,1.3))*rnd(.75,1.3);
@@ -4836,8 +4801,6 @@ function abSnd(k){if(!AC)return;const t=AC.currentTime;try{
   else if(k==='cbDaze'){osc('triangle',420,180,.35,.08);osc('triangle',380,620,.25,.04,.12);osc('sine',300,520,.2,.03,.25)}
   else if(k==='cbPerfect'){osc('sine',1046,1568,.16,.07);osc('triangle',1568,2093,.24,.05,.07);noise('highpass',3000,6000,.18,.08,1)}
   else if(k==='cbCounter'){osc('sine',160,44,.3,.45);noise('lowpass',2600,160,.2,.36,.8);osc('triangle',784,1175,.22,.06,.06);osc('triangle',1175,1568,.26,.05,.14)}
-  else if(k==='orb'){osc('sine',1320+Math.random()*300,1900,.09,.045)}
-  else if(k==='orbBurst'){noise('bandpass',900,3600,.3,.16,1);osc('triangle',600,1500,.25,.05)}
   else if(k==='cbWhiff'){noise('bandpass',2600,700,.16,.14,1.4);osc('triangle',880,1500,.11,.05)}
   else if(k==='zWarn'){osc('triangle',392,0,.18,.09);osc('triangle',523,0,.22,.08,.2)}
   else if(k==='zShrink'){noise('lowpass',260,1700,1.1,.15,.7);osc('sawtooth',85,170,1,.045);osc('triangle',330,660,.9,.04)}
@@ -4936,8 +4899,6 @@ let NOW=0;function think(b){const s=b.sk==null?.7:b.sk,P=b.pf||PERS.grazer,ti=ti
     const dz=o.vul>0,theyCan=o.rs>=b.rs*CMB.atk.sq&&!dz,iCan=b.rs>=o.rs*CMB.atk.sq||dz;
     if(theyCan&&(o.rs>=b.rs*1.12||b.agg<.75||o.ak===1||(b.lives>0&&b.lives<BR.lives))&&o.stun<=0&&b.prot<=0&&!(b.at.shield>0)&&!o.jmp&&d<seeR+o.rs*seeK){b.tx=clamp(b.x-(o.x-b.x)*3,-B,B);b.tz=clamp(b.z-(o.z-b.z)*3,-B,B);b.tgt='f';b.roam=false;b.think=.3+.2*(1-s);steer(b,b.tx,b.tz,s);return}
     if(iCan&&o.stun<=0&&o.prot<=0&&!(o.at.shield>0)&&(!Z.on||brSafeIn(o.x,o.z,b))&&d<(12+4*s+b.rs*4)*(lg>1?1.3:1)){const sc=(o.score*.12+60)/(d+4)*b.agg*lg*(theyCan?.75:1)*(dz?2.5:1);if(sc>bs){bs=sc;best=o}}}
-  // growth orbs lying about (never its own): worth a detour, more so to a sharper player
-  for(const q of ORB){if(!q.alive||q.own===b||q.t<CMB.orb.fly*.6||q.blk>NOW)continue;const d=Math.hypot(q.x-b.x,q.z-b.z);if(d>10+8*s+b.rs*2)continue;const dd=d+3,sc=q.v*(.35+1.1*s)/(dd*Math.sqrt(dd));if(sc>bs){bs=sc;best=q}}
   if(b.roam&&(Math.hypot(dcx(b.reg)-b.x,dcz(b.reg)-b.z)<CELL*.55||NOW>b.roamE))b.roam=false;
   b.regT-=el;if(!b.roam&&b.regT<=0){b.regT=(14-9*P.roam)*rnd(.8,1.2);const c=pickRegion(b,ti,s,P);if(c>=0){b.reg=c;b.roam=true;b.roamE=NOW+12}}
   // targets: value against distance, shaped by personality; skilled heads also weigh how rich the block around it is
@@ -4971,7 +4932,7 @@ function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6);
   // Attack: rooted wind-up (crouch, lean back, the big head raised, a shiver just before), the heavy slam forward, then it settles.
   // Dazed after a miss: head stuck in the ground, legs kicking, golden stars circling. Dodge: tucked dive along the dash
   if(h.ak&&h.stun<=0){const A=CMB.atk;let q,e;
-    if(h.ak===1){q=Math.min(1,h.akt/A.wind);e=q*q*(3-2*q);const sh=q>.7?Math.sin(T*58+h.ph)*.055*(q-.7)/.3:0,up=Math.max(0,(q-.86)/.14);
+    if(h.ak===1){q=Math.min(1,h.akt/(h.akWd||A.wind));e=q*q*(3-2*q);const sh=q>.7?Math.sin(T*58+h.ph)*.055*(q-.7)/.3:0,up=Math.max(0,(q-.86)/.14);
       c.headP.rotation.x=-.85*e+sh;c.headP.rotation.z=sh*.7;c.body.rotation.x=-.36*e;c.armL.rotation.x=c.armR.rotation.x=-2.95*e;c.armL.rotation.z=-.58*e;c.armR.rotation.z=.58*e;
       c.legL.rotation.x=.28*e;c.legR.rotation.x=-.18*e;fy*=1-.17*e+.2*up;fx*=1+.09*e-.06*up}
     else if(h.ak===2){q=Math.min(1,h.akt/A.imp);const s1=Math.min(1,q/.38);e=1-Math.pow(1-s1,3);const land=q>.38?Math.sin((q-.38)/.62*PI):0;
@@ -5102,7 +5063,7 @@ function update(dt,T){dbBudget=dbBudget0;NOW=T;PEDU.uPT.value=T;pedThreats();if(
   for(let i=growing.length-1;i>=0;i--){const o=growing[i];o.grow+=dt;const t=Math.min(1,o.grow/.6),s=t<1?1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2):1;o.ax=o.ay=o.az=Math.max(.001,s);o.dirty=true;if(t>=1){o.grow=-1;growing[i]=growing[growing.length-1];growing.pop()}}
   if(!NET.g)for(let i=goneL.length-1;i>=0;i--){const o=goneL[i];o.rt-=dt;if(o.rt<=0&&respawnObj(o)){goneL[i]=goneL[goneL.length-1];goneL.pop()}}
   for(const h of heads)for(const o of h.q){if(o.pend){o.wob=Math.sin(T*70)*.05;o.ax=o.az=1.05;o.ay=.95;o.dirty=true}}
-  if(!NET.g)cbPendStep();orbStep(dt);cbTelFrame(dt);abFxFrame(dt,T);updPieces(dt);
+  if(!NET.g)cbPendStep();cbTelFrame(dt);abFxFrame(dt,T);updPieces(dt);
   for(const d of RG){if(d.l<=0)continue;d.l-=dt;if(d.l<=0){d.m.visible=false;continue}const p=1-d.l/d.L;d.m.scale.setScalar(d.r*(.25+p*.95));d.m.material.opacity=.85*(1-p)}
   if(waterTex)waterTex.offset.y=-T*.04;WU.uT.value=T%600;if(ZV.on)zoneDraw(T);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
@@ -6511,13 +6472,14 @@ function tutGo(n){const P=player;TUT.s=n;TUT.k=0;TUT.t=0;TUT.wait=0;TUT.tg=null;
     tutCard(1,{ic:'t-move',t:TTOUCH?'Drag to move':'Move with W A S D',s:'Walk into the glowing circle',keys:['W','A','S','D']})}
   else if(n===2){TUT.gk=.25;tutShow('scoreCard');tutCard(2,{ic:'a-smash',t:'Smash 3 small things',s:'Just run into them!',cnt:'0/3'})}
   else if(n===3){TUT.gk=1;tutGlow(['scoreCard']);tutCard(3,{ic:'ic-up',t:'Smashing makes you grow!',s:'Fill the bar to smash bigger things'})}
-  else if(n===4){tutShow('cbAtk');const [x,z]=tutSpot(4.6),b=tutBotAdd('Practice Bot',x,z,0);TUT.h0=P.cbH;TUT.tg={h:b};tutGlow(['cbAtk']);tutHand('cbAtk');
-    tutCard(4,{ic:'c-atk',t:TTOUCH?'Walk up and tap ATTACK':'Walk up and press SPACE',s:'Bigger players squash smaller ones',keys:['SPACE']})}
-  else if(n===5){tutShow('cbDg');TUT.say=1;const b=TUT.bots[0];if(b){b.prot=0;b.tbm='idle';TUT.tg={h:b}}tutGlow(['cbDg']);tutCard(5,{ic:'c-dodge',t:'Watch out, it attacks!',s:'Dodge when you see the red warning',keys:['SHIFT']})}
-  else if(n===6){tutShow('ab0');tutShow('ab1');for(const id of P.ab){P.ac[id]=0}TUT.a0=P.abUsed;TUT.used={};const b=TUT.bots[0];if(b)b.tbm='idle';tutAbCard(0)}
-  else if(n===7){tutShow('tm');tutShow('lb');tutShow('mini');timeLeft=TUT_RACE;const b0=TUT.bots[0],sk=tutSkins();
-    const r1=tutBotAdd('Rookie Rae',...tutSpot(6,1),sk[1]),r2=tutBotAdd('Rookie Rob',...tutSpot(7,2),sk[2]);for(const b of TUT.bots){b.tbm='wander';b.wt=rnd(.5,1.5)}
-    const base=P.score;r1.score=base+32;if(b0)b0.score=base+18;r2.score=base+9;try{makeAvatars()}catch(e){}hudReset();
+  else if(n===4){tutShow('cbAtk');const [x,z]=tutSpot(4.6),b=tutBotAdd('Practice Bot',x,z,0);TUT.h0=P.cbH;TUT.tg={h:b};tutGlow(['cbAtk']);tutHand('cbAtk');P.acd=0;
+    tutCard(4,{ic:'c-atk',t:TTOUCH?'Walk up and tap ATTACK':'Walk up and press SPACE',s:'Your blue circle shows where you smash',keys:['SPACE']})}
+  else if(n===5){tutShow('cbDg');for(const b of TUT.bots.slice())tutBotDel(b);const big=tutBigAdd();TUT.tg={h:big};TUT.tries=0;
+    tutCard(5,{ic:'c-dodge',t:'A big one is coming!',s:'Watch the ground for its red circle',keys:['SHIFT']})}
+  else if(n===6){tutShow('ab0');tutShow('ab1');for(const id of P.ab){P.ac[id]=0}TUT.a0=P.abUsed;TUT.used={};for(const b of TUT.bots.slice())tutBotDel(b);tutAbCard(0)}
+  else if(n===7){tutShow('tm');tutShow('lb');tutShow('mini');timeLeft=TUT_RACE;const sk=tutSkins();
+    const r1=tutBotAdd('Rookie Rae',...tutSpot(6,1),sk[1]),r2=tutBotAdd('Rookie Rob',...tutSpot(7,2),sk[2]),r3=tutBotAdd('Rookie Ray',...tutSpot(6.5,3),sk[0]);for(const b of TUT.bots){b.tbm='wander';b.wt=rnd(.5,1.5)}
+    const base=P.score;r1.score=base+32;r3.score=base+18;r2.score=base+9;try{makeAvatars()}catch(e){}hudReset();
     tutGlow(['lb','tm']);tutCard(7,{ic:'i-trophy',t:'Be #1 when time runs out!',s:'Most points at 0:00 wins',cnt:'#'+tutRank()})}}
 function tutAbCard(i){const P=player,id=P.ab[i],A=ABIL[id];tutGlow(['ab'+i]);tutHand('ab'+i);
   tutCard(6,{ic:A.ic,t:(Object.keys(TUT.used).length?'Now use ':'Use ')+A.n+'!',s:Object.keys(TUT.used).length?'Every ability recharges after use':A.d,keys:[i?'E':'Q']})}
@@ -6530,6 +6492,12 @@ function tutSpot(d,k){const P=player;for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2.1,
   for(const da of[0,.5,-.5,1,-1,1.5,-1.5,2.1,-2.1,2.7,-2.7,PI]){const a=PI+da+(k||0)*1.2;for(const f of[1,.8,1.25,.6]){const x=P.x+Math.sin(a)*d*f,z=P.z+Math.cos(a)*d*f;if(tutFree(x,z,1))return[x,z]}}return[P.x+1.5,P.z-2.5]}
 function tutBotAdd(name,x,z,sk){const S=tutSkins(),b=addHead(name,true,typeof sk==='string'?sk:S[0],0);b.tb=1;b.sk=.5;b.react=.2;b.pace=.5;b.x=x;b.z=z;b.prot=0;b.gp=0;b.rs=.5;b.tx=x;b.tz=z;b.tbm='idle';
   b.face=Math.atan2(player.x-x,player.z-z);b.g.position.set(x,0,z);dust(x,z,.6,.6,.6,1.8,8);ring(x,z,2.4,.45);ring(x,z,1.4,.3);boom(2);TUT.bots.push(b);try{makeAvatars()}catch(e){}return b}
+// a practice bot leaves in a puff of dust
+function tutBotDel(b){const i=heads.indexOf(b);if(i<0)return;if(b.ak)cbCancel(b);cbTeleOff(b);dust(b.x,b.z,b.rs,b.rs,b.rs,b.rs*2.4,10);ring(b.x,b.z,b.rs*2.4,.4);
+  scene.remove(b.g);b.tag.remove();heads.splice(i,1);TUT.bots.splice(TUT.bots.indexOf(b),1);if(TUT.tg&&TUT.tg.h===b)TUT.tg=null;b.alive=false;try{makeAvatars()}catch(e){}hudReset()}
+// the combat lesson: a practice bot more than twice your size drops in. Its first wind-ups are slower than in a match (1.4 s, then 1.1 s)
+function tutBigAdd(){const P=player,R=Math.max(1.6,P.rs*2.15),[x,z]=tutSpot(8.5,0),b=tutBotAdd('Big Bot',x,z,tutSkins()[1]);let lo=0,hi=5e4;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(Rof(m)<R)lo=m;else hi=m}
+  b.gp=Math.round(lo);b.rs=Rof(b.gp);b.big=1;b.tbm='idle';b.acd=0;b.wt=1.1;ring(x,z,b.rs*3,.5);ring(x,z,b.rs*1.8,.35);dust(x,z,b.rs,b.rs,b.rs,b.rs*3,14);boom(5);return b}
 // practice bots never think for themselves: they stand, follow, step back or stroll, exactly as the lesson needs
 function tutBot(h,dt){const P=player;h.avT=0;h.tgt=null;h.tx=h.x;h.tz=h.z;if(!P||h.stun>0)return;const dx=P.x-h.x,dz=P.z-h.z,d=Math.hypot(dx,dz)||1;
   if(h.tbm==='chase'){if(d>h.rs+P.rs+.8){h.tx=P.x;h.tz=P.z;h.pace=.7}}
@@ -6557,21 +6525,28 @@ function tutStep(dt){const P=player;if(!P)return;TUT.t+=dt;if(TUT.fz>0)TUT.fz=Ma
   else if(s===3){if(TUT.k===0){if(tierIdx(P.rs)>=2){TUT.k=1;TUT.kt=0;TUT.tg=null}else tutAim(dt,can)}
     else if(TUT.k===1){TUT.kt+=dt;if(TUT.kt>1){TUT.k=2;TUT.big=0;tutGlow([]);tutCard(3,{ic:'t-lamp',t:'You can smash lamps now!',s:'Smash 2 lamps or mailboxes',cnt:'0/2'})}}
     else if(TUT.big>=2)tutWin();else tutAim(dt,o=>o.need>.5&&can(o))}
-  else if(s===4){if(P.cbH>TUT.h0){const b=TUT.bots[0];if(b&&b.stun>1.4){b.stun=b.stunT=1.4}tutWin('Squashed!')}}
-  else if(s===5)tutDodge(dt);
+  else if(s===4){if(P.cbH>TUT.h0){const b=TUT.bots[0];if(b&&b.stun>1.4){b.stun=b.stunT=1.4}tutWin('Squashed!')}else if(!(P.vul>0)&&!P.ak&&P.acd>.8)P.acd=.8}
+  else if(s===5)tutFight(dt);
   else if(s===6){if(P.abUsed>TUT.a0){TUT.a0=P.abUsed;TUT.used[P.abLast]=1;const left=P.ab.filter(id=>!TUT.used[id]);if(!left.length)tutWin();else{tutOk();tutAbCard(P.ab.indexOf(left[0]))}}}
   else if(s===7){timeLeft=Math.max(0,timeLeft-dt);const r=tutRank(),c=$('tutC'),t='#'+r;if(c.textContent!==t){c.textContent=t;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
     if(timeLeft<=0){if(r===1){tutWin('You win!');return}timeLeft=15;brMsg('+15 SECONDS','So close! Bonus time',null,'i-clock');chime()}
     TUT.lt=(TUT.lt||0)-dt;if(TUT.lt<=0&&(r===1)!==!!TUT.lead){TUT.lead=r===1?1:0;TUT.lt=1.5;tutCard(7,TUT.lead?{ic:'i-trophy',t:"You're #1! Stay there",s:'Keep smashing until 0:00',cnt:'#1'}:{ic:'i-trophy',t:'Be #1 when time runs out!',s:'Most points at 0:00 wins',cnt:'#'+r})}
     tutAim(dt,can,true)}}
-// the dodge lesson: the bot walks up, winds up slowly behind a red warning, and any dodge during the wind-up gets away
-function tutDodge(dt){const P=player,b=TUT.bots[0];if(!b)return;
-  if(TUT.k===0){if(b.stun>0)return;b.prot=0;b.tbm='chase';TUT.tg={h:b};if(!TUT.say){TUT.say=1;tutGlow(['cbDg']);tutHand(null);tutCard(5,{ic:'c-dodge',t:'Here it comes again!',s:'Dodge when you see the red warning',keys:['SHIFT']})}
-    const d=Math.hypot(P.x-b.x,P.z-b.z);if(d<b.rs+P.rs+1.1&&P.stun<=0&&!P.jmp&&!P.dsh){b.tbm='idle';b.acd=0;b.face=Math.atan2(P.x-b.x,P.z-b.z);b.windK=.22;
-      if(cbAttack(b,P)){TUT.k=1;P.dcd=0;TUT.tg=null;tutGlow(['cbDg']);tutHand('cbDg');tutCard(5,{ic:'c-dodge',t:TTOUCH?'Tap DODGE now!':'Press SHIFT now!',s:'Dash out of the red zone',keys:['SHIFT'],hot:1});abSnd('cbWind')}else b.windK=0}}
-  else if(TUT.k===1){if(P.dsh>0&&(b.ak===1||b.ak===2)){b.ak=0;b.windK=0;cbTeleOff(b);const d=Math.hypot(P.x-b.x,P.z-b.z)||1;cbFx(b,P,'dodge',(P.x-b.x)/d,(P.z-b.z)/d);tutWin('Dodged!');return}
-    if(!b.ak){b.windK=0;TUT.k=2;TUT.kt=0;b.tbm='back';tutHand(null);tutCard(5,{ic:'c-dodge',t:'Oops! Try again',s:'Dodge while the red zone grows',keys:['SHIFT']})}}
-  else if(TUT.k===2){TUT.kt+=dt;if(TUT.kt>1.7){TUT.k=0;TUT.say=0;b.tbm='chase';TUT.tg={h:b}}}}
+// the fight lesson: the Big Bot walks up and winds up behind a red circle. Dodge it (out of the circle, or with a dash as it fills) and it
+// misses: dazed, with golden stars, so anyone can squash it whatever the sizes. In the lesson it stays dazed until you counter.
+// A practice bot never squashes the player (a hit is only a bonk), so a missed dodge just tries again.
+function tutFight(dt){const P=player,b=TUT.bots[0];if(!b)return;const A=CMB.atk;
+  if(TUT.k===0){b.wt-=dt;if(b.stun>0||b.wt>0)return;b.prot=0;b.tbm='chase';TUT.tg={h:b};const d=Math.hypot(P.x-b.x,P.z-b.z),reach=A.ahead*b.rs+cbRad(b)*.6;
+    if(d<Math.max(reach,b.rs+P.rs+1.2)&&P.stun<=0&&!P.jmp&&!P.dsh&&!P.ak&&!(P.vul>0)){b.tbm='idle';b.acd=0;b.face=Math.atan2(P.x-b.x,P.z-b.z);b.tbW=TUT.tries?1.1:1.4;
+      if(cbAttack(b,P)){TUT.k=1;TUT.tries++;TUT.p0=P.cbP;P.dcd=0;TUT.tg=null;tutGlow(['cbDg']);tutHand('cbDg');
+        tutCard(5,{ic:'c-dodge',t:TTOUCH?'Red circle! Tap DODGE!':'Red circle! Press SHIFT!',s:'Best: just before it fills = PERFECT DODGE',keys:['SHIFT'],hot:1})}}}
+  else if(TUT.k===1){if(b.vul>0){TUT.k=2;TUT.t2=0;P.acd=0;b.vul=Math.max(b.vul,.8);TUT.tg={h:b};tutOk(P.cbP>TUT.p0?'Perfect dodge!':'Dodged!');tutGlow(['cbAtk']);tutHand('cbAtk');
+      tutCard(5,{ic:'c-atk',t:'It missed! Stars = it can\'t move',s:TTOUCH?'Anyone can squash it now. Tap ATTACK!':'Anyone can squash it now. Press SPACE!',keys:['SPACE'],hot:1});return}
+    if(!b.ak){TUT.k=3;TUT.kt=0;b.tbm='back';tutHand(null);tutCard(5,{ic:'c-dodge',t:'Bonk! Try again',s:'Dodge as soon as you see red',keys:['SHIFT']})}}
+  else if(TUT.k===2){if(b.stun>0){tutWin('You beat a giant!');return}
+    if(b.vul>0&&b.vul<.8)b.vul=.8;b.tbm='idle';if(!(P.vul>0)&&!P.ak&&P.acd>.6)P.acd=.6;   // stays dazed for the lesson; a missed swing is quickly ready again
+    if(P.vul>0&&!TUT.miss){TUT.miss=1;tutCard(5,{ic:'c-atk',t:'Missed! Get closer',s:'Then attack again while it has stars',keys:['SPACE']})}}
+  else if(TUT.k===3){TUT.kt+=dt;if(TUT.kt>1.6){TUT.k=0;b.wt=0;b.tbm='chase';TUT.tg={h:b};tutCard(5,{ic:'c-dodge',t:'Here it comes again!',s:'Watch the ground for its red circle',keys:['SHIFT']})}}}
 // fence, target ring and the beam of light over the first goal
 function tutFenceOn(on){if(!TUT.fence){const R=TUTC.R,inc='#include <tonemapping_fragment>\n#include <encodings_fragment>\n',vs='varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
     TUT.fence=new THREE.Mesh(new THREE.CylinderGeometry(R,R,3.4,112,1,true),new THREE.ShaderMaterial({uniforms:{uT:{value:0},uF:{value:0},uC:{value:lin('#63d8ff')}},vertexShader:vs,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
@@ -7132,7 +7107,7 @@ function netApply(e){const M=NET.M,H=i=>heads[i|0]||null;try{switch(e[0]){
   case 3:{const o=netObj(e[2],e[3],e[4]);if(o)netRsp(o,e);return}
   case 4:{if(H(e[2])===player)M.pAtk=0;return}
   case 6:{netResIn(e);return}
-  case 7:{const a=H(e[2]),b=H(e[3]);if(!a||!b||b.out)return;if(b===player)M.sqT=M.now;squash(a,b,clamp((Number(e[5])||0)/10,.5,15),ptNum(e[4],0,1e7,0));return}
+  case 7:{const a=H(e[2]),b=H(e[3]);if(!a||!b||b.out)return;if(b===player)M.sqT=M.now;squash(a,b,clamp((Number(e[5])||0)/10,.5,15),ptNum(e[4],0,1e7,0),e[6]===1);return}
   case 8:{const a=H(e[2]),b=H(e[3]);if(!a||!b)return;a.bnc=b.bnc=.35;if(a===player||b===player){boom(2);pop('BOING!',null,(a.x+b.x)/2,Math.max(a.rs,b.rs)*2.4,(a.z+b.z)/2,'miss');shake=Math.min(2,shake+.2)}return}
   case 9:{netAbIn(e);return}
   case 11:{const h=H(e[2]),o=netObj(e[3]);if(!h||!o||o.gone||o.die>=0||o.mg)return;if(o.pend&&player){const i=player.q.indexOf(o);if(i>=0)player.q.splice(i,1)}

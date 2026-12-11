@@ -19,7 +19,7 @@ const DRIVER=`window.__tutDrive=function(until,maxT){const dt=1/30;let t=0;const
       else if((s===2||s===3||s===7)&&TUT.tg&&TUT.tg.o)go(TUT.tg.o.x,TUT.tg.o.z);
       else if(s===7&&TUT.bots[1])go(TUT.bots[1].x,TUT.bots[1].z);
       else if(s===4&&b){go(b.x,b.z);if(Math.hypot(b.x-player.x,b.z-player.z)<player.rs+b.rs+1.2&&player.acd<=0&&!player.ak)press(()=>cbPress(0))}
-      else if(s===5&&b){if(TUT.k===1&&b.ak===1&&b.akt>.15)press(()=>cbPress(1))}
+      else if(s===5&&b){if(TUT.k===1&&b.ak===1&&b.akt>.3)press(()=>cbPress(1));else if(TUT.k===2){go(b.x,b.z);if(Math.hypot(b.x-player.x,b.z-player.z)<player.rs+b.rs+1.5&&player.acd<=0&&!player.ak&&!(player.vul>0))press(()=>cbPress(0))}}
       else if(s===6){const i=player.ab.findIndex(id=>!TUT.used[id]);if(i>=0&&player.ac[player.ab[i]]<=0&&!player.jmp&&!player.at[player.ab[i]])press(()=>abPress(i))}
       if(s===7&&b&&Math.hypot(b.x-player.x,b.z-player.z)<player.rs+b.rs+1.2&&player.acd<=0&&!player.ak)press(()=>cbPress(0))}
     update(dt,T);updateCamera(dt,T);updateOverlay(dt);tutFrame(dt);if(TUT.s!==last){log.push([last,+t.toFixed(1)]);last=TUT.s}}
@@ -35,14 +35,15 @@ async function shot(p,name){if(!SHOTS)return;await ev(p,"pauseDraw=2;0");await p
   ok(await ev(p,"['tm','lb','cbAtk','cbDg','ab0','ab1'].every(id=>$(id).classList.contains('tuth'))"),'match HUD hidden until each part is taught');
   const st0=await ev(p,"JSON.stringify({m:save.matches,w:save.wins,life:save.life,best:save.best,c:save.coins,xp:save.xp})");const alive0=await ev(p,"objs.filter(o=>o.alive&&!o.gone).length");
   await ev(p,DRIVER);await ev(p,"paused=true;0");await shot(p,'tut1');
-  let total=0;const names={2:'smash',3:'grow',4:'attack',5:'dodge',6:'abilities',7:'compete',8:'done'};
+  let total=0;const names={2:'smash',3:'grow',4:'attack',5:'fight',6:'abilities',7:'compete',8:'done'};
   for(let want=2;want<=8;want++){
     // take a picture in the middle of each step (a little way in)
     const mid=JSON.parse(await ev(p,`__tutDrive(${want},want===4||want===5?0:0)`.replace('want===4||want===5?0:0','0')));
     const r=JSON.parse(await ev(p,`__tutDrive(${want},40)`));total+=r.t;
     ok(r.s>=want,`step ${want-1} completed in ${r.t}s (now step ${r.s}${r.s<want?', card: '+r.card:''})`);
     if(r.s<want)break;
-    if(want<8){await ev(p,`__tutDrive(99,${want===5?1.6:want===4?1.3:1.4})`);await shot(p,'tut_'+names[want])}}
+    if(want===5){const big=JSON.parse(await ev(p,"JSON.stringify({ratio:TUT.bots[0]?TUT.bots[0].rs/player.rs:0,name:TUT.bots[0]&&TUT.bots[0].name})"));ok(big.ratio>2,'the Big Bot is more than twice your size ('+big.ratio.toFixed(2)+'x)')}
+    if(want<8){await ev(p,`__tutDrive(99,${want===5?2.2:want===4?1.3:1.4})`);await shot(p,'tut_'+names[want])}}
   console.log('scripted play time',total.toFixed(1),'s');
   await ev(p,"paused=false;0");const shown=await p.waitForFunction(()=>__ev("state==='tdone'&&!$('tutDone').classList.contains('hide')"),null,{timeout:10000}).then(()=>true,()=>false);
   ok(shown,'completion screen shows');
@@ -87,12 +88,33 @@ async function shot(p,name){if(!SHOTS)return;await ev(p,"pauseDraw=2;0");await p
   // 4) nothing advances without the action; a practice bot never squashes the player; the race adds time when the player is not #1 at 0:00
   p=await newPage(b,{});await p.click('#play',{force:true});await p.waitForTimeout(400);
   await ev(p,"paused=true;window.__idle=function(sec){const dt=1/30;for(let t=0;t<sec;t+=dt){T+=dt;joy.on=false;update(dt,T);updateCamera(dt,T);tutFrame(dt)}return TUT.s};0");
-  for(const s of[1,2,3,4,5,6]){if(s===4)await ev(p,"player.gp=6;0");if(s===5)await ev(p,"player.gp=0;player.rs=.5;0");if(s>1)await ev(p,`tutGo(${s});0`);const r=await ev(p,"__idle(14)");ok(r===s,`step ${s}: 14 s without the action does not advance (still step ${r})`)}
-  ok(await ev(p,"player.stun<=0&&TUT.bots[0].cbH>=1"),'the practice bot hit the idle player several times and never squashed them (bonks only)');
+  for(const s of[1,2,3,4,5,6]){if(s===4)await ev(p,"player.gp=6;0");
+    if(s>1)await ev(p,`tutGo(${s});0`);const r=await ev(p,"__idle(14)");ok(r===s,`step ${s}: 14 s without the action does not advance (still step ${r})`);
+    if(s===5)ok(await ev(p,"player.stun<=0&&TUT.bots[0].cbH>=1&&TUT.bots[0].big"),'the Big Bot hit the idle player and never squashed them (bonks only)');
+  }
   await ev(p,"tutGo(7);0");await ev(p,"__idle(0.2)");
   ok(await ev(p,"tutRank()>1&&Math.abs(timeLeft-TUT_RACE)<.5"),'race starts behind the rookies with the 20 s clock');
   const s7=JSON.parse(await ev(p,"__idle(TUT_RACE+.5);JSON.stringify({s:TUT.s,t:timeLeft,msg:$('brMsgB').textContent})"));
   ok(s7.s===7&&s7.t>13&&s7.t<15.1&&/Bonus/.test(s7.msg),'not #1 at 0:00: bonus time, the step goes on ('+JSON.stringify(s7)+')');
   await ev(p,"player.score+=500;0");const s8=await ev(p,"__idle(16.5)");ok(s8===8||await ev(p,"state==='tdone'"),'#1 when the clock hits 0:00 wins the race');
+  ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
+  await p.context().close();
+  // 5) the fight lesson in detail: a slow first red circle, a perfect dodge, the dazed Big Bot waits for the counter, the usual squish
+  p=await newPage(b,{});await p.click('#play',{force:true});await p.waitForTimeout(400);
+  await ev(p,"paused=true;window.__idle=function(sec){const dt=1/30;for(let t=0;t<sec;t+=dt){T+=dt;joy.on=false;update(dt,T);updateCamera(dt,T);tutFrame(dt)}return TUT.s};player.gp=14;player.rs=Rof(14);tutGo(5);0");
+  const f0=JSON.parse(await ev(p,"const b=TUT.bots[0];JSON.stringify({n:TUT.bots.length,big:b.rs/player.rs,name:b.name,card:$('tutT').textContent})"));
+  ok(f0.n===1&&f0.big>2&&f0.name==='Big Bot','a Big Bot '+f0.big.toFixed(2)+'x your size drops in ('+f0.card+')');
+  const f1=JSON.parse(await ev(p,"let k=0;while(TUT.k!==1&&k++<400)__idle(1/30);const b=TUT.bots[0];JSON.stringify({k:TUT.k,wd:b.akWd,red:!!(b.tel&&b.tel.m.visible&&b.tel.m.material.uniforms.uC.value===TELC.foe),inside:cbIn(player,b.akX,b.akZ,b.akR),card:$('tutT').textContent,dcd:player.dcd})"));
+  ok(f1.k===1&&f1.wd===1.4&&f1.red&&f1.inside,'it winds up behind a red circle you are standing in, slower the first time ('+f1.wd+' s): '+f1.card);
+  await ev(p,"while(TUT.bots[0].akt<1.25)__idle(1/60);paused=false;cbPress(1);paused=true;__idle(.5);0");
+  const f2=JSON.parse(await ev(p,"const b=TUT.bots[0];JSON.stringify({k:TUT.k,vul:b.vul,stun:player.stun,perf:player.cbP,ok:$('tutOkT').textContent,card:$('tutT').textContent,stars:b.stars.visible})"));
+  ok(f2.k===2&&f2.vul>0&&f2.stun<=0&&f2.perf>=1&&/Perfect/i.test(f2.ok),'a dash as it fills is a perfect dodge and it misses: '+f2.ok+' / '+f2.card);
+  ok(f2.stars,'golden stars over the dazed Big Bot');
+  await ev(p,"__idle(4);0");ok(await ev(p,"TUT.bots[0].vul>0&&TUT.s===5"),'in the lesson it stays dazed until you counter');
+  await ev(p,"const b=TUT.bots[0];player.x=b.x+Math.sin(b.akf+PI)*0;player.z=b.z;player.x=b.x-(b.rs+player.rs+.6);player.face=PI/2;player.acd=0;paused=false;cbPress(0);paused=true;__idle(1);0");
+  const f3=JSON.parse(await ev(p,"JSON.stringify({s:TUT.s,stun:TUT.bots[0]&&TUT.bots[0].stun,sd:STUN,ok:$('tutOkT').textContent,ctr:player.cbC,gp:TUT.bots[0]&&TUT.bots[0].gp})"));
+  ok(f3.stun>0&&f3.ctr>=1&&Math.abs(f3.stun-(f3.sd-1))<1.05,'your counter squashes the Big Bot with the usual squish ('+f3.ok+', flattened '+f3.stun.toFixed(1)+' s)');
+  await ev(p,"__idle(1.2);0");const f5=JSON.parse(await ev(p,"JSON.stringify({s:TUT.s,card:$('tutT').textContent,big:TUT.bots.length,orbs:typeof ORB})"));
+  ok(f5.s===6&&f5.big===0&&f5.orbs==='undefined','then the Big Bot leaves and the abilities lesson starts: '+f5.card);
   ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
   console.log(fails?fails+' FAILED':'ALL PASS');await b.close()})();

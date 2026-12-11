@@ -1,4 +1,4 @@
-// combat: the locked warning circle, wind-up, slam, misses and vulnerability, counters, perfect dodges, growth orbs, abilities, HUD,
+// combat: the locked warning circle, wind-up, slam, misses and vulnerability, counters, perfect dodges, the usual squish, abilities, HUD,
 // keyboard and bots (deterministic: the page loop is paused and the world is stepped by hand at 60 steps a second)
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -17,7 +17,7 @@ await E(`paused=true;window.STEP=(n,dt)=>{dt=dt||1/60;for(let i=0;i<n;i++){T+=dt
   window.gpFor=r=>{let lo=0,hi=1e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Rof(m)<r)lo=m;else hi=m}return lo};
   window.place=(h,x,z,r,face)=>{h.x=x;h.z=z;h.vx=h.vz=0;h.gp=gpFor(r);h.rs=Rof(h.gp);h.stun=0;h.prot=0;h.at.shield=0;h.at.smash=0;h.at.double=0;if(h.ak)cbCancel(h);h.ak=0;h.acd=0;h.dcd=0;h.dsh=0;h.inv=0;h.stg=0;h.bnc=0;h.vul=0;h.dgIn=[];h.dshAt=-9;h.dgT=null;h.face=face||0;h.cbS=null;h.jmp=null;h.jy=0;
     if(h.bot){h.think=1e9;h.tx=x;h.tz=z;h.tgt='w';h.abk=1e9;h.sk=0;h.acd=1e9;h.dcd=1e9;h.cbOff=1}};
-  window.calm=()=>{IN[0]=IN[1]=IN[2]=0;for(const k in keys)keys[k]=false;orbClear();AKS.length=0;CBP.length=0;for(const h of heads){h.cbA=h.cbH=h.cbD=h.cbP=h.cbC=0}};
+  window.calm=()=>{IN[0]=IN[1]=IN[2]=0;for(const k in keys)keys[k]=false;AKS.length=0;CBP.length=0;for(const h of heads){h.cbA=h.cbH=h.cbD=h.cbP=h.cbC=0}};
   // bots under test only act when the test says so
   const cb0=cbBot;window.cbBot=(b,dt)=>{if(b.cbOff)return;cb0(b,dt)};`);
 const S=await E("SPOT0");console.log('open spot',JSON.stringify(S));
@@ -27,7 +27,7 @@ ok(A.wind===.6&&A.imp===.15&&A.vul===1&&A.cd===2&&D.cd===3&&D.perfect===.3,'timi
 
 // 1. the circle: locked in front, exactly the reach, blue for your own; the attacker is rooted; nothing lands before the warning ends
 await setup(1,.95,2.4,0);
-const c0=await E('const gp0=A.gp;window.GP0=gp0;cbAttack(player)');ok(c0===true,'Attack starts when ready');
+const c0=await E('window.GP0=A.gp;window.GPP=player.gp;A.score=500;window.SC0=player.score;cbAttack(player)');ok(c0===true,'Attack starts when ready');
 ok(await E('!cbAttack(player)'),'a second press during the attack does nothing');
 const circ=await E('({x:player.akX-SPOT0.x,z:player.akZ-SPOT0.z,R:player.akR,want:cbRad(player),ahead:CMB.atk.ahead*player.rs,vis:!!(player.tel&&player.tel.m.visible),blue:player.tel&&player.tel.m.material.uniforms.uC.value===TELC.me})');
 ok(Math.abs(circ.x)<1e-6&&Math.abs(circ.z-circ.ahead)<1e-6&&Math.abs(circ.R-circ.want)<1e-9,'the circle sits just in front and its radius is the attack radius ('+circ.R.toFixed(2)+')');
@@ -37,9 +37,10 @@ const moved=await E('Math.hypot(player.x-SPOT0.x,player.z-SPOT0.z)');ok(moved<.0
 ok(await E('player.akX===SPOT0.x&&Math.abs(player.akZ-SPOT0.z-CMB.atk.ahead*player.rs)<1e-9'),'the circle stays locked where it was placed');
 await E('STEP(15)');ok(await E('A.stun===0&&player.ak===1'),'no hit before the warning has filled (0.58 s)');
 await E('STEP(2)');ok(await E('A.stun>0'),'the head comes down at 0.6 s: a rival of about the same size (5% smaller) inside the circle is squished');
-const sq=await E('({drop:GP0-A.gp,gp0:GP0,orbs:ORB.reduce((s,o)=>s+o.v,0),n:ORB.length,score:player.score,want:Math.round(CMB.orb.pts[0]+CMB.orb.pts[1]*(GP0-A.gp))})');
-ok(sq.drop===Math.floor(sq.gp0*.5)&&sq.orbs===sq.drop&&sq.n>=3,'half of its growth comes off as '+sq.n+' orbs worth '+sq.orbs+' (of '+Math.round(sq.gp0)+')');
-ok(sq.score===sq.want,'squash points scale with the growth dropped ('+sq.score+')');
+const sq=await E('({lost:GP0-A.gp,score:player.score-SC0,grew:player.gp-GPP,want:40+Math.round(500*.12),stun:A.stun,sd:STUN})');
+ok(sq.lost===0,'the squished rival keeps its growth (the usual squish: flattened, not shrunk)');
+ok(sq.score===sq.want&&sq.grew===sq.want,'the usual squash bonus: +'+sq.score+' points and the same growth (40 + 12% of its score)');
+ok(Math.abs(sq.stun-sq.sd)<.05,'flattened for the usual stun time ('+sq.sd+' s)');
 ok(await E('!TEL.some(t=>t.h)'),'the warning goes once the head comes down');
 await E('STEP(9)');ok(await E('player.ak===2||player.ak===3'),'impact, then recovery');
 await E('STEP(16)');const cd1=await E('player.ak+","+player.acd.toFixed(2)');ok(await E('player.ak===0&&player.acd>1.9'),'cooldown of 2 s starts when the attack is over ('+cd1+')');
@@ -87,20 +88,16 @@ await setup(1,.9,2.4,0);await E('A.prot=3;cbAttack(player);STEP(46)');ok(await E
 await setup(1,.9,2.4,0);await E('A.jmp={t:0,d:3,x0:A.x,z0:A.z,x1:A.x,z1:A.z,H:2};cbAttack(player);STEP(40)');ok(await E('A.stun===0'),'a rival in mid-air is not hit');await E('A.jmp=null;A.jy=0');
 await setup(1,.9,2.4,0);await E('player.jmp={t:0,d:1,x0:player.x,z0:player.z,x1:player.x,z1:player.z,H:2}');ok(await E('!cbAttack(player)&&!cbDodge(player,1,0)'),'no Attack or Dodge in mid-air');await E('player.jmp=null;player.jy=0');
 
-// 7. orbs: the one who dropped them cannot take them back; anyone else can; nothing is made or lost
-await setup(1,.95,2.4,0);await E('A.gp=gpFor(.95)+600;A.rs=Rof(A.gp);player.gp=A.gp+300;player.rs=Rof(player.gp);window.GPA=A.gp;cbAttack(player);STEP(40)');
-const o1=await E('({n:ORB.length,v:ORB.reduce((s,o)=>s+o.v,0),drop:GPA-A.gp})');ok(o1.n>=3&&o1.v===o1.drop,o1.n+' orbs hold exactly the '+o1.drop+' growth dropped');
-await E('player.x=SPOT0.x+30;STEP(40);A.stun=0;A.prot=0;for(const o of ORB){A.x=o.x;A.z=o.z;STEP(1)}A.x=SPOT0.x-30');ok(await E('ORB.length')===o1.n,'the one who dropped them cannot pick them up');
-await E('Bb.x=SPOT0.x;Bb.z=SPOT0.z+2.4;window.GB=Bb.gp');const take=await E('for(const o of ORB.slice()){Bb.x=o.x;Bb.z=o.z;STEP(1)}({left:ORB.length,got:Bb.gp-GB})');
-ok(take.left===0&&take.got===o1.v,'another rival collects them all: +'+take.got+' growth (of '+o1.v+', '+take.left+' left)');
-await setup(1,.95,2.4,0);const n15=await E('A.gp=gpFor(.95)+600;A.rs=Rof(A.gp);player.gp=A.gp+300;player.rs=Rof(player.gp);cbAttack(player);STEP(40);place(Bb,SPOT0.x+40,SPOT0.z+40,.5);player.x=SPOT0.x+30;A.x=SPOT0.x-30;const n=ORB.length;STEP(60*13);const m=ORB.length;STEP(60*2);[n,m,ORB.length]');ok(n15[0]>=3&&n15[1]===n15[0]&&n15[2]===0,'orbs nobody collects stay for 14 s, then fade ('+n15.join(' / ')+')');
-
+// 7. recovery: after the stun the squished rival gets up with the usual protection, and nothing is dropped or left on the ground
+await setup(1,.95,2.4,0);await E('cbAttack(player);STEP(40)');const st0=await E('A.stun');await E('STEP(Math.ceil(A.stun*60)+2)');
+ok(st0>0&&await E('A.stun===0&&A.prot>0&&A.alive&&!A.out'),'it gets up after the stun with a moment of protection ('+(await E('A.prot.toFixed(2)'))+' s), still in the match');
+ok(await E('typeof ORB==="undefined"&&typeof orbDrop==="undefined"'),'no growth orbs anywhere');
 // 8. Double Points doubles the squash points; Destruction Challenge: no squashing; Giant Mode: only growth earned in the match drops
-await setup(1,.95,2.4,0);const s0=await E('player.score=0;player.at.double=4;window.GP1=A.gp;cbAttack(player);STEP(40);player.score');const want=await E('Math.round(CMB.orb.pts[0]+CMB.orb.pts[1]*Math.floor(GP1*.5))*2');
+await setup(1,.95,2.4,0);const s0=await E('player.score=0;A.score=300;player.at.double=4;cbAttack(player);STEP(40);player.score');const want=(40+Math.round(300*.12))*2;
 ok(s0===want,'Double Points doubles the squash points ('+s0+')');
 await E("MODE=MODES.wreck");await setup(1.4,.9,2.4,0);await E('cbAttack(player);STEP(40)');ok(await E('A.stun===0&&A.stg>0'),'Destruction Challenge: no squashing, only knock-back');await E("MODE=MODES.classic");
-await E("MODE=MODES.giant");await setup(1,.95,2.4,0);const gm=await E('A.gp=MODE.gp+400;A.rs=Rof(A.gp);player.gp=MODE.gp+500;player.rs=Rof(player.gp);cbAttack(player);STEP(40);({gp:A.gp,start:MODE.gp})');
-ok(gm.gp===gm.start+200,'Giant Mode: the big start is not dropped, only half of what was earned ('+(gm.gp-gm.start)+' left of 400)');await E("MODE=MODES.classic");
+await E("MODE=MODES.giant");await setup(1,.95,2.4,0);const gm=await E('A.gp=MODE.gp+400;A.rs=Rof(A.gp);player.gp=MODE.gp+500;player.rs=Rof(player.gp);const g0=A.gp;cbAttack(player);STEP(40);({stun:A.stun,kept:A.gp===g0})');
+ok(gm.stun>0&&gm.kept,'Giant Mode: the same squish');await E("MODE=MODES.classic");
 
 // 9. aim help: a rival 40 degrees off to the side is still inside; a rival behind is not
 await setup(1,.9,0,0);await E('A.x=SPOT0.x+Math.sin(.7)*2.5;A.z=SPOT0.z+Math.cos(.7)*2.5;cbAttack(player);STEP(40)');ok(await E('A.stun>0'),'aim help turns the circle toward a rival roughly in front');
@@ -129,12 +126,12 @@ await E('cbCancel(player);player.acd=0;player.dcd=0;player.vul=0');const bb=awai
 await E('paused=true;STEP(10);cbHud()');ok(await E("$('cbAtk').classList.contains('act')"),'the Attack button shows the attack in progress');
 await E('player.ak=0;player.vul=0;player.acd=2;STEP(10);cbHud()');const st=await E("$('cbAtk').classList.contains('cool')&&+$('cbAtk').querySelector('.cdn').textContent>0");await E('paused=false');ok(st,'then its cooldown');
 await p.screenshot({path:'/tmp/claude-0/s/017389373754/scratchpad/shots/cb_hud.png'});
-// 12. a live match: bots attack, land hits, miss, dodge; orbs are dropped and collected
+// 12. a live match: bots attack, land hits, miss, dodge; squishes happen and nobody leaves a Classic match
 await E('leaveMatch()');await E("save.mode='classic';startGame()");await p.waitForTimeout(300);
-await E('paused=true');const live=await E(`(()=>{let miss=0,dr=0,tk=0;const m0=cbMiss,o0=orbDrop,t0=orbTake;cbMiss=h=>{miss++;return m0(h)};orbDrop=(b,a)=>{dr+=Math.floor(a);return o0(b,a)};orbTake=(o,h)=>{tk+=o.v;return t0(o,h)};
-  for(let i=0;i<60*100;i++){T+=1/60;update(1/60,T)}cbMiss=m0;orbDrop=o0;orbTake=t0;let a=0,h=0,d=0;for(const x of heads){if(!x.bot)continue;a+=x.cbA;h+=x.cbH;d+=x.cbD}return {a,h,d,miss,dr,tk}})()`);
+await E('paused=true');const live=await E(`(()=>{let miss=0,sq=0,out=0;const m0=cbMiss,s0=squash;cbMiss=h=>{miss++;return m0(h)};squash=(a,b,...r)=>{sq++;return s0(a,b,...r)};
+  for(let i=0;i<60*100;i++){T+=1/60;update(1/60,T)}cbMiss=m0;squash=s0;let a=0,h=0,d=0;for(const x of heads){if(x.out||!x.alive)out++;if(!x.bot)continue;a+=x.cbA;h+=x.cbH;d+=x.cbD}return {a,h,d,miss,sq,out}})()`);
 console.log('100 s of bots:',JSON.stringify(live));ok(live.a>6&&live.h>2&&live.miss>0,'bots attack, land hits and miss ('+live.a+' thrown, '+live.h+' landed, '+live.miss+' missed, '+live.d+' dodged)');
-ok(live.dr>0&&live.tk>0&&live.tk<=live.dr,'orbs dropped ('+live.dr+') and collected ('+live.tk+')');
+ok(live.sq>0&&live.out===0,'squishes happen ('+live.sq+') and nobody is ever out of a Classic match');
 await E('paused=false;leaveMatch()');
 ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));
 console.log(bad?bad+' FAILED':'ALL PASS');await b.close();process.exit(bad?1:0)})();
