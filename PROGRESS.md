@@ -6,9 +6,9 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 ## Where things stand (11 December 2026)
 
 - **Live (root of the site):** build 2026-12-11b, released at the owner's request ("Release the game for now").
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's newest build (2026-12-11e: the new combat,
-  easier bots, the Party screen fix, a brighter lobby backdrop and a larger lobby character, cleaner combat texts, and parties
-  connected to the owner's party server). It keeps its own saves, shows a TEST badge (tap it for a device report), and if a start ever fails
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's newest build (2026-12-11f: the new combat,
+  easier bots, the Party screen fix, a brighter lobby backdrop and a larger lobby character, cleaner combat texts, parties
+  connected to the owner's party server, and since 2026-12-11f full movement right after a smash, hit or miss). It keeps its own saves, shows a TEST badge (tap it for a device report), and if a start ever fails
   to finish, the next start opens a report saying which step it reached and starts with lighter graphics. New work goes there first
   and reaches the live game only after the owner approves it.
 - **Parties:** server, screens and match code are built and tested between two browsers. The owner's party server runs on Render
@@ -21,15 +21,19 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   Render deploys `server/` from `main` by itself; this change went there with the test copy (the live game is unchanged), and
   `/health` now shows `"ip":"header"`, so Render does pass each visitor's own address.
 
-## Combat (build 2026-12-11c)
+## Combat (build 2026-12-11c; free movement after a smash since 2026-12-11f)
 
 All timings are in the `CMB` table in `index.html` (search "const CMB").
 - **Attack:** a circle is locked on the ground just in front (blue for your own attacks, red for everyone else's; its radius is the real
   reach and grows with size). The attacker is rooted, leans back and raises its head while the circle fills (0.6 s), then the head
-  comes down with a shockwave (impact 0.15 s, recovery 0.25 s), then a 2 s cooldown (about 3 s from one attack to the next).
+  comes down with a shockwave (impact 0.15 s). From that moment the attacker moves freely again, hit or miss: full speed, Dodge,
+  abilities and smashing things all work at once (the head comes back up as it runs). Only a new Attack waits: 0.25 s after a hit
+  plus the 2 s cooldown (about 3 s from one attack to the next), and after a miss the dazed second plus the 2 s cooldown.
 - **Outcomes:** a rival that is smaller, or at most about 10% bigger (the attacker is at least 90% of its size), is squished; a bigger
-  rival is staggered and knocked back (breaking off its own wind-up); an attack that hits nobody misses: the attacker is stuck and vulnerable for 1 s under golden stars, and anyone can
-  squish it whatever the sizes. A counter that starts in that second always gets to land ("COUNTER SMASH!").
+  rival is staggered and knocked back (breaking off its own wind-up); an attack that hits nobody misses: the attacker is dazed for
+  1 s under golden stars. Dazed does not freeze, stun or slow it (it runs, dodges, uses abilities and smashes things as usual); the
+  only difference is that anyone may squish it then, whatever the sizes. A counter that starts in that second always gets to land
+  ("COUNTER SMASH!"). The same rules apply to bots and to party friends (the host runs everyone with the same code).
 - **Dodge:** a dash (3 s cooldown) out of the circle avoids the hit; a dash in the last 0.3 s is a PERFECT DODGE (the dash's
   invulnerability covers the hit). A dodge with no direction dashes out of the circle you stand in.
 - **Squish:** exactly the original one: flattened for the stun time (Settings, default 5 s), then a moment of protection; the attacker
@@ -40,9 +44,13 @@ All timings are in the `CMB` table in `index.html` (search "const CMB").
   takes about a third of a second to react, never less than a quarter), imperfect dodges and aim. Mix: 50% casual, 35% average, 12% skilled, 3% expert (an expert in about every
   other match). Nothing scales with the player's level or record.
 - **Win rates** (simulated, offline Classic, 40 matches each, the player driven by the bot brain at a stand-in skill):
-  beginner 0.3: 13% wins, top 3 in 63%; average 0.5: 48% wins; experienced 0.7: 73% wins.
+  beginner 0.3: 13% wins, top 3 in 63%; average 0.5: 48% wins; experienced 0.7: 73% wins. Free movement after a smash
+  (2026-12-11f) does not make the bots harder: on the same 20 seeds, previous build -> new, wins of 20 (top 3): beginner 0.3:
+  5 -> 9 (14 -> 15); average 0.5: 10 -> 12 (16 -> 19); experienced 0.7: 14 -> 14 (18 -> 18).
 - **Tutorial** (7 steps): move, smash, grow, attack (your blue circle), dodge a Big Bot's red circle (slower on the first tries),
-  see it dazed under stars after it misses and squash it with a counter although it is more than twice your size, abilities, a race.
+  see it dazed under stars after it misses (it sways about, as dazed characters can move, but stays dazed for the lesson) and squash
+  it with a counter although it is more than twice your size, abilities, a race. The Big Bot only winds up where you have room to
+  dash straight out of its circle: with a building you cannot smash at your back, it first walks round you to a side with room.
 
 ## The iPhone crash (found and fixed)
 
@@ -109,7 +117,7 @@ Causes, each confirmed by switching it off alone:
       (tests/ptoffline.js)
 
 ## Remaining
-1. The owner tests build 2026-12-11e on the test copy, including a party on two phones (Host on one, Join with the code on the
+1. The owner tests build 2026-12-11f on the test copy, including a party on two phones (Host on one, Join with the code on the
    other); release it to the live game after their OK.
 
 ## Known limits of the party design (to explain to players)

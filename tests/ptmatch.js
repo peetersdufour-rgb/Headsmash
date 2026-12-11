@@ -83,6 +83,13 @@ try{
   const gmiss=await waitE(G,"player.vul>0",4000,'guest dazed after a miss').then(()=>true,()=>false);
   ok(gmiss&&await H.E(`(h=>h.vul>0||h.acd>0)(heads.find(h=>h.net==='${gp}'))`),'the guest\'s own miss leaves them dazed on their screen and in the host\'s match');
   ok(!(await G.E("cbAttack(player)")),'a dazed guest cannot attack');
+  // ... but is not held: it runs on its own screen and in the host's match
+  const gq=`JSON.stringify((h=>[h.x,h.z,h.vul])(heads.find(h=>h.net==='${gp}')))`;
+  const gm0=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm0=JSON.parse(await H.E(gq));
+  await G.E("joy.on=true;joy.dx=40;joy.dy=0;0");await sleep(450);
+  const gm1=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm1=JSON.parse(await H.E(gq));await G.E("joy.on=false;joy.dx=joy.dy=0;0");
+  const gd=Math.hypot(gm1[0]-gm0[0],gm1[1]-gm0[1]),hd=Math.hypot(hm1[0]-hm0[0],hm1[1]-hm0[1]);
+  ok(gm0[2]>0&&gd>1&&hd>.8,'a dazed guest still runs: moved '+gd.toFixed(1)+' on their screen and '+hd.toFixed(1)+' in the host\'s match (dazed there too: '+(hm0[2]>0)+')');
   await H.E("cbBot=window.__cb0||cbBot;0");
   // the end: both see results with their own place, then go back to the party room
   await H.E("timeLeft=4;0");await waitE(H,"state==='end'",20000,'host match ends');await waitE(G,"state==='end'",20000,'guest match ends');

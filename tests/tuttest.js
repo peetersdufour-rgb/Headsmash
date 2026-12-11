@@ -110,11 +110,32 @@ async function shot(p,name){if(!SHOTS)return;await ev(p,"pauseDraw=2;0");await p
   const f2=JSON.parse(await ev(p,"const b=TUT.bots[0];JSON.stringify({k:TUT.k,vul:b.vul,stun:player.stun,perf:player.cbP,ok:$('tutOkT').textContent,card:$('tutT').textContent,stars:b.stars.visible})"));
   ok(f2.k===2&&f2.vul>0&&f2.stun<=0&&f2.perf>=1&&/Perfect/i.test(f2.ok),'a dash as it fills is a perfect dodge and it misses: '+f2.ok+' / '+f2.card);
   ok(f2.stars,'golden stars over the dazed Big Bot');
-  await ev(p,"__idle(4);0");ok(await ev(p,"TUT.bots[0].vul>0&&TUT.s===5"),'in the lesson it stays dazed until you counter');
+  const dzm=JSON.parse(await ev(p,"(()=>{const b=TUT.bots[0],x0=b.x,z0=b.z;let mx=0;for(let i=0;i<120;i++){__idle(1/30);mx=Math.max(mx,Math.hypot(b.x-x0,b.z-z0))}return JSON.stringify({mx,mode:b.tbm,vul:b.vul,s:TUT.s})})()"));
+  ok(dzm.vul>0&&dzm.s===5,'in the lesson it stays dazed until you counter');
+  ok(dzm.mode==='daze'&&dzm.mx>.5&&dzm.mx<2.5,'while dazed it is not held: it shuffles about close by (up to '+dzm.mx.toFixed(1)+' from where it missed)');
   await ev(p,"const b=TUT.bots[0];player.x=b.x+Math.sin(b.akf+PI)*0;player.z=b.z;player.x=b.x-(b.rs+player.rs+.6);player.face=PI/2;player.acd=0;paused=false;cbPress(0);paused=true;__idle(1);0");
   const f3=JSON.parse(await ev(p,"JSON.stringify({s:TUT.s,stun:TUT.bots[0]&&TUT.bots[0].stun,sd:STUN,ok:$('tutOkT').textContent,ctr:player.cbC,gp:TUT.bots[0]&&TUT.bots[0].gp})"));
   ok(f3.stun>0&&f3.ctr>=1&&Math.abs(f3.stun-(f3.sd-1))<1.05,'your counter squashes the Big Bot with the usual squish ('+f3.ok+', flattened '+f3.stun.toFixed(1)+' s)');
   await ev(p,"__idle(1.2);0");const f5=JSON.parse(await ev(p,"JSON.stringify({s:TUT.s,card:$('tutT').textContent,big:TUT.bots.length,orbs:typeof ORB})"));
   ok(f5.s===6&&f5.big===0&&f5.orbs==='undefined','then the Big Bot leaves and the abilities lesson starts: '+f5.card);
+  ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
+  await p.context().close();
+  // 6) a building at your back: coming straight at you would leave no room to dash out of its circle, so the Big Bot first walks
+  //    round you; a Dodge with the stick untouched then gets you out on the first try
+  p=await newPage(b,{});await p.click('#play',{force:true});await p.waitForTimeout(400);
+  await ev(p,DRIVER);await ev(p,"paused=true;player.gp=14;player.rs=Rof(14);tutGo(5);0");
+  const w0=JSON.parse(await ev(p,`(()=>{const P=player,b=TUT.bots[0];const c=objs.filter(o=>o.alive&&!o.gone&&!o.walk&&!o.drive&&!o.path&&o.need>P.rs+.05&&Math.hypot(o.x-TUTC.x,o.z-TUTC.z)<TUTC.R-2);
+    const o=c[0];if(!o)return JSON.stringify({none:1});const d=Math.hypot(TUTC.x-o.x,TUTC.z-o.z)||1,nx=(TUTC.x-o.x)/d,nz=(TUTC.z-o.z)/d,e=Math.hypot(o.hx,o.hz)+P.rs+.3;
+    P.x=o.x+nx*e;P.z=o.z+nz*e;P.vx=P.vz=0;b.x=P.x+nx*8.5;b.z=P.z+nz*8.5;b.vx=b.vz=0;b.tx=b.x;b.tz=b.z;b.wt=0;
+    return JSON.stringify({straight:tutRoom(-nx,-nz),need:o.need})})()`));
+  ok(w0.none==null&&w0.straight===false,'set up: a building you cannot smash right behind you, the Big Bot straight ahead (no room to dash out that way)');
+  const w1=JSON.parse(await ev(p,`(()=>{const dt=1/30,P=player;let t=0,at=null;const b0=TUT.bots[0],a0=Math.atan2(b0.x-P.x,b0.z-P.z);
+    while(t<25&&TUT.s===5&&TUT.k!==2&&TUT.k!==3){T+=dt;t+=dt;const b=TUT.bots[0];joy.on=false;
+      if(TUT.k===1&&b.ak===1&&b.akt>.3&&P.dcd<=0){paused=false;cbPress(1);paused=true}
+      if(TUT.k===1&&!at){const u=Math.atan2(P.x-b.x,P.z-b.z);at={room:tutRoom(Math.sin(u),Math.cos(u)),turn:Math.abs(angD(Math.atan2(b.x-P.x,b.z-P.z),a0)),inside:cbIn(P,b.akX,b.akZ,b.akR)}}
+      update(dt,T);updateCamera(dt,T);updateOverlay(dt);tutFrame(dt)}
+    const k=TUT.k,r=JSON.parse(__tutDrive(6,20));return JSON.stringify({k,s:TUT.s,tries:TUT.tries,at})})()`));
+  ok(w1.at&&w1.at.turn>.3&&w1.at.room&&w1.at.inside,'it walked round you ('+(w1.at?Math.round(w1.at.turn*180/Math.PI):'-')+' degrees) and wound up from a side with room to dash out');
+  ok(w1.k===2&&w1.tries===1&&w1.s===6,'a Dodge with the stick untouched got you out on the first try, and your counter finished the lesson');
   ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
   console.log(fails?fails+' FAILED':'ALL PASS');await b.close()})();

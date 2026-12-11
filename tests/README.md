@@ -20,11 +20,11 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | Script | What it checks |
 |---|---|
 | smoke.js | A skin with a finish, a few seconds of a match, no errors |
-| cbtest.js | Combat: locked warning circles (blue/red), wind-up, misses and dazed time, counters, perfect dodges, the usual squish, bot reactions, HUD and keys |
+| cbtest.js | Combat: locked warning circles (blue/red), wind-up, full speed from the impact on (hit or miss: running, turning, Dodge, abilities and smashing things while dazed; only Attack waits), misses and dazed time, counters, perfect dodges, the usual squish, bot reactions (a dazed bot still runs), HUD and keys |
 | brtest.js | Battle Royale: lives, zone, eliminations, spectating, results |
 | abtest.js | The six abilities, combinations, pause / resume / restart / leave |
 | restest.js | Results screen: placement, rewards, records, Play again, Return to Lobby |
-| tuttest.js | First-time tutorial flow (with the dodge-and-counter lesson against a Big Bot), rewards, skip, replay, leaving |
+| tuttest.js | First-time tutorial flow (with the dodge-and-counter lesson against a Big Bot, which walks round you when a building is at your back so a plain Dodge gets you out), rewards, skip, replay, leaving |
 | tutlayout.js | Tutorial cards never cover the controls, at five screen sizes |
 | pgtest.js | Progression: XP, levels, rewards, map unlocks, the one-time reset |
 | maptest.js | Every map builds and plays |
@@ -36,7 +36,7 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | celtest.js | Level-up and unlock celebrations |
 | ptoffline.js | Party connection problems: the game uses the Render server; a sleeping server (a local stand-in that holds connections, then starts) shows "Waking up" after 4 s and the room opens once it is up; the connecting overlay is in front of the Party and Join screens; Cancel stops trying; a server that never answers ends with "Can't reach the party server" after about 75 s; no address explains parties are not online; solo still plays (about 3 minutes) |
 | ptui.js | Party screens with the local party server: hub, host, join (wrong and right code), room on both sides, pickers, kick, leave, rejoin |
-| ptmatch.js | A party match between two browsers: start and countdown, the same field, movement with instant response, shared destruction, scores, timer, abilities, attack and dodge, red circles locked in the same place on both screens, misses and dazed stars, results, Back to Party, then a guest leaving mid-match |
+| ptmatch.js | A party match between two browsers: start and countdown, the same field, movement with instant response, shared destruction, scores, timer, abilities, attack and dodge, red circles locked in the same place on both screens, misses and dazed stars, a dazed guest still running on both screens, results, Back to Party, then a guest leaving mid-match |
 | ptmatch2.js | Three players: Battle Royale (zone, lives, elimination, places), a guest in the background and back, a dropped connection that reconnects, the host leaving (the party closes and its code stops working) |
 | ptperf8.js | A full party (host and seven guests): a ninth player is refused, messages a second and data per guest, everyone in step, no errors; then, with the guests' browsers closed, what one update to seven friends costs the host to build and send (the frame times printed during the match are for information: here all eight browsers share one processor) |
 

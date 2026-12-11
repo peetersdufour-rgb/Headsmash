@@ -1,4 +1,5 @@
-// combat: the locked warning circle, wind-up, slam, misses and vulnerability, counters, perfect dodges, the usual squish, abilities, HUD,
+// combat: the locked warning circle, wind-up, slam, free movement from the impact on, misses and vulnerability, counters, perfect dodges,
+// the usual squish, abilities, HUD,
 // keyboard and bots (deterministic: the page loop is paused and the world is stepped by hand at 60 steps a second)
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -10,14 +11,14 @@ await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>win
 const E=s=>p.evaluate(s=>__ev(s),s);let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
 await E("save.abil=['shield','jump'];persist();startGame()");await p.waitForTimeout(500);
 // freeze the page loop; we step the world by hand. Keep two rivals (A, Bb) in an open spot, park the rest far away and asleep.
-await E(`paused=true;window.STEP=(n,dt)=>{dt=dt||1/60;for(let i=0;i<n;i++){T+=dt;update(dt,T)}};
+await E(`paused=true;window.inputDir0=inputDir;window.STEP=(n,dt)=>{dt=dt||1/60;for(let i=0;i<n;i++){T+=dt;update(dt,T)}};
   const P=player;window.A=heads.find(h=>h.bot);window.Bb=heads.filter(h=>h.bot)[1];
   for(const h of heads)if(h.bot&&h!==A&&h!==Bb){h.x=B-5;h.z=B-5-heads.indexOf(h)*3;h.think=1e9;h.tx=h.x;h.tz=h.z;h.tgt='w';h.sk=0;h.abk=1e9;h.acd=1e9;h.dcd=1e9}
   window.SPOT0=(()=>{let best=null,bn=1e9;for(let x=-B+20;x<=B-20;x+=4)for(let z=-B+20;z<=B-20;z+=4){let n=0;gEach(x,z,14,o=>{if(o.alive&&o.need>.25&&Math.hypot(o.x-x,o.z-z)<14+o.br)n+=o.need});if(n<bn){bn=n;best={x,z,n}}}return best})();
   window.gpFor=r=>{let lo=0,hi=1e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Rof(m)<r)lo=m;else hi=m}return lo};
   window.place=(h,x,z,r,face)=>{h.x=x;h.z=z;h.vx=h.vz=0;h.gp=gpFor(r);h.rs=Rof(h.gp);h.stun=0;h.prot=0;h.at.shield=0;h.at.smash=0;h.at.double=0;if(h.ak)cbCancel(h);h.ak=0;h.acd=0;h.dcd=0;h.dsh=0;h.inv=0;h.stg=0;h.bnc=0;h.vul=0;h.dgIn=[];h.dshAt=-9;h.dgT=null;h.face=face||0;h.cbS=null;h.jmp=null;h.jy=0;
     if(h.bot){h.think=1e9;h.tx=x;h.tz=z;h.tgt='w';h.abk=1e9;h.sk=0;h.acd=1e9;h.dcd=1e9;h.cbOff=1}};
-  window.calm=()=>{IN[0]=IN[1]=IN[2]=0;for(const k in keys)keys[k]=false;AKS.length=0;CBP.length=0;for(const h of heads){h.cbA=h.cbH=h.cbD=h.cbP=h.cbC=0}};
+  window.calm=()=>{inputDir=inputDir0;IN[0]=IN[1]=IN[2]=0;for(const k in keys)keys[k]=false;AKS.length=0;CBP.length=0;for(const h of heads){h.cbA=h.cbH=h.cbD=h.cbP=h.cbC=0}};
   // bots under test only act when the test says so
   const cb0=cbBot;window.cbBot=(b,dt)=>{if(b.cbOff)return;cb0(b,dt)};`);
 const S=await E("SPOT0");console.log('open spot',JSON.stringify(S));
@@ -42,19 +43,33 @@ ok(sq.lost===0,'the squished rival keeps its growth (the usual squish: flattened
 ok(sq.score===sq.want&&sq.grew===sq.want,'the usual squash bonus: +'+sq.score+' points and the same growth (40 + 12% of its score)');
 ok(Math.abs(sq.stun-sq.sd)<.05,'flattened for the usual stun time ('+sq.sd+' s)');
 ok(await E('!TEL.some(t=>t.h)'),'the warning goes once the head comes down');
-await E('STEP(9)');ok(await E('player.ak===2||player.ak===3'),'impact, then recovery');
+await E('inputDir=inputDir0;STEP(9)');ok(await E('player.ak===2||player.ak===3'),'impact, then recovery');
 await E('STEP(16)');const cd1=await E('player.ak+","+player.acd.toFixed(2)');ok(await E('player.ak===0&&player.acd>1.9'),'cooldown of 2 s starts when the attack is over ('+cd1+')');
 await E('STEP(110)');ok(await E('player.acd>0'),'not ready 2.8 s after the press');await E('STEP(14)');ok(await E('player.acd===0'),'ready again about 3 s after the press (one second longer than before)');
-await E('inputDir=window.inputDir0||inputDir');
 
-// 2. a miss: nobody inside -> stuck and vulnerable for 1 s, golden stars, nothing else allowed
-await E('window.inputDir0=window.inputDir0||inputDir');
+// 1b. free from the impact on, hit or miss: the same speed as someone who never attacked, facing where it runs, Dodge works
+const run12=async pre=>{await setup(1,.95,2.4,0);return E(`(()=>{A.score=0;${pre};const x0=player.x,z0=player.z;inputDir=d=>{d[0]=1;d[1]=0;d[2]=1};STEP(12);
+  const r={d:Math.hypot(player.x-x0,player.z-z0)/(7+player.rs*1.05),ak:player.ak,vul:player.vul,hit:A.stun>0,m:cbMove(player),f:Math.abs(angD(player.face,PI/2))};inputDir=inputDir0;return r})()`)};
+const base=await run12('0'),afterHit=await run12('cbAttack(player);STEP(37)'),afterMiss=await run12('A.x+=9;A.tx=A.x;cbAttack(player);STEP(46)');
+console.log('distance run in 0.2 s, in units of top speed:',JSON.stringify({base,afterHit,afterMiss}));
+ok(afterHit.hit&&afterHit.ak===3&&afterHit.m===1&&Math.abs(afterHit.d-base.d)<base.d*.02,'straight after a hit (through the impact and recovery) it runs as fast as someone who never attacked ('+afterHit.d.toFixed(4)+' vs '+base.d.toFixed(4)+')');
+ok(afterMiss.vul>.6&&afterMiss.m===1&&Math.abs(afterMiss.d-base.d)<base.d*.02,'straight after a miss, while vulnerable, the same full speed ('+afterMiss.d.toFixed(4)+')');
+ok(afterHit.f<.3&&afterMiss.f<.3,'and it turns to face where it runs (off by '+afterHit.f.toFixed(2)+' / '+afterMiss.f.toFixed(2)+' rad)');
+await setup(1,.95,2.4,0);ok(await E('cbAttack(player);STEP(37);player.ak===2&&A.stun>0&&cbDodge(player,1,0)'),'Dodge works the moment the head has come down');
+await setup(1,.95,2.4,0);ok(await E('cbAttack(player);STEP(50);player.ak===3&&cbDodge(player,1,0)'),'... and during the recovery');ok(await E('!cbAttack(player)'),'but a new Attack still waits for the cooldown');
+
+// 2. a miss: nobody inside -> vulnerable for 1 s under golden stars, but not held: it runs, dodges, uses abilities and smashes things;
+//    only a new Attack waits (the window, then the usual 2 s cooldown)
 await setup(1.2,.9,8,0);await E('cbAttack(player);STEP(46)');
 ok(await E('player.vul>.8&&player.ak===0'),'a miss leaves the attacker vulnerable ('+(await E('player.vul.toFixed(2)'))+' s)');
 ok(await E('player.stars.visible'),'golden stars over the vulnerable attacker');
-ok(await E('!cbAttack(player)&&!cbDodge(player,1,0)&&!abUse(player,0)'),'no Attack, Dodge or ability while vulnerable');
-await E('inputDir=d=>{d[0]=1;d[1]=0;d[2]=1};STEP(20)');ok(await E('Math.hypot(player.x-SPOT0.x,player.z-SPOT0.z)<.05'),'rooted while vulnerable');await E('inputDir=inputDir0');
-await E('STEP(40)');const fr=await E('[player.vul,player.acd,player.stars.visible].join()');ok(await E('player.vul===0&&player.acd>1.8&&!player.stars.visible'),'free again after 1 s, then the 2 s cooldown ('+fr+')');
+ok(await E('!cbAttack(player)'),'no new Attack while vulnerable');
+ok(await E('abUse(player,0)&&player.at.shield>0'),'abilities work while vulnerable (Shield)');
+ok(await E('cbDodge(player,1,0)&&player.dsh>0'),'Dodge works while vulnerable');await E('STEP(16)');
+const sm=JSON.parse(await E(`(()=>{const P=player,mv=new Set(movers);let o=null,bd=1e9;for(const x of objs){if(!x.alive||x.pend||mv.has(x)||!(x.need<=P.rs*.5)||x.need<.05)continue;const d=Math.hypot(x.x-P.x,x.z-P.z);if(d<bd){bd=d;o=x}}
+  if(!o)return '{}';P.x=o.x-(o.br+P.rs+.3);P.z=o.z;P.vx=P.vz=0;const v0=P.vul;inputDir=d=>{d[0]=1;d[1]=0;d[2]=1};STEP(20);inputDir=inputDir0;return JSON.stringify({gone:!o.alive,v0,v1:P.vul,need:o.need})})()`));
+ok(sm.gone&&sm.v1>0,'it smashes things as usual while vulnerable (a '+sm.need+' object, '+(sm.v1||0).toFixed(2)+' s of the window left)');
+await E('STEP(Math.ceil(player.vul*60)+2)');const fr=await E('[player.vul,player.acd.toFixed(2),player.stars.visible].join()');ok(await E('player.vul===0&&player.acd>1.9&&!player.stars.visible'),'the window ends after 1 s and the usual 2 s attack cooldown follows ('+fr+')');
 
 // 3. any size can win: a much smaller rival counters a vulnerable giant
 await setup(2,.6,8,0);await E('cbAttack(player);STEP(46);A.x=SPOT0.x;A.z=SPOT0.z+2.6;A.face=PI;A.acd=0;A.dcd=0');
@@ -115,6 +130,8 @@ ok(rx.length>0&&Math.min(...rx)>=.12,'an expert bot never reacts the instant the
 ok(exEsc>=16&&exEsc<40,'an expert bot gets out of the circle most of the time, not always ('+exEsc+'/40)');
 ok(caEsc<=10&&caEsc<exEsc,'a casual bot rarely gets out in time ('+caEsc+'/40)');
 await E('place(A,SPOT0.x,SPOT0.z+2.6,.9);place(player,SPOT0.x,SPOT0.z+9,.6);A.acd=0;cbAttack(A,null);STEP(46)');ok(await E('A.vul>0'),'a bot that misses is vulnerable too');
+const bw=JSON.parse(await E('(()=>{const x0=A.x;A.tx=A.x+20;A.tz=A.z;STEP(12);const m=A.x-x0,v=A.vul,cm=cbMove(A);A.dcd=0;return JSON.stringify({m,v,cm,dg:cbDodge(A,1,0)})})()'));
+ok(bw.v>0&&bw.cm===1&&bw.m>.2&&bw.dg,'and it is not held either: it walks off at its usual speed (moved '+bw.m.toFixed(2)+' in 0.2 s, here through water at its own pace) and can dodge');
 
 // 11. HUD and keyboard
 await E('paused=false');await p.waitForTimeout(300);
