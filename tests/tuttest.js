@@ -6,7 +6,7 @@ async function newPage(b,save){const ctx=await b.newContext({viewport:{width:390
   await ctx.addInitScript(sv=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
     localStorage.setItem('headsmash-save',JSON.stringify(Object.assign({v:3,coins:100,xp:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',mode:'classic',name:'Noah'},sv)))},save);
   const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text().slice(0,200))});
-  await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()&&introGone'),null,{timeout:120000});
+  await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
   await p.evaluate(()=>__ev("for(const id of['lvup','unlock'])$(id).classList.add('hide');save.pend=[];save.pendMaps=[];0"));await p.waitForTimeout(400);return p}
 const ev=(p,s)=>p.evaluate(s=>__ev(s),s);
 // a scripted player: steer with the virtual stick toward the current target, attack, dodge and use abilities when asked

@@ -6,7 +6,7 @@ const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:DS,h
 await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
   localStorage.setItem('headsmash-save',JSON.stringify({v:3,coins:6000,xp:2000,tut:2,owned:['robot','classic','robot~gold','ninja','confetti'],skin:'robot',skv:{robot:'robot~gold'},fx:'classic',map:'city',mode:'classic',abil:['shield','jump'],emotes:['dance'],trails:['tr_neon']}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e.stack||e).slice(0,500)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
-await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()&&introGone'),null,{timeout:180000});
+await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
 const E=s=>p.evaluate(s=>__ev(s),s);const shot=n=>p.screenshot({path:`shots/cz_${TAG}${n}.png`});
 const art=async(sel,t)=>{try{await p.waitForFunction(s=>!document.querySelector(s+' .cart:not(.on)'),sel,{timeout:t||90000})}catch(e){console.log('art timeout',sel,await E(`document.querySelectorAll('${sel} .cart:not(.on)').length+' left, queue '+CARTQ.length`))}};
 await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");

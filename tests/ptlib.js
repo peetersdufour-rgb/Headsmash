@@ -12,7 +12,7 @@ async function player(b,o){o=Object.assign({name:'Player',skin:'robot',xp:2000,v
   const p=await ctx.newPage();const errs=[];
   p.on('pageerror',e=>errs.push('PE '+String(e.stack||e).slice(0,500)));p.on('console',m=>{if(m.type()==='error'&&!/favicon|net::ERR/.test(m.text()))errs.push(m.text().slice(0,300))});
   await p.goto(o.url||URL,{waitUntil:'commit',timeout:300000});
-  await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()&&introGone'),null,{timeout:240000,polling:500});
+  await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:240000,polling:500});
   const E=s=>p.evaluate(s=>__ev(s),s);
   await E("for(const id of['lvup','unlock','tutDone'])if($(id))$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");
   return {p,E,errs,ctx,name:o.name}}

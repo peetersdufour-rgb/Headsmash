@@ -7,7 +7,7 @@ await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionS
   localStorage.setItem('headsmash-save',JSON.stringify({coins:1234,owned:['robot','classic','ninja'],skin:'ninja',fx:'classic',best:4321,map:'city',life:0,wins:5,matches:9,gq:'med',abil:['magnet','double']}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
-const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()'),null,{timeout:100000});
+const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()'),null,{timeout:100000});
   await p.evaluate(()=>{const i=document.getElementById('intro');if(i)i.remove()});await p.waitForTimeout(300);await calm()};
 // the welcome / level-up / new-map celebrations come first for a player with progress: tap through them like a player would
 const calm=async()=>{for(let k=0;k<8;k++){await p.waitForTimeout(600);const st=await p.evaluate(()=>({lv:!document.getElementById('lvup').classList.contains('hide'),ul:!document.getElementById('unlock').classList.contains('hide')}));

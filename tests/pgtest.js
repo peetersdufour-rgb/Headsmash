@@ -6,7 +6,7 @@ await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionS
   localStorage.setItem('headsmash-save',JSON.stringify({coins:-50,owned:['robot','classic','pumpkin','pumpkin'],skin:'pumpkin',fx:'classic',map:'city',titles:['rookie','rookie'],cm:{robot:500},cmC:{robot:1},abil:['magnet','double']}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
-const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figAll()'),null,{timeout:100000});
+const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()'),null,{timeout:100000});
   await p.evaluate(()=>{const i=document.getElementById('intro');if(i)i.remove()});await p.waitForTimeout(300)};
 const E=s=>p.evaluate(s=>__ev(s),s);
 await load();
