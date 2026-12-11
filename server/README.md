@@ -39,7 +39,7 @@ app for longer than the reconnect window.
 cd server
 npm install
 npm start          # listens on port 8787
-npm test           # 46 end-to-end checks with real WebSocket clients
+npm test           # end-to-end checks with real WebSocket clients
 ```
 
 Then open the game with the server address added once (the game remembers it on that device):
@@ -76,8 +76,14 @@ takes up to a minute to wake it up (the Party screen shows "Waking up the party 
 
    Commit and push to `main`; GitHub Pages publishes it within a minute or two. Every player's game then uses it.
 
-   To try a server before changing the file, open the game once with
-   `?party=wss://<your-service>.onrender.com/party` added to its address; that device remembers it.
+   To try parties on your phones before every player gets them, make the same change in `test/index.html`
+   (the test copy at `https://peetersdufour-rgb.github.io/Headsmash/test/`) first. The live game is not affected,
+   and the server already accepts that address (same site).
+
+   On your own computer you can also try a server without changing any file: serve the game folder on port 8765
+   and open `http://localhost:8765/index.html?party=wss://<your-service>.onrender.com/party`. The game accepts a
+   `?party=` address only when it runs on `localhost`, never on the published site, so nobody can send players a link
+   that points their game at a different server.
 
 ### Settings (environment variables)
 
