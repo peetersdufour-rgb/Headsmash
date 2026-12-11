@@ -5,13 +5,36 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
 ## Where things stand (11 December 2026)
 
-- **Live (root of the site):** the previous game (restored from `8f36247`), because the overhaul crashed Safari on an iPhone
-  ("A problem repeatedly occurred"). It stays live until the update is approved.
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's game. It keeps its own saves (it copies the
-  live progress once, then never touches the live saves), shows a TEST badge (tap it for a device report), and if a start ever fails
-  to finish, the next start opens a report saying which step it reached and starts with lighter graphics.
-- **Parties:** server, screens and match code are built; switched off on the live site (no party server online yet). Do not set
-  `PARTY_URL` before the two-device tests under "Remaining" pass.
+- **Live (root of the site):** build 2026-12-11b, released at the owner's request ("Release the game for now").
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves this branch's newest build (2026-12-11c: the new combat,
+  easier bots, the Party screen fix). It keeps its own saves, shows a TEST badge (tap it for a device report), and if a start ever fails
+  to finish, the next start opens a report saying which step it reached and starts with lighter graphics. New work goes there first
+  and reaches the live game only after the owner approves it.
+- **Parties:** server, screens and match code are built and tested between two browsers; switched off on the live site until a party
+  server is online (the owner deploys it on Render, see `server/README.md`, then `PARTY_URL` is set and tested on the test copy first).
+
+## Combat (build 2026-12-11c)
+
+All timings are in the `CMB` table in `index.html` (search "const CMB").
+- **Attack:** a circle is locked on the ground just in front (blue for your own attacks, red for everyone else's; its radius is the real
+  reach and grows with size). The attacker is rooted, leans back and raises its head while the circle fills (0.6 s), then the head
+  comes down with a shockwave (impact 0.15 s, recovery 0.25 s), then a 2 s cooldown (about 3 s from one attack to the next).
+- **Outcomes:** a rival at least 90% of the attacker's size is squished; a bigger rival is staggered and knocked back (breaking off its
+  own wind-up); an attack that hits nobody misses: the attacker is stuck and vulnerable for 1 s under golden stars, and anyone can
+  squish it whatever the sizes. A counter that starts in that second always gets to land ("COUNTER SMASH!").
+- **Dodge:** a dash (3 s cooldown) out of the circle avoids the hit; a dash in the last 0.3 s is a PERFECT DODGE (the dash's
+  invulnerability covers the hit). A dodge with no direction dashes out of the circle you stand in.
+- **Squish:** exactly the original one: flattened for the stun time (Settings, default 5 s), then a moment of protection; the attacker
+  scores 40 + 12% of the victim's score (doubled by Double Points) and grows by the same amount; nobody is ever out of a Classic
+  match. Battle Royale: a squish costs a life, and only losing all three lives eliminates. (Growth orbs were tried and removed at the
+  owner's request.)
+- **Bots** play by the same rules and see only what a player sees (the circles), with human-like reaction times (even an expert
+  takes about a third of a second to react, never less than a quarter), imperfect dodges and aim. Mix: 50% casual, 35% average, 12% skilled, 3% expert (an expert in about every
+  other match). Nothing scales with the player's level or record.
+- **Win rates** (simulated, offline Classic, 40 matches each, the player driven by the bot brain at a stand-in skill):
+  beginner 0.3: 13% wins, top 3 in 63%; average 0.5: 48% wins; experienced 0.7: 73% wins.
+- **Tutorial** (7 steps): move, smash, grow, attack (your blue circle), dodge a Big Bot's red circle (slower on the first tries),
+  see it dazed under stars after it misses and squash it with a counter although it is more than twice your size, abilities, a race.
 
 ## The iPhone crash (found and fixed)
 
@@ -48,7 +71,7 @@ Causes, each confirmed by switching it off alone:
 - [x] Game Modes screen: illustrated cards with the player's own character rendered per mode, Selected badge, gold glow
 - [x] Events: one featured mode per day with a one-time bonus (same for everyone, works offline)
 - [x] Interactive first-time tutorial: the first Play press starts it (never on launch); 7 steps in a fenced corner of Maple Hills
-      (move, smash, grow, attack, dodge, abilities, a 20-second race); skip goes straight into the selected mode; replay from Settings;
+      (move, smash, grow, attack, dodge and counter a Big Bot, abilities, a 20-second race); skip goes straight into the selected mode; replay from Settings;
       250 coins on the first completion only; nothing counts toward stats; completion screen with Play First Match / Return to Lobby
 - [x] Phones held sideways get a "turn your phone upright" card (the match pauses under it); the game column can no longer scroll
 - [x] Tall thin things (lamp posts) fade when they stand between the camera and the player
@@ -70,19 +93,14 @@ Causes, each confirmed by switching it off alone:
       how many bots will fill the 16 places, Start Match)
 - [x] Party match code (host runs the match; guests send their controls, see their own moves at once and everyone else smoothly
       about a tenth of a second behind; destruction shared by object number; abilities, combat, Battle Royale, scores, results each
-      player records for themselves, Back to Party). Written and wired in, **not yet tested between two devices**
+      player records for themselves, Back to Party). Tested between two browsers on the local party server (tests/ptmatch.js,
+      ptmatch2.js, ptperf8.js); not yet tested on two real phones over the internet
 
 ## Remaining
-1. Party screens test (`tests/ptui.js`): it stops at the step that picks Battle Royale in the mode picker
-   (`[data-pm="br"]` was not found). Check which id the Battle Royale mode has, fix the test, run it to the end.
-2. Two-browser match tests against the local party server: start and countdown; movement and prediction; destruction seen the same on
-   both screens; every ability; attack, dodge and squash; Battle Royale lives, zone and eliminations; timer; scores and each player's
-   results; Back to Party; a guest leaving mid-match (a bot takes over); the host leaving (the party closes for everyone); reconnecting
-   within the grace period; a guest's app going to the background and back; phone-sized screens.
-3. Fix what those tests find, and check the host's frame rate with eight players.
-4. Put the party server online: a free Render web service as described in `server/README.md` (needs the owner's Render account), then set
-   `PARTY_URL` near the top of the parties section in `index.html` to its `wss://…/party` address and publish.
-5. Final performance pass and the full test run (see `tests/README.md`), then the handover summary.
+1. The owner tests build 2026-12-11c on the test copy; release it to the live game after their OK.
+2. Party server online: a free Render web service as described in `server/README.md` (needs the owner's Render account), then set
+   `PARTY_URL` (search "const PARTY_URL" in `index.html`) to its `wss://…/party` address on the test copy first, test on two phones,
+   then release.
 
 ## Known limits of the party design (to explain to players)
 - The host's game runs the match, so the host must keep the game open and in front. If the host's app goes to the background, the

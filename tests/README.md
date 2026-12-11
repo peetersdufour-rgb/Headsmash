@@ -38,7 +38,7 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | ptui.js | Party screens with the local party server: hub, host, join (wrong and right code), room on both sides, pickers, kick, leave, rejoin |
 | ptmatch.js | A party match between two browsers: start and countdown, the same field, movement with instant response, shared destruction, scores, timer, abilities, attack and dodge, red circles locked in the same place on both screens, misses and dazed stars, results, Back to Party, then a guest leaving mid-match |
 | ptmatch2.js | Three players: Battle Royale (zone, lives, elimination, places), a guest in the background and back, a dropped connection that reconnects, the host leaving (the party closes and its code stops working) |
-| ptperf8.js | A full party (host and seven guests): a ninth player is refused, the host's work per frame, messages a second and data per guest, everyone in step |
+| ptperf8.js | A full party (host and seven guests): a ninth player is refused, messages a second and data per guest, everyone in step, no errors; then, with the guests' browsers closed, what one update to seven friends costs the host to build and send (the frame times printed during the match are for information: here all eight browsers share one processor) |
 
 ## Party tests
 
