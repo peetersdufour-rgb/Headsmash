@@ -18,6 +18,8 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   because this work environment's network cannot open WebSocket connections; the owner tries it on two phones with the test copy.
   Server change in the same build: on Render the per-visitor limits now use the visitor address Cloudflare reports (`CF-Connecting-IP`)
   instead of the last proxy in `X-Forwarded-For`, which could have counted many players behind one proxy address as one visitor.
+  Render deploys `server/` from `main` by itself; this change went there with the test copy (the live game is unchanged), and
+  `/health` now shows `"ip":"header"`, so Render does pass each visitor's own address.
 
 ## Combat (build 2026-12-11c)
 
@@ -109,8 +111,6 @@ Causes, each confirmed by switching it off alone:
 ## Remaining
 1. The owner tests build 2026-12-11e on the test copy, including a party on two phones (Host on one, Join with the code on the
    other); release it to the live game after their OK.
-2. The server change above reaches Render when `server/` on `main` changes (Render deploys `main`); `/health` then shows
-   `"ip":"header"`.
 
 ## Known limits of the party design (to explain to players)
 - The host's game runs the match, so the host must keep the game open and in front. If the host's app goes to the background, the
