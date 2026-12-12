@@ -9,7 +9,7 @@ await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>win
 const E=s=>p.evaluate(s=>__ev(s),s);let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
 const shot=async n=>{await E('paused=false');await p.waitForTimeout(450);await p.screenshot({path:'shots/br_'+n+'.png'});await E('paused=true')};
 // fresh(true) keeps the opening running; otherwise it is skipped to SMASH! straight away
-const fresh=async keep=>{await E("save.mode='royale';startGame()");await p.waitForTimeout(300);
+const fresh=async keep=>{await E("MATCH={mode:'royale',map:save.map};startGame()");await p.waitForTimeout(300);
   await E(`paused=true;window.STEP=(n,dt)=>{dt=dt||.05;for(let i=0;i<n;i++){T+=dt;update(dt,T);updateCamera(dt,T);updateOverlay(dt)}};
     window.park=h=>{h.think=1e9;h.tx=h.x;h.tz=h.z;h.tgt='w';h.sk=0;h.abk=1e9;h.acd=1e9;h.dcd=1e9;h.vx=h.vz=0};${keep?'':'briEnd();'}0`)};
 // ---------------- 1. setup ----------------
@@ -158,7 +158,7 @@ await E('STEP(Math.ceil(BR.end/.05)+2)');ok(await E("state==='end'"),'match over
 // ---------------- 8. leaving mid-match, then a Classic match ----------------
 await fresh();await E('paused=false;leaveMatch()');await p.waitForTimeout(300);
 ok(await E("state==='menu'&&!Z.on&&!ZV.on&&ZV.wall.visible===false"),'leaving clears the zone');
-await E("save.mode='classic';startGame()");await p.waitForTimeout(400);await E('hudTick()');
+await E("MATCH={mode:'classic',map:save.map};startGame()");await p.waitForTimeout(400);await E('hudTick()');
 ok(await E("!BRI.on&&$('brIntro').classList.contains('hide')"),'no opening in Classic');
 ok(await E("!Z.on&&!$('hud').classList.contains('br')&&$('tmUse').getAttribute('href')==='#i-clock'&&['2:00','1:59'].includes($('tmT').textContent)"),'Classic after Battle Royale: clock, no zone ('+await E("$('tmT').textContent")+')');
 ok(await E("heads.every(h=>h.lives===0&&!h.out)&&getComputedStyle($('brRow')).display==='none'"),'no lives in Classic');

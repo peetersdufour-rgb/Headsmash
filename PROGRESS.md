@@ -9,8 +9,9 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   the new combat, full movement right after a smash (hit or miss), much easier bots, the Party screen fix, a brighter lobby backdrop
   and a larger lobby character, cleaner combat texts and parties connected to the owner's party server. Progress made on the
   previous live build carries over untouched (no new progress reset; checked by opening a 2026-12-11b save in 2026-12-11g).
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves build 2026-12-12a: 2026-12-11g plus the Battle Royale
-  refinement below, waiting for the owner's review (the live game stays on 2026-12-11g until it is approved). It keeps its own saves,
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves build 2026-12-12b: 2026-12-11g plus the Battle Royale
+  refinement (2026-12-12a) and the Solo and Multiplayer update with the new music and sound (both below), waiting for the owner's
+  review on an iPhone (the live game stays on 2026-12-11g until it is approved). It keeps its own saves,
   shows a TEST badge (tap it for a device report), and if a start ever fails to finish, the next start opens a report saying which
   step it reached and starts with lighter graphics. New work goes there first and reaches the live game only after the owner
   approves it.
@@ -23,6 +24,134 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   instead of the last proxy in `X-Forwarded-For`, which could have counted many players behind one proxy address as one visitor.
   Render deploys `server/` from `main` by itself; this change went there with the 2026-12-11e test copy, and
   `/health` now shows `"ip":"header"`, so Render does pass each visitor's own address.
+
+## Solo and Multiplayer update (build 2026-12-12b: test copy only, waiting for the owner's approval)
+
+Two ways to play that share one Player Level and one collection. **Solo** is relaxed destruction, growth, World Points and the
+World Journey. **Multiplayer** is combat: Classic and Battle Royale against AI opponents, and online Private Parties. The build
+includes the Battle Royale refinement of 2026-12-12a (next section) unchanged. Maps, the camera zoom, the destruction
+optimisations, the Battle Royale opening and the bots' balance are also unchanged. Search `index.html` for the names in brackets.
+
+**Solo and Multiplayer** (`MATCH`, `playSolo`, `playMP`, `MODES.solo`, `SOLO_BOTS`, `SOLO_SQ`, `rndWorld`)
+- PLAY SOLO starts a Solo match in the world chosen on the Worlds page.
+- Solo rules:
+  - two minutes and eleven rivals;
+  - no Attack or Dodge (no buttons, no keys);
+  - the original contact squish: a head 5% bigger squashes a smaller one it bumps into;
+  - the rivals smash the town but never hunt anyone.
+- MULTIPLAYER opens a screen with exactly three illustrated cards:
+  - Classic, marked "VS AI OPPONENTS";
+  - Battle Royale, marked "VS AI OPPONENTS";
+  - Private Party, marked "ONLINE WITH FRIENDS".
+  A short note at the start of an AI match says the same. Bots are never shown as online players, and there is no public matchmaking.
+- Multiplayer keeps Attack, Dodge, the combat rules, lives and growth. There are no orbs or health bars, and nobody is knocked out
+  for good in Classic.
+- Each AI match is played in a random world from all five (not the same as the last one). It never changes the Solo world or
+  opens one. In a Private Party the host picks the mode and the world, and bots fill the free places (unchanged).
+- Giant, Speed Madness and Destruction are still reachable through Events and the party host's mode picker.
+- First-time lessons: the basics before the first Solo match, and the combat lesson before the first Multiplayer match.
+
+**Progression** (`PRG`, `pgMatchEnd`, `pgWorldSync`)
+- Player Level: XP comes from every mode, Solo and Multiplayer. Level rewards are unchanged. Levels no longer open worlds.
+- World Points (WP): a finished Solo match adds its whole score, for good (World Points are never spent or lost). Classic,
+  Battle Royale, events and parties pay XP and coins, never World Points.
+- A match pays once: `endGame` does nothing unless a match is being played.
+- Worlds open at these totals (`PRG.wp`):
+
+  | World | WP needed |
+  |---|---|
+  | 1 | 0 |
+  | 2 | 75,000 |
+  | 3 | 375,000 |
+  | 4 | 900,000 |
+  | 5 | 1,650,000 |
+
+- Pacing, from simulated Solo matches (`solosim.js`, the player driven by the bot brain): a typical player scores about 7,500 a
+  match. That means World 2 after about 10 matches, World 3 after about 50, World 4 after about 120 and World 5 after about 220
+  (targets 8-12, 40-60, 100-130, 200-250). A strong player gets there about twice as fast.
+- Solo results show the score, the World Points earned with the bar to the next world, XP and coins. A newly opened world gets a
+  celebration in the lobby. Multiplayer results show XP and coins.
+
+**Home screen** (`#start`)
+- Top: profile chip (name, title, level), coins (opens the Shop), Settings and the logo.
+- Two panels, each with an (i) that explains it: the purple Player Level panel and the green World Journey panel.
+- Middle: the character on its platform, with arrows to switch characters, its name (tap it to change), and the two equipped
+  abilities. Side tiles: Missions, Achievements, Rewards and Events.
+- Buttons: PLAY SOLO (green) and MULTIPLAYER (blue). Bottom bar: Shop, Locker, Worlds and Stats.
+- The How to Play, Game Modes and Private Party shortcuts are gone from the home screen.
+- Checked at 375×548, 390×664, 390×844 and 430×752 (iPhone sizes with and without Safari's bars): no scrolling, nothing
+  overlapping (`tests/hometest.js`).
+
+**Worlds** (renamed from Maps; `renderMaps`, `mapPrevOpen`): the five worlds, laid out as a journey. Each shows its preview, name,
+the World Points it needs, whether it is open (or how many World Points are still needed), your best Solo score there and its
+three stars.
+
+**Stats, missions and achievements** (`renderStats`, `stTab`, `MDNEED`, `ACHNEED`, `mdTag`)
+- Stats has four tabs:
+  - Solo: World Points, destruction totals, best scores per world, worlds open;
+  - Classic: matches, wins, high scores;
+  - Battle Royale: matches, wins, places, survival;
+  - Overall.
+- A mission or achievement that needs a certain mode says which one (Solo, Classic, Battle Royale or Multiplayer).
+
+**Saves (version 4, `pgMigrate4`)**
+- Everything is kept: XP and level, coins, characters, cosmetics, equipped abilities, achievements, statistics and open worlds.
+- Starting World Points are what the highest open world needs, so every open world stays open and the World Journey bar starts
+  there.
+- No scores are invented and no World Points come from past Multiplayer matches. The upgrade runs once.
+- A player who had finished the old tutorial counts as having done the combat lesson; its reward is not paid again.
+
+**Music and sound** (`AUD`, `initAudio`, `sfx`, `smashSnd`, `musWant`, `musTick`, `audFrame`, folder `audio/`, about 2.1 MB)
+- One audio manager handles music, effects, volumes, priorities, voice limits, loading and unloading.
+  - It starts on the first touch, because Safari only allows audio after one.
+  - It is suspended while the page is hidden and resumes when the player comes back.
+  - Only one music track plays at a time: a track fades out before the next starts, and only the track in use stays decoded.
+  - A limiter and a soft clip on the output mean many sounds at once never clip.
+  - The game never waits for the audio files.
+- Music: four original tracks, played by a small sequencer from instrument samples (rendered from the FluidR3 soundfont, MIT
+  licence, `audio/CREDITS.txt`). The sequencer loops a track with no seam and can add parts during a match.
+
+  | Track | Tempo | Length | Notes |
+  |---|---|---|---|
+  | Lobby | 118 BPM | 98 s | Carries on from menu to menu without restarting |
+  | Solo | 106 BPM | 91 s | Groovy |
+  | Classic | 128 BPM | 60 s | Adds parts with 30 seconds left; a rising snare build over the last 7.5 seconds |
+  | Battle Royale | 126 BPM | 61 s | Starts calm and adds layers as the zone closes and the field thins, never dropping back; the opening's build lands on SMASH! |
+
+  Pause ducks the music. Short jingles mark victory, a podium, a finished match, a level-up, a world opening, an achievement and a
+  mission.
+- Effects (48 sounds in 61 clips; most smash sounds have two to four versions):
+  - smashes by material and size: pops for small things, a springy one for people, cracks for wood, crunch for metal, crack and
+    gravel for stone, punch and collapse for houses, a deep impact and rumble for towers;
+  - attack wind-up, hit, miss, dodge, perfect dodge and counter;
+  - abilities, the countdown, the zone, eliminations, coins, rewards and menu buttons.
+- Each smash gets a slightly different pitch and volume, and never the same version twice in a row.
+  - More than three smashes in 60 ms become one burst.
+  - A giant walking through small things makes one soft crunch at a time, which thins out as it carries on.
+  - The same sound twice within 40 ms plays once.
+  - Each sound has its own voice limit, and at most 14 play at once; bigger events take priority.
+  - Rivals' sounds fade with distance, and carry about as far as the camera sees (up to five times further for a giant).
+- Settings: Music and Sound effects switches, and a volume slider for each. They are kept on the device across profiles.
+  Defaults: music 80% and effects 90%; the music sits well under the effects. The pause menu also has a Music switch.
+- Measured (`tests/audgiant.js`, the game updating at its real speed without drawing, 12 s each, every output sample read):
+
+  | Scene | Objects broken | Sounds started | Most at once | Peak | Loudest 100 ms | Limiter, average |
+  |---|---|---|---|---|---|---|
+  | Solo, giant player | 411 (34/s) | 5.5/s | 7 | -1.2 dBFS | -8.8 dBFS | -0.65 dB |
+  | Classic, every competitor a giant | 1,125 (94/s) | 6/s | 8 | -1.3 dBFS | -8.8 dBFS | -0.27 dB |
+
+  In the Classic run, 21 different smash clips played and none took more than 16% of the plays. The music kept playing
+  underneath.
+- WebKit: Safari's own engine was checked here with WebKitGTK 2.52 (WebKit's Linux build, not an iPhone).
+  - Every sprite decodes.
+  - The audio starts on a tap and the lobby music plays.
+  - The sequencer stays ahead of the audio clock.
+  - WebKit's decoder leaves a 25 ms gap at the start of each file. The game finds it from a marker click in each file, so the
+    drums stay in time.
+- Sound effects follow the iPhone's silent switch, as all web audio on an iPhone does.
+- Not possible here: listening. The mix was checked by measurement only (levels, peaks, timing).
+
+**Not tested here:** an iPhone. The owner tries the test copy on an iPhone before anything reaches the live game.
 
 ## Battle Royale refinement (build 2026-12-12a: test copy only, waiting for the owner's approval)
 
@@ -222,7 +351,9 @@ Causes, each confirmed by switching it off alone:
       (tests/ptoffline.js)
 
 ## Remaining
-1. The owner tries a party on two phones (Host on one, Join with the code on the other); parties are live since 2026-12-11g but
+1. The owner tests build 2026-12-12b in the test copy on an iPhone (Solo, Multiplayer, Worlds, Stats, music and sound, a full
+   Battle Royale) and decides whether it replaces the live game.
+2. The owner tries a party on two phones (Host on one, Join with the code on the other); parties are live since 2026-12-11g but
    have only been tested between two browsers here.
 
 ## Known limits of the party design (to explain to players)
@@ -235,4 +366,7 @@ Causes, each confirmed by switching it off alone:
 - The game is one file, `index.html`. The party code sits in two sections near the end of the script: search for
   "parties: private rooms with friends" and "party matches: one simulation". The shared party state (`NET`) is declared at the top
   of the script.
+- Audio: the manager is the section "audio" of the script (search `const AUD=`); the files are in `audio/` (sprites of short
+  clips with a .json list of where each clip starts; the music .json files also hold the notes). Change `AUD.q` whenever a file in
+  `audio/` changes, so phones fetch the new one.
 - Tests and how to run them: `tests/README.md`. Party server: `server/README.md`.

@@ -26,7 +26,11 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | restest.js | Results screen: placement, rewards, records, Play again, Return to Lobby |
 | tuttest.js | First-time tutorial flow (with the dodge-and-counter lesson against a Big Bot, which walks round you when a building is at your back so a plain Dodge gets you out), rewards, skip, replay, leaving |
 | tutlayout.js | Tutorial cards never cover the controls, at five screen sizes |
-| pgtest.js | Progression: XP, levels, rewards, map unlocks, the one-time reset |
+| pgtest.js | Progression: XP and levels from every mode, World Points from finished Solo matches only (never from Multiplayer), worlds opening at their World Points (levels never open them), rewards paid once (also across reloads), missions, achievements, the one-time reset |
+| solotest.js | Solo and Multiplayer: Solo has no Attack or Dodge, the original contact squish, calm rivals and a fixed field; Multiplayer modes play a random world and never change the Solo world; the basics lesson before the first Solo match and the combat lesson before the first Multiplayer match; the version 4 migration of the lesson flags |
+| hometest.js | The home screen: both progress panels and their (i) explanations, every button and tile, the three Multiplayer cards (Classic and Battle Royale say they are against AI opponents, Private Party is online), and the layout on small and large iPhones (no scrolling, nothing overlapping) |
+| migtest.js | The version 4 save migration (starting World Points from the worlds already open, nothing paid twice, no invented scores, no World Points from past Multiplayer matches), the four Stats tabs (Solo, Classic, Battle Royale, Overall) and the mode labels on missions and achievements |
+| audtest.js | The audio manager: nothing before the first tap, the tap starts it, sprites decoded, every sound present, one music track at a time (lobby, Solo, Classic, Battle Royale) and the lobby track carrying on across menus, the Classic finish and the Battle Royale layers and opening, pause ducking, a hidden page suspending audio, Music and Sound effects switches and volumes saved on the device, smash sounds by material, voice limits, no clipping |
 | maptest.js | Every map builds and plays |
 | pftest.js | Player profiles on one device |
 | settest.js | Settings switches and the options they control |
@@ -47,6 +51,7 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | brm.js | Whole Battle Royale matches stepped as fast as possible with the player driven by the bot brain: length, zone radius and sizes at 10, 6 and 4 left, crowding, lives lost to the zone and to squashes, every zone stage (W wait, S shrink, H hold). `node brm.js <matches> [seed] [player skill]`; `TWEAK='...'` runs code before each match (used to compare growth curves and zone settings) |
 | giantstep.js | Sixteen giants smashing at once at 60 steps a second: main-thread cost per frame, smash animations, breaks, particles and debris per second, and how many are alive. `node giantstep.js [points] [seconds]` |
 | camtest.js | The camera zoom over a Classic, a Battle Royale and a Giant match: how far it pulls back, the fastest change, and how often it turns from zooming out to zooming in |
+| audgiant.js | Late-game destruction with giants (pass/fail limits as well): a giant player in Solo, then every competitor a giant around the player in Classic, the game updating at its real speed without drawing. On every sample of the output: sounds at once, peak, the loudest 100 ms, how hard the limiter works, how many sounds start each second, how varied the smash sounds are, and the music still playing under it |
 
 ## Party tests
 

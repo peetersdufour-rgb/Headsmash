@@ -10,7 +10,7 @@ await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>win
 const E=s=>p.evaluate(s=>__ev(s),s);
 await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");
 const out={};const ALL=JSON.parse(await E("JSON.stringify(Object.keys(TRAILS).map(k=>k+':'+TRAILS[k].k))"));console.log(ALL.join(' '));
-await E(`save.trails=Object.keys(TRAILS);save.trail='${LIST[0]}';startGame();0`);await p.waitForTimeout(1500);await E("keys.w=true;0");
+await E(`save.trails=Object.keys(TRAILS);save.trail='${LIST[0]}';MATCH={mode:'classic',map:save.map};startGame();0`);await p.waitForTimeout(1500);await E("keys.w=true;0");
 for(const id of (process.env.TR?LIST:ALL.map(x=>x.split(':')[0]))){await E(`player.trail='${id}';player.prot=99;0`);await p.waitForTimeout(2600);
   out[id]=await E(`JSON.stringify({mine:player.trail,bots:heads.filter(h=>h.bot&&h.trail).length,of:heads.length-1,v:Math.hypot(player.vx,player.vz).toFixed(1),rs:player.rs.toFixed(2),live:(()=>{let n=0;for(let i=0;i<PK.length/4;i++){const t=PU.uT.value-PK[i*4];if(PK[i*4+3]>3.5&&t>=0&&t<PK[i*4+1])n++}return n})()})`);
   await p.screenshot({path:`shots/tr_${id}.png`});if(Math.abs(await E('player.x'))>150)await E("player.x=0;player.z=0;0")}

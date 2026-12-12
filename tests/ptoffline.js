@@ -22,7 +22,7 @@ try{
 
   // 1. a sleeping server: it takes connections but says nothing for 15 s (like a free server starting up), then the real server starts
   const held=[];stub=net.createServer(s=>{held.push(s);s.on('error',()=>{})});await new Promise(r=>stub.listen(PORT,'127.0.0.1',r));
-  await P.p.click('#partyBtn');await sleep(1200);ok(await P.E("!$('party').classList.contains('hide')"),'Party button opens the Party screen');
+  await P.p.click('#mpBtn');await sleep(700);await P.p.click('#modeBody [data-mp="party"]');await sleep(1200);ok(await P.E("!$('party').classList.contains('hide')&&$('modes').classList.contains('hide')"),'Multiplayer, then the Private Party card, opens the Party screen');
   await P.E("window.__bt=[];new MutationObserver(()=>__bt.push([performance.now(),$('ptBusyT').textContent])).observe($('ptBusyT'),{childList:true,characterData:true,subtree:true});0");
   const t0=Date.now();await P.p.click('#ptHost');await waitE(P,"!$('ptBusy').classList.contains('hide')",10000,'busy overlay');
   ok(/^Connecting…/.test(await busy())&&await onTop(),'Host shows "Connecting…" at once, in front of the Party screen: '+await busy());
@@ -66,7 +66,7 @@ try{
   await P.p.click('#pmRow button');await P.E("ptServer=__ptS;sheet('party',false);0");await sleep(300);
 
   // 6. back to solo: a match starts and runs, pause and results are the solo ones
-  await P.E("startGame();0");await sleep(5000);
+  await P.E("MATCH={mode:'classic',map:save.map};startGame();0");await sleep(5000);
   const tl=await P.E("timeLeft");await sleep(3000);const st=await P.E("JSON.stringify({state,heads:heads.length,net:!!(NET.M||NET.g||NET.h),t:timeLeft,T:MAPS[MAPID].time,sc:Math.round(player.score)})");
   const S=JSON.parse(st);ok(S.state==='play'&&S.heads>=8&&!S.net&&S.t<tl&&S.t<S.T,'solo match runs '+st);
   await P.E("pauseGame();0");ok(await P.E("paused&&$('pzNote').classList.contains('hide')&&$('pzLeave').lastChild.textContent==='Return to Lobby'"),'solo pause menu unchanged');

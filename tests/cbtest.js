@@ -9,7 +9,7 @@ await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionS
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
 await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
 const E=s=>p.evaluate(s=>__ev(s),s);let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
-await E("save.abil=['shield','jump'];persist();startGame()");await p.waitForTimeout(500);
+await E("save.abil=['shield','jump'];persist();MATCH={mode:'classic',map:save.map};startGame()");await p.waitForTimeout(500);
 // freeze the page loop; we step the world by hand. Keep two rivals (A, Bb) in an open spot, park the rest far away and asleep.
 await E(`paused=true;window.inputDir0=inputDir;window.STEP=(n,dt)=>{dt=dt||1/60;for(let i=0;i<n;i++){T+=dt;update(dt,T)}};
   const P=player;window.A=heads.find(h=>h.bot);window.Bb=heads.filter(h=>h.bot)[1];
@@ -144,11 +144,11 @@ await E('paused=true;STEP(10);cbHud()');ok(await E("$('cbAtk').classList.contain
 await E('player.ak=0;player.vul=0;player.acd=2;STEP(10);cbHud()');const st=await E("$('cbAtk').classList.contains('cool')&&+$('cbAtk').querySelector('.cdn').textContent>0");await E('paused=false');ok(st,'then its cooldown');
 await p.screenshot({path:'/tmp/claude-0/s/017389373754/scratchpad/shots/cb_hud.png'});
 // 12. a live match: bots attack, land hits, miss, dodge; squishes happen and nobody leaves a Classic match
-await E('leaveMatch()');await E("save.mode='classic';startGame()");await p.waitForTimeout(300);
+await E('leaveMatch()');await E("MATCH={mode:'classic',map:save.map};startGame()");await p.waitForTimeout(300);
 // (the bots are forgiving since 2026-12-11g: in 100 s a field throws about a dozen attacks and lands only a few, sometimes none,
 // so this plays up to four stretches of 100 s, each in a new match, until there has been at least one hit, one miss and one squish)
 const live={a:0,h:0,d:0,miss:0,sq:0,out:0,runs:0};
-for(let run=0;run<4&&!(live.a>6&&live.h>0&&live.miss>0&&live.sq>0);run++){if(run){await E('paused=false;leaveMatch()');await E("save.mode='classic';startGame()");await p.waitForTimeout(200)}
+for(let run=0;run<4&&!(live.a>6&&live.h>0&&live.miss>0&&live.sq>0);run++){if(run){await E('paused=false;leaveMatch()');await E("MATCH={mode:'classic',map:save.map};startGame()");await p.waitForTimeout(200)}
   await E('paused=true');const r=await E(`(()=>{let miss=0,sq=0,out=0;const m0=cbMiss,s0=squash;cbMiss=h=>{miss++;return m0(h)};squash=(a,b,...r)=>{sq++;return s0(a,b,...r)};
   for(let i=0;i<60*100;i++){T+=1/60;update(1/60,T)}cbMiss=m0;squash=s0;let a=0,h=0,d=0;for(const x of heads){if(x.out||!x.alive)out++;if(!x.bot)continue;a+=x.cbA;h+=x.cbH;d+=x.cbD}return {a,h,d,miss,sq,out}})()`);
   console.log('100 s of bots:',JSON.stringify(r));for(const k in r)live[k]+=r[k];live.runs++}

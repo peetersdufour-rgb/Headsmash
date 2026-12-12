@@ -6,7 +6,7 @@ await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>win
 const E=s=>p.evaluate(s=>__ev(s),s);let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 await E(`(()=>{const i=document.getElementById('intro');if(i)i.remove();
   window.STEP=(n,mv)=>{for(let i=0;i<n;i++){if(mv)keys[mv]=true;T+=1/30;update(1/30,T);updateCamera(1/30,T);lobbyUpdate(1/30)}if(mv)keys[mv]=false;updateOverlay(1/30)};
-  window.NEW=(ab,g)=>{save.abil=ab;startGame();paused=true;pauseDraw=0;for(const h of heads)if(h!==player){h.x=player.x+400;h.z=player.z+400;h.think=99;h.abk=99}  // rivals parked far away
+  window.NEW=(ab,g)=>{save.abil=ab;MATCH={mode:'classic',map:save.map};startGame();paused=true;pauseDraw=0;for(const h of heads)if(h!==player){h.x=player.x+400;h.z=player.z+400;h.think=99;h.abk=99}  // rivals parked far away
     if(g){player.gp=player.score=g;player.rs=Rof(g)}player.prot=0;STEP(5)};
   window.LOAD=ab=>{abInit(player,ab);abHudSetup()};
   window.BLOCKED=(h,still)=>{let bad=null;gEach(h.x,h.z,h.rs+2,o=>{if(!o.alive||o.need<=h.rs||bad||(still&&o.mk!==undefined))return;const ex=h.x-o.x,ez=h.z-o.z,lx=ex*o.cc-ez*o.cs,lz=ex*o.cs+ez*o.cc,qx=lx-clamp(lx,-o.hx,o.hx),qz=lz-clamp(lz,-o.hz,o.hz);if(qx*qx+qz*qz<(h.rs*.8)*(h.rs*.8))bad=o});return bad};})()`);
@@ -80,7 +80,7 @@ r=JSON.parse(await E(`(()=>{NEW(['magnet','smash'],2500);STEP(10);abUse(player,0
   const z=heads.every(h=>AB_IDS.every(id=>!h.at[id]&&!h.ac[id])&&!h.jmp&&!h.sw&&!h.mq.length),cls=[...document.querySelectorAll('.abtn')].map(b=>b.className).join('|');
   return JSON.stringify({before,z,M:MAGL.length,mg:objs.filter(o=>o.mg).length,waves:WAVES.filter(w=>w.m.visible).length,wind:WIND.count,lm:LMARK.visible,fov:fovB,cls,bar:document.getElementById('abBar').className})})()`));
 ok(r.before.q+r.before.M>0&&r.z&&r.M===0&&r.mg===0&&r.waves===0&&!r.lm&&r.fov===0,'end of match: all abilities, effects and cooldowns reset ('+JSON.stringify(r.before)+')');ok(r.bar.includes('hide'),'end of match: buttons hidden');
-r=JSON.parse(await E(`(()=>{startGame();paused=true;return JSON.stringify({z:AB_IDS.every(id=>!player.at[id]&&!player.ac[id]),ab:player.ab,cls:[...document.querySelectorAll('.abtn:not(.cb)')].map(b=>b.className).join('|'),bar:document.getElementById('abBar').className,
+r=JSON.parse(await E(`(()=>{MATCH={mode:'classic',map:save.map};startGame();paused=true;return JSON.stringify({z:AB_IDS.every(id=>!player.at[id]&&!player.ac[id]),ab:player.ab,cls:[...document.querySelectorAll('.abtn:not(.cb)')].map(b=>b.className).join('|'),bar:document.getElementById('abBar').className,
   bots:heads.filter(h=>h.bot).map(h=>h.ab.join('+'))})})()`));
 ok(r.z&&r.cls==='abtn|abtn'&&!r.bar.includes('hide'),'restart: fresh cooldowns and buttons, loadout '+r.ab.join('+')+' '+r.cls+' z='+r.z+' bar='+r.bar);
 console.log('     bot loadouts: '+[...new Set(r.bots)].length+' different pairs among '+r.bots.length+' bots');

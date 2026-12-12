@@ -10,9 +10,9 @@ const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.wa
   await p.evaluate(()=>{const i=document.getElementById('intro');if(i)i.remove()});await p.waitForTimeout(300)};
 const E=s=>p.evaluate(s=>__ev(s),s);
 await load();
-// 1. save repair and version 3
+// 1. save repair and version 4
 const S=await E('JSON.parse(JSON.stringify(save))');
-ok(S.v===3,'save is now version 3');
+ok(S.v===4,'save is now version 4 (got '+S.v+')');
 ok(S.coins===0,'coins never below zero (got '+S.coins+')');
 ok(S.owned.filter(x=>x==='pumpkin').length===1&&S.titles.filter(x=>x==='rookie').length===1,'duplicate items removed');
 ok(S.icons.includes('pc_robot')&&S.icons.includes('pc_pumpkin'),'each owned character brings its portrait icon');
@@ -20,7 +20,7 @@ ok(!('cm' in S)&&!('cmC' in S),'character mastery data removed');
 ok(S.xp===0&&(await E('pgLv()'))===1&&S.lvClaim===1,'level 1, no XP');
 ok(Array.isArray(S.trails)&&Array.isArray(S.frames)&&Array.isArray(S.banners)&&S.trail===''&&S.st.atk===0&&S.st.dg===0&&S.st.wm,'new cosmetic lists, combat and per-mode win stats exist');
 ok(JSON.stringify(S.abil)==='["magnet","double"]','equipped abilities kept');
-const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===3,'the repaired save is written to storage');
+const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===4,'the repaired save is written to storage');
 // 1b. what a match pays (16 players): rank 1, 8, 16
 const pay=await E("[pgPay(PRG.xp,{rank:1,n:16,score:12000},MODES.classic),pgPay(PRG.xp,{rank:8,n:16,score:8000},MODES.classic),pgPay(PRG.xp,{rank:16,n:16,score:0},MODES.classic),pgPay(PRG.coins,{rank:1,n:16,score:40000},MODES.classic)].map(p=>pgSum(p))");
 ok(pay[0]===50+30+30+25,'winner, 12,000 points: 50 match + 30 points + 30 place + 25 victory = 135 XP (got '+pay[0]+')');
@@ -38,11 +38,11 @@ ok(S3.pend.map(x=>x.L).join()==='2,3,4,5,6,7,8,9,10,11,12,13,14,15,16','levels 2
 ok(S3.owned.includes('pumpkin~toxic'),'level 10 "rare character" already owned (Pumpkin Jack) becomes its exclusive look');
 const coinsExp=1000+LVc(11)+0+LVc(13)+0+LVc(15)+LVc(16);function LVc(L){return 0}
 ok(S3.titles.includes('street')&&S3.icons.includes('star')&&S3.owned.includes('pixel'),'title, icon and effect rewards granted');
-ok(S3.pendMaps.join()==='tropical,frozen','level 5 and level 15 open Tropical Paradise and Frozen Village, each queued for its celebration');
-await E('pgAddXP(LVT[25]-save.xp);persist()');ok((await E('save.maps.includes("neon")&&save.pendMaps.includes("neon")')),'level 25 opens Neon Metropolis and queues its celebration');
-await load();ok((await E('save.lvClaim'))===25&&(await E('save.pendMaps.join()'))==='tropical,frozen,neon','celebrations still queued after a reload, nothing re-granted');
+ok(S3.pendMaps.length===0&&S3.maps.join()==='city','levels never open worlds: still only Suburban City at level 16 ('+S3.maps.join()+')');
+await E('pgAddXP(LVT[25]-save.xp);persist()');ok((await E('!save.maps.includes("neon")&&save.pendMaps.length===0')),'level 25 opens no world either');
+await load();ok((await E('save.lvClaim'))===25&&(await E('save.maps.join()'))==='city'&&(await E('save.wp'))===0,'after a reload: level 25, nothing re-granted, no World Points from levels');
 // 4. a match end through the real endGame
-await E("save.map='city';persist();startGame()");await p.waitForTimeout(400);
+await E("save.map='city';persist();MATCH={mode:'classic',map:save.map};startGame()");await p.waitForTimeout(400);
 ok((await E('PGT.on'))===true,'match counters running');
 await E('const o=objs.find(o=>o.alive&&o.cat==="car");breakObj(o,player);const s=objs.find(o=>o.alive&&o.cat==="small");breakObj(s,player)');
 ok((await E('PGT.car'))===1&&(await E('PGT.small'))===1&&(await E('PGT.objs'))===2,'player smashes are counted by kind');
@@ -57,9 +57,17 @@ const post=await E('({m:save.matches,w:save.wins,xp:save.xp,c:save.coins,st:save
 ok(post.m===pre.m+1&&post.w===pre.w+1,'matches and wins recorded once');ok(post.st===pre.st+2,'objects added to lifetime stats');
 ok(!('cm' in R)&&!('cm' in (await E('save'))),'no character mastery anywhere');
 ok((await E('save.st.wm.classic'))===1,'Classic win recorded in the per-mode wins');
-ok(R.mm&&R.mm.m==='city'&&R.mm.s1>=1,'map mastery: the win star on Suburban City ('+(R.mm&&R.mm.s1)+')');
+ok(!R.mm&&!R.solo,'a Classic match gives no world stars (they come from Solo)');
+ok((await E('save.wp'))===0&&(await E('save.maps.join()'))==='city','a Classic match pays no World Points and opens no world');
 ok(R.ach.includes('win1')||(await E('save.achD.includes("win1")')),'first victory achievement');
 await load();ok((await E('save.matches'))===post.m&&(await E('save.xp'))===post.xp,'reload after a match changes nothing');
+// 4b. a Solo match: the score becomes World Points, and Solo earns the world stars
+await E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(400);const w0=await E('save.wp');
+await E('for(const h of heads)h.score=h.bot?100:9000;player.score=9000;timeLeft=0.01');await p.waitForTimeout(1500);
+const R2=await E('JSON.parse(JSON.stringify(LASTR))'),w1=await E('save.wp');
+ok(R2&&R2.solo&&R2.mm&&R2.mm.m==='city'&&R2.mm.s1>=1,'a Solo win on Suburban City earns its win star ('+(R2&&R2.mm&&R2.mm.s1)+')');
+ok(w1===w0+9000,'the Solo score becomes World Points (+'+(w1-w0)+')');
+await load();ok((await E('save.wp'))===w1,'World Points kept after a reload, not paid twice');
 // 5. missions
 await E('save.mis={};pgMisRoll()');const M=await E('JSON.parse(JSON.stringify(save.mis))');
 ok(M.d&&M.d.list.length===3&&M.w&&M.w.list.length===3,'3 daily and 3 weekly missions');
@@ -71,14 +79,14 @@ ok(cl[0]===cl[2]&&cl[1]>0&&cl[3]===null,'claiming pays coins and XP once; a seco
 const ro=await E('const q=save.mis.d.list[1];q.p=q.g;save.mis.d.key-=1;const c=save.coins;pgMisRoll();[save.coins-c,save.mis.d.key===pgDay()]');
 ok(ro[0]>0&&ro[1],'a finished mission left unclaimed is paid when the day changes (nothing lost)');
 // 6. modes
-await E("save.mode='giant';persist();startGame()");await p.waitForTimeout(300);
+await E("MATCH={mode:'giant',map:save.map};startGame()");await p.waitForTimeout(300);
 // giants crumble the odd tiny thing they spawn on straight away, so a few points may already have come in
 ok((await E('heads.every(h=>h.gp>=1500&&h.gp<1700&&h.rs>4)'))&&(await E('MODE.id'))==='giant','Giant Mode: everyone starts large');
-await E('leaveMatch()');await E("save.mode='speed';persist();startGame()");await p.waitForTimeout(300);ok((await E('MODE.spd'))===1.45,'Speed Madness: everyone 45% faster');
-await E('leaveMatch()');await E("save.mode='wreck';persist();startGame()");await p.waitForTimeout(300);
+await E('leaveMatch()');await E("MATCH={mode:'speed',map:save.map};startGame()");await p.waitForTimeout(300);ok((await E('MODE.spd'))===1.45,'Speed Madness: everyone 45% faster');
+await E('leaveMatch()');await E("MATCH={mode:'wreck',map:save.map};startGame()");await p.waitForTimeout(300);
 const sq=await E('const a=heads[0],b2=heads[1];a.gp=8000;a.rs=Rof(8000);b2.rs=.5;b2.gp=0;b2.prot=0;a.prot=0;b2.x=a.x+.3;b2.z=a.z;update(1/60,T);b2.stun');
 ok(sq===0,'Destruction Challenge: nobody gets squashed');
-await E('leaveMatch()');await E("save.mode='classic';persist();startGame()");await p.waitForTimeout(300);
+await E('leaveMatch()');await E("MATCH={mode:'classic',map:save.map};startGame()");await p.waitForTimeout(300);
 ok((await E('MODE.spd'))===1&&(await E('heads.every(h=>h.gp===0)')),'Classic: unchanged start and speed');
 await E('leaveMatch()');
 // 7. exclusive looks render
