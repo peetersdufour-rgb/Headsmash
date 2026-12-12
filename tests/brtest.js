@@ -8,11 +8,12 @@ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+St
 await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
 const E=s=>p.evaluate(s=>__ev(s),s);let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
 const shot=async n=>{await E('paused=false');await p.waitForTimeout(450);await p.screenshot({path:'shots/br_'+n+'.png'});await E('paused=true')};
-const fresh=async()=>{await E("save.mode='royale';startGame()");await p.waitForTimeout(300);
+// fresh(true) keeps the opening running; otherwise it is skipped to SMASH! straight away
+const fresh=async keep=>{await E("save.mode='royale';startGame()");await p.waitForTimeout(300);
   await E(`paused=true;window.STEP=(n,dt)=>{dt=dt||.05;for(let i=0;i<n;i++){T+=dt;update(dt,T);updateCamera(dt,T);updateOverlay(dt)}};
-    window.park=h=>{h.think=1e9;h.tx=h.x;h.tz=h.z;h.tgt='w';h.sk=0;h.abk=1e9;h.acd=1e9;h.dcd=1e9;h.vx=h.vz=0};0`)};
+    window.park=h=>{h.think=1e9;h.tx=h.x;h.tz=h.z;h.tgt='w';h.sk=0;h.abk=1e9;h.acd=1e9;h.dcd=1e9;h.vx=h.vz=0};${keep?'':'briEnd();'}0`)};
 // ---------------- 1. setup ----------------
-await fresh();
+await fresh(true);
 ok(await E("MODE.id==='royale'&&MODE.br===true&&Z.on"),'Battle Royale mode is on');
 ok(await E('heads.length')===16,'16 competitors (the player and 15 bots)');
 ok(await E('heads.every(h=>h.lives===3&&!h.out)'),'everyone starts with 3 lives');
@@ -23,22 +24,64 @@ ok(await E("$('tmUse').getAttribute('href')")==='#z-zone','zone icon in the pill
 ok(await E("$('brN').textContent")==='16','players left: 16');
 ok(await E("$('brLv').querySelectorAll('.ic').length===3&&!$('brLv').querySelector('.off')"),'three full hearts');
 ok(await E('ZV.on&&ZV.wall.visible'),'zone wall in the world');
-ok(await E('Math.abs(Z.r-B*BR.r0)<1e-6&&Math.abs(Z.nr-B*BR.st[0].f)<1e-6'),'first zone covers the map, next circle radius '+await E('Z.nr.toFixed(0)'));
+ok(await E('Math.abs(Z.r-B*BR.r0)<1e-6&&Z.nr>=B*BR.st[0].f-1e-6&&Z.nr<=Z.r'),'first zone covers the map, next circle radius '+await E('Z.nr.toFixed(0)')+' (at least '+await E('(B*BR.st[0].f).toFixed(0)')+')');
 ok(await E('Math.hypot(Z.nx-Z.cx,Z.nz-Z.cz)+Z.nr<=Z.r+1e-6'),'next circle lies inside the current one');
+// ---------------- 1b. the opening ----------------
+ok(await E("BRI.on&&document.body.classList.contains('intro')&&!$('brIntro').classList.contains('hide')"),'opening plays at the start');
+ok(await E("$('biN').textContent==='16'&&$('biL').textContent==='3'&&$('brIntro').textContent.includes('LAST ONE STANDING WINS')"),'title card: 16 competitors, 3 lives, last one standing wins');
+ok(await E("getComputedStyle($('hud')).visibility==='hidden'||getComputedStyle($('hud')).display==='none'||getComputedStyle($('hud')).opacity==='0'"),'match HUD hidden under the title');
+ok(await E('camPos.y>100'),'camera starts high over the town ('+(await E('camPos.y')).toFixed(0)+' m)');
+const o0=await E('JSON.stringify([Z.t,Z.T,player.x,player.z,heads.slice(1).map(h=>[h.x,h.z]),player.at])');
+await E("keys.w=true;joy.on=true;joy.dx=0;joy.dy=-1;STEP(20);cbPress(0);cbPress(1);abPress(0);abPress(1);STEP(10);keys.w=false;joy.on=false;joy.dy=0;0");
+const o1=await E('JSON.stringify([Z.t,Z.T,player.x,player.z,heads.slice(1).map(h=>[h.x,h.z]),player.at])');
+ok(JSON.parse(o1)[0]===JSON.parse(o0)[0]&&JSON.parse(o1)[1]===0,'zone and clock wait during the opening');
+ok(o1===o0&&await E('!player.ak&&!player.dsh'),'nobody moves, attacks, dodges or uses abilities during the opening');
+await E('while(BRI.on&&BRI.t<2.5)STEP(1);0');
+ok(await E("BRI.on&&$('biC').textContent==='3'&&!document.body.classList.contains('intro')"),'countdown 3 at the start spot, HUD back');
+ok(await E('Math.hypot(camLook.x-player.x,camLook.z-(player.z-1.2-player.rs))<1.5&&camPos.y<20'),'camera has landed behind the player');
+let ost=0;while(await E('BRI.on')&&ost++<200)await E('STEP(1)');
+ok(await E("!BRI.on&&$('biC').textContent==='SMASH!'&&BRI.len>=3&&BRI.len<=4.5"),'SMASH! at '+await E('BRI.len')+' s; opening over');
+const zA=await E('Z.t');await E('STEP(20)');ok(zA-await E('Z.t')>.99,'zone clock starts after SMASH!');
+await p.waitForTimeout(1150);ok(await E("$('brIntro').classList.contains('hide')"),'title layer removed a second later');
 await shot('hud');
+// reduced motion: no flyover, the camera stays at your start
+await p.emulateMedia({reducedMotion:'reduce'});await fresh(true);
+ok(await E('BRI.on&&BRI.rm&&camPos.y<20'),'reduced motion: no flyover');await p.emulateMedia({reducedMotion:'no-preference'});await E('briEnd()');
+// leaving during the opening clears it
+await E('paused=false;leaveMatch()');await p.waitForTimeout(200);await fresh(true);await E('paused=false;leaveMatch()');await p.waitForTimeout(250);
+ok(await E("!BRI.on&&$('brIntro').classList.contains('hide')&&!document.body.classList.contains('intro')&&state==='menu'"),'leaving during the opening clears it');
+await fresh();
 // ---------------- 2. zone stages ----------------
 const zt0=await E('Z.t');await E('STEP(20)');ok(Math.abs(zt0-await E('Z.t')-1)<.01,'calm countdown runs (1 s of steps: '+zt0.toFixed(2)+' -> '+(await E('Z.t')).toFixed(2)+')');
 await E('Z.t=BR.warn+.04;STEP(2)');ok(await E("Z.warned&&$('brMsg').classList.contains('on')"),'warning banner before the shrink');
+ok(await E('ZV.U.uW.value>.2&&ZV.NU.uW.value>.2'),'zone wall and next circle pulse during the warning ('+(await E('ZV.U.uW.value')).toFixed(2)+')');
 await E('hudTick()');ok(await E("$('tm').classList.contains('hot')"),'zone pill turns hot in the last 10 s');
 await E('Z.t=.04;STEP(1)');ok(await E('Z.ph===1&&Z.g===BR.st[0].g'),'shrink starts; zone timer from stage 1 ('+await E('Z.g')+' s)');
 await E('hudTick()');ok(await E("$('tmL').textContent==='SHRINKING'&&$('tm').classList.contains('shr')"),'pill says SHRINKING');
-await E('Z.t=BR.st[0].s/2-.05;STEP(1)');ok(await E('Math.abs(Z.r-(Z.ar+Z.nr)/2)<1'),'radius halfway at half time ('+(await E('Z.r')).toFixed(1)+')');
-let cont=true,radii=[];
-for(let s=0;s<6;s++){const r=await E(`(()=>{const S=BR.st[Z.st];if(Z.ph===0){Z.t=.01;STEP(1)}Z.t=S.s+.01;const pc=[Z.ax,Z.az,Z.ar];STEP(1);
-    return {st:Z.st,ph:Z.ph,r:Z.r,nr:Z.nr,inside:Z.ph===2||Math.hypot(Z.nx-Z.cx,Z.nz-Z.cz)+Z.nr<=Z.r+1e-6,ok:Math.abs(Z.r-B*S.f)<1e-6,lim:Math.abs(Z.nx)<=B&&Math.abs(Z.nz)<=B}})()`);
-  radii.push(r.r.toFixed(0));if(!r.inside||!r.ok||!r.lim)cont=false}
-ok(cont,'every stage ends at its radius and the next circle is inside it: '+radii.join(' > '));
+await E('Z.t=Z.sd/2-.05;STEP(1)');ok(await E('Math.abs(Z.r-(Z.ar+Z.nr)/2)<1'),'radius halfway at half time ('+(await E('Z.r')).toFixed(1)+' of '+(await E('Z.ar')).toFixed(0)+' -> '+(await E('Z.nr')).toFixed(0)+')');
+// stage by stage: each shrink ends at the circle it announced, the next one lies inside it, and none is smaller than the room the
+// survivors need; with all sixteen still small and early in the match that room stops the zone (it holds) a few stages in
+// (the room is taken when each circle is planned: the bots keep growing while the test steps)
+await E(`if(!window.__pw){window.__pw=1;const bn=brNext,bt=brTighten;brNext=function(){window.__pr=brRoom();return bn()};brTighten=function(){const r=brRoom(),n0=Z.nr;bt();if(Z.nr!==n0)window.__pr=r}}0`);
+const stages=async(lim)=>{let cont=true,radii=[],holds=0;for(let s=0;s<lim;s++){const r=await E(`(()=>{if(Z.ph===2)return {end:1};if(Z.ph===0){const h=Z.hold;Z.t=.01;STEP(1);return {hold:h}}
+    const nr=Z.nr,ar=Z.ar,room=window.__pr||0;Z.t=Z.sd+.01;STEP(1);
+    return {r:Z.r,ok:Math.abs(Z.r-nr)<1e-6&&nr<=ar+1e-6&&nr>=Math.min(ar,room)-1e-6,inside:Z.ph===2||Math.hypot(Z.nx-Z.cx,Z.nz-Z.cz)+Z.nr<=Z.r+1e-6,lim:Math.abs(Z.nx)<=B&&Math.abs(Z.nz)<=B}})()`);
+  if(r.end)break;if(r.hold){if(++holds>=2)break;continue}if('r' in r){radii.push(r.r.toFixed(0));if(!r.inside||!r.ok||!r.lim)cont=false}}return {cont,radii,holds}};
+let sg=await stages(30);
+ok(sg.cont&&sg.radii.length>=3,'every stage ends at its circle, the next one is inside it, never below the room needed: '+sg.radii.join(' > '));
+ok(sg.holds>=1&&await E('Z.hold&&Z.ph===0&&brPlan()>=Z.r-Math.max(3,Z.r*.04)'),'sixteen survivors early on: the zone holds at '+(await E('Z.r')).toFixed(0)+' (room needed now '+(await E('brRoom()')).toFixed(0)+')');
+await E('hudTick()');ok(await E("$('tmL').textContent==='ZONE HOLDS'&&!$('tm').classList.contains('hot')"),'pill says ZONE HOLDS');
+// late in a match the room fades away, so the zone always closes in the end (no stalls)
+await E('Z.T=BR.late[1]+1');ok(await E('brRoom()===0'),'after '+await E('BR.late[1]')+' s the room needed is gone');
+sg=await stages(40);ok(sg.cont,'the remaining stages close in: '+sg.radii.join(' > '));
 ok(await E('Z.ph===2&&Z.r===0'),'final stage closes completely');
+// the plan adapts: fewer survivors close it further, bigger survivors keep it wider
+await fresh();
+const pl=await E(`(()=>{const old={nr:Z.nr,nx:Z.nx,nz:Z.nz};Z.t=40;STEP(1);const a=heads.filter(h=>h.bot);for(let i=0;i<12;i++){a[i].lives=1;brLife(a[i],player)}STEP(1);
+  const r={old:old.nr,nr:Z.nr,t:Z.t,inside:Math.hypot(Z.nx-old.nx,Z.nz-old.nz)+Z.nr<=old.nr+1e-6,left:brLeft()};
+  Z.st=5;const sm=brPlan(),rs=heads.map(h=>h.rs);for(const h of heads)h.rs=8;r.big=brPlan();heads.forEach((h,i)=>h.rs=rs[i]);r.small=sm;return r})()`);
+ok(pl.left===4&&pl.nr<pl.old*.78&&pl.t<=16&&pl.inside,'four left during a calm spell: a tighter circle inside the announced one ('+pl.old.toFixed(0)+' -> '+pl.nr.toFixed(0)+'), shrinking in '+pl.t.toFixed(0)+' s');
+ok(pl.big>pl.small+5,'with four giants left a late stage stays wider ('+pl.small.toFixed(0)+' -> '+pl.big.toFixed(0)+')');
 // ---------------- 3. lives by squash, elimination ----------------
 await fresh();
 await E(`window.A=heads[1];window.C=heads[2];for(const h of heads)park(h);A.x=0;A.z=0;C.x=4;C.z=0;0`);
@@ -55,7 +98,7 @@ ok(await E('!cbAttack(C)&&!cbDodge(C,1,0)&&!abUse(C,0)'),'eliminated head cannot
 await E('hudTick()');ok(await E("$('brN').textContent")==='15','players-left pill updates');
 await E('STEP(110)');ok(await E("$('kf').children.length===0"),'kill feed entry fades after about 5 s');
 // ---------------- 4. zone damage ----------------
-await E(`window.D=heads[3];park(D);park(player);player.x=0;player.z=8;player.zt=0;Z.cx=0;Z.cz=0;Z.r=40;Z.ph=0;Z.t=999;D.x=150;D.z=150;D.zt=0;0`);
+await E(`window.D=heads[3];park(D);park(player);player.x=0;player.z=8;player.zt=0;Z.cx=0;Z.cz=0;Z.r=40;Z.nx=0;Z.nz=0;Z.nr=20;Z.hold=false;Z.ph=0;Z.t=999;D.x=150;D.z=150;D.zt=0;0`);
 await E('STEP(60)');ok(Math.abs(await E('D.zt')-3)<.06&&await E('D.lives===3'),'outside: the meter fills ('+(await E('D.zt')).toFixed(2)+' s of '+await E('Z.g')+')');
 await E('STEP(61)');ok(await E('D.lives===2&&D.zt<.1'),'full meter costs a life, meter restarts');
 await E('D.zt=4;D.stun=2;STEP(20)');ok(Math.abs(await E('D.zt')-4)<1e-9,'meter paused while flattened');
@@ -116,6 +159,7 @@ await E('STEP(Math.ceil(BR.end/.05)+2)');ok(await E("state==='end'"),'match over
 await fresh();await E('paused=false;leaveMatch()');await p.waitForTimeout(300);
 ok(await E("state==='menu'&&!Z.on&&!ZV.on&&ZV.wall.visible===false"),'leaving clears the zone');
 await E("save.mode='classic';startGame()");await p.waitForTimeout(400);await E('hudTick()');
+ok(await E("!BRI.on&&$('brIntro').classList.contains('hide')"),'no opening in Classic');
 ok(await E("!Z.on&&!$('hud').classList.contains('br')&&$('tmUse').getAttribute('href')==='#i-clock'&&['2:00','1:59'].includes($('tmT').textContent)"),'Classic after Battle Royale: clock, no zone ('+await E("$('tmT').textContent")+')');
 ok(await E("heads.every(h=>h.lives===0&&!h.out)&&getComputedStyle($('brRow')).display==='none'"),'no lives in Classic');
 ok(await E('heads.length')===await E('botCount()+1'),'Classic uses the rivals setting ('+await E('heads.length')+')');

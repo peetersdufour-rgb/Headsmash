@@ -3,13 +3,14 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (11 December 2026)
+## Where things stand (12 December 2026)
 
 - **Live (root of the site):** build 2026-12-11g, released at the owner's request ("After you finish doing that release the game"):
   the new combat, full movement right after a smash (hit or miss), much easier bots, the Party screen fix, a brighter lobby backdrop
   and a larger lobby character, cleaner combat texts and parties connected to the owner's party server. Progress made on the
   previous live build carries over untouched (no new progress reset; checked by opening a 2026-12-11b save in 2026-12-11g).
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves the same build (2026-12-11g). It keeps its own saves,
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves build 2026-12-12a: 2026-12-11g plus the Battle Royale
+  refinement below, waiting for the owner's review (the live game stays on 2026-12-11g until it is approved). It keeps its own saves,
   shows a TEST badge (tap it for a device report), and if a start ever fails to finish, the next start opens a report saying which
   step it reached and starts with lighter graphics. New work goes there first and reaches the live game only after the owner
   approves it.
@@ -22,6 +23,98 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   instead of the last proxy in `X-Forwarded-For`, which could have counted many players behind one proxy address as one visitor.
   Render deploys `server/` from `main` by itself; this change went there with the 2026-12-11e test copy, and
   `/health` now shows `"ip":"header"`, so Render does pass each visitor's own address.
+
+## Battle Royale refinement (build 2026-12-12a: test copy only, waiting for the owner's approval)
+
+Longer, better paced Battle Royale matches: an adaptive zone, gradual growth with no cap, a smooth size-based camera, cheaper
+destruction, a short cinematic opening and clearer late fights. Maps, map unlocks, Classic growth, combat, lives and rewards are
+unchanged. Search `index.html` for the names in brackets.
+
+**Zone** (`const BR=`, `brPlan`, `brRoom`, `brNext`, `brTighten`, `brStep`)
+- Eight stages, each a calm spell, a 10-second warning and a smooth shrink. The warning: a banner ("THE ZONE SHRINKS IN 10 · Head
+  for the white circle") with a sound and ticks at 3, 2, 1; the zone pill turns hot; the zone wall pulses pink and the white next
+  circle pulses gold with faster dashes. The minimap shows the next circle as before.
+- Where a stage closes to adapts to the match:
+  - the stage's share of the map (74%, 53%, 38%, 27%, 19%, 13%, 7%, 0 of the half-width), and with few survivors less than that: at
+    most 4.5% per survivor + 4% (22% with four left);
+  - but never less than the room the survivors need: each survivor needs a circle of 1.6 × its size + 6 m, and together those
+    circles may cover at most 18% + 80% ÷ survivors of the zone, so big survivors keep it wider;
+  - water and the map's edge are not room: a circle that takes some in is widened by what it lacks. Its centre is a street spot.
+- A stage that would barely shrink (the survivors already have no more room than they need) holds for 14 seconds instead (the pill
+  says ZONE HOLDS) and plans again.
+- When the field thins during a calm spell and the new plan is well inside the announced circle, a tighter circle is announced
+  inside it and the shrink comes sooner (at most 16 s away, so the 10-second warning still plays).
+- With four or fewer left, calm spells are 40% shorter; after 5:00 they shorten further.
+- No match timer: the last one standing wins. It cannot stall: from 5:00 the room the survivors need fades out and is gone by 7:00,
+  after which every stage closes as planned, to nothing. Checked with squashes switched off (only the zone could eliminate
+  anyone): the match still ended, at 7.6 minutes.
+- Results, 8 simulated matches of the final build (`tests/brm.js`, seeds 11 and 5, the player driven by the bot brain; the zone
+  clock starts at SMASH!): 4.5-5.2 minutes, 4.96 on average (2026-12-11g: 3.7-4.2, about 3.95). Four were left after about 4
+  minutes, with the zone's radius at about 110 m (before: 3.6 minutes and 75 m); with six left the survivors' bodies covered
+  about 2.5% of the zone (before 6-7%). The zone took 5 of the 120 eliminations; the rest were fights. The biggest character of a
+  match reached 9.8-10.9 (before, the biggest reached the old cap of 12 in every match). The zone timings in `BR.st` (w: calm
+  seconds, s: shrink seconds, f: share of the map, g: seconds outside before a life is lost) are the first things to adjust.
+
+**Growth in Battle Royale** (`RofBR`, `brGrow`, `BRG`). Classic, Giant, Speed Madness and Destruction keep the old growth (`Rof`,
+capped at size 12) untouched.
+- Up to size 4.5 the curve is exactly the old one, so the early game grows as fast as before. Above 4.5 each extra step of size
+  needs more points, and there is no cap: 3,000 points give size 5.5 (5.6 before), 10,000 give 8.0 (9.3), 20,000 give 9.6 (the old
+  cap of 12), 60,000 give 12.2, 100,000 give 13.5, 200,000 give 15.2.
+- Tiny objects grow giants less: an object below 30% of your size gives less growth the tinier it is, down to 12%. A size-9 giant
+  gets 12% of the usual growth from cones, 16% from lamps and mailboxes, a third from trees, 57% from cars, nearly all from sheds
+  and trucks, and all of it from buses, houses and anything bigger. Points are unchanged.
+- Curves compared over 8 simulated matches each (`tests/brm.js`): A (bend at 4, softness 4.5), B (bend at 4.5, softness 6), C (bend
+  at 4, softness 3.5) and the old curve. With the old curve everyone reached the cap of 12 and four were left after about 3.6
+  minutes (average size 9.3-9.6). A and C kept the end of the match well below the sizes players are used to (about 9 at most);
+  B gives much the same end-of-match sizes (the biggest 9.4-12) over a longer match, about 75 seconds later. B was chosen.
+
+**Camera, all modes** (`CAMZ`, `camZoom`, `updateCamera`)
+- As you grow the camera pulls back smoothly (it follows your size at most 1.5 steps a second growing, 0.6 shrinking): up to 20%
+  further at size 9 and above, on top of the size-based framing it already had. Same angle and portrait framing; at most 1.32 times
+  the old distance. Small characters keep the close view.
+- Battle Royale only: when the zone edge or a much bigger rival is close, it eases out a further 7-12% and stays there at least
+  2.5 seconds, so it does not pump in and out.
+- Measured (`tests/camtest.js`): Classic, 2 minutes, size 4.6 at the end: 1.00 -> 1.05, fastest change 0.006 a second, never
+  turning back; Battle Royale, 200 s, size 7.5: up to 1.23, fastest 0.05 a second, two turns; Giant mode: 1.06 -> 1.20.
+
+**Destruction** (`CRUM`, `crumble`, `crumbleFX`, `flushBatch`, `pFlush`, `DBMAX`)
+- Measured first (`tests/giantstep.js`: sixteen size-10.6 giants smashing at once, 60 steps a second): 9.9 smash animations, 172
+  breaks, 1,238 particle bursts and 120 debris pieces a second; up to 2,968 particles and 1,242 debris pieces alive at once. The
+  cost was every small object getting its own head-smash, burst and debris.
+- Now giants (size 2.2 and up) walk through objects below 35% of their size: they crumble on contact with light effects (bits,
+  leaves, a little dust; at most 10 such bursts a frame; one soft crunch that thins out when many go at once; no screen shake).
+  The head-smash animation is kept for larger buildings, and the Attack button is unchanged.
+- Limits: at most 900 particles started a frame (260 while more than 2,000 are alive, 60 above 3,000); at most 700 debris pieces
+  alive; the camera kick only for big breaks (small ones at most once every 0.9 s, and gentler).
+- The same test now: 1.5 smash animations, 144 breaks, 551 bursts and 52 debris pieces a second; at most 1,311 particles and 369
+  debris pieces alive. Frame work 2.33 -> 2.20 ms on average, 95th percentile 4.1 -> 3.9 ms; the worst frames are now only the
+  first ones (warming up). No object was removed and every one still pays its points.
+
+**Opening, Battle Royale** (`BRI`, `briStart`, `briStep`, `briEv`, `briCam`, `#brIntro`)
+- About 4 seconds: the camera circles high over the real town (the live game, not a picture) under "BATTLE ROYALE" (purple and gold,
+  thick outlines) and "16 COMPETITORS · 3 LIVES · LAST ONE STANDING WINS", swoops down to your start, then 3, 2, 1, SMASH!. The
+  zone, the match clock, movement, attacks and abilities all wait for SMASH!, so the opening takes no match time. With reduced
+  motion switched on in the phone's settings, there is no flyover.
+- In a party the host's start signal carries the opening's length, so every screen runs it from the same moment; measured with
+  three browsers here: SMASH! landed within 68 ms of each other, and nobody moved and the zone clock stayed at 0 before it.
+
+**Late fights** (`PRING`, `TELX`, `rivFade`, `brPips`, tag spacing in `updateOverlay`)
+- A pink ring on the ground under your character, drawn over everything.
+- Warning circles show through buildings and characters (an outline where they are hidden).
+- A rival standing between the camera and you fades to 30%.
+- Rivals' name tags show their lives as three dots; tags that would overlap move up a little, or fade.
+- The particle limits keep fights readable; the zone wall and the next circle stay visible.
+
+**Parties**
+- As before, the host's game runs the match for everyone: the zone (stages, holds, timings), growth, destruction, lives and
+  eliminations are decided there and sent to the guests (the zone with every update), and guests only show them, so a guest cannot
+  change the zone. The party server on Render passes messages between players and does not run the game; the host's game is the
+  one authority (it acts as the match server). A zone decided on the server itself would need the match code moved to the server
+  (a much larger change, and an always-on server plan); not done.
+- Crumbled objects reach the guests as crumbles (light effects). Camera and the late-fight aids are each player's own.
+
+**Not tested here:** an iPhone. WebKit (Safari's engine) is not available in this work environment, so the numbers above come
+from Chromium drawing in software. The owner plays a full Battle Royale in the test copy on an iPhone, ideally also in a party.
 
 ## Combat (build 2026-12-11c; free movement after a smash since 2026-12-11f)
 

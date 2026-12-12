@@ -20,7 +20,25 @@ try{
   await waitE(G,"NET.cfg.mode==='royale'",8000,'guest sees the mode');await waitE(C,"NET.cfg.mode==='royale'",8000,'guest 2 sees the mode');
   ok(/Royale/i.test(await G.E("$('prMode').textContent")),'guests\' room shows: '+(await G.E("$('prMode').textContent")).replace(/\s+/g,' ').trim());
   await H.p.click('#prStart');
-  for(const P of ALL)await waitE(P,"(NET.h||NET.g)&&state==='play'&&!NET.w",90000,P.name+' in the match');
+  // the opening (flyover, title, 3-2-1-SMASH) runs on every screen from the host's countdown: nobody moves and the zone waits,
+  // and everyone's SMASH lands together
+  for(const P of ALL){await waitE(P,"state==='play'&&BRI.on",90000,P.name+' sees the opening');
+    await P.E("window.__bE=0;window.__bEv=0;{const f=briEnd;briEnd=function(){if(BRI.on){window.__bE=Date.now();window.__bEv=BRI.ev}return f()}}0")}
+  await waitE(H,"NET.M&&NET.M.cd>0&&NET.M.cd<3",30000,'host countdown running');
+  const pos0=await J(H,'heads.map(h=>[h.x,h.z])');const zt0=await H.E('Z.T');await sleep(700);
+  const mid=await J(H,'[BRI.on,Z.T,heads.map(h=>[h.x,h.z]),$("brIntro").className,document.body.classList.contains("intro")||$("biC").textContent!==""]');
+  ok(mid[0]&&mid[1]===0&&zt0===0,'during the opening the zone clock stays at 0 on the host');
+  ok(mid[2].every((q,i)=>Math.hypot(q[0]-pos0[i][0],q[1]-pos0[i][1])<.01),'nobody moves during the opening');
+  ok(mid[3]!=='hide','opening on screen ('+mid[3]+')');
+  for(const P of ALL)await waitE(P,"(NET.h||NET.g)&&state==='play'&&!NET.w&&!BRI.on",90000,P.name+' in the match');
+  const ends=[];for(const P of ALL)ends.push(await J(P,'[__bE,__bEv]'));
+  ok(ends.every(e=>e[0]>0&&e[1]===7),'3-2-1 shown and SMASH reached on all three');
+  const spread=Math.max(...ends.map(e=>e[0]))-Math.min(...ends.map(e=>e[0]));ok(spread<450,'SMASH on all three within '+spread+' ms');
+  await sleep(600);ok(await H.E('Z.T>0'),'zone clock runs after SMASH');
+  // a giant walking through small things crumbles them (no head-smash): the guests are told which breaks were crumbles
+  await G.E("window.__crum=0;window.__brk=0;{const f=netApply;netApply=function(e){if(e[0]===1){window.__brk++;if(e[6]===1)window.__crum++}return f(e)}}0");
+  await H.E("{const b=heads.filter(h=>h.bot&&!h.out).sort((a,c)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(c.x-player.x,c.z-player.z))[0];b.gp=6000;window.__gi=b.hi}0");
+  await waitE(G,"__crum>3",20000,'guest receives crumbles');ok(true,'guest told of '+await G.E('__crum')+' crumbles among '+await G.E('__brk')+' breaks');
   ok(true,'Battle Royale started on all three');
   const pid={G:await G.E('NET.you'),C:await C.E('NET.you')},gi=await H.E(`heads.find(h=>h.net==='${pid.G}').hi`),ci=await H.E(`heads.find(h=>h.net==='${pid.C}').hi`);
   ok((await J(G,'[Z.on,player.lives]'))[0]&&(await J(C,'[Z.on,player.lives]'))[0],'zone on for the guests');

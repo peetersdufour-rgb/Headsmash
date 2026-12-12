@@ -72,7 +72,8 @@ const ro=await E('const q=save.mis.d.list[1];q.p=q.g;save.mis.d.key-=1;const c=s
 ok(ro[0]>0&&ro[1],'a finished mission left unclaimed is paid when the day changes (nothing lost)');
 // 6. modes
 await E("save.mode='giant';persist();startGame()");await p.waitForTimeout(300);
-ok((await E('heads.every(h=>h.gp===1500&&h.rs>4)'))&&(await E('MODE.id'))==='giant','Giant Mode: everyone starts large');
+// giants crumble the odd tiny thing they spawn on straight away, so a few points may already have come in
+ok((await E('heads.every(h=>h.gp>=1500&&h.gp<1700&&h.rs>4)'))&&(await E('MODE.id'))==='giant','Giant Mode: everyone starts large');
 await E('leaveMatch()');await E("save.mode='speed';persist();startGame()");await p.waitForTimeout(300);ok((await E('MODE.spd'))===1.45,'Speed Madness: everyone 45% faster');
 await E('leaveMatch()');await E("save.mode='wreck';persist();startGame()");await p.waitForTimeout(300);
 const sq=await E('const a=heads[0],b2=heads[1];a.gp=8000;a.rs=Rof(8000);b2.rs=.5;b2.gp=0;b2.prot=0;a.prot=0;b2.x=a.x+.3;b2.z=a.z;update(1/60,T);b2.stun');
