@@ -26,7 +26,7 @@ await p.tap('.pick.frames button[data-v=""]');await p.waitForTimeout(300);out.fr
 await p.tap('.pick.frames button[data-v="fr_neon"]');await p.waitForTimeout(300);
 await p.evaluate(()=>document.querySelector('.pick.frames').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await p.screenshot({path:`shots/fr_${TAG}me_pick2.png`});
 await E("$('meBody').scrollTop=0;0");await p.waitForTimeout(300);await p.screenshot({path:`shots/fr_${TAG}me_top.png`,clip:{x:0,y:0,width:W,height:Math.min(420,H)}});
-await E("sheet('me',false);renderStats();sheet('stats',true);0");await p.waitForTimeout(700);await p.screenshot({path:`shots/fr_${TAG}stats.png`,clip:{x:0,y:0,width:W,height:Math.min(420,H)}});
+await E("sheet('me',false);stTab='all';renderStats();sheet('stats',true);0");await p.waitForTimeout(700);await p.screenshot({path:`shots/fr_${TAG}stats.png`,clip:{x:0,y:0,width:W,height:Math.min(420,H)}});
 out.stats=await E("JSON.stringify({card:document.querySelector('.sthead').className,av:document.querySelector('.sthead .pav').className})");
 await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
 out.after=await E("JSON.stringify({frame:save.frame,banner:save.banner,cls:$('profAv').className})");

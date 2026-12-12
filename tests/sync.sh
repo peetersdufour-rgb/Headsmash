@@ -2,6 +2,7 @@
 # copy the repo page into the test site: local three.js, plus a debug eval hook at the end of the game's block scope
 S=/tmp/claude-0/s/017389373754/scratchpad/site
 SRC=${1:-/home/user/Headsmash/index.html}
+mkdir -p $S/audio && cp /home/user/Headsmash/audio/* $S/audio/
 cp /home/user/Headsmash/*.png /home/user/Headsmash/manifest.webmanifest $S/ 2>/dev/null
 python3 - "$SRC" "$S/index.html" <<'PY'
 import sys

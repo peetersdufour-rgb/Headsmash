@@ -120,6 +120,11 @@ three stars.
 
   Pause ducks the music. Short jingles mark victory, a podium, a finished match, a level-up, a world opening, an achievement and a
   mission.
+- Seamless loops, checked two ways (`tests/audloop.js`):
+  - in the notes: no track has a silent bar, or more than half a beat without a note anywhere, including across its loop point;
+  - live: the lobby and Solo tracks were jumped to two bars before their end. Every note stayed exactly on the beat grid through
+    the loop point (a loop is the same clock running on), and the sound never dropped out (quietest 100 ms about -35 dBFS on the
+    music bus).
 - Effects (48 sounds in 61 clips; most smash sounds have two to four versions):
   - smashes by material and size: pops for small things, a springy one for people, cracks for wood, crunch for metal, crack and
     gravel for stone, punch and collapse for houses, a deep impact and rumble for towers;

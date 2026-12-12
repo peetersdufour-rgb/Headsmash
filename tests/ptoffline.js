@@ -65,14 +65,15 @@ try{
   ok(/almost here/.test(await P.E("$('pmH').textContent"))&&await P.E("!NET.ws"),'no server address: '+await P.E("$('pmH').textContent"));
   await P.p.click('#pmRow button');await P.E("ptServer=__ptS;sheet('party',false);0");await sleep(300);
 
-  // 6. back to solo: a match starts and runs, pause and results are the solo ones
+  // 6. away from parties: an offline match starts and runs, pause and results are the usual ones
   await P.E("MATCH={mode:'classic',map:save.map};startGame();0");await sleep(5000);
   const tl=await P.E("timeLeft");await sleep(3000);const st=await P.E("JSON.stringify({state,heads:heads.length,net:!!(NET.M||NET.g||NET.h),t:timeLeft,T:MAPS[MAPID].time,sc:Math.round(player.score)})");
-  const S=JSON.parse(st);ok(S.state==='play'&&S.heads>=8&&!S.net&&S.t<tl&&S.t<S.T,'solo match runs '+st);
-  await P.E("pauseGame();0");ok(await P.E("paused&&$('pzNote').classList.contains('hide')&&$('pzLeave').lastChild.textContent==='Return to Lobby'"),'solo pause menu unchanged');
+  const S=JSON.parse(st);ok(S.state==='play'&&S.heads>=8&&!S.net&&S.t<tl&&S.t<S.T,'an offline Classic match runs '+st);
+  await P.E("pauseGame();0");ok(await P.E("paused&&$('pzNote').classList.contains('hide')&&$('pzLeave').lastChild.textContent==='Return to Lobby'"),'offline pause menu unchanged');
   await P.E("resumeGame();endGame();0");await sleep(1500);
-  ok(await P.E("state==='end'&&$('again').textContent==='Play again'&&$('home').lastChild.textContent==='Return to Lobby'"),'solo results buttons unchanged');
-  ok(!P.errs.length,'errors: '+JSON.stringify(P.errs));
+  ok(await P.E("state==='end'&&$('again').textContent==='Play again'&&$('home').lastChild.textContent==='Return to Lobby'"),'offline results buttons unchanged');
+  // the stand-in server drops connections on purpose, and the browser logs each refused handshake: expected here, not a game error
+  const errs=P.errs.filter(e=>!/^WebSocket connection to '[^']*' failed/.test(e));ok(!errs.length,'errors: '+JSON.stringify(errs));
 }catch(e){console.log('FAIL exception '+e.message);fail++}
 if(srv)srv.kill('SIGTERM');if(stub)stub.close();
 console.log(fail?'FAILED '+fail:'ALL PASS');await b.close();process.exit(fail?1:0)})();
