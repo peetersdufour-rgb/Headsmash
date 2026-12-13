@@ -9,7 +9,7 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   the new combat, full movement right after a smash (hit or miss), much easier bots, the Party screen fix, a brighter lobby backdrop
   and a larger lobby character, cleaner combat texts and parties connected to the owner's party server. Progress made on the
   previous live build carries over untouched (no new progress reset; checked by opening a 2026-12-11b save in 2026-12-11g).
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves build 2026-12-12b: 2026-12-11g plus the Battle Royale
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves build 2026-12-13a: 2026-12-11g plus the Battle Royale
   refinement (2026-12-12a) and the Solo and Multiplayer update with the new music and sound (both below), waiting for the owner's
   review on an iPhone (the live game stays on 2026-12-11g until it is approved). It keeps its own saves,
   shows a TEST badge (tap it for a device report), and if a start ever fails to finish, the next start opens a report saying which
@@ -25,7 +25,9 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   Render deploys `server/` from `main` by itself; this change went there with the 2026-12-11e test copy, and
   `/health` now shows `"ip":"header"`, so Render does pass each visitor's own address.
 
-## Solo and Multiplayer update (build 2026-12-12b: test copy only, waiting for the owner's approval)
+## Solo and Multiplayer update (build 2026-12-13a: test copy only, waiting for the owner's approval)
+
+Build 2026-12-13a is 2026-12-12b with one save fix: going back to the restore point and forward again (under Saves).
 
 Two ways to play that share one Player Level and one collection. **Solo** is relaxed destruction, growth, World Points and the
 World Journey. **Multiplayer** is combat: Classic and Battle Royale against AI opponents, and online Private Parties. The build
@@ -100,6 +102,11 @@ three stars.
   there.
 - No scores are invented and no World Points come from past Multiplayer matches. The upgrade runs once.
 - A player who had finished the old tutorial counts as having done the combat lesson; its reward is not paid again.
+- Going back to the restore point (2026-12-11g, CHECKPOINT.md) and forward again is safe (`tests/rbtest.js`):
+  - 2026-12-11g opens a save from this build with all progress, and keeps the World Points in it.
+  - A world that 2026-12-11g opens by level stays open here. World Points rise to that world's total, the same rule as the
+    upgrade (`pgWpFloor`), so the World Journey always points to a world that is still closed.
+  - Nothing is paid twice.
 
 **Music and sound** (`AUD`, `initAudio`, `sfx`, `smashSnd`, `musWant`, `musTick`, `audFrame`, folder `audio/`, about 2.1 MB)
 - One audio manager handles music, effects, volumes, priorities, voice limits, loading and unloading.
@@ -142,11 +149,11 @@ three stars.
 
   | Scene | Objects broken | Sounds started | Most at once | Peak | Loudest 100 ms | Limiter, average |
   |---|---|---|---|---|---|---|
-  | Solo, giant player | 411 (34/s) | 5.5/s | 7 | -1.2 dBFS | -8.8 dBFS | -0.65 dB |
-  | Classic, every competitor a giant | 1,125 (94/s) | 6/s | 8 | -1.3 dBFS | -8.8 dBFS | -0.27 dB |
+  | Solo, giant player | 496 (41/s) | 2.9/s | 5 | -1.2 dBFS | -9.3 dBFS | -0.34 dB |
+  | Classic, every competitor a giant | 982 (82/s) | 6.9/s | 9 | -2.4 dBFS | -12.9 dBFS | -0.01 dB |
 
-  In the Classic run, 21 different smash clips played and none took more than 16% of the plays. The music kept playing
-  underneath.
+  In the Classic run, 18 different smash clips played and none took more than 10% of the plays. The music kept playing
+  underneath (about -22 dBFS on the music bus in both runs). Figures from a run with nothing else on the machine.
 - WebKit: Safari's own engine was checked here with WebKitGTK 2.52 (WebKit's Linux build, not an iPhone).
   - Every sprite decodes.
   - The audio starts on a tap and the lobby music plays.
@@ -356,7 +363,7 @@ Causes, each confirmed by switching it off alone:
       (tests/ptoffline.js)
 
 ## Remaining
-1. The owner tests build 2026-12-12b in the test copy on an iPhone (Solo, Multiplayer, Worlds, Stats, music and sound, a full
+1. The owner tests build 2026-12-13a in the test copy on an iPhone (Solo, Multiplayer, Worlds, Stats, music and sound, a full
    Battle Royale) and decides whether it replaces the live game.
 2. The owner tries a party on two phones (Host on one, Join with the code on the other); parties are live since 2026-12-11g but
    have only been tested between two browsers here.

@@ -1979,7 +1979,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-12b';
+const BUILD='2026-12-13a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -4202,8 +4202,12 @@ function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(
 // version 4 (Solo and Multiplayer), once per save: the old tutorial taught combat as well, so whoever finished or skipped it has had the
 // combat lesson (and its reward). World Points start at the total of the best world already open (the worlds it had stay open); nothing is
 // counted from past matches, which were all Multiplayer
-function pgMigrate4(s){if(s.tut&&!s.cbt)s.cbt=s.tut;if(s.tut===1&&s.tutR)s.cbtR=1;const w=s.maps.reduce((a,m)=>Math.max(a,PRG.wp[m]||0),0);if(w>s.wp)s.wp=w}
-function pgMigrate(){const s=save;pgDefaults(s);const fix=pgWorldSync(s).length>0;if((s.v|0)>=PG_VER)return fix;if((s.v|0)<4)pgMigrate4(s);s.v=PG_VER;return true}
+// every open world keeps its place on the World Journey: World Points are at least the total of the furthest open world. This is the
+// one-time upgrade's rule (pgMigrate4). It changes nothing for worlds this build opened (it opens them by World Points alone) and only
+// matters for a world an older build opened by level, e.g. after going back to the restore point in CHECKPOINT.md and forward again
+function pgWpFloor(s){const w=s.maps.reduce((a,m)=>Math.max(a,PRG.wp[m]||0),0);if(w>s.wp){s.wp=w;return true}return false}
+function pgMigrate4(s){if(s.tut&&!s.cbt)s.cbt=s.tut;if(s.tut===1&&s.tutR)s.cbtR=1;pgWpFloor(s)}
+function pgMigrate(){const s=save;pgDefaults(s);const fl=pgWpFloor(s),fix=pgWorldSync(s).length>0||fl;if((s.v|0)>=PG_VER)return fix;if((s.v|0)<4)pgMigrate4(s);s.v=PG_VER;return true}
 
 /* ---- granting: one place, so nothing can be given twice; each caller records its claim in the same save write ---- */
 function pgOwn(rw){const s=save;switch(rw.t){case'skin':case'fx':case'char':return s.owned.includes(rw.id);case'map':return s.maps.includes(rw.id);case'title':return s.titles.includes(rw.id);
