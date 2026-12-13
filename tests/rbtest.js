@@ -7,7 +7,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};const OLD=process.env.OLD||'live11g.html';
-// a level-18 player of the live game who opened three worlds by level (as in migtest.js)
+// a level-35 player of the live game who opened three worlds by level
 const old={v:3,coins:1234,xp:24000,lvClaim:0,tut:1,tutR:1,owned:['robot','classic','ninja','ninja~gold','pumpkin','confetti'],skin:'ninja',fx:'confetti',map:'frozen',
   maps:['city','tropical','frozen'],titles:['rookie','street'],icons:['star','pc_robot','pc_ninja','pc_pumpkin'],abil:['magnet','double'],achD:['win1','m10','o1k'],matches:40,wins:9,
   best:15000,bestM:{classic:15000,royale:9000},life:300000,st:{objs:5000,xpT:24000,md:{classic:30,royale:10},wm:{classic:7,royale:2}}};
@@ -24,7 +24,7 @@ await load('index.html');ok((await E('BUILD'))!=='2026-12-11g','this build opene
 await E("save.lvClaim=lvInfo(save.xp).L;save.pend=[];persist();0");
 await E('playSolo()');await p.waitForTimeout(600);ok(await E("state==='play'&&MODE.id==='solo'"),'a Solo match runs in this build');
 await E('player.score+=9000;0');await finish();
-const A=await snap();ok(A.v===4&&A.wp>375000&&A.st.so.m===1,'upgraded and paid World Points for one Solo match (wp '+A.wp+')');
+const A=await snap();const LVA=await E('lvInfo(save.xp).L');ok(A.v===4&&A.wp>375000&&A.st.so.m===1,'upgraded and paid World Points for one Solo match (wp '+A.wp+')');
 ok(!errs.length,'no errors in this build'+(errs.length?': '+errs.join(' | '):''));errs=[];
 // 2. the previous live build reads the same save
 await load(OLD);ok((await E('BUILD'))==='2026-12-11g','the previous live build opened ('+await E('BUILD')+')');
@@ -34,7 +34,7 @@ ok(A.owned.every(x=>B.owned.includes(x))&&B.skin===A.skin&&B.fx===A.fx&&JSON.str
 ok(JSON.stringify(B.achD)===JSON.stringify(A.achD)&&A.maps.every(m=>B.maps.includes(m)),'achievements and open worlds kept');
 ok(B.wp===A.wp&&JSON.stringify(B.st.so)===JSON.stringify(A.st.so),'World Points and Solo stats are left in the save untouched');
 const lv=await E("$('lobLvNum')?$('lobLvNum').textContent:(document.querySelector('.lvnum,#lvNum')||{}).textContent");
-console.log('     previous build lobby level text:',lv);
+ok(String(lv).trim()===String(LVA),'the previous build shows the same level in its lobby ('+lv+')');
 await E("save.mode='classic';startGame()");await p.waitForTimeout(800);ok(await E("state==='play'"),'a Classic match starts in the previous build');
 await p.waitForTimeout(2000);await finish();
 const C=await snap();ok(C.xp>B.xp&&C.matches===B.matches+1,'the match there is paid and saved ('+(C.xp-B.xp)+' XP)');

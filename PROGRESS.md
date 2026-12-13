@@ -163,6 +163,36 @@ three stars.
 - Sound effects follow the iPhone's silent switch, as all web audio on an iPhone does.
 - Not possible here: listening. The mix was checked by measurement only (levels, peaks, timing).
 
+**Final test pass** (`tests/`, see `tests/README.md`):
+- Every suite passed on the final page (smoke, frtest, cztest and trtest have no pass/fail checks; they ran without errors):
+  - progression, Solo and home: pgtest, solotest, hometest, migtest, rbtest;
+  - sound and music: audtest, audloop, audgiant;
+  - settings, menus and the lessons: settest, restest, smoke, tuttest, tutlayout, cbtest, frtest;
+  - Battle Royale and abilities: brtest, abtest;
+  - maps, characters and screens: maptest, cztest, pftest, trtest, celtest;
+  - parties: ptui, ptoffline, ptmatch, ptmatch2, ptperf8.
+- The tests that time things ran with nothing else on the machine:
+  - Eight browsers in one party (`ptperf8.js`): all eight were in the match after 4.5 s, and every guest stayed within 0.08 of
+    the host's positions. The host sends 28 messages a second, the largest 2.2 KB, and no screen showed an error.
+  - Sixteen giants smashing at once (`giantstep.js`): 1.75 ms per update and 2.60 ms per frame on average, 95th percentile
+    4.6 ms (2026-12-12a: 2.20 and 3.9).
+- Battle Royale (`brm.js 4 11`): matches of 4.7, 4.9, 5.2 and 5.7 minutes (average 5.1; target 4-6). The biggest head reached
+  about 10.9, and the zone caused 3% of eliminations.
+- WebKit (Safari's engine, WebKitGTK 2.52) at 440x956 at 3x, with the lobby music started by a tap and then a match:
+
+  | Match | Peak memory of the page |
+  |---|---|
+  | Classic | 1.85 GB |
+  | Battle Royale | 1.88 GB |
+
+  Both are under the 2.2 GB limit, with no crash; 2026-12-11c was 1.84 GB. Each match ran its first two minutes or so in this
+  probe.
+- The test copy on GitHub Pages, opened in a browser:
+  - it starts with no errors;
+  - the audio starts on the first tap, and the lobby music plays;
+  - the sounds load from `test/audio/`;
+  - its saves are kept apart from the live game's (keys starting `hs-test:`).
+
 **Not tested here:** an iPhone. The owner tries the test copy on an iPhone before anything reaches the live game.
 
 ## Battle Royale refinement (build 2026-12-12a: test copy only, waiting for the owner's approval)
@@ -254,8 +284,9 @@ capped at size 12) untouched.
   (a much larger change, and an always-on server plan); not done.
 - Crumbled objects reach the guests as crumbles (light effects). Camera and the late-fight aids are each player's own.
 
-**Not tested here:** an iPhone. WebKit (Safari's engine) is not available in this work environment, so the numbers above come
-from Chromium drawing in software. The owner plays a full Battle Royale in the test copy on an iPhone, ideally also in a party.
+**Not tested here:** an iPhone. When this build was made, WebKit (Safari's engine) was not available in this work environment, so
+the numbers above come from Chromium drawing in software. WebKit was measured later with the Solo and Multiplayer update (its
+section has the figures). The owner plays a full Battle Royale in the test copy on an iPhone, ideally also in a party.
 
 ## Combat (build 2026-12-11c; free movement after a smash since 2026-12-11f)
 
