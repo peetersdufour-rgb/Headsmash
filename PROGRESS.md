@@ -181,15 +181,21 @@ three stars.
     4.6 ms (2026-12-12a: 2.20 and 3.9).
 - Battle Royale (`brm.js 4 11`): matches of 4.7, 4.9, 5.2 and 5.7 minutes (average 5.1; target 4-6). The biggest head reached
   about 10.9, and the zone caused 3% of eliminations.
-- WebKit (Safari's engine, WebKitGTK 2.52) at 440x956 at 3x, with the lobby music started by a tap and then a match:
+- WebKit (Safari's engine, WebKitGTK 2.52), at 440x956 at 3x, with the music started by a tap:
+  - WebKit draws in software here, at about two frames a second, which runs the game at about a tenth of real speed.
+  - The runs below therefore add game updates between frames (`tests/wkff.sh` with `tests/wkmem.js`: about two game seconds per
+    real second, while the page keeps drawing), so each match plays to its end and its results screen.
 
-  | Match | Peak memory of the page |
-  |---|---|
-  | Classic | 1.85 GB |
-  | Battle Royale | 1.88 GB |
+  | Whole match | During play | Results screen | Peak |
+  |---|---|---|---|
+  | Classic, 2026-12-11g (the previous live build) | 1.66-1.76 GB | 1.89-1.91 GB | 1.99 GB |
+  | Classic, 2026-12-13a (two runs) | 1.67-1.83 GB | 1.89-1.96 GB | 1.95 and 2.04 GB |
+  | Battle Royale to its last two players, 2026-12-13a | 1.78-1.92 GB | 1.86-2.04 GB | 2.05 GB |
 
-  Both are under the 2.2 GB limit, with no crash; 2026-12-11c was 1.84 GB. Each match ran its first two minutes or so in this
-  probe.
+  - No crash, and everything stays under the 2.2 GB limit. The peaks come as the results screen opens, in both builds, so the
+    update adds no memory.
+  - Runs at normal speed cover only the lobby and the first seconds of a match: 1.85 GB (Classic) and 1.88-1.93 GB (Battle
+    Royale). The 1.84 GB measured for 2026-12-11c was this kind of run.
 - The test copy on GitHub Pages, opened in a browser:
   - it starts with no errors;
   - the audio starts on the first tap, and the lobby music plays;
