@@ -8,12 +8,12 @@ const VP=[{n:'phone',w:390,h:844,t:1},{n:'small',w:360,h:640,t:1},{n:'shortdesk'
   for(const v of VP){
     const ctx=await b.newContext({viewport:{width:v.w,height:v.h},deviceScaleFactor:1,hasTouch:!!v.t,isMobile:!!v.t});
     await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
-      localStorage.setItem('headsmash-save',JSON.stringify({v:3,coins:100,xp:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',mode:'classic',name:'Noah'}))});
+      localStorage.setItem('headsmash-save',JSON.stringify({v:4,coins:100,xp:0,tut:0,cbt:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',name:'Noah'}))});
     const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
     await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
     await p.evaluate(()=>__ev("for(const id of['lvup','unlock'])$(id).classList.add('hide');save.pend=[];save.pendMaps=[];0"));await p.waitForTimeout(300);
-    await p.click('#play',{force:true});await p.waitForTimeout(500);
     const ev=s=>p.evaluate(s=>__ev(s),s);
+    await ev("tutStart('full','classic');0");await p.waitForTimeout(500);   // every step, with Attack and Dodge on screen (the Solo lesson shows a subset of these controls)
     await ev("paused=true;window.__run=function(sec){const dt=1/30;for(let t=0;t<sec;t+=dt){T+=dt;update(dt,T);updateCamera(dt,T);updateOverlay(dt);tutFrame(dt)}tutLayout();return 0};0");
     for(const s of[1,2,3,4,5,6,7]){
       if(s>1)await ev(`tutGo(${s});0`);
@@ -35,7 +35,7 @@ const VP=[{n:'phone',w:390,h:844,t:1},{n:'small',w:360,h:640,t:1},{n:'shortdesk'
   // a phone held sideways: the 'turn upright' card covers the screen and a running match pauses under it
   {const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});
     await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
-      localStorage.setItem('headsmash-save',JSON.stringify({v:3,coins:100,xp:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',mode:'classic',name:'Noah',tut:1}))});
+      localStorage.setItem('headsmash-save',JSON.stringify({v:4,coins:100,xp:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',name:'Noah',tut:1,cbt:1}))});
     const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
     await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
     await p.evaluate(()=>__ev("for(const id of['lvup','unlock'])$(id).classList.add('hide');save.pend=[];save.pendMaps=[];0"));

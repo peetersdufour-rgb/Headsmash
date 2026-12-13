@@ -21,12 +21,18 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 |---|---|
 | smoke.js | A skin with a finish, a few seconds of a match, no errors |
 | cbtest.js | Combat: locked warning circles (blue/red), wind-up, full speed from the impact on (hit or miss: running, turning, Dodge, abilities and smashing things while dazed; only Attack waits), misses and dazed time, counters, perfect dodges, the usual squish, bot reactions (a dazed bot still runs), HUD and keys, and a live bot match (the forgiving bots land only a few hits, so it plays up to four stretches of 100 s until there has been a hit, a miss and a squish) |
-| brtest.js | Battle Royale: lives, zone, eliminations, spectating, results |
+| brtest.js | Battle Royale: the opening (title, flyover, 3-2-1-SMASH!, nothing moves and no clock runs until SMASH!, reduced motion, leaving during it), lives, the adaptive zone (warning pulse, each stage ends at the circle it announced and never inside the room the survivors need, holds, a tighter circle when the field thins, bigger survivors keep it wider, it always closes in the end), zone damage, eliminations, spectating, results |
 | abtest.js | The six abilities, combinations, pause / resume / restart / leave |
 | restest.js | Results screen: placement, rewards, records, Play again, Return to Lobby |
 | tuttest.js | First-time tutorial flow (with the dodge-and-counter lesson against a Big Bot, which walks round you when a building is at your back so a plain Dodge gets you out), rewards, skip, replay, leaving |
 | tutlayout.js | Tutorial cards never cover the controls, at five screen sizes |
-| pgtest.js | Progression: XP, levels, rewards, map unlocks, the one-time reset |
+| pgtest.js | Progression: XP and levels from every mode, World Points from finished Solo matches only (never from Multiplayer), worlds opening at their World Points (levels never open them), rewards paid once (also across reloads), missions, achievements, the one-time reset |
+| solotest.js | Solo and Multiplayer: Solo has no Attack or Dodge, the original contact squish, calm rivals and a fixed field; Multiplayer modes play a random world and never change the Solo world; the basics lesson before the first Solo match and the combat lesson before the first Multiplayer match; the version 4 migration of the lesson flags |
+| hometest.js | The home screen: both progress panels and their (i) explanations, every button and tile, the three Multiplayer cards (Classic and Battle Royale say they are against AI opponents, Private Party is online), and the layout on small and large iPhones (no scrolling, nothing overlapping) |
+| migtest.js | The version 4 save migration (starting World Points from the worlds already open, nothing paid twice, no invented scores, no World Points from past Multiplayer matches), the four Stats tabs (Solo, Classic, Battle Royale, Overall) and the mode labels on missions and achievements |
+| rbtest.js | Restore-point safety: a save upgraded and played in this build still opens in the previous live build (2026-12-11g) with all progress, a match played there is saved normally with the World Points left in the save, and coming back to this build loses nothing and pays nothing twice (a world the previous build opened by level stays open, with World Points raised to its total, as the one-time upgrade does). Needs the previous build served as live11g.html (see the comment at the top) |
+| audtest.js | The audio manager: nothing before the first tap, the tap starts it, sprites decoded, every sound present, one music track at a time (lobby, Solo, Classic, Battle Royale) and the lobby track carrying on across menus, the Classic finish and the Battle Royale layers and opening, pause ducking, a hidden page suspending audio, Music and Sound effects switches and volumes saved on the device, smash sounds by material, voice limits, no clipping |
+| audloop.js | The music loops without a seam: in the notes of all four tracks no silent bar and no gap longer than a beat, also across the loop point; live, the lobby and Solo tracks jumped to just before their end keep every note on the same beat grid through the loop point, with no drop-out in the sound |
 | maptest.js | Every map builds and plays |
 | pftest.js | Player profiles on one device |
 | settest.js | Settings switches and the options they control |
@@ -37,8 +43,17 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | ptoffline.js | Party connection problems: the game uses the Render server; a sleeping server (a local stand-in that holds connections, then starts) shows "Waking up" after 4 s and the room opens once it is up; the connecting overlay is in front of the Party and Join screens; Cancel stops trying; a server that never answers ends with "Can't reach the party server" after about 75 s; no address explains parties are not online; solo still plays (about 3 minutes) |
 | ptui.js | Party screens with the local party server: hub, host, join (wrong and right code), room on both sides, pickers, kick, leave, rejoin |
 | ptmatch.js | A party match between two browsers: start and countdown, the same field, movement with instant response, shared destruction, scores, timer, abilities, attack and dodge, red circles locked in the same place on both screens, misses and dazed stars, a dazed guest still running on both screens, results, Back to Party, then a guest leaving mid-match |
-| ptmatch2.js | Three players: Battle Royale (zone, lives, elimination, places), a guest in the background and back, a dropped connection that reconnects, the host leaving (the party closes and its code stops working) |
+| ptmatch2.js | Three players: Battle Royale (the opening plays on all three screens and SMASH! lands within half a second everywhere, the zone waits for it; a giant's crumbled objects reach the guests as crumbles; zone, lives, elimination, places), a guest in the background and back, a dropped connection that reconnects, the host leaving (the party closes and its code stops working) |
 | ptperf8.js | A full party (host and seven guests): a ninth player is refused, messages a second and data per guest, everyone in step, no errors; then, with the guests' browsers closed, what one update to seven friends costs the host to build and send (the frame times printed during the match are for information: here all eight browsers share one processor) |
+
+## Measurements (not pass/fail)
+
+| Script | What it measures |
+|---|---|
+| brm.js | Whole Battle Royale matches stepped as fast as possible with the player driven by the bot brain: length, zone radius and sizes at 10, 6 and 4 left, crowding, lives lost to the zone and to squashes, every zone stage (W wait, S shrink, H hold). `node brm.js <matches> [seed] [player skill]`; `TWEAK='...'` runs code before each match (used to compare growth curves and zone settings) |
+| giantstep.js | Sixteen giants smashing at once at 60 steps a second: main-thread cost per frame, smash animations, breaks, particles and debris per second, and how many are alive. `node giantstep.js [points] [seconds]` |
+| camtest.js | The camera zoom over a Classic, a Battle Royale and a Giant match: how far it pulls back, the fastest change, and how often it turns from zooming out to zooming in |
+| audgiant.js | Late-game destruction with giants (pass/fail limits as well): a giant player in Solo, then every competitor a giant around the player in Classic, the game updating at its real speed without drawing. On every sample of the output: sounds at once, peak, the loudest 100 ms, how hard the limiter works, how many sounds start each second, how varied the smash sounds are, and the music still playing under it |
 
 ## Party tests
 

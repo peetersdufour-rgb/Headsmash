@@ -72,6 +72,6 @@ await p.click('#peSave');const L3=await LS('headsmash-profiles');ok(L3.list.leng
 await openPicker();await p.click(`#pfList .pfed[data-e="${L3.cur}"]`);await tapDel();await tapDel();
 ok((await txt('profNm'))==='Alex'&&(await E('save.coins'))===c1,'deleting the player in use switches to the remaining one');
 // 9. a match still records to the right player
-await E("startGame();paused=true;pauseDraw=0;player.score=999;endGame()");
+await E("MATCH={mode:'classic',map:save.map};startGame();paused=true;pauseDraw=0;player.score=999;endGame()");
 ok((await LS('headsmash-save')).matches===10,'a finished match is saved to the current player');
 console.log(fails?fails+' FAILED':'all passed',errs.slice(0,4).join(' | '));await b.close()})();

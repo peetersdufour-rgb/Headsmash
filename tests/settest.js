@@ -9,7 +9,7 @@ await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>win
 const E=s=>p.evaluate(s=>__ev(s),s);let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");await p.waitForTimeout(500);
 await p.tap('#gearBtn');await p.waitForTimeout(600);ok(await E("!$('settings').classList.contains('hide')"),'gear opens Settings');
-const st=()=>E("JSON.stringify({bots:save.bots,stun:save.stun,STUN,gq:save.gq,gqK,perf:!!save.perf,sfx:save.sfx!==false,hapt:save.hapt!==false,segB:$('segBots').querySelector('.on')&&$('segBots').querySelector('.on').dataset.v,segG:$('segGfx').querySelector('.on')&&$('segGfx').querySelector('.on').dataset.v,stunV:$('stunV').textContent,perfA:$('perfBtn').getAttribute('aria-checked'),sfxA:$('sfxBtn').getAttribute('aria-checked'),haptA:$('haptBtn').getAttribute('aria-checked'),meter:!$('perf').classList.contains('hide'),amg:AMG?AMG.gain.value:null})").then(JSON.parse);
+const st=()=>E("JSON.stringify({bots:save.bots,stun:save.stun,STUN,gq:save.gq,gqK,perf:!!save.perf,sfx:save.sfx!==false,hapt:save.hapt!==false,segB:$('segBots').querySelector('.on')&&$('segBots').querySelector('.on').dataset.v,segG:$('segGfx').querySelector('.on')&&$('segGfx').querySelector('.on').dataset.v,stunV:$('stunV').textContent,perfA:$('perfBtn').getAttribute('aria-checked'),sfxA:$('sfxBtn').getAttribute('aria-checked'),haptA:$('haptBtn').getAttribute('aria-checked'),meter:!$('perf').classList.contains('hide'),amg:AUD.sb?+AUD.sb.gain.value.toFixed(3):null})").then(JSON.parse);
 let s=await st();console.log(JSON.stringify(s));ok(s.segB==='15'&&s.segG==='auto'&&s.stunV==='5s'&&s.perfA==='false'&&s.sfxA==='true'&&s.haptA==='true','defaults shown: 15 rivals, Auto, 5s, meter off, sound on, vibration on');
 await p.screenshot({path:'shots/set_0.png'});
 await p.tap('#segBots button[data-v="7"]');s=await st();ok(s.bots===7&&s.segB==='7','Rivals 7 saved and highlighted');
@@ -20,14 +20,14 @@ for(let i=0;i<7;i++)await p.tap('#stunUp');s=await st();ok(s.STUN===10&&(await E
 await p.tap('#segGfx button[data-v="low"]');s=await st();ok(s.gq==='low'&&s.gqK==='low'&&s.segG==='low','Low quality applied');
 await p.tap('#segGfx button[data-v="high"]');s=await st();ok(s.gq==='high'&&s.gqK==='high','High quality applied');
 await p.tap('#perfBtn');s=await st();ok(s.perf&&s.perfA==='true'&&s.meter,'FPS meter on');
-await p.tap('#sfxBtn');s=await st();ok(!s.sfx&&s.sfxA==='false'&&(s.amg===null||s.amg===0),'sound effects off (master gain '+s.amg+')');
-await E("initAudio();0");s=await st();ok(s.amg===0,'audio started later stays muted ('+s.amg+')');
-await p.tap('#sfxBtn');s=await st();ok(s.sfx&&s.amg===1,'sound effects back on');await p.tap('#sfxBtn');
+await p.tap('#sfxBtn');s=await st();await p.waitForTimeout(400);s=await st();ok(!s.sfx&&s.sfxA==='false'&&(s.amg===null||s.amg<.01),'sound effects off (effects bus gain '+s.amg+')');
+await E("initAudio();0");await p.waitForTimeout(300);s=await st();ok(s.amg<.01,'audio started later stays muted ('+s.amg+')');
+await p.tap('#sfxBtn');await p.waitForTimeout(400);s=await st();ok(s.sfx&&s.amg>.7,'sound effects back on ('+s.amg+')');await p.tap('#sfxBtn');
 await p.tap('#haptBtn');s=await st();ok(!s.hapt&&s.haptA==='false','vibration off');
 await p.screenshot({path:'shots/set_1.png'});
 await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
 s=await st();console.log(JSON.stringify(s));ok(s.bots===7&&s.STUN===10&&s.gqK==='high'&&s.perf&&!s.sfx&&!s.hapt&&s.segB==='7'&&s.segG==='high'&&s.perfA==='true'&&s.sfxA==='false'&&s.haptA==='false','everything survives a reload and shows correctly');
-await E("initAudio();0");ok((await E('AMG.gain.value'))===0,'muted after reload too');
+await E("initAudio();0");await p.waitForTimeout(300);ok((await E('AUD.sb.gain.value'))<.01,'muted after reload too');
 await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");
 await p.tap('#gearBtn');await p.waitForTimeout(500);await p.tap('#tutBtn');await p.waitForTimeout(1500);ok((await E("state==='play'&&TUT&&TUT.on"))===true,'Replay starts the tutorial');
 console.log(fails?fails+' FAILED':'ALL PASS');console.log(errs.length?errs:'no errors');await b.close()})();

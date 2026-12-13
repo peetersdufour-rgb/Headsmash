@@ -33,9 +33,13 @@ try{
   await H.p.click('#prMode');await sleep(400);await H.p.screenshot({path:SH+'pt_pick_mode.png'});
   await H.p.click('[data-pm="royale"]');await waitE(G,"NET.cfg.mode==='royale'",10000,'guest sees the mode');ok(true,'mode change reaches the guest');
   await H.p.click('#prMap');await sleep(400);await H.p.screenshot({path:SH+'pt_pick_map.png'});
-  const locked=await H.E("Object.keys(MAPS).filter(id=>!pgMapOpen(id)).length");ok(locked>=0,'locked maps for the host: '+locked);
-  ok(await H.E("[...$('ppB').querySelectorAll('[data-pp]')].every(b=>b.disabled===!pgMapOpen(b.dataset.pp))"),'only open maps can be picked');
-  await H.p.click('#ppX');await sleep(200);
+  // every world can be played in a party, whatever the host has opened in Solo, and playing one there opens nothing in Solo
+  const locked=await H.E("Object.keys(MAPS).filter(id=>!pgMapOpen(id)).length");ok(locked>0,'worlds the host has not opened in Solo: '+locked);
+  ok(await H.E("(()=>{const B=[...$('ppB').querySelectorAll('[data-pp]')];return B.length===Object.keys(MAPS).length&&B.every(b=>!b.disabled)})()"),'every world can be picked, opened in Solo or not');
+  const lk=await H.E("MAPORDER.find(id=>MAPS[id]&&!pgMapOpen(id))");await H.p.click(`[data-pp="${lk}"]`);
+  await waitE(G,`NET.cfg.map==='${lk}'`,10000,'guest sees the world');ok(await H.E(`NET.cfg.map==='${lk}'&&!pgMapOpen('${lk}')&&!save.maps.includes('${lk}')`),'the host picks '+lk+' (not open in Solo); it stays closed in Solo');
+  await H.p.click('#prMap');await sleep(400);await H.p.click('[data-pp="city"]');await waitE(G,"NET.cfg.map==='city'",10000,'guest sees city');
+  if(await H.E("!$('ptPick').classList.contains('hide')"))await H.p.click('#ppX');await sleep(200);
   // the guest's own screen has no controls for mode/map
   ok(await G.E("$('prMode').disabled&&$('prMap').disabled"),'guest cannot change settings');
   await sleep(400);await G.p.screenshot({path:SH+'pt_room_guest2.png'});

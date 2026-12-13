@@ -38,5 +38,5 @@ await p.tap('.isle[data-m=tropical]');await p.waitForTimeout(450);chk('current s
 await p.tap('#mapPrevBg',{position:{x:200,y:60}});await p.waitForTimeout(450);chk('backdrop closes',await E("!$('mapPrev').classList.contains('open')"));
 await E("document.querySelector('[data-close=maps]').click()");await p.waitForTimeout(300);chk('back closes',await E("$('maps').classList.contains('hide')"));
 // a match on the chosen world still runs
-await E("startGame()");await p.waitForTimeout(1500);chk('match starts on tropical',await E("state==='play'&&MAPID==='tropical'"));
+await E("MATCH={mode:'classic',map:save.map};startGame()");await p.waitForTimeout(1500);chk('match starts on tropical',await E("state==='play'&&MAPID==='tropical'"));
 console.log(ok,'pass',bad,'fail');console.log(errs.length?'ERRORS\n'+errs.join('\n'):'no page errors');await b.close()})();

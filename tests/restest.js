@@ -8,7 +8,7 @@ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+St
 await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
 const E=s=>p.evaluate(s=>__ev(s),s);let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");await p.waitForTimeout(500);
-await E("startGame();0");await p.waitForTimeout(2000);
+await E("MATCH={mode:'classic',map:save.map};startGame();0");await p.waitForTimeout(2000);
 // pause card
 await E("pauseGame();0");await p.waitForTimeout(500);ok((await E("!$('pause').classList.contains('hide')&&$('pzSfx').getAttribute('aria-checked')==='true'&&$('pzHapt').getAttribute('aria-checked')==='true'")),'pause shows Sound On and Vibration On');
 await p.screenshot({path:'shots/res_pause.png'});
@@ -16,6 +16,8 @@ await p.tap('#pzSfx');ok((await E("save.sfx===false&&$('pzSfx').getAttribute('ar
 await p.tap('#pzHapt');ok((await E("save.hapt===false&&$('pzHapt').getAttribute('aria-checked')==='false'&&$('haptBtn').getAttribute('aria-checked')==='false'")),'Vibration off from pause (Settings agrees)');
 await p.screenshot({path:'shots/res_pause_off.png'});
 await p.tap('#pzSfx');await p.tap('#pzHapt');ok((await E("save.sfx!==false&&save.hapt!==false")),'both back on');
+await p.tap('#pzMus');ok((await E("save.mus===false&&$('pzMus').getAttribute('aria-checked')==='false'&&$('musBtn').getAttribute('aria-checked')==='false'")),'Music off from pause (Settings agrees)');
+await p.tap('#pzMus');ok((await E("save.mus!==false&&$('pzMus').querySelector('em').textContent==='On'")),'Music back on');
 await p.tap('#pzResume');await p.waitForTimeout(300);ok((await E("!paused")),'Resume continues');
 // a match end with a record and achievement progress
 await E("objs.filter(o=>o.alive&&o.cat==='small').slice(0,6).forEach(o=>breakObj(o,player));0");
@@ -32,7 +34,7 @@ await p.evaluate(()=>{const b=document.getElementById('rsBody');b.scrollTop=b.sc
 ok((await E("$('home').textContent.trim()"))==='Return to Lobby','button reads Return to Lobby');
 await p.tap('#home');await p.waitForTimeout(800);ok((await E("state==='menu'&&!$('start').classList.contains('hide')")),'Return to Lobby works');
 // a second match without beating the record shows no record row
-await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');0");await E("startGame();0");await p.waitForTimeout(1500);
+await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');0");await E("MATCH={mode:'classic',map:save.map};startGame();0");await p.waitForTimeout(1500);
 await E("for(const h of heads)h.score=h.bot?100:300;player.score=300;timeLeft=0.01;0");await p.waitForTimeout(1600);
 const R2=JSON.parse(await E("JSON.stringify({rec:LASTR.rec,rc:save.st.rc})"));ok(!R2.rec.includes('objs')&&R2.rc.objs===R.rc.objs,'no record when not beaten; record kept');
 console.log(fails?fails+' FAILED':'ALL PASS');console.log(errs.length?errs:'no errors');await b.close()})();

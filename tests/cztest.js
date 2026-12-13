@@ -13,7 +13,7 @@ await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');
 await p.waitForTimeout(600);
 const res={};
 // ---- locker
-await p.click('.row5 [data-open="locker"]',{force:true});await p.waitForTimeout(400);
+await p.click('.row4 [data-open="locker"]',{force:true});await p.waitForTimeout(400);
 for(const t of['char','skin','fx','trail','emote']){await p.click(`#lkTabs [data-tb="${t}"]`,{force:true});await p.waitForTimeout(450);await art('#lkBody');await p.waitForTimeout(300);await shot('lk_'+t);
   res['lk_'+t]=await E(`document.querySelectorAll('#lkBody .cc').length`)}
 // detail of a character from the locker
@@ -36,7 +36,7 @@ await p.click('#lkTabs [data-tb="fx"]',{force:true});await p.waitForTimeout(400)
 res.fx=await E(`JSON.stringify({mode:LOB.stage&&LOB.stage.mode,live:STP.A?[...STP.A].filter((v,i)=>i%4===1&&v>0).length:-1})`);await p.click('#idBack',{force:true});await p.waitForTimeout(400);
 await p.click('#locker .gback',{force:true});await p.waitForTimeout(500);
 // ---- shop
-await p.click('.row5 [data-open="shop"]',{force:true});await p.waitForTimeout(400);
+await p.click('.row4 [data-open="shop"]',{force:true});await p.waitForTimeout(400);
 for(const t of['feat','char','skin','fx','trail','emote','prof','bundle']){await p.click(`#shTabs [data-tb="${t}"]`,{force:true});await p.waitForTimeout(450);await art('#shBody');await p.waitForTimeout(300);await shot('sh_'+t);
   res['sh_'+t]=await E(`document.querySelectorAll('#shBody .cc,#shBody .bdc,#shBody .shf').length`)}
 // buy: a character from the shop's character tab, through the confirmation dialog

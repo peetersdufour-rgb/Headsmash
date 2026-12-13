@@ -50,7 +50,7 @@ try{
     const t0=performance.now();for(let i=0;i<200;i++){NET.M.clk+=1/15;NET.M.ms=Math.round(NET.M.clk*1000);netSnap()}const ms=(performance.now()-t0)/200;bots.forEach((h,i)=>{h.net=keep[i]});NET.M=M0;return {ms,open:!!(NET.ws&&NET.ws.readyState===1)}})()`);
   ok(sc.ms<1.5,'one update to seven friends takes '+sc.ms.toFixed(2)+' ms to build'+(sc.open?' and send':'')+' (15 a second)');
   await H.E("leaveMatch();ptLeave();0");await sleep(1500);await H.E("$('end').classList.add('hide');state='menu';0").catch(()=>{});
-  await H.E("__U.on=false;startGame();0");await waitE(H,"state==='play'",30000,'solo');await sleep(2000);
+  await H.E("__U.on=false;MATCH={mode:'classic',map:save.map};startGame();0");await waitE(H,"state==='play'",30000,'solo');await sleep(2000);
   await H.E("__U.t=0;__U.n=0;__U.max=0;__U.on=true;__U.t0=performance.now();0");await sleep(10000);
   const s=await J(H,"{ms:__U.t/__U.n,max:__U.max,n:__U.n,sec:(performance.now()-__U.t0)/1000,heads:heads.length}");
   console.log('solo:',JSON.stringify(s));console.log('     solo update(): '+s.ms.toFixed(2)+' ms a frame on average, worst '+s.max.toFixed(1)+' ms');

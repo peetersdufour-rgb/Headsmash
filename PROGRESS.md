@@ -3,16 +3,21 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (11 December 2026)
+## Where things stand (13 December 2026)
 
-- **Live (root of the site):** build 2026-12-11g, released at the owner's request ("After you finish doing that release the game"):
-  the new combat, full movement right after a smash (hit or miss), much easier bots, the Party screen fix, a brighter lobby backdrop
-  and a larger lobby character, cleaner combat texts and parties connected to the owner's party server. Progress made on the
-  previous live build carries over untouched (no new progress reset; checked by opening a 2026-12-11b save in 2026-12-11g).
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves the same build (2026-12-11g). It keeps its own saves,
-  shows a TEST badge (tap it for a device report), and if a start ever fails to finish, the next start opens a report saying which
-  step it reached and starts with lighter graphics. New work goes there first and reaches the live game only after the owner
-  approves it.
+- **Live (root of the site):** build 2026-12-13a, released at the owner's request ("Can you just publish to main"), before the
+  owner's own iPhone test. It is 2026-12-11g plus the Battle Royale refinement (2026-12-12a) and the Solo and Multiplayer update with
+  the new music and sound (both below).
+  - Saved progress is upgraded once to save version 4. Everything is kept, and starting World Points come from the worlds
+    already open (`tests/migtest.js`).
+  - The previous live build, 2026-12-11g, is the restore point in CHECKPOINT.md. Going back to it and forward again keeps every
+    player's progress (`tests/rbtest.js`).
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves the same build, 2026-12-13a.
+  - It keeps its own saves.
+  - It shows a TEST badge; tap it for a device report.
+  - If a start ever fails to finish, the next start opens a report saying which step it reached, and starts with lighter
+    graphics.
+  - New work goes there first.
 - **Parties:** server, screens and match code are built and tested between two browsers. The owner's party server runs on Render
   (`https://headsmash-party.onrender.com`, free plan, sleeps when idle), and from build 2026-12-11e the game connects to it
   (`PARTY_URL` in `index.html`); since 2026-12-11g the live game does too. Checked from here: the server answers
@@ -22,6 +27,269 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   instead of the last proxy in `X-Forwarded-For`, which could have counted many players behind one proxy address as one visitor.
   Render deploys `server/` from `main` by itself; this change went there with the 2026-12-11e test copy, and
   `/health` now shows `"ip":"header"`, so Render does pass each visitor's own address.
+
+## Solo and Multiplayer update (build 2026-12-13a: live since 13 December 2026)
+
+Build 2026-12-13a is 2026-12-12b with one save fix: going back to the restore point and forward again (under Saves).
+
+Two ways to play that share one Player Level and one collection. **Solo** is relaxed destruction, growth, World Points and the
+World Journey. **Multiplayer** is combat: Classic and Battle Royale against AI opponents, and online Private Parties. The build
+includes the Battle Royale refinement of 2026-12-12a (next section) unchanged. Maps, the camera zoom, the destruction
+optimisations, the Battle Royale opening and the bots' balance are also unchanged. Search `index.html` for the names in brackets.
+
+**Solo and Multiplayer** (`MATCH`, `playSolo`, `playMP`, `MODES.solo`, `SOLO_BOTS`, `SOLO_SQ`, `rndWorld`)
+- PLAY SOLO starts a Solo match in the world chosen on the Worlds page.
+- Solo rules:
+  - two minutes and eleven rivals;
+  - no Attack or Dodge (no buttons, no keys);
+  - the original contact squish: a head 5% bigger squashes a smaller one it bumps into;
+  - the rivals smash the town but never hunt anyone.
+- MULTIPLAYER opens a screen with exactly three illustrated cards:
+  - Classic, marked "VS AI OPPONENTS";
+  - Battle Royale, marked "VS AI OPPONENTS";
+  - Private Party, marked "ONLINE WITH FRIENDS".
+  A short note at the start of an AI match says the same. Bots are never shown as online players, and there is no public matchmaking.
+- Multiplayer keeps Attack, Dodge, the combat rules, lives and growth. There are no orbs or health bars, and nobody is knocked out
+  for good in Classic.
+- Each AI match is played in a random world from all five (not the same as the last one). It never changes the Solo world or
+  opens one. In a Private Party the host picks the mode and the world, and bots fill the free places (unchanged).
+- Giant, Speed Madness and Destruction are still reachable through Events and the party host's mode picker.
+- First-time lessons: the basics before the first Solo match, and the combat lesson before the first Multiplayer match.
+
+**Progression** (`PRG`, `pgMatchEnd`, `pgWorldSync`)
+- Player Level: XP comes from every mode, Solo and Multiplayer. Level rewards are unchanged. Levels no longer open worlds.
+- World Points (WP): a finished Solo match adds its whole score, for good (World Points are never spent or lost). Classic,
+  Battle Royale, events and parties pay XP and coins, never World Points.
+- A match pays once: `endGame` does nothing unless a match is being played.
+- Worlds open at these totals (`PRG.wp`):
+
+  | World | WP needed |
+  |---|---|
+  | 1 | 0 |
+  | 2 | 75,000 |
+  | 3 | 375,000 |
+  | 4 | 900,000 |
+  | 5 | 1,650,000 |
+
+- Pacing, from simulated Solo matches (`solosim.js`, the player driven by the bot brain): a typical player scores about 7,500 a
+  match. That means World 2 after about 10 matches, World 3 after about 50, World 4 after about 120 and World 5 after about 220
+  (targets 8-12, 40-60, 100-130, 200-250). A strong player gets there about twice as fast.
+- Solo results show the score, the World Points earned with the bar to the next world, XP and coins. A newly opened world gets a
+  celebration in the lobby. Multiplayer results show XP and coins.
+
+**Home screen** (`#start`)
+- Top: profile chip (name, title, level), coins (opens the Shop), Settings and the logo.
+- Two panels, each with an (i) that explains it: the purple Player Level panel and the green World Journey panel.
+- Middle: the character on its platform, with arrows to switch characters, its name (tap it to change), and the two equipped
+  abilities. Side tiles: Missions, Achievements, Rewards and Events.
+- Buttons: PLAY SOLO (green) and MULTIPLAYER (blue). Bottom bar: Shop, Locker, Worlds and Stats.
+- The How to Play, Game Modes and Private Party shortcuts are gone from the home screen.
+- Checked at 375×548, 390×664, 390×844 and 430×752 (iPhone sizes with and without Safari's bars): no scrolling, nothing
+  overlapping (`tests/hometest.js`).
+
+**Worlds** (renamed from Maps; `renderMaps`, `mapPrevOpen`): the five worlds, laid out as a journey. Each shows its preview, name,
+the World Points it needs, whether it is open (or how many World Points are still needed), your best Solo score there and its
+three stars.
+
+**Stats, missions and achievements** (`renderStats`, `stTab`, `MDNEED`, `ACHNEED`, `mdTag`)
+- Stats has four tabs:
+  - Solo: World Points, destruction totals, best scores per world, worlds open;
+  - Classic: matches, wins, high scores;
+  - Battle Royale: matches, wins, places, survival;
+  - Overall.
+- A mission or achievement that needs a certain mode says which one (Solo, Classic, Battle Royale or Multiplayer).
+
+**Saves (version 4, `pgMigrate4`)**
+- Everything is kept: XP and level, coins, characters, cosmetics, equipped abilities, achievements, statistics and open worlds.
+- Starting World Points are what the highest open world needs, so every open world stays open and the World Journey bar starts
+  there.
+- No scores are invented and no World Points come from past Multiplayer matches. The upgrade runs once.
+- A player who had finished the old tutorial counts as having done the combat lesson; its reward is not paid again.
+- Going back to the restore point (2026-12-11g, CHECKPOINT.md) and forward again is safe (`tests/rbtest.js`):
+  - 2026-12-11g opens a save from this build with all progress, and keeps the World Points in it.
+  - A world that 2026-12-11g opens by level stays open here. World Points rise to that world's total, the same rule as the
+    upgrade (`pgWpFloor`), so the World Journey always points to a world that is still closed.
+  - Nothing is paid twice.
+
+**Music and sound** (`AUD`, `initAudio`, `sfx`, `smashSnd`, `musWant`, `musTick`, `audFrame`, folder `audio/`, about 2.1 MB)
+- One audio manager handles music, effects, volumes, priorities, voice limits, loading and unloading.
+  - It starts on the first touch, because Safari only allows audio after one.
+  - It is suspended while the page is hidden and resumes when the player comes back.
+  - Only one music track plays at a time: a track fades out before the next starts, and only the track in use stays decoded.
+  - A limiter and a soft clip on the output mean many sounds at once never clip.
+  - The game never waits for the audio files.
+- Music: four original tracks, played by a small sequencer from instrument samples (rendered from the FluidR3 soundfont, MIT
+  licence, `audio/CREDITS.txt`). The sequencer loops a track with no seam and can add parts during a match.
+
+  | Track | Tempo | Length | Notes |
+  |---|---|---|---|
+  | Lobby | 118 BPM | 98 s | Carries on from menu to menu without restarting |
+  | Solo | 106 BPM | 91 s | Groovy |
+  | Classic | 128 BPM | 60 s | Adds parts with 30 seconds left; a rising snare build over the last 7.5 seconds |
+  | Battle Royale | 126 BPM | 61 s | Starts calm and adds layers as the zone closes and the field thins, never dropping back; the opening's build lands on SMASH! |
+
+  Pause ducks the music. Short jingles mark victory, a podium, a finished match, a level-up, a world opening, an achievement and a
+  mission.
+- Seamless loops, checked two ways (`tests/audloop.js`):
+  - in the notes: no track has a silent bar, or more than half a beat without a note anywhere, including across its loop point;
+  - live: the lobby and Solo tracks were jumped to two bars before their end. Every note stayed exactly on the beat grid through
+    the loop point (a loop is the same clock running on), and the sound never dropped out (quietest 100 ms about -35 dBFS on the
+    music bus).
+- Effects (48 sounds in 61 clips; most smash sounds have two to four versions):
+  - smashes by material and size: pops for small things, a springy one for people, cracks for wood, crunch for metal, crack and
+    gravel for stone, punch and collapse for houses, a deep impact and rumble for towers;
+  - attack wind-up, hit, miss, dodge, perfect dodge and counter;
+  - abilities, the countdown, the zone, eliminations, coins, rewards and menu buttons.
+- Each smash gets a slightly different pitch and volume, and never the same version twice in a row.
+  - More than three smashes in 60 ms become one burst.
+  - A giant walking through small things makes one soft crunch at a time, which thins out as it carries on.
+  - The same sound twice within 40 ms plays once.
+  - Each sound has its own voice limit, and at most 14 play at once; bigger events take priority.
+  - Rivals' sounds fade with distance, and carry about as far as the camera sees (up to five times further for a giant).
+- Settings: Music and Sound effects switches, and a volume slider for each. They are kept on the device across profiles.
+  Defaults: music 80% and effects 90%; the music sits well under the effects. The pause menu also has a Music switch.
+- Measured (`tests/audgiant.js`, the game updating at its real speed without drawing, 12 s each, every output sample read):
+
+  | Scene | Objects broken | Sounds started | Most at once | Peak | Loudest 100 ms | Limiter, average |
+  |---|---|---|---|---|---|---|
+  | Solo, giant player | 496 (41/s) | 2.9/s | 5 | -1.2 dBFS | -9.3 dBFS | -0.34 dB |
+  | Classic, every competitor a giant | 982 (82/s) | 6.9/s | 9 | -2.4 dBFS | -12.9 dBFS | -0.01 dB |
+
+  In the Classic run, 18 different smash clips played and none took more than 10% of the plays. The music kept playing
+  underneath (about -22 dBFS on the music bus in both runs). Figures from a run with nothing else on the machine.
+- WebKit: Safari's own engine was checked here with WebKitGTK 2.52 (WebKit's Linux build, not an iPhone).
+  - Every sprite decodes.
+  - The audio starts on a tap and the lobby music plays.
+  - The sequencer stays ahead of the audio clock.
+  - WebKit's decoder leaves a 25 ms gap at the start of each file. The game finds it from a marker click in each file, so the
+    drums stay in time.
+- Sound effects follow the iPhone's silent switch, as all web audio on an iPhone does.
+- Not possible here: listening. The mix was checked by measurement only (levels, peaks, timing).
+
+**Final test pass** (`tests/`, see `tests/README.md`):
+- Every suite passed on the final page (smoke, frtest, cztest and trtest have no pass/fail checks; they ran without errors):
+  - progression, Solo and home: pgtest, solotest, hometest, migtest, rbtest;
+  - sound and music: audtest, audloop, audgiant;
+  - settings, menus and the lessons: settest, restest, smoke, tuttest, tutlayout, cbtest, frtest;
+  - Battle Royale and abilities: brtest, abtest;
+  - maps, characters and screens: maptest, cztest, pftest, trtest, celtest;
+  - parties: ptui, ptoffline, ptmatch, ptmatch2, ptperf8.
+- The tests that time things ran with nothing else on the machine:
+  - Eight browsers in one party (`ptperf8.js`): all eight were in the match after 4.5 s, and every guest stayed within 0.08 of
+    the host's positions. The host sends 28 messages a second, the largest 2.2 KB, and no screen showed an error.
+  - Sixteen giants smashing at once (`giantstep.js`): 1.75 ms per update and 2.60 ms per frame on average, 95th percentile
+    4.6 ms (2026-12-12a: 2.20 and 3.9).
+- Battle Royale (`brm.js 4 11`): matches of 4.7, 4.9, 5.2 and 5.7 minutes (average 5.1; target 4-6). The biggest head reached
+  about 10.9, and the zone caused 3% of eliminations.
+- WebKit (Safari's engine, WebKitGTK 2.52) at 440x956 at 3x, with the lobby music started by a tap and then a match:
+
+  | Match | Peak memory of the page |
+  |---|---|
+  | Classic | 1.85 GB |
+  | Battle Royale | 1.88 GB |
+
+  Both are under the 2.2 GB limit, with no crash; 2026-12-11c was 1.84 GB. Each match ran its first two minutes or so in this
+  probe.
+- The test copy on GitHub Pages, opened in a browser:
+  - it starts with no errors;
+  - the audio starts on the first tap, and the lobby music plays;
+  - the sounds load from `test/audio/`;
+  - its saves are kept apart from the live game's (keys starting `hs-test:`).
+
+**Not tested here:** an iPhone. The owner tries the test copy on an iPhone before anything reaches the live game.
+
+## Battle Royale refinement (build 2026-12-12a: live since 13 December 2026, inside 2026-12-13a)
+
+Longer, better paced Battle Royale matches: an adaptive zone, gradual growth with no cap, a smooth size-based camera, cheaper
+destruction, a short cinematic opening and clearer late fights. Maps, map unlocks, Classic growth, combat, lives and rewards are
+unchanged. Search `index.html` for the names in brackets.
+
+**Zone** (`const BR=`, `brPlan`, `brRoom`, `brNext`, `brTighten`, `brStep`)
+- Eight stages, each a calm spell, a 10-second warning and a smooth shrink. The warning: a banner ("THE ZONE SHRINKS IN 10 · Head
+  for the white circle") with a sound and ticks at 3, 2, 1; the zone pill turns hot; the zone wall pulses pink and the white next
+  circle pulses gold with faster dashes. The minimap shows the next circle as before.
+- Where a stage closes to adapts to the match:
+  - the stage's share of the map (74%, 53%, 38%, 27%, 19%, 13%, 7%, 0 of the half-width), and with few survivors less than that: at
+    most 4.5% per survivor + 4% (22% with four left);
+  - but never less than the room the survivors need: each survivor needs a circle of 1.6 × its size + 6 m, and together those
+    circles may cover at most 18% + 80% ÷ survivors of the zone, so big survivors keep it wider;
+  - water and the map's edge are not room: a circle that takes some in is widened by what it lacks. Its centre is a street spot.
+- A stage that would barely shrink (the survivors already have no more room than they need) holds for 14 seconds instead (the pill
+  says ZONE HOLDS) and plans again.
+- When the field thins during a calm spell and the new plan is well inside the announced circle, a tighter circle is announced
+  inside it and the shrink comes sooner (at most 16 s away, so the 10-second warning still plays).
+- With four or fewer left, calm spells are 40% shorter; after 5:00 they shorten further.
+- No match timer: the last one standing wins. It cannot stall: from 5:00 the room the survivors need fades out and is gone by 7:00,
+  after which every stage closes as planned, to nothing. Checked with squashes switched off (only the zone could eliminate
+  anyone): the match still ended, at 7.6 minutes.
+- Results, 8 simulated matches of the final build (`tests/brm.js`, seeds 11 and 5, the player driven by the bot brain; the zone
+  clock starts at SMASH!): 4.5-5.2 minutes, 4.96 on average (2026-12-11g: 3.7-4.2, about 3.95). Four were left after about 4
+  minutes, with the zone's radius at about 110 m (before: 3.6 minutes and 75 m); with six left the survivors' bodies covered
+  about 2.5% of the zone (before 6-7%). The zone took 5 of the 120 eliminations; the rest were fights. The biggest character of a
+  match reached 9.8-10.9 (before, the biggest reached the old cap of 12 in every match). The zone timings in `BR.st` (w: calm
+  seconds, s: shrink seconds, f: share of the map, g: seconds outside before a life is lost) are the first things to adjust.
+
+**Growth in Battle Royale** (`RofBR`, `brGrow`, `BRG`). Classic, Giant, Speed Madness and Destruction keep the old growth (`Rof`,
+capped at size 12) untouched.
+- Up to size 4.5 the curve is exactly the old one, so the early game grows as fast as before. Above 4.5 each extra step of size
+  needs more points, and there is no cap: 3,000 points give size 5.5 (5.6 before), 10,000 give 8.0 (9.3), 20,000 give 9.6 (the old
+  cap of 12), 60,000 give 12.2, 100,000 give 13.5, 200,000 give 15.2.
+- Tiny objects grow giants less: an object below 30% of your size gives less growth the tinier it is, down to 12%. A size-9 giant
+  gets 12% of the usual growth from cones, 16% from lamps and mailboxes, a third from trees, 57% from cars, nearly all from sheds
+  and trucks, and all of it from buses, houses and anything bigger. Points are unchanged.
+- Curves compared over 8 simulated matches each (`tests/brm.js`): A (bend at 4, softness 4.5), B (bend at 4.5, softness 6), C (bend
+  at 4, softness 3.5) and the old curve. With the old curve everyone reached the cap of 12 and four were left after about 3.6
+  minutes (average size 9.3-9.6). A and C kept the end of the match well below the sizes players are used to (about 9 at most);
+  B gives much the same end-of-match sizes (the biggest 9.4-12) over a longer match, about 75 seconds later. B was chosen.
+
+**Camera, all modes** (`CAMZ`, `camZoom`, `updateCamera`)
+- As you grow the camera pulls back smoothly (it follows your size at most 1.5 steps a second growing, 0.6 shrinking): up to 20%
+  further at size 9 and above, on top of the size-based framing it already had. Same angle and portrait framing; at most 1.32 times
+  the old distance. Small characters keep the close view.
+- Battle Royale only: when the zone edge or a much bigger rival is close, it eases out a further 7-12% and stays there at least
+  2.5 seconds, so it does not pump in and out.
+- Measured (`tests/camtest.js`): Classic, 2 minutes, size 4.6 at the end: 1.00 -> 1.05, fastest change 0.006 a second, never
+  turning back; Battle Royale, 200 s, size 7.5: up to 1.23, fastest 0.05 a second, two turns; Giant mode: 1.06 -> 1.20.
+
+**Destruction** (`CRUM`, `crumble`, `crumbleFX`, `flushBatch`, `pFlush`, `DBMAX`)
+- Measured first (`tests/giantstep.js`: sixteen size-10.6 giants smashing at once, 60 steps a second): 9.9 smash animations, 172
+  breaks, 1,238 particle bursts and 120 debris pieces a second; up to 2,968 particles and 1,242 debris pieces alive at once. The
+  cost was every small object getting its own head-smash, burst and debris.
+- Now giants (size 2.2 and up) walk through objects below 35% of their size: they crumble on contact with light effects (bits,
+  leaves, a little dust; at most 10 such bursts a frame; one soft crunch that thins out when many go at once; no screen shake).
+  The head-smash animation is kept for larger buildings, and the Attack button is unchanged.
+- Limits: at most 900 particles started a frame (260 while more than 2,000 are alive, 60 above 3,000); at most 700 debris pieces
+  alive; the camera kick only for big breaks (small ones at most once every 0.9 s, and gentler).
+- The same test now: 1.5 smash animations, 144 breaks, 551 bursts and 52 debris pieces a second; at most 1,311 particles and 369
+  debris pieces alive. Frame work 2.33 -> 2.20 ms on average, 95th percentile 4.1 -> 3.9 ms; the worst frames are now only the
+  first ones (warming up). No object was removed and every one still pays its points.
+
+**Opening, Battle Royale** (`BRI`, `briStart`, `briStep`, `briEv`, `briCam`, `#brIntro`)
+- About 4 seconds: the camera circles high over the real town (the live game, not a picture) under "BATTLE ROYALE" (purple and gold,
+  thick outlines) and "16 COMPETITORS · 3 LIVES · LAST ONE STANDING WINS", swoops down to your start, then 3, 2, 1, SMASH!. The
+  zone, the match clock, movement, attacks and abilities all wait for SMASH!, so the opening takes no match time. With reduced
+  motion switched on in the phone's settings, there is no flyover.
+- In a party the host's start signal carries the opening's length, so every screen runs it from the same moment; measured with
+  three browsers here: SMASH! landed within 68 ms of each other, and nobody moved and the zone clock stayed at 0 before it.
+
+**Late fights** (`PRING`, `TELX`, `rivFade`, `brPips`, tag spacing in `updateOverlay`)
+- A pink ring on the ground under your character, drawn over everything.
+- Warning circles show through buildings and characters (an outline where they are hidden).
+- A rival standing between the camera and you fades to 30%.
+- Rivals' name tags show their lives as three dots; tags that would overlap move up a little, or fade.
+- The particle limits keep fights readable; the zone wall and the next circle stay visible.
+
+**Parties**
+- As before, the host's game runs the match for everyone: the zone (stages, holds, timings), growth, destruction, lives and
+  eliminations are decided there and sent to the guests (the zone with every update), and guests only show them, so a guest cannot
+  change the zone. The party server on Render passes messages between players and does not run the game; the host's game is the
+  one authority (it acts as the match server). A zone decided on the server itself would need the match code moved to the server
+  (a much larger change, and an always-on server plan); not done.
+- Crumbled objects reach the guests as crumbles (light effects). Camera and the late-fight aids are each player's own.
+
+**Not tested here:** an iPhone. When this build was made, WebKit (Safari's engine) was not available in this work environment, so
+the numbers above come from Chromium drawing in software. WebKit was measured later with the Solo and Multiplayer update (its
+section has the figures). The owner plays a full Battle Royale in the test copy on an iPhone, ideally also in a party.
 
 ## Combat (build 2026-12-11c; free movement after a smash since 2026-12-11f)
 
@@ -129,7 +397,10 @@ Causes, each confirmed by switching it off alone:
       (tests/ptoffline.js)
 
 ## Remaining
-1. The owner tries a party on two phones (Host on one, Join with the code on the other); parties are live since 2026-12-11g but
+1. The owner tries build 2026-12-13a on an iPhone: Solo, Multiplayer, Worlds, Stats, music and sound, and a full Battle Royale.
+   It is live now. If something is wrong, the restore point in CHECKPOINT.md brings back 2026-12-11g, and saves stay safe both
+   ways.
+2. The owner tries a party on two phones (Host on one, Join with the code on the other); parties are live since 2026-12-11g but
    have only been tested between two browsers here.
 
 ## Known limits of the party design (to explain to players)
@@ -142,4 +413,7 @@ Causes, each confirmed by switching it off alone:
 - The game is one file, `index.html`. The party code sits in two sections near the end of the script: search for
   "parties: private rooms with friends" and "party matches: one simulation". The shared party state (`NET`) is declared at the top
   of the script.
+- Audio: the manager is the section "audio" of the script (search `const AUD=`); the files are in `audio/` (sprites of short
+  clips with a .json list of where each clip starts; the music .json files also hold the notes). Change `AUD.q` whenever a file in
+  `audio/` changes, so phones fetch the new one.
 - Tests and how to run them: `tests/README.md`. Party server: `server/README.md`.
