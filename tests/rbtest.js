@@ -1,0 +1,47 @@
+// Restore-point safety: a save upgraded and played in this build still opens in the previous live build (2026-12-11g, the
+// restore point in CHECKPOINT.md) with every bit of progress, a match played there is saved normally, and coming back to this
+// build afterwards keeps everything with nothing paid twice.
+// node rbtest.js   env OLD: the previous build served next to index.html (default live11g.html; make it with
+//   ./sync.sh <path to the 2026-12-11g index.html> and copy site/index.html to site/live11g.html, then sync this build again)
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};const OLD=process.env.OLD||'live11g.html';
+// a level-18 player of the live game who opened three worlds by level (as in migtest.js)
+const old={v:3,coins:1234,xp:24000,lvClaim:0,tut:1,tutR:1,owned:['robot','classic','ninja','ninja~gold','pumpkin','confetti'],skin:'ninja',fx:'confetti',map:'frozen',
+  maps:['city','tropical','frozen'],titles:['rookie','street'],icons:['star','pc_robot','pc_ninja','pc_pumpkin'],abil:['magnet','double'],achD:['win1','m10','o1k'],matches:40,wins:9,
+  best:15000,bestM:{classic:15000,royale:9000},life:300000,st:{objs:5000,xpT:24000,md:{classic:30,royale:10},wm:{classic:7,royale:2}}};
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+await ctx.addInitScript(s=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
+  localStorage.setItem('headsmash-save',JSON.stringify(s))},old);
+const p=await ctx.newPage();let errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error'&&!/WebSocket|favicon|Failed to load resource/.test(m.text()))errs.push(m.text().slice(0,200))});
+const E=s=>p.evaluate(s=>__ev(s),s);
+const load=async u=>{await p.goto('http://localhost:8765/'+u);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:150000})};
+const snap=()=>E('JSON.parse(JSON.stringify(save))');
+const finish=async()=>{await E('timeLeft=0.4;0');await p.waitForFunction(()=>__ev("state!=='play'"),null,{timeout:60000});await p.waitForTimeout(1500)};
+// 1. this build: the upgrade, then one Solo match
+await load('index.html');ok((await E('BUILD'))!=='2026-12-11g','this build opened ('+await E('BUILD')+')');
+await E("save.lvClaim=lvInfo(save.xp).L;save.pend=[];persist();0");
+await E('playSolo()');await p.waitForTimeout(600);ok(await E("state==='play'&&MODE.id==='solo'"),'a Solo match runs in this build');
+await E('player.score+=9000;0');await finish();
+const A=await snap();ok(A.v===4&&A.wp>375000&&A.st.so.m===1,'upgraded and paid World Points for one Solo match (wp '+A.wp+')');
+ok(!errs.length,'no errors in this build'+(errs.length?': '+errs.join(' | '):''));errs=[];
+// 2. the previous live build reads the same save
+await load(OLD);ok((await E('BUILD'))==='2026-12-11g','the previous live build opened ('+await E('BUILD')+')');
+const B=await snap();
+ok(B.xp===A.xp&&B.coins===A.coins&&B.lvClaim===A.lvClaim,'XP, level and coins kept ('+B.xp+' XP, '+B.coins+' coins)');
+ok(A.owned.every(x=>B.owned.includes(x))&&B.skin===A.skin&&B.fx===A.fx&&JSON.stringify(B.abil)===JSON.stringify(A.abil),'characters, looks and abilities kept and still equipped');
+ok(JSON.stringify(B.achD)===JSON.stringify(A.achD)&&A.maps.every(m=>B.maps.includes(m)),'achievements and open worlds kept');
+ok(B.wp===A.wp&&JSON.stringify(B.st.so)===JSON.stringify(A.st.so),'World Points and Solo stats are left in the save untouched');
+const lv=await E("$('lobLvNum')?$('lobLvNum').textContent:(document.querySelector('.lvnum,#lvNum')||{}).textContent");
+console.log('     previous build lobby level text:',lv);
+await E("save.mode='classic';startGame()");await p.waitForTimeout(800);ok(await E("state==='play'"),'a Classic match starts in the previous build');
+await p.waitForTimeout(2000);await finish();
+const C=await snap();ok(C.xp>B.xp&&C.matches===B.matches+1,'the match there is paid and saved ('+(C.xp-B.xp)+' XP)');
+const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.wp===A.wp&&raw.v===4,'the previous build writes the save back with the World Points still in it');
+ok(!errs.length,'no errors in the previous build'+(errs.length?': '+errs.join(' | '):''));errs=[];
+// 3. back to this build
+await load('index.html');const D=await snap();
+ok(D.v===4&&D.wp===C.wp&&D.xp===C.xp&&D.coins===C.coins&&D.matches===C.matches,'back in this build: nothing lost and nothing paid again (wp '+D.wp+', '+D.xp+' XP)');
+ok(D.pendMaps.length===0&&JSON.stringify(D.achD)===JSON.stringify(C.achD),'no world celebration or achievement repeated');
+ok(!errs.length,'no errors on the way back'+(errs.length?': '+errs.join(' | '):''));
+console.log(bad?bad+' FAILED':'ALL PASS');await b.close()})().catch(e=>{console.log('FAIL exception',String(e).split('\n')[0]);process.exit(1)});
