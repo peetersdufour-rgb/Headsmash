@@ -3,18 +3,21 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (12 December 2026)
+## Where things stand (13 December 2026)
 
-- **Live (root of the site):** build 2026-12-11g, released at the owner's request ("After you finish doing that release the game"):
-  the new combat, full movement right after a smash (hit or miss), much easier bots, the Party screen fix, a brighter lobby backdrop
-  and a larger lobby character, cleaner combat texts and parties connected to the owner's party server. Progress made on the
-  previous live build carries over untouched (no new progress reset; checked by opening a 2026-12-11b save in 2026-12-11g).
-- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves build 2026-12-13a: 2026-12-11g plus the Battle Royale
-  refinement (2026-12-12a) and the Solo and Multiplayer update with the new music and sound (both below), waiting for the owner's
-  review on an iPhone (the live game stays on 2026-12-11g until it is approved). It keeps its own saves,
-  shows a TEST badge (tap it for a device report), and if a start ever fails to finish, the next start opens a report saying which
-  step it reached and starts with lighter graphics. New work goes there first and reaches the live game only after the owner
-  approves it.
+- **Live (root of the site):** build 2026-12-13a, released at the owner's request ("Can you just publish to main"), before the
+  owner's own iPhone test. It is 2026-12-11g plus the Battle Royale refinement (2026-12-12a) and the Solo and Multiplayer update with
+  the new music and sound (both below).
+  - Saved progress is upgraded once to save version 4. Everything is kept, and starting World Points come from the worlds
+    already open (`tests/migtest.js`).
+  - The previous live build, 2026-12-11g, is the restore point in CHECKPOINT.md. Going back to it and forward again keeps every
+    player's progress (`tests/rbtest.js`).
+- **Test copy:** `https://peetersdufour-rgb.github.io/Headsmash/test/` serves the same build, 2026-12-13a.
+  - It keeps its own saves.
+  - It shows a TEST badge; tap it for a device report.
+  - If a start ever fails to finish, the next start opens a report saying which step it reached, and starts with lighter
+    graphics.
+  - New work goes there first.
 - **Parties:** server, screens and match code are built and tested between two browsers. The owner's party server runs on Render
   (`https://headsmash-party.onrender.com`, free plan, sleeps when idle), and from build 2026-12-11e the game connects to it
   (`PARTY_URL` in `index.html`); since 2026-12-11g the live game does too. Checked from here: the server answers
@@ -25,7 +28,7 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   Render deploys `server/` from `main` by itself; this change went there with the 2026-12-11e test copy, and
   `/health` now shows `"ip":"header"`, so Render does pass each visitor's own address.
 
-## Solo and Multiplayer update (build 2026-12-13a: test copy only, waiting for the owner's approval)
+## Solo and Multiplayer update (build 2026-12-13a: live since 13 December 2026)
 
 Build 2026-12-13a is 2026-12-12b with one save fix: going back to the restore point and forward again (under Saves).
 
@@ -195,7 +198,7 @@ three stars.
 
 **Not tested here:** an iPhone. The owner tries the test copy on an iPhone before anything reaches the live game.
 
-## Battle Royale refinement (build 2026-12-12a: test copy only, waiting for the owner's approval)
+## Battle Royale refinement (build 2026-12-12a: live since 13 December 2026, inside 2026-12-13a)
 
 Longer, better paced Battle Royale matches: an adaptive zone, gradual growth with no cap, a smooth size-based camera, cheaper
 destruction, a short cinematic opening and clearer late fights. Maps, map unlocks, Classic growth, combat, lives and rewards are
@@ -394,8 +397,9 @@ Causes, each confirmed by switching it off alone:
       (tests/ptoffline.js)
 
 ## Remaining
-1. The owner tests build 2026-12-13a in the test copy on an iPhone (Solo, Multiplayer, Worlds, Stats, music and sound, a full
-   Battle Royale) and decides whether it replaces the live game.
+1. The owner tries build 2026-12-13a on an iPhone: Solo, Multiplayer, Worlds, Stats, music and sound, and a full Battle Royale.
+   It is live now. If something is wrong, the restore point in CHECKPOINT.md brings back 2026-12-11g, and saves stay safe both
+   ways.
 2. The owner tries a party on two phones (Host on one, Join with the code on the other); parties are live since 2026-12-11g but
    have only been tested between two browsers here.
 
