@@ -1979,7 +1979,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-13a';
+const BUILD='2026-12-17a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -2033,7 +2033,7 @@ function setSky(hex){SKY.set(hex).convertSRGBToLinear();const top=new THREE.Colo
 const camera=new THREE.PerspectiveCamera(55,1,.5,1200);
 const HEMI0=new THREE.HemisphereLight(0xcfe6ff,0x4f7a3a,.42);scene.add(HEMI0);
 const sun=new THREE.DirectionalLight(0xffeccc,1.85);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00012;sun.shadow.normalBias=.04;
+sun.castShadow=true;sun.shadow.camera.layers.enable(1);sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00012;sun.shadow.normalBias=.04;
 sun.shadow.camera.near=1;sun.shadow.camera.far=300;scene.add(sun,sun.target);
 /* shadow camera: fitted to the ground the player can see, size quantised and centre snapped to whole shadow texels,
    so shadow edges stay put while the camera glides (no crawling or shimmer) */
@@ -2278,8 +2278,8 @@ function upd(a,n){a.updateRange.offset=0;a.updateRange.count=n;a.needsUpdate=tru
 function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FRU.setFromProjectionMatrix(PSM);
   for(let i=0;i<6;i++){const p=FRU.planes[i];PLA[i*4]=p.normal.x;PLA[i*4+1]=p.normal.y;PLA[i*4+2]=p.normal.z;PLA[i*4+3]=p.constant}
   const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;FARD=scene.fog?scene.fog.far:camera.far;
-  {const A=cloudIM.instanceMatrix.array,S=CLD.src,ox=cloudIM.position.x;let k=0;for(let i=0;i<CLD.n;i++){const o=i*16,x=S[o+12]+ox,y=S[o+13],z=S[o+14],R=Math.hypot(S[o],S[o+1],S[o+2])*1.1;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(S.subarray(o,o+16),k*16);k++}cloudIM.count=k;if(k)upd(cloudIM.instanceMatrix,k*16)}
-  for(const f of FOREST){const A=f.im.instanceMatrix.array,Q=f.sp;let k=0;for(let i=0;i<f.n;i++){const x=Q[i*4],y=Q[i*4+1],z=Q[i*4+2],R=Q[i*4+3],dx=x-cx,dz=z-cz;if(dx*dx+dz*dz>(FARD+R)*(FARD+R))continue;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(f.src.subarray(i*16,i*16+16),k*16);k++}f.im.count=k;if(k)upd(f.im.instanceMatrix,k*16)}
+  {const A=cloudIM.instanceMatrix.array,S=CLD.src,ox=cloudIM.position.x;let k=0;for(let i=0;i<CLD.n;i++){const o=i*16,x=S[o+12]+ox,y=S[o+13],z=S[o+14],R=Math.hypot(S[o],S[o+1],S[o+2])*1.1;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(S.subarray(o,o+16),k*16);k++}cloudIM.count=k;cloudIM.visible=k>0;if(k)upd(cloudIM.instanceMatrix,k*16)}
+  for(const f of FOREST){const A=f.im.instanceMatrix.array,Q=f.sp;let k=0;for(let i=0;i<f.n;i++){const x=Q[i*4],y=Q[i*4+1],z=Q[i*4+2],R=Q[i*4+3],dx=x-cx,dz=z-cz;if(dx*dx+dz*dz>(FARD+R)*(FARD+R))continue;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(f.src.subarray(i*16,i*16+16),k*16);k++}f.im.count=k;f.im.visible=k>0;if(k)upd(f.im.instanceMatrix,k*16)}
   for(let i=0;i<ISL.length;i++){ISL[i].n=0;ISL[i].fn=0}blobN=0;
   for(let i=0;i<CL.length;i++){const c=CL[i],hy=c.mh*.5,R=CELL*.72+c.mb+hy,dx=c.x-cx,dy=hy-cy,dz=c.z-cz,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d-R>Math.min(FARD,c.mc*LODK))continue;
     let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*c.x+PLA[p+1]*hy+PLA[p+2]*c.z+PLA[p+3]<-R){out=true;break}if(out)continue;const L=c.list;for(let k=0;k<L.length;k++){const o=L[k];if(o.mg)continue;if(packObj(o,cx,cy,cz)&&o.alive)shadowFor(o)}}
@@ -2287,8 +2287,10 @@ function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multi
   {const R=Math.min(FARD,PEDCD*LODK)+2,i0=Math.floor((cx-R)/CELL),i1=Math.floor((cx+R)/CELL),j0=Math.floor((cz-R)/CELL),j1=Math.floor((cz+R)/CELL);
     for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=MG.get(gk(i,j));if(!a)continue;for(let n=0;n<a.length;n++){const o=a[n];if(o.ped&&packObj(o,cx,cy,cz)&&o.alive&&o.y<.3)blobAdd(o.x,o.z,.82,.8,o.rot,.5)}}}
   for(const h of heads)if(h.alive&&h.g&&h.g.visible){const k=h.jy>0?1/(1+h.jy/(h.rs*2.2)):1;blobAdd(h.x,h.z,h.rs*2.3*k,h.rs*2.3*k,0,.62*k)}
-  for(const o of MAGL)if(o.mk===undefined)packObj(o,cx,cy,cz);blobIM.count=blobN;if(blobN){upd(blobIM.instanceMatrix,blobN*16);upd(blobIM.geometry.attributes.bk,blobN*3)}
-  for(let i=0;i<ISL.length;i++){const s=ISL[i],im=s.im;im.count=s.n;if(s.n){upd(im.instanceMatrix,s.n*16);if(s.ca)upd(im.instanceColor,s.n*3);if(s.sa)upd(im.geometry.attributes.bsty,s.n*4);if(s.s2a)upd(im.geometry.attributes.bst2,s.n*4)}
+  for(const o of MAGL)if(o.mk===undefined)packObj(o,cx,cy,cz);blobIM.count=blobN;blobIM.visible=blobN>0;if(blobN){upd(blobIM.instanceMatrix,blobN*16);upd(blobIM.geometry.attributes.bk,blobN*3)}
+  // a set with nothing to draw is hidden, so three.js skips it outright (otherwise each empty set still costs a draw call and its state
+  // changes, in the main pass and again in the shadow pass: about two thirds of the sets are empty in a typical frame)
+  for(let i=0;i<ISL.length;i++){const s=ISL[i],im=s.im;im.count=s.n;im.visible=s.n>0;if(s.fim)s.fim.visible=s.fn>0;if(s.n){upd(im.instanceMatrix,s.n*16);if(s.ca)upd(im.instanceColor,s.n*3);if(s.sa)upd(im.geometry.attributes.bsty,s.n*4);if(s.s2a)upd(im.geometry.attributes.bst2,s.n*4)}
     if(s.fim){const f=s.fim;f.count=s.fn;if(s.fn){upd(f.instanceMatrix,s.fn*16);if(s.fca)upd(f.instanceColor,s.fn*3);if(s.fsa)upd(f.geometry.attributes.bsty,s.fn*4);upd(f.geometry.attributes.ialpha,s.fn)}}}}
 /* ---- camera obstruction: fade whatever stands between the camera and the player ---- */
 const FADE=[];let occT=0;
@@ -3163,6 +3165,8 @@ function buildCity(){const CP=cityPlan(),rr=Math.random,R=srand(20261207);Math.r
   return blds}finally{Math.random=rr}}
 function cityGround(blds){const CP=cityPlan(),add=o=>{world.add(o);return o};
   const tex=new THREE.CanvasTexture(paintCity(blds,objs));tex.anisotropy=ANI;tex.encoding=THREE.sRGBEncoding;bGeo.push({dispose:()=>tex.dispose()});
+  // once on the GPU the 2048x2048 painting (16 MB) is never read again (never repainted; a lost graphics context reloads the page): let it go
+  tex.onUpdate=()=>{tex.image={width:GPX,height:GPX};tex.onUpdate=null};
   const gm=new THREE.MeshStandardMaterial({map:tex,roughness:.95});gm.onBeforeCompile=sh=>{sh.uniforms.tDet={value:TX('detail')};sh.fragmentShader='uniform sampler2D tDet;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=.8+texture2D(tDet,vUv*'+(2*GE/3.5).toFixed(2)+').r*.4;')};gm.customProgramCacheKey=()=>'gdet';
   const gp=add(new THREE.Mesh(new THREE.PlaneGeometry(2*GE,2*GE),gm));gp.rotation.x=-PI/2;gp.position.y=.02;gp.receiveShadow=true;gp.renderOrder=-10;bGeo.push(gp.geometry,gp.material);
   const far=add(new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),new THREE.MeshStandardMaterial({color:new THREE.Color(THEME.DC[2]).convertSRGBToLinear(),roughness:.95})));far.rotation.x=-PI/2;far.position.y=-.6;far.receiveShadow=true;far.renderOrder=-11;bGeo.push(far.geometry);
@@ -3885,6 +3889,11 @@ function figVar(k,hue){if(!hue)return figGeo(k);if(FINK_()[hue]&&FROLE[figId(k)]
   for(const p in F.geo){const g0=F.geo[p],g=new THREE.BufferGeometry();for(const a of['position','normal','emis'])g.setAttribute(a,g0.getAttribute(a));g.setIndex(g0.getIndex());
     const C=g0.getAttribute('color').array.slice(),Pa=g0.getAttribute('position').array,fin=FINF[hue];pi++;for(let i=0;i<C.length;i+=3){c.setRGB(C[i],C[i+1],C[i+2]);c.getHSL(q);if(skin&&q.s>.12&&q.h>.02&&q.h<.13)continue;if(fin){if(q.s>.12||(q.l>.14&&q.l<.86)){const f=fin(q,Pa[i+1],Pa[i],pi);c.setHSL(f[0],f[1],clamp(f[2],0,1));C[i]=c.r;C[i+1]=c.g;C[i+2]=c.b}}else if(q.s>.12){c.setHSL((q.h+hue/360)%1,q.s,q.l);C[i]=c.r;C[i+1]=c.g;C[i+2]=c.b}}
     g.setAttribute('color',new THREE.BufferAttribute(C,3));g.boundingSphere=g0.boundingSphere;g.userData.keep=true;out.geo[p]=g}return FIGV[vk]=out}
+// the full sculpt (about 150k triangles) is drawn for the eye only; its shadow comes from the light sculpt (about 23k), drawn
+// only into the sun's shadow map (layer 1, which no camera but the shadow camera sees). At the shadow map's resolution
+// (2048 texels over up to 300 units) the two shadows are the same.
+function figShadowLo(c,id){if(!c.fig)return;const L=FIGC[id+'~lo'];if(!L)return;for(const k of['legL','legR','torso','armL','armR','headP']){const p=c[k],m=p&&p.children.find(m=>m.userData.figPart);if(!m||!L.geo[k])continue;
+  m.castShadow=false;const s=new THREE.Mesh(L.geo[k],m.material);s.castShadow=true;s.receiveShadow=false;s.layers.set(1);s.userData.shLo=1;s.position.set(L.piv[k][0]-p.position.x,L.piv[k][1]-p.position.y,L.piv[k][2]-p.position.z);p.add(s)}}
 function makeFig(id,lo,hue){const F=figVar(lo?id+'~lo':id,hue|0),g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const body=new THREE.Group();body.scale.setScalar(.9);inner.add(body);
   const fin=FINK_()[hue|0]&&FROLE[id]?FINK_()[hue|0]:null,mt=fin?finMat(fin):getFigMat();
   const piv=k=>{const p=new THREE.Group();const v=F.piv[k];p.position.set(v[0],v[1],v[2]);body.add(p);const m=new THREE.Mesh(F.geo[k],mt);m.castShadow=true;m.receiveShadow=true;m.userData.figPart=1;p.add(m);return p};
@@ -4453,7 +4462,9 @@ let heads=[],player=null;
 function spawnPos(h){const q={},F=SPAWN.pts.filter(p=>p.fair);for(let n=0;n<80;n++){let x,z;if(MAPS[MAPID].city&&F.length&&n<60){const p=pick(F);x=p.x+rnd(-1.5,1.5);z=p.z+rnd(-1.5,1.5);if(n<45&&!fairNow(x,z))continue}else if(MAPS[MAPID].city){const rs=CITY.roads.filter(r=>r.kind!=='path'&&r.kind!=='dirt'),r=pick(rs);pAt(r.pl,rnd(0,r.pl.len),q);x=q.x;z=q.z;if(Math.abs(x)>B-8||Math.abs(z)>B-8||Math.hypot(x,z)<24||(ocAt(x,z)&O_WATER)||district(x,z)===D_FARM)continue;let sm=0;gEach(x,z,16,o=>{if(o.alive&&o.need<=.5)sm++});if(sm<10&&n<60)continue}
   else{const r=pick(ROADS),u=rnd(-BB+6,BB-6);x=Math.random()<.5?r:u;z=x===r?u:r}
   if(heads.every(o=>o===h||Math.hypot(o.x-x,o.z-z)>40+o.rs*2)){h.x=x;h.z=z;return}}h.x=rnd(-100,100);h.z=rnd(-100,100)}
-function addHead(name,bot,skin,hue){const c=makeChar(skin,bot,hue);scene.add(c.g);
+// only the camera's own character uses the full sculpt; every rival (bot or party friend) uses the light one, which is what it
+// looks like at rival distance anyway, and which is already built at start-up (a missing full sculpt would be built on the spot)
+function addHead(name,bot,skin,hue,lo){const c=makeChar(skin,lo==null?bot:lo,hue);if(!(lo==null?bot:lo))figShadowLo(c,skin);scene.add(c.g);
   const tag=document.createElement('div');tag.className='tag lil'+(bot?' out':' me');tag.textContent=name;$('tags').appendChild(tag);
   const h={name,bot,skin,hue:hue|0,c,g:c.g,tag,ph:rnd(0,6),score:0,gp:0,rs:.45,bv:0,bn:0,bc:0,bx:0,bz:0,bh:0,bt:0,x:0,z:0,vx:0,vz:0,face:0,alive:true,inv:0,stun:0,stunT:1,prot:2,bnc:0,pop:0,agg:rnd(.8,1.3),walk:rnd(0,6),slam:-1,SL:.34,q:[],pulse:0,blink:rnd(1,4),think:0,tx:0,tz:0,tgt:null,lx:0,lz:0,resp:0,killer:'',lives:0,out:false,outT:0,kills:0,zt:0,zo:false,place:0,lastBy:null,outBy:''};
   const rc=document.createElement('i');rc.className='rc';tag.appendChild(rc);h.rc=rc;heads.push(h);h.face=rnd(-3,3);fxGroup(h);abInit(h,AB_DEF);cbInit(h);return h}
@@ -4486,7 +4497,7 @@ function debris(o,cols,glow,ax,az,mult){const s=o.s;let n=clamp(Math.round((12+s
 function updPieces(dt){let tot=0;for(const I of[IB,IT,IG]){if(!I.live&&I.idle)continue;let k=0;const im=I.im;
   for(let i=0;i<I.n;i++){const q=I.p[i];if(q.l<=0)continue;q.l-=dt;if(q.l<=0)continue;q.v.y-=30*dt;q.p.addScaledVector(q.v,dt);if(q.p.y<q.hh){q.p.y=q.hh;q.v.y*=-.35;q.v.x*=.6;q.v.z*=.6;q.rv.multiplyScalar(.55)}q.r.addScaledVector(q.rv,dt);
     const f=Math.min(1,q.l/.5);dE.set(q.r.x,q.r.y,q.r.z);dQ.setFromEuler(dE);dS.copy(q.s).multiplyScalar(f);dM.compose(q.p,dQ,dS);im.setMatrixAt(k,dM);im.setColorAt(k,q.c);k++}
-  im.count=k;tot+=k;I.idle=!k;I.live=false;if(k){im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}}DBL=tot}
+  im.count=k;im.visible=k>0;tot+=k;I.idle=!k;I.live=false;if(k){im.instanceMatrix.needsUpdate=true;im.instanceColor.needsUpdate=true}}DBL=tot}
 const RG=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.RingGeometry(.8,1,56),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.material.color.setRGB(2.6,2.3,1.8);m.rotation.x=-PI/2;m.visible=false;scene.add(m);RG.push({m,l:0})}
 let rgi=0;
 /* ================= GPU particles: one draw call, motion computed in the vertex shader ================= */
@@ -5154,10 +5165,15 @@ const LMARK=new THREE.Mesh(new THREE.RingGeometry(.78,1,48),new THREE.MeshBasicM
 LMARK.rotation.x=-PI/2;LMARK.visible=false;LMARK.renderOrder=3;scene.add(LMARK);
 const ABC={};for(const id in ABIL)ABC[id]=[lin(ABIL[id].c),lin(ABIL[id].c2)];const WHT=lin('#ffffff');
 // warm-up: compile every effect shader once, at the first match, so the first use of an ability doesn't hitch
-let abWarm=0;
-function abWarmup(){if(abWarm)return;abWarm=1;const g=new THREE.Group();g.visible=false;
-  g.add(new THREE.Mesh(SHG,SHM),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0},uI:{value:.3}},MGF)),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0}},AUF)));
-  scene.add(g);try{renderer.compile(scene,camera)}catch(e){}scene.remove(g)}
+let abWarm=null;
+// compile every shader the match can need before it starts (hidden ones too: ability effects, the Battle Royale zone), so none
+// compiles on the spot mid-match (a visible hitch on a phone). Compiled for the screen: the last render may have gone into an
+// off-screen target (avatars, thumbnails), which would compile versions without tone mapping that the screen never uses.
+function abWarmup(){if(!abWarm){abWarm=new THREE.Group();abWarm.visible=false;
+  abWarm.add(new THREE.Mesh(SHG,SHM),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0},uI:{value:.3}},MGF)),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0}},AUF)))}
+  // the see-through twins of objects between the camera and the player are made on first use: make one per kind of shader now
+  {const K=new Set();for(const t of ISL){const m=t.mat,k=m.type+(m.customProgramCacheKey?m.customProgramCacheKey():'')+(m.map?'m':'')+(m.vertexColors?'v':'')+(t.col?'c':'')+(t.sty?'s':'');if(!K.has(k)){K.add(k);fimOf(t)}}}
+  if(MODE&&MODE.br)zoneBuild();scene.add(abWarm);try{renderer.setRenderTarget(null);renderer.compile(scene,camera)}catch(e){}scene.remove(abWarm)}
 function abFx(h){if(h.fx2)return h.fx2;const f=h.fx2={},add=(m,ry)=>{m.visible=false;if(ry)m.rotation.x=-PI/2;h.g.add(m);return m};
   if(h.ab.includes('shield')){f.sh=add(new THREE.Mesh(SHG,SHM.clone()));f.sh.material.uniforms.uT=ABU.T;f.sh.renderOrder=6}
   if(h.ab.includes('magnet')){f.mg=add(new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0},uI:{value:.3}},MGF)),1);f.mg.renderOrder=3;f.mgA=0}
@@ -7467,7 +7483,7 @@ function pjGo(){const v=pjCode();if(!/^\d{6}$/.test(v)){pjBad(PTERR.invalid);ret
 /* ---- waiting room ---- */
 function ptRoomOpen(){sheet('proom',true);gmBgFill2('proom');ptRoomRender();$('prBody').scrollTop=0}
 const ptAv=m=>AVT[m.skin+'@'+(m.hue|0)]||THUMB[m.skin]||'';
-function ptAvEnsure(){for(const m of NET.mem)if(m.me&&m.me.skin){figWant(m.me.skin+'~lo');figWant(m.me.skin)}const need=NET.mem.filter(m=>!AVT[m.me.skin+'@'+(m.me.hue|0)]&&FIGC[m.me.skin+'~lo']);if(!need.length)return;
+function ptAvEnsure(){for(const m of NET.mem)if(m.me&&m.me.skin)figWant(m.me.skin+'~lo');const need=NET.mem.filter(m=>!AVT[m.me.skin+'@'+(m.me.hue|0)]&&FIGC[m.me.skin+'~lo']);if(!need.length)return;
   const keep=heads;try{heads=need.map(m=>({skin:m.me.skin,hue:m.me.hue}));makeAvatars()}catch(e){}finally{heads=keep}}
 function ptRoomRender(){if($('proom').classList.contains('hide')||!NET.code)return;const host=NET.role==='host',L=NET.mem,M=MODES[NET.cfg.mode],MP=MAPS[NET.cfg.map],bots=Math.max(0,PT_FIELD-L.length);
   $('prCode').textContent=NET.code.slice(0,3)+' '+NET.code.slice(3);$('prT').textContent=host?'Your Party':'Party Room';
@@ -7541,7 +7557,7 @@ function netObj(i,x,z){const o=objs[i];if(!NET.M||!NET.M.fpBad)return o||null;if
 /* ---------------- both sides ---------------- */
 // the match's characters in the host's order (the same order everywhere, so a character's number means the same on every device)
 function netSpawn(ro,sp,meI){clearHeads();
-  ro.forEach((e,i)=>{const self=i===meI,h=addHead(self?'You':e.n,!!e.b,e.s,e.u);h.hi=i;h.pid=e.pid||'';h.pal=!e.b&&!self;h.fxId=self?'':e.fx||'';
+  ro.forEach((e,i)=>{const self=i===meI,h=addHead(self?'You':e.n,!!e.b,e.s,e.u,!self);h.hi=i;h.pid=e.pid||'';h.pal=!e.b&&!self;h.fxId=self?'':e.fx||'';
     h.trail=self?(TRAILS[save.trail]?save.trail:''):(TRAILS[e.tr]?e.tr:'');h.tag.className='tag lil '+(self?'me':h.pal?'pal':'out');if(self)player=h;
     abInit(h,self?abLoadout():ptAb(e.ab));const p=sp[i];if(p){h.x=p[0]/100;h.z=p[1]/100;h.face=p[2]/100}});
   if(MODE.gp)for(const h of heads){h.gp=MODE.gp;h.rs=Rof(h.gp)}}
