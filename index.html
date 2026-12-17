@@ -2033,7 +2033,7 @@ function setSky(hex){SKY.set(hex).convertSRGBToLinear();const top=new THREE.Colo
 const camera=new THREE.PerspectiveCamera(55,1,.5,1200);
 const HEMI0=new THREE.HemisphereLight(0xcfe6ff,0x4f7a3a,.42);scene.add(HEMI0);
 const sun=new THREE.DirectionalLight(0xffeccc,1.85);
-sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00012;sun.shadow.normalBias=.04;
+sun.castShadow=true;sun.shadow.camera.layers.enable(1);sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00012;sun.shadow.normalBias=.04;
 sun.shadow.camera.near=1;sun.shadow.camera.far=300;scene.add(sun,sun.target);
 /* shadow camera: fitted to the ground the player can see, size quantised and centre snapped to whole shadow texels,
    so shadow edges stay put while the camera glides (no crawling or shimmer) */
@@ -3885,6 +3885,11 @@ function figVar(k,hue){if(!hue)return figGeo(k);if(FINK_()[hue]&&FROLE[figId(k)]
   for(const p in F.geo){const g0=F.geo[p],g=new THREE.BufferGeometry();for(const a of['position','normal','emis'])g.setAttribute(a,g0.getAttribute(a));g.setIndex(g0.getIndex());
     const C=g0.getAttribute('color').array.slice(),Pa=g0.getAttribute('position').array,fin=FINF[hue];pi++;for(let i=0;i<C.length;i+=3){c.setRGB(C[i],C[i+1],C[i+2]);c.getHSL(q);if(skin&&q.s>.12&&q.h>.02&&q.h<.13)continue;if(fin){if(q.s>.12||(q.l>.14&&q.l<.86)){const f=fin(q,Pa[i+1],Pa[i],pi);c.setHSL(f[0],f[1],clamp(f[2],0,1));C[i]=c.r;C[i+1]=c.g;C[i+2]=c.b}}else if(q.s>.12){c.setHSL((q.h+hue/360)%1,q.s,q.l);C[i]=c.r;C[i+1]=c.g;C[i+2]=c.b}}
     g.setAttribute('color',new THREE.BufferAttribute(C,3));g.boundingSphere=g0.boundingSphere;g.userData.keep=true;out.geo[p]=g}return FIGV[vk]=out}
+// the full sculpt (about 150k triangles) is drawn for the eye only; its shadow comes from the light sculpt (about 23k), drawn
+// only into the sun's shadow map (layer 1, which no camera but the shadow camera sees). At the shadow map's resolution
+// (2048 texels over up to 300 units) the two shadows are the same.
+function figShadowLo(c,id){if(!c.fig)return;const L=FIGC[id+'~lo'];if(!L)return;for(const k of['legL','legR','torso','armL','armR','headP']){const p=c[k],m=p&&p.children.find(m=>m.userData.figPart);if(!m||!L.geo[k])continue;
+  m.castShadow=false;const s=new THREE.Mesh(L.geo[k],m.material);s.castShadow=true;s.receiveShadow=false;s.layers.set(1);s.userData.shLo=1;s.position.set(L.piv[k][0]-p.position.x,L.piv[k][1]-p.position.y,L.piv[k][2]-p.position.z);p.add(s)}}
 function makeFig(id,lo,hue){const F=figVar(lo?id+'~lo':id,hue|0),g=new THREE.Group(),inner=new THREE.Group();g.add(inner);const body=new THREE.Group();body.scale.setScalar(.9);inner.add(body);
   const fin=FINK_()[hue|0]&&FROLE[id]?FINK_()[hue|0]:null,mt=fin?finMat(fin):getFigMat();
   const piv=k=>{const p=new THREE.Group();const v=F.piv[k];p.position.set(v[0],v[1],v[2]);body.add(p);const m=new THREE.Mesh(F.geo[k],mt);m.castShadow=true;m.receiveShadow=true;m.userData.figPart=1;p.add(m);return p};
@@ -4453,7 +4458,9 @@ let heads=[],player=null;
 function spawnPos(h){const q={},F=SPAWN.pts.filter(p=>p.fair);for(let n=0;n<80;n++){let x,z;if(MAPS[MAPID].city&&F.length&&n<60){const p=pick(F);x=p.x+rnd(-1.5,1.5);z=p.z+rnd(-1.5,1.5);if(n<45&&!fairNow(x,z))continue}else if(MAPS[MAPID].city){const rs=CITY.roads.filter(r=>r.kind!=='path'&&r.kind!=='dirt'),r=pick(rs);pAt(r.pl,rnd(0,r.pl.len),q);x=q.x;z=q.z;if(Math.abs(x)>B-8||Math.abs(z)>B-8||Math.hypot(x,z)<24||(ocAt(x,z)&O_WATER)||district(x,z)===D_FARM)continue;let sm=0;gEach(x,z,16,o=>{if(o.alive&&o.need<=.5)sm++});if(sm<10&&n<60)continue}
   else{const r=pick(ROADS),u=rnd(-BB+6,BB-6);x=Math.random()<.5?r:u;z=x===r?u:r}
   if(heads.every(o=>o===h||Math.hypot(o.x-x,o.z-z)>40+o.rs*2)){h.x=x;h.z=z;return}}h.x=rnd(-100,100);h.z=rnd(-100,100)}
-function addHead(name,bot,skin,hue){const c=makeChar(skin,bot,hue);scene.add(c.g);
+// only the camera's own character uses the full sculpt; every rival (bot or party friend) uses the light one, which is what it
+// looks like at rival distance anyway, and which is already built at start-up (a missing full sculpt would be built on the spot)
+function addHead(name,bot,skin,hue,lo){const c=makeChar(skin,lo==null?bot:lo,hue);if(!(lo==null?bot:lo))figShadowLo(c,skin);scene.add(c.g);
   const tag=document.createElement('div');tag.className='tag lil'+(bot?' out':' me');tag.textContent=name;$('tags').appendChild(tag);
   const h={name,bot,skin,hue:hue|0,c,g:c.g,tag,ph:rnd(0,6),score:0,gp:0,rs:.45,bv:0,bn:0,bc:0,bx:0,bz:0,bh:0,bt:0,x:0,z:0,vx:0,vz:0,face:0,alive:true,inv:0,stun:0,stunT:1,prot:2,bnc:0,pop:0,agg:rnd(.8,1.3),walk:rnd(0,6),slam:-1,SL:.34,q:[],pulse:0,blink:rnd(1,4),think:0,tx:0,tz:0,tgt:null,lx:0,lz:0,resp:0,killer:'',lives:0,out:false,outT:0,kills:0,zt:0,zo:false,place:0,lastBy:null,outBy:''};
   const rc=document.createElement('i');rc.className='rc';tag.appendChild(rc);h.rc=rc;heads.push(h);h.face=rnd(-3,3);fxGroup(h);abInit(h,AB_DEF);cbInit(h);return h}
@@ -5154,10 +5161,15 @@ const LMARK=new THREE.Mesh(new THREE.RingGeometry(.78,1,48),new THREE.MeshBasicM
 LMARK.rotation.x=-PI/2;LMARK.visible=false;LMARK.renderOrder=3;scene.add(LMARK);
 const ABC={};for(const id in ABIL)ABC[id]=[lin(ABIL[id].c),lin(ABIL[id].c2)];const WHT=lin('#ffffff');
 // warm-up: compile every effect shader once, at the first match, so the first use of an ability doesn't hitch
-let abWarm=0;
-function abWarmup(){if(abWarm)return;abWarm=1;const g=new THREE.Group();g.visible=false;
-  g.add(new THREE.Mesh(SHG,SHM),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0},uI:{value:.3}},MGF)),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0}},AUF)));
-  scene.add(g);try{renderer.compile(scene,camera)}catch(e){}scene.remove(g)}
+let abWarm=null;
+// compile every shader the match can need before it starts (hidden ones too: ability effects, the Battle Royale zone), so none
+// compiles on the spot mid-match (a visible hitch on a phone). Compiled for the screen: the last render may have gone into an
+// off-screen target (avatars, thumbnails), which would compile versions without tone mapping that the screen never uses.
+function abWarmup(){if(!abWarm){abWarm=new THREE.Group();abWarm.visible=false;
+  abWarm.add(new THREE.Mesh(SHG,SHM),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0},uI:{value:.3}},MGF)),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0}},AUF)))}
+  // the see-through twins of objects between the camera and the player are made on first use: make one per kind of shader now
+  {const K=new Set();for(const t of ISL){const k=t.mat.uuid+(t.col?'c':'')+(t.sty?'s':'');if(!K.has(k)){K.add(k);fimOf(t)}}}
+  if(MODE&&MODE.br)zoneBuild();scene.add(abWarm);try{renderer.setRenderTarget(null);renderer.compile(scene,camera)}catch(e){}scene.remove(abWarm)}
 function abFx(h){if(h.fx2)return h.fx2;const f=h.fx2={},add=(m,ry)=>{m.visible=false;if(ry)m.rotation.x=-PI/2;h.g.add(m);return m};
   if(h.ab.includes('shield')){f.sh=add(new THREE.Mesh(SHG,SHM.clone()));f.sh.material.uniforms.uT=ABU.T;f.sh.renderOrder=6}
   if(h.ab.includes('magnet')){f.mg=add(new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0},uI:{value:.3}},MGF)),1);f.mg.renderOrder=3;f.mgA=0}
@@ -7467,7 +7479,7 @@ function pjGo(){const v=pjCode();if(!/^\d{6}$/.test(v)){pjBad(PTERR.invalid);ret
 /* ---- waiting room ---- */
 function ptRoomOpen(){sheet('proom',true);gmBgFill2('proom');ptRoomRender();$('prBody').scrollTop=0}
 const ptAv=m=>AVT[m.skin+'@'+(m.hue|0)]||THUMB[m.skin]||'';
-function ptAvEnsure(){for(const m of NET.mem)if(m.me&&m.me.skin){figWant(m.me.skin+'~lo');figWant(m.me.skin)}const need=NET.mem.filter(m=>!AVT[m.me.skin+'@'+(m.me.hue|0)]&&FIGC[m.me.skin+'~lo']);if(!need.length)return;
+function ptAvEnsure(){for(const m of NET.mem)if(m.me&&m.me.skin)figWant(m.me.skin+'~lo');const need=NET.mem.filter(m=>!AVT[m.me.skin+'@'+(m.me.hue|0)]&&FIGC[m.me.skin+'~lo']);if(!need.length)return;
   const keep=heads;try{heads=need.map(m=>({skin:m.me.skin,hue:m.me.hue}));makeAvatars()}catch(e){}finally{heads=keep}}
 function ptRoomRender(){if($('proom').classList.contains('hide')||!NET.code)return;const host=NET.role==='host',L=NET.mem,M=MODES[NET.cfg.mode],MP=MAPS[NET.cfg.map],bots=Math.max(0,PT_FIELD-L.length);
   $('prCode').textContent=NET.code.slice(0,3)+' '+NET.code.slice(3);$('prT').textContent=host?'Your Party':'Party Room';
@@ -7541,7 +7553,7 @@ function netObj(i,x,z){const o=objs[i];if(!NET.M||!NET.M.fpBad)return o||null;if
 /* ---------------- both sides ---------------- */
 // the match's characters in the host's order (the same order everywhere, so a character's number means the same on every device)
 function netSpawn(ro,sp,meI){clearHeads();
-  ro.forEach((e,i)=>{const self=i===meI,h=addHead(self?'You':e.n,!!e.b,e.s,e.u);h.hi=i;h.pid=e.pid||'';h.pal=!e.b&&!self;h.fxId=self?'':e.fx||'';
+  ro.forEach((e,i)=>{const self=i===meI,h=addHead(self?'You':e.n,!!e.b,e.s,e.u,!self);h.hi=i;h.pid=e.pid||'';h.pal=!e.b&&!self;h.fxId=self?'':e.fx||'';
     h.trail=self?(TRAILS[save.trail]?save.trail:''):(TRAILS[e.tr]?e.tr:'');h.tag.className='tag lil '+(self?'me':h.pal?'pal':'out');if(self)player=h;
     abInit(h,self?abLoadout():ptAb(e.ab));const p=sp[i];if(p){h.x=p[0]/100;h.z=p[1]/100;h.face=p[2]/100}});
   if(MODE.gp)for(const h of heads){h.gp=MODE.gp;h.rs=Rof(h.gp)}}
