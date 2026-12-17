@@ -33,6 +33,9 @@ for(const sc of SC){
     for(let i=0;i<90;i++)updateCamera(1/60,T);
     return {state,mode:MODE.id,T:+T.toFixed(1),zT:Z.on?+Z.T.toFixed(0):null,left:Z.on?brLeft():heads.filter(h=>!h.out).length,
       player:+player.rs.toFixed(2),biggest:+Math.max(...heads.map(h=>h.rs)).toFixed(2),broken:objs.filter(o=>!o.alive).length,objs:objs.length}})()`);
+  // after a fast-forward (late game, giants) the page has 100+ seconds of name tags and score pop-ups whose layout was never done;
+  // the first drawn frame would pay all of it at once, which never happens in play. A few unmeasured frames settle it first.
+  if(sc.endsWith('-late')||sc.includes('giant'))await E(`(async()=>{for(let i=0;i<30&&state==='play';i++){T+=1/60;update(1/60,T);updateCamera(1/60,T);renderObjs();pFlush(T);updateOverlay(1/60);renderer.shadowMap.autoUpdate=true;renderFrame(T);await new Promise(r=>setTimeout(r,0))}return 1})()`);
   // 2. measure real frames
   const cdp=(PROF||ALLOC)?await ctx.newCDPSession(p):null;if(ALLOC){await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.startSampling',{samplingInterval:16384,includeObjectsCollectedByMinorGC:true,includeObjectsCollectedByMajorGC:true})}if(PROF){await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:200});await cdp.send('Profiler.start')}
   const r=await E(`(async()=>{const N=${SEC}*60,ph={upd:[],cam:[],cull:[],fx:[],ovl:[],shadow:[],render:[],frame:[]},calls=[],tris=[],sc=[],st=[],heap=[];let alloc=0,gcs=0,last=performance.memory.usedJSHeapSize;
@@ -53,7 +56,7 @@ for(const sc of SC){
     // pass. Software rendering is not a phone GPU, but it scales with the same triangles, pixels and shader work, so it compares builds.
     {const g=renderer.getContext(),pr=renderer.getPixelRatio();renderer.setPixelRatio(1);renderer.setSize(app.clientWidth,app.clientHeight,false);
       const run=(sh)=>{const t=[];for(let i=0;i<16;i++){renderObjs();renderer.shadowMap.autoUpdate=sh;renderer.shadowMap.needsUpdate=sh;const q=P();renderFrame(T);g.finish();t.push(P()-q)}t.sort((a,b)=>a-b);return t[8]};
-      run(true);o.gpu1={full:+run(true).toFixed(1),noShadow:+run(false).toFixed(1)};renderer.setPixelRatio(pr);renderer.setSize(app.clientWidth,app.clientHeight,false)}
+      run(true);o.gpu1={full:+run(true).toFixed(1),noShadow:+run(false).toFixed(1)};renderer.shadowMap.autoUpdate=true;renderer.setPixelRatio(pr);renderer.setSize(app.clientWidth,app.clientHeight,false)}
     // what the GPU holds: unique geometries (buffers), textures, render targets
     let gb=0,tb=0;const G=new Set(),Tx=new Set();scene.traverse(m=>{if(m.geometry&&!G.has(m.geometry)){G.add(m.geometry);for(const k in m.geometry.attributes)gb+=m.geometry.attributes[k].array.byteLength;if(m.geometry.index)gb+=m.geometry.index.array.byteLength}
       if(m.isInstancedMesh){gb+=m.instanceMatrix.array.byteLength;if(m.instanceColor)gb+=m.instanceColor.array.byteLength}

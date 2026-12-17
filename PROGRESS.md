@@ -3,7 +3,20 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (13 December 2026)
+## Where things stand (17 December 2026)
+
+- **Performance pass, build 2026-12-17a: on the test copy only.** The live game stays 2026-12-13a until the owner approves.
+  Full write-up, before/after numbers and the budgets for the upcoming Blender assets: `PERFORMANCE.md`.
+  - Fixed: shaders no longer compile during play (the worst hitch: 158-512 ms frames at the start of a match, now 20-46 ms);
+    the player's shadow is cast by the light character; party friends use the light character (was the full one, built on the
+    spot); empty instanced sets are no longer drawn (main-pass draw calls ~265 to ~75-140); the 16 MB ground painting is
+    released once on the GPU. Nothing visible changes (pixel comparison of the shadow).
+  - Measured (software rendering, same session): average frame 10-25% shorter, frames over 16.7 ms about halved, the render
+    call 35-55% cheaper, shadow-pass triangles 30-60% fewer. WebKit memory through a Classic match unchanged (peak 1.89 GB,
+    old build 1.96 GB, within the spread).
+  - Not done here: a real iPhone. The owner's check is listed at the end of `PERFORMANCE.md`.
+
+## Earlier status (13 December 2026)
 
 - **Live (root of the site):** build 2026-12-13a, released at the owner's request ("Can you just publish to main"), before the
   owner's own iPhone test. It is 2026-12-11g plus the Battle Royale refinement (2026-12-12a) and the Solo and Multiplayer update with

@@ -1,0 +1,211 @@
+# Performance: what costs what, what was fixed, and the budgets for new assets
+
+Build 2026-12-17a. Measured on 17 December 2026 with `tests/perfprof.js` and `tests/shaderprobe.js`
+(how to run them: `tests/README.md`). The numbers in the tables below come from those two tools.
+
+## How it was measured, and what that can and cannot say
+
+- **Where:** Chromium with software rendering (SwiftShader) in a 390 x 844 phone-size window, on a
+  4-core cloud machine. **No real iPhone was available to this work.** The 60 FPS target has to be
+  confirmed on the owner's phone (see "What to check on the iPhone" at the end).
+- **What the times mean:** they are the main thread's work for one frame: game update, camera,
+  culling and packing instances, effects, the name tags overlay, and the three.js render call that
+  sends the frame to the GPU. That is the part a phone's CPU must do every frame. The GPU itself is
+  not timed (software rendering is not a phone GPU). Instead the GPU's work is counted: draw calls,
+  triangles in the main pass and in the shadow pass, and a **GPU load proxy** (frames forced to
+  finish on the software GPU, with and without the shadow pass). The proxy is only for comparing
+  builds.
+- **Scenarios:** early (first 8 seconds) and late (after 105 seconds of play, or Battle Royale down to
+  5 players) in Solo, Classic and Battle Royale; **giants** (all 16 competitors at size ~9 around the
+  player); **solo-giant** (the Solo player at size ~11). The player is driven by the bot brain so
+  every run plays the same way. Each frame yields to the browser, as requestAnimationFrame does.
+- **A first harness mistake, corrected:** the first baseline ran hundreds of frames without yielding.
+  That backs up the GPU queue and produced 10-17 second "frames" in Battle Royale that do not happen
+  in the game. Every number here comes from the corrected harness.
+
+## The causes that were found
+
+1. **Shader compiles during play: the worst stutter.** On the first frame of every match, 2-4 shaders
+   compiled on the spot (440-610 ms in software rendering; on an iPhone a visible freeze of very
+   roughly 50-200 ms). Three reasons:
+   - the start-of-match warm-up compiled for whatever the last render target was (often an off-screen
+     avatar or thumbnail), so it made versions without tone mapping that the screen never uses, and
+     the screen's own versions were still compiled at the first frame;
+   - the warm-up ran only once per session;
+   - the see-through twins of buildings between the camera and the player are created on first use,
+     so their shaders compiled the first time something stood in the way (30-610 ms).
+2. **The player's character: about 156,000 triangles, drawn twice** (once on screen, once into the
+   shadow map). That is more than all destructible objects on screen together.
+3. **Party friends drew the full character too** (each ~156k triangles, twice), so a full 8-player
+   party sent about 2.5 million character triangles per frame to the GPU. And a friend whose full
+   character was not built yet was built on the main thread when the match started (2-3 seconds).
+4. **Empty instanced sets still cost a draw call.** Every kind of object has its own instanced set
+   (about 224 per world). About two thirds are empty in a typical frame, but each was still sent
+   through three.js (state changes, a draw call with zero instances) in the main pass, and again in
+   the shadow pass for the ones that cast shadows.
+5. **The 16 MB painting of the ground** stayed in memory after it was uploaded to the GPU.
+
+Looked at and **not** a cause:
+- Garbage collection. The game allocates 20-35 MB/s in Chromium, but the samples show it is almost all
+  numbers being boxed by Chrome's engine (V8). Safari's engine stores numbers without allocating, so
+  this does not carry over to the iPhone. There are no per-frame arrays or closures in the hot paths.
+- Object geometry. The objects are built from shared shapes, with a lighter version beyond 24 units and
+  culling per grid cell. The largest share is rounded boxes, whose rounding is already as coarse as
+  it can be without visible facets at the closest camera.
+
+## What was changed (nothing visible changes)
+
+| Change | Effect |
+|---|---|
+| The player's shadow is cast by the light version of the character (about 23k triangles), on a layer only the sun's shadow camera sees. The full character is still what you see. | The shadow pass loses ~133k triangles in every mode. A pixel comparison of the same frame before and after shows no change in the shadow (under 0.1% of pixels differ at sizes 3 and 9, all of it sub-pixel edge noise). |
+| Party friends use the light character, as bots always have. The party room no longer builds friends' full characters. | Up to ~2.2 million fewer triangles per frame in a full party, no 2-3 s build when a party match starts, and less memory. |
+| The warm-up compiles for the screen, at every match start, and includes the Battle Royale zone and one see-through twin of each kind. | No shader compiles during play in Classic, Battle Royale or Solo (checked with `shaderprobe.js`). Battle Royale's worst frame: 414 ms to under 40 ms. |
+| Empty instanced sets, forest, clouds, contact shadows and debris pools are hidden while empty. | Object draws in the main pass: ~230 to ~73 (Classic early), ~224 to ~16 (giants). |
+| The ground painting is released once it is on the GPU. | 16 MB less memory (a lost graphics context already reloads the page, so it is never needed again). |
+
+## Before and after (same machine, same session, the old build 2026-12-13a against 2026-12-17a)
+
+Times are main-thread milliseconds per frame in software rendering on a cloud machine: compare the
+two columns, not the absolute values with a phone. Early rows: first 8 seconds of a match. Late rows
+are measured after 30 settling frames (see the note below the table). Triangles in the main pass
+depend on where the bots and the camera happen to be in a run, so they vary by about 25% between
+runs of the same build. Draw calls are counted per frame by kind, and include sets with nothing in
+them, which the old build still sent.
+
+| Scenario | Frame avg (ms) | p95 | Worst | Frames > 16.7 ms (of 480) | Render call incl. shadow pass (ms) | Draw calls, main pass | Triangles main / shadow pass (k) | GPU proxy (ms) |
+|---|---|---|---|---|---|---|---|---|
+| Solo, early | 7.7 → 7.1 | 11.6 → 11.4 | 40 → 44 | 6 → 8 | 3.6 → 2.7 | 270 → 103 | 436 / 311 → 518 / 217 | 1.9 → 1.4 |
+| Solo, late | 8.9 → 6.6 | 13.2 → 9.5 | 36 → 33 | 11 → 3 | 4.3 → 2.1 | 265 → 80 | 365 / 318 → 362 / 164 | 2.9 → 1.6 |
+| Classic, early | 9.8 → 8.1 | 15.1 → 12.3 | 61 → 43 | 13 → 9 | 4.4 → 2.9 | 260 → 139 | 458 / 352 → 573 / 226 | 2.6 → 1.4 |
+| Classic, late | 8.7 → 7.5 | 12.2 → 10.6 | 37 → 24 | 5 → 3 | 3.7 → 2.5 | 265 → 79 | 417 / 359 → 378 / 194 | 1.5 → 1.2 |
+| Battle Royale, early | 9.8 → 7.9 | 13.8 → 12.1 | **512 → 35** | 13 → 3 | 4.8 → 3.0 | 266 → 108 | 450 / 339 → 561 / 242 | 2.0 → 1.3 |
+| Battle Royale, late (5 left) | 7.2 → 6.3 | 10.8 → 9.1 | 19 → 46 | 1 → 3 | 3.5 → 2.0 | 263 → 75 | 313 / 304 → 339 / 140 | 1.7 → 1.9 |
+| All 16 giants (size ~9) | 9.4 → 7.6 | 13.7 → 11.1 | **216 → 20** | 5 → 3 | 4.7 → 2.7 | 303 → 73 | 405 / 498 → 438 / 451 | 2.6 → 1.5 |
+| Solo giant (size ~11) | 9.0 → 7.0 | 12.9 → 10.3 | **158 → 44** | 4 → 2 | 4.3 → 2.1 | 258 → 74 | 346 / 295 → 370 / 119 | 1.7 → 0.9 |
+
+In short:
+- **Average frame 10-25% shorter, slow frames (over 16.7 ms) down by about half,** and the three.js
+  render call (main and shadow pass together) **35-55% cheaper** in every scenario.
+- **The worst hitches are gone:** the first-frame shader compiles (Battle Royale 512 ms, giants
+  216 ms, Solo giant 158 ms) are now 20-46 ms, the same as an ordinary busy frame here.
+- **Shadow pass: 30-60% fewer triangles** (less in the all-giants scene, where 16 rivals' light
+  characters still cast shadows).
+- **No shader is compiled during play** in any mode (`shaderprobe.js`, 30 s each of Classic, Battle
+  Royale, and Solo with growth to giant size in the middle).
+- **The first frame of a match:** Battle Royale 309-668 ms → 14-22 ms. The compiling now happens
+  while the match is set up, behind the intro and countdown. In software rendering this can make
+  Battle Royale's set-up up to about a second longer (start-up times vary 0.5-4 s from run to run
+  here); compiling is much faster on a phone.
+- JS heap 84-103 MB in both builds. GPU memory: geometry +1.5 MB (the light shadow copy and the
+  see-through twins), textures unchanged, and the 16 MB ground painting is no longer kept in memory.
+
+Note on worst frames late in a match: the late scenarios are reached by running 100+ seconds of the
+match without drawing. The first frame drawn after that paid for all the page layout of the name
+tags and score pop-ups that had piled up (up to 330 ms in both builds), which cannot happen in real
+play. Those rows are measured after 30 settling frames.
+
+Checked after the changes: all regression suites pass (smoke, Solo, home, progression, migration,
+abilities, combat, Battle Royale, results, maps, tutorial, celebrations, Locker and Shop, party
+screens, two- and three-player party matches, the full eight-player party, giant step, giant
+audio), and `ptmatch.js` now also checks that a party friend is drawn with the light character on
+both screens and that each player's shadow comes from the light copy.
+
+### Memory in WebKit (Safari's engine)
+
+A whole Classic match and its results screen in WebKitGTK 2.52 at an iPhone Pro Max screen (440 x 956
+at 3x), with `tests/wkff.sh` (the whole web process: page, graphics and the engine itself):
+
+| Build | During play | Results screen | Peak | Crashes |
+|---|---|---|---|---|
+| 2026-12-13a (old) | 1.68-1.71 GB | 1.81-1.86 GB | 1.96 GB | 0 |
+| 2026-12-17a (new) | 1.68-1.71 GB | 1.83-1.89 GB | 1.89 GB | 0 |
+
+The same, within the run-to-run spread (13a's two earlier runs peaked at 1.95 and 2.04 GB). **Memory is
+not meaningfully lower in a Solo or Classic match:** the 16 MB ground painting is small next to the
+whole process, most of which is the browser engine and the graphics buffers of a 3x screen. The
+large saving is in party matches, where each friend no longer builds a full character (2-3 s and
+about 100 MB of temporary memory each, plus its geometry). That was not measured in WebKit here
+(WebKit cannot run the party here).
+
+## Remaining bottlenecks (in order)
+
+1. **The game update on the main thread: 2.4-3.9 ms a frame here, with occasional spikes of
+   15-45 ms** in both builds (big smashes breaking many objects at once, bots planning,
+   pedestrians reacting). On a phone this is the part most likely to drop an occasional frame.
+   It is the next thing to work on: spread the heavy work over several frames.
+2. **Characters.** The player's own character is still about 156,000 triangles on screen, with a
+   costly clear-coat material, and every character is 6-7 separate draws in each pass, so 16
+   giants are about 100 draws in the shadow pass alone. The Blender characters solve this best: one
+   mesh per character (25-40k triangles, one draw per pass) with a light rival version and a
+   shadow version (budgets below).
+3. **The shadow pass in crowded giant scenes:** about 450,000 triangles when all 16 giants are in
+   view, nearly all from the rivals' light characters. A shadow-only character version (about
+   5,000 triangles) would remove about 300,000 of them.
+4. **Pixel work on the GPU** (not measurable here): up to 2.25 pixels per point with
+   anti-aliasing, soft shadows and physically based lighting on everything. The game's automatic
+   resolution already lowers resolution when the GPU is the limit, so on the phone this shows as a
+   slightly softer picture rather than as stutter. It has to be measured on the iPhone itself.
+5. **Starting a match** (building the characters, the world on a map change, and now all the
+   shaders) takes 0.5-4 s in software rendering here; on the phone it happens behind the intro and
+   countdown.
+6. **Memory:** about 1.9-2.0 GB at the peak in WebKit (whole process, 3x screen), as before. The peak comes
+   when the results screen opens; that transition is where to look next for memory.
+
+## Budgets for the custom Blender assets
+
+These keep a full scene within what a recent iPhone (A15 or newer) can draw at 60 FPS at the game's
+resolution, with shadows, and leave room for the destruction effects.
+
+### Per frame (the whole scene, worst case: a giant late in a Battle Royale)
+
+| What | Budget | Today (after this work) |
+|---|---|---|
+| Triangles, main pass | 500k (typical 300-400k) | 340k-575k |
+| Triangles, shadow pass | 300k | 120k-450k |
+| Draw calls, main pass | 120 | 73-139 |
+| Draw calls, shadow pass | 80 | 30-60 (up to 140 with 16 giants in view) |
+| Shader programs in a match | 64 | 58-61 |
+| Texture memory (GPU) | 48 MB per world | ~39 MB |
+| Geometry memory (GPU) | 40 MB per world | ~33-36 MB |
+
+### Per asset
+
+The game draws every copy of a prop in one draw call (instancing), so what costs is the number of
+**different** props on screen and the triangles of each copy.
+
+| Asset | Triangles (near) | Triangles (beyond 24 m) | Materials | Textures |
+|---|---|---|---|---|
+| Small prop (hydrant, bin, bench, sign, lamp) | 150-600 | 40% of near or less | 1 | none (vertex colours) |
+| Medium prop (car, kiosk, tree, bus stop) | 800-2,500 | 300-800 | 1 | none, or a shared atlas |
+| Building | 500-3,000 | 300-600 | 1 | shared atlas only |
+| Landmark (1-3 per world) | up to 8,000 | up to 2,000 | 1-2 | shared atlas only |
+| Pedestrian | up to 1,500 | up to 500 | 1 | none |
+| Player character | 25,000-40,000 | rival version 8,000-10,000 | 1 | up to one 1024 x 1024 |
+| Shadow-only version of a character | 5,000 | - | - | - |
+
+Rules that matter as much as the numbers:
+- **One material per prop**, built the way the game builds its own props: vertex colours, with
+  roughness, metal and glow per vertex. A second material doubles the prop's draw calls.
+- **No transparency** except glass and water. Transparent surfaces cannot share the opaque draw and
+  are drawn back to front.
+- **Few different props in one view:** aim for under 60 different visible props at once; reuse
+  the same prop in different colours (the game tints instances) rather than modelling variants.
+- **Textures:** prefer vertex colours. When a texture is needed, use one shared atlas per world, at
+  most 2048 x 2048, delivered compressed (KTX2 / Basis, which becomes ASTC on iPhone: a 2048 atlas
+  is about 5 MB on the GPU instead of 21 MB). No normal maps on props; at the game's camera distance
+  they cost more than they show.
+- **Shadows:** small details (under about 0.3 m) should not cast shadows; give large props a simple
+  shadow version if they are detailed.
+- **Export:** glTF binary (.glb), metres, Y up, origin at the centre of the base, transforms applied,
+  triangulated, one mesh per prop (all parts merged), plus the lighter version as a second mesh.
+  Compressed geometry (meshopt) keeps downloads small. The game will need a glTF loader added (three.js
+  r128 has one in its examples); that is part of the asset integration work, not done yet.
+- **Collision** stays the game's own simple box per prop; do not export collision meshes.
+
+## What to check on the iPhone
+
+1. Open the test copy, play one Classic and one Battle Royale match to the end, with a party if possible.
+2. Watch for a hitch at the start of a match and when a building first turns see-through (both should
+   be gone).
+3. Settings > Graphics: if the game lowers its own resolution in a match (Auto), the GPU is the limit;
+   that is where the remaining work is (see "Remaining bottlenecks").
