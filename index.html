@@ -1970,6 +1970,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <div id="ptNet" class="ptnet hide hid2" role="status" aria-live="polite"><i class="ptspin" aria-hidden="true"></i><span><b id="pnT">Reconnecting…</b><small id="pnS"></small></span></div>
 
 <div id="ptLoad" class="ptload hide hid2" role="status" aria-live="polite"><div class="ptbc"><i class="ptspin" aria-hidden="true"></i><b id="ptLoadT">Loading the match…</b><small id="ptLoadS"></small></div></div>
+<div id="subLoad" class="ptload hide hid2" role="status" aria-live="polite"><div class="ptbc"><i class="ptspin" aria-hidden="true"></i><b id="subLoadT">Loading Suburban City…</b><small id="subLoadS">A brand-new town · only the first time</small></div></div>
 <div id="ptCd" class="ptcd hide hid2" aria-live="assertive"><b id="ptCdN">3</b><small id="ptCdS"></small></div>
 <div id="czPop" role="status" aria-live="polite"></div>
 </div>
@@ -2195,9 +2196,9 @@ const TXF={
 // Every destructible object is a set of instance "parts" (template mesh + local matrix). Each frame the visible
 // objects (frustum + projected-size LOD) are packed into one InstancedMesh per template: ~150 draw calls total.
 const ROADS=[],BLOCKS=[];for(let v=-280;v<=280;v+=40)ROADS.push(v);for(let v=-260;v<=260;v+=40)BLOCKS.push(v);
-const B=300,CELL=24;
+let B=300;const CELL=24;
 let world=new THREE.Group();scene.add(world);
-let objs=[],movers=[],grid=new Map(),bGeo=[],MAPID='city',miniBase=null,dying=[],goneL=[],growing=[];
+let objs=[],movers=[],grid=new Map(),bGeo=[],MAPID='city',MAPK='',miniBase=null,dying=[],goneL=[],growing=[];
 const gk=(i,j)=>(i+256)*2048+(j+256);let gS=1;
 function gAdd(o){const r=o.br,i0=Math.floor((o.x-r)/CELL),i1=Math.floor((o.x+r)/CELL),j0=Math.floor((o.z-r)/CELL),j1=Math.floor((o.z+r)/CELL);
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=gk(i,j);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(o)}}
@@ -2247,7 +2248,7 @@ function fadeMat(m){if(m.userData.fade)return m.userData.fade;const f=m.clone(),
   f.customProgramCacheKey=()=>'fade_'+(m===bMat?'b':m===FWMAT?'w':'n');return m.userData.fade=f}
 /* ---- static objects bucketed by grid cell for coarse culling ---- */
 let CL=[];
-function cellsBuild(){const M=new Map();CL=[];for(const o of objs){if(o.path||o.walk||o.drive||o.drive2)continue;const k=gk(Math.floor(o.x/CELL),Math.floor(o.z/CELL));let c=M.get(k);
+function cellsBuild(){const M=new Map();CL=[];for(const o of DECO.length?objs.concat(DECO):objs){if(o.path||o.walk||o.drive||o.drive2)continue;const k=gk(Math.floor(o.x/CELL),Math.floor(o.z/CELL));let c=M.get(k);
   if(!c){c={x:(Math.floor(o.x/CELL)+.5)*CELL,z:(Math.floor(o.z/CELL)+.5)*CELL,list:[],mh:0,mb:0,mc:0};M.set(k,c);CL.push(c)}c.list.push(o);c.mh=Math.max(c.mh,o.h);c.mb=Math.max(c.mb,o.br);c.mc=Math.max(c.mc,o.cd)}}
 function fimOf(s){if(s.fim)return s.fim;const cap=96,geo=s.geo0.clone();geo.setAttribute('ialpha',new THREE.InstancedBufferAttribute(new Float32Array(cap),1));if(s.sty)geo.setAttribute('bsty',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4));
   const im=new THREE.InstancedMesh(geo,fadeMat(s.mat),cap);im.frustumCulled=false;im.count=0;im.renderOrder=3;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(s.col)im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);
@@ -3098,9 +3099,10 @@ function fillGaps(blds){const rr=Math.random;Math.random=srand(9907);try{
 const SPAWN={pts:[],med:{},stat:null};
 function mgEach(x,z,r,f){const i0=Math.floor((x-r)/CELL),i1=Math.floor((x+r)/CELL),j0=Math.floor((z-r)/CELL),j1=Math.floor((z+r)/CELL);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const a=MG.get(gk(i,j));if(a)for(let n=0;n<a.length;n++)f(a[n])}}
 function startScore(x,z){let nA=0,vA=0,vB=0;const f=o=>{if(!o.alive||o.gone)return;const dx=o.x-x,dz=o.z-z,d2=dx*dx+dz*dz;if(o.need<=.45){if(d2<324){nA++;vA+=o.val}}else if(o.need<=.8&&d2<676)vB+=o.val};gEach(x,z,26,f);mgEach(x,z,26,f);return {nA,vA,vB}}
-function spawnOK0(x,z){return Math.abs(x)<B-8&&Math.abs(z)<B-8&&Math.hypot(x,z)>=24&&!(ocAt(x,z)&O_WATER)&&district(x,z)!==D_FARM}
+function spawnOK0(x,z){if(SUBM)return subLandL(SUBM,x,z)&&subLandL(SUBM,x+5,z)&&subLandL(SUBM,x-5,z)&&subLandL(SUBM,x,z+5)&&subLandL(SUBM,x,z-5);return Math.abs(x)<B-8&&Math.abs(z)<B-8&&Math.hypot(x,z)>=24&&!(ocAt(x,z)&O_WATER)&&district(x,z)!==D_FARM}
 function spawnSurvey(){SPAWN.pts=[];if(!MAPS[MAPID].city)return;const q={};
-  for(const r of CITY.roads){if(r.kind==='path'||r.kind==='dirt'||r.rbt)continue;for(let t=4;t<r.pl.len-4;t+=9){pAt(r.pl,t,q);if(!spawnOK0(q.x,q.z))continue;const s=startScore(q.x,q.z);SPAWN.pts.push({x:q.x,z:q.z,...s})}}
+  if(SUBM)for(const p of SUBM.road)for(const d of[-4,4]){const x=p[0]+(Math.random()<.5?d:0),z=p[1]+(x===p[0]?d:0);if(!spawnOK0(x,z))continue;const s=startScore(x,z);SPAWN.pts.push({x,z,...s})}
+  if(!SUBM)for(const r of CITY.roads){if(r.kind==='path'||r.kind==='dirt'||r.rbt)continue;for(let t=4;t<r.pl.len-4;t+=9){pAt(r.pl,t,q);if(!spawnOK0(q.x,q.z))continue;const s=startScore(q.x,q.z);SPAWN.pts.push({x:q.x,z:q.z,...s})}}
   const P=SPAWN.pts,qn=(a,p)=>a[Math.min(a.length-1,Math.floor(p*(a.length-1)))];if(!P.length)return;
   const vA=P.map(p=>p.vA).sort((a,b)=>a-b),nA=P.map(p=>p.nA).sort((a,b)=>a-b),vB=P.map(p=>p.vB).sort((a,b)=>a-b);SPAWN.med={vA:qn(vA,.5),nA:qn(nA,.5),vB:qn(vB,.5)};
   const m=SPAWN.med;for(const p of P)p.fair=p.vA>=m.vA*.8&&p.vA<=m.vA*1.6&&p.nA>=m.nA*.75&&p.vB>=m.vB*.5;
@@ -3519,12 +3521,93 @@ function groundFor(m,types){const M=MAPS[m],add=o=>{world.add(o);return o},dum=n
   const c=document.createElement('canvas');c.width=c.height=224;const x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k;x.fillStyle=m==='beach'?'#3fc1e8':'#6fbf55';x.fillRect(0,0,224,224);
   x.fillStyle=m==='beach'?'#f6e7c6':'#e6e0d2';x.fillRect(Q(-B),Q(-B),2*B*k,2*B*k);for(const t of types){x.fillStyle=MINIC[PADT[t.t]]||'#ccc';x.fillRect(Q(t.cx-14),Q(t.cz-14),28*k,28*k)}
   x.fillStyle=m==='beach'?'#b88a55':'#4b5163';for(const r of ROADS){x.fillRect(Q(-B),Q(r-4),2*B*k,8*k);x.fillRect(Q(r-4),Q(-B),8*k,2*B*k)}miniBase=c}
-function buildWorld(m){if(!MAPS[m])m='city';MAPID=m;applyTheme(m);scene.remove(world);for(const g of bGeo)g.dispose();for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}bGeo=[];objs=[];movers=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;
-  const blds=buildCity();cityGround(blds);isetsBuild();mgBuild();cellsBuild();for(const o of movers)o.p0=[o.x,o.z,o.pt,o.dir,o.rot];spawnSurvey()}
+// lay: the Suburban City layout for this kind of match (subKey); without one (or before it has loaded) the city is the procedural town
+function buildWorld(m,lay){if(!MAPS[m])m='city';const nk=m==='city'&&lay&&subReady(lay)?lay:null;MAPID=m;MAPK=nk?'city:'+nk:m;applyTheme(m);scene.remove(world);for(const g of bGeo)g.dispose();for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}bGeo=[];objs=[];movers=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;DECO=[];SUBM=null;B=300;
+  if(nk)subBuild(nk);else{const blds=buildCity();cityGround(blds)}isetsBuild();mgBuild();cellsBuild();for(const o of movers)o.p0=[o.x,o.z,o.pt,o.dir,o.rot];spawnSurvey()}
 // a new round on the same map: put every object back instead of rebuilding the city
 function resetWorld(){dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;for(const o of objs){if(o.mg)magHome(o);o.alive=true;o.gone=false;o.die=-1;o.pend=false;o.grow=-1;o.ax=o.ay=o.az=1;o.wob=0;o.fa=1;o.occT=0;o.dirty=true;
   if(o.p0){o.x=o.p0[0];o.z=o.p0[1];if(o.path){o.pt=o.p0[2];o.dir=o.p0[3];pathPos(o)}else o.rot=o.p0[4]}if(o.ped)pedReset(o)}mgBuild()}
 
+/* ================= Suburban City: the town built in Blender (assets/suburban, packed by tools/suburban_pack.py) =================
+   Each kind of match has its own layout: Solo plays Grand Estuary, Battle Royale Crown Basin and every other mode Sugar Pier. The
+   other worlds and the first-time lessons keep the procedural town. Models keep their authored paint (vertex colours with
+   roughness, metal and glow per vertex) and are drawn through the same per-template instance sets as everything else. */
+const SUBV='2.1.0a';
+const SUB={base:new URL('assets/suburban/',document.baseURI).href,kit:null,bin:null,kp:null,lay:{},lp:{},g:[],tp:{},err:''};
+let SUBM=null,DECO=[];   // SUBM: the layout of the world being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
+const subKey=M=>M&&M.br?'royale':M&&M.solo?'solo':'classic';
+function subGet(f,bin){return fetch(SUB.base+f+'?v='+SUBV).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()})}
+function subKit(){return SUB.kp||(SUB.kp=Promise.all([subGet('kit.json'),subGet('kit.bin',1)]).then(([j,b])=>{SUB.kit=j;SUB.bin=b}).catch(e=>{SUB.kp=null;SUB.err=String(e);throw e}))}
+function subLay(k){return SUB.lp[k]||(SUB.lp[k]=subGet(k+'.json').then(j=>{SUB.lay[k]=subPrep(j)}).catch(e=>{SUB.lp[k]=null;SUB.err=String(e);throw e}))}
+const subReady=k=>!!(SUB.kit&&SUB.lay[k]);
+function subLoad(k){return Promise.all([subKit(),subLay(k)])}
+// a layout once loaded: its rows, the land (a 2 m grid inside the shoreline, one cell in from the water), street points for starts,
+// and the pavements pedestrians stroll along
+function subPrep(L){const S=L.shore,n=S.length;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of S){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+  const R=2,W=Math.ceil((x1-x0)/R)+1,H=Math.ceil((z1-z0)/R)+1,m=new Uint8Array(W*H);
+  for(let j=0;j<H;j++){const z=z0+(j+.5)*R,xs=[];for(let i=0;i<n;i++){const a=S[i],b=S[(i+1)%n];if((a[1]>z)!==(b[1]>z))xs.push(a[0]+(z-a[1])/(b[1]-a[1])*(b[0]-a[0]))}xs.sort((a,b)=>a-b);
+    for(let k=0;k+1<xs.length;k+=2){const i0=Math.max(0,Math.ceil((xs[k]-x0)/R-.5)),i1=Math.min(W-1,Math.floor((xs[k+1]-x0)/R-.5));for(let i=i0;i<=i1;i++)m[j*W+i]=1}}
+  const e=new Uint8Array(W*H);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const q=j*W+i;e[q]=m[q]&m[q-1]&m[q+1]&m[q-W]&m[q+W]}
+  L.land={x0,z0,R,W,H,m:e};L.B=Math.ceil(Math.max(-x0,x1,-z0,z1))+2;L.ext=[x0,x1,z0,z1];
+  const rows=[],st=L.stride;for(let i=0;i<L.rows.length;i+=st){const r=L.rows;rows.push({id:L.ids[r[i]],x:r[i+1],y:r[i+2],z:r[i+3],yaw:r[i+4],k:r[i+5],role:r[i+6],key:r[i+7],dis:L.districts[r[i+8]]})}L.R=rows;
+  L.road=[];L.walk=[];const land=(x,z)=>subLandL(L,x,z);
+  for(const r of rows){if(r.role!==1||!/^hs_road_(01|03|04|18|20)$/.test(r.id)||!land(r.x,r.z))continue;L.road.push([r.x,r.z]);
+    if(r.id==='hs_road_03'||r.id==='hs_road_04')continue;const ax=Math.abs(Math.cos(r.yaw))>.7,hl=r.id==='hs_road_18'?3.5:7.5;   // along x (yaw 0 or pi) or along z
+    for(const sd of[-1,1]){const a=ax?[r.x-hl,r.x+hl,r.z+sd*5.9,r.z+sd*4.4]:[r.x+sd*4.4,r.x+sd*5.9,r.z-hl,r.z+hl];const b=[Math.min(a[0],a[1]),Math.max(a[0],a[1]),Math.min(a[2],a[3]),Math.max(a[2],a[3])];
+      if(land((b[0]+b[1])/2,(b[2]+b[3])/2))L.walk.push(b)}}
+  return L}
+function subLandL(L,x,z){const d=L.land,i=Math.floor((x-d.x0)/d.R),j=Math.floor((z-d.z0)/d.R);return i>=0&&j>=0&&i<d.W&&j<d.H&&d.m[j*d.W+i]===1}
+const subLand=(x,z)=>!SUBM||subLandL(SUBM,x,z);
+// the nearest land along the line to the middle of the island (the middle of every layout is town)
+function subPull(x,z){if(!SUBM||subLandL(SUBM,x,z))return[x,z];for(let u=.04;u<=1;u+=.04){const a=x*(1-u),b=z*(1-u);if(subLandL(SUBM,a,b))return[a,b]}return[0,0]}
+// a model's geometry straight from the pack: the GPU reads the packed integers (positions in a unit cube; the model's centre and
+// scale go into its matrix). Kept for the session and shared by every world that uses the model.
+function subGeo(i){if(SUB.g[i])return SUB.g[i];const r=SUB.kit.geoms[i],b=SUB.bin,g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Int16Array(b,r.op,r.v*3),3,true));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,r.on,r.v*3),3,true));
+  g.setAttribute('color',new THREE.BufferAttribute(new Uint16Array(b,r.oc,r.v*3),3,true));g.setAttribute('rme',new THREE.BufferAttribute(new Uint8Array(b,r.or,r.v*3),3,true));
+  g.setIndex(new THREE.BufferAttribute(r.u32?new Uint32Array(b,r.oi,r.i):new Uint16Array(b,r.oi,r.i),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.75);g.userData.keep=true;return SUB.g[i]=g}
+// one template per model (and one for its lower-detail version), in the shape the instance sets expect
+function subTpl(id){if(SUB.tp[id])return SUB.tp[id];const a=SUB.kit.assets[id],r=SUB.kit.geoms[a.g],cols=(a.pal||[]).map(h=>'#'+h.toLowerCase());if(!cols.length)cols.push('#d9d4c7');cols.push('#e4e7ee');
+  const t={a,n:{parts:[{geo:subGeo(a.g)}],cols},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};return SUB.tp[id]=t}
+function subCat(a){const c=a.cat,d=a.db,h=a.c?a.c[2]:0;if(c==='Landmarks')return'lmk';if(c==='Vehicles'||d==='vehicle')return'car';
+  if(d==='building'||(c==='Farm'&&h>=4&&d!=='vegetation'))return'bld';if(d==='stone')return'stone';if(c==='Vegetation'||d==='vegetation')return'tree';return'small'}
+function subObj(t,r){const a=t.a,c=a.c,k=r.k,hx=c[0]*k,hz=c[1]*k,h=c[2]*k,cast=h>1.2,near=mkPart(tset(t.n,cast),t.lm),ex={y:r.y,sk:r.key,dis:r.dis,cat:t.cat==='lmk'?'bld':t.cat};
+  if(t.cat==='bld'){ex.bld=true;ex.need=needB(hx*2,hz*2,h)}else if(t.cat==='lmk'){ex.bld=true;ex.lmk=true;ex.need=clamp(needB(hx*2,hz*2,h)*1.5,6,12)}
+  if(t.f){const far=mkPart(tset(t.f,cast),t.lm);far.wm=near.wm;ex.lod=[far]}
+  return addObj([near],r.x,r.z,hx,hz,h,t.cols,null,ex,r.yaw,k,r.yaw)}
+// roads, bridges, quay walls and the scenery around the island: culled and given a lower detail like the rest, but never hit or eaten
+function subDeco(t,r){const d=t.a.dim,k=r.k,h=d[1]*k,road=r.role===1&&h<1,cast=!road&&h>3&&t.a.id!=='hs_nat_11',p=mkPart(tset(t.n,cast),t.lm);
+  const o={x:r.x,y:r.y,z:r.z,rot:r.yaw,k,ax:1,ay:1,az:1,wob:0,fa:1,parts:[p],h:Math.max(.3,h),br:Math.hypot(d[0],d[2])*k/2,cd:road?260:t.a.sz==='small'?160:900,dirty:true,alive:false,gone:false,deco:true};
+  if(t.f){const f=mkPart(tset(t.f,cast),t.lm);f.wm=p.wm;o.lod=[f]}DECO.push(o)}
+function subBuild(key){const L=SUB.lay[key],K=SUB.kit,rr=Math.random;SUBM=L;B=L.B;Math.random=srand(20261221);PRS=0x5ab1c1d;
+  try{for(const r of L.R){const t=subTpl(r.id);if(r.role===0&&t.a.c)subObj(t,r);else subDeco(t,r)}
+    for(const T of K.terrain[key]){const r=K.geoms[T.g],m=new THREE.Mesh(subGeo(T.g),CM.n);m.position.set(r.c[0],r.c[1],r.c[2]);m.scale.setScalar(r.s);m.receiveShadow=true;m.frustumCulled=false;world.add(m)}
+    // pedestrians stroll along the pavements (about one in three stretches has someone on it)
+    for(const b of L.walk)if(Math.random()<.36)person((b[0]+b[1])/2,(b[2]+b[3])/2,b);
+    subMini(L)}finally{Math.random=rr}}
+// the minimap: water, the island, its blocks and its streets
+function subMini(L){const c=document.createElement('canvas');c.width=c.height=224;const x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k;
+  x.fillStyle='#4fb6dc';x.fillRect(0,0,224,224);x.fillStyle='#7cc95e';x.beginPath();L.shore.forEach((p,i)=>i?x.lineTo(Q(p[0]),Q(p[1])):x.moveTo(Q(p[0]),Q(p[1])));x.closePath();x.fill();
+  const BC={Skyline:'#c9d1e0',Exchange:'#c9d1e0','Market Street':'#f0d7c2',Galleria:'#f0d7c2','Civic Square':'#e8e2d2',Council:'#e8e2d2',School:'#e8e2d2',Orchard:'#a8d66e','Grain Market':'#e6d49a',Commons:'#9fd98a','Terrace Gardens':'#9fd98a',Stadium:'#b8e0a0'};
+  for(const b of L.blocks){x.fillStyle=BC[b.type]||'#e6e0d2';x.fillRect(Q(b.center[0]-b.span[0]/2),Q(b.center[1]-b.span[1]/2),b.span[0]*k,b.span[1]*k)}
+  x.fillStyle='#4b5163';for(const r of L.R){if(r.role!==1||!/^hs_road/.test(r.id))continue;const d=SUB.kit.assets[r.id].dim,ax=Math.abs(Math.cos(r.yaw))>.7,w=(ax?d[0]:d[2])*r.k,h=Math.min(8,(ax?d[2]:d[0])*r.k*.62);
+    x.fillRect(Q(r.x-(ax?w:h)/2),Q(r.z-(ax?h:w)/2),(ax?w:h)*k,(ax?h:w)*k)}miniBase=c}
+// starts on the new layouts: Solo begins at the south-west corner the layout names, Battle Royale shares out its sixteen surveyed
+// starts, Classic uses its six for the first six heads; everyone else gets a fair street spot as usual
+function subStarts(){if(!SUBM||!player)return;const S=SUBM.spawns||[];
+  if(MODE.solo&&S[0]){player.x=S[0].position[0];player.z=S[0].position[2];player.face=S[0].yaw||0;for(const h of heads)if(h!==player&&Math.hypot(h.x-player.x,h.z-player.z)<60){for(let n=0;n<40;n++){const p=pick(SUBM.road);if(Math.hypot(p[0]-player.x,p[1]-player.z)>=60){h.x=p[0];h.z=p[1];break}}}return}
+  if(S.length>=heads.length||(!MODE.br&&S.length)){const sl=shuffle(S.slice());for(let i=0;i<Math.min(sl.length,heads.length);i++){heads[i].x=sl[i].position[0];heads[i].z=sl[i].position[2];heads[i].face=sl[i].yaw||0}}}
+// a match on the Suburban City waits for its layout: a short loading card the first time, then straight in (the packs stay loaded)
+// fail: what to do when the layout cannot be loaded (by default the match is played on the procedural town)
+function subEnsure(map,M,go,fail){if(map!=='city'||subReady(subKey(M))){go();return}const k=subKey(M),el=$('subLoad');el.classList.remove('hide');$('subLoadT').textContent='Loading Suburban City…';
+  subLoad(k).then(()=>{el.classList.add('hide');go()},e=>{if(fail){el.classList.add('hide');fail(e);return}$('subLoadT').textContent='Could not load the new Suburban City. Playing the classic town instead.';setTimeout(()=>{el.classList.add('hide');go()},1400)})}
+// the town behind the menus: the Suburban City shows its Solo layout once that has loaded (the sky alone until then, the procedural
+// town if it cannot load), so pressing PLAY SOLO afterwards starts at once
+function menuWorld(m){if(m!=='city'){buildWorld(m);return}if(subReady('solo')){buildWorld('city','solo');return}applyTheme('city');
+  subLoad('solo').then(()=>{if(state==='menu'&&save.map==='city'&&MAPK!=='city:solo')try{buildWorld('city','solo');clearHeads()}catch(e){showErr(e,'map')}},
+    ()=>{if(state==='menu'&&save.map==='city'&&!objs.length)try{buildWorld('city');clearHeads()}catch(e){}})}
+// parties fetch the packs as soon as a room opens, so a Suburban City match starts at once for everyone
+function subPrefetch(){subKit().then(()=>Promise.all([subLay('classic'),subLay('royale')])).catch(()=>{})}
 /* ================= characters ================= */
 /* ===== Figurine sculpt system: SDF parts -> surface nets mesh, smooth normals, painted vertex colours, baked AO ===== */
 function FIGFACTORY(){
@@ -4459,7 +4542,7 @@ const RofBR=s=>{const u=Math.min(1,Math.max(0,(s-100)/1400)),m=1+.55*u*u*(3-2*u)
 const RofH=s=>MODE.br?RofBR(s):Rof(s);
 const brGrow=(o,h)=>{if(!MODE.br)return 1;const q=o.need/Math.max(.45,h.rs);return q>=BRG.tiny?1:Math.max(BRG.floor,Math.pow(q/BRG.tiny,BRG.pw))};
 let heads=[],player=null;
-function spawnPos(h){const q={},F=SPAWN.pts.filter(p=>p.fair);for(let n=0;n<80;n++){let x,z;if(MAPS[MAPID].city&&F.length&&n<60){const p=pick(F);x=p.x+rnd(-1.5,1.5);z=p.z+rnd(-1.5,1.5);if(n<45&&!fairNow(x,z))continue}else if(MAPS[MAPID].city){const rs=CITY.roads.filter(r=>r.kind!=='path'&&r.kind!=='dirt'),r=pick(rs);pAt(r.pl,rnd(0,r.pl.len),q);x=q.x;z=q.z;if(Math.abs(x)>B-8||Math.abs(z)>B-8||Math.hypot(x,z)<24||(ocAt(x,z)&O_WATER)||district(x,z)===D_FARM)continue;let sm=0;gEach(x,z,16,o=>{if(o.alive&&o.need<=.5)sm++});if(sm<10&&n<60)continue}
+function spawnPos(h){const q={},F=SPAWN.pts.filter(p=>p.fair);for(let n=0;n<80;n++){let x,z;if(MAPS[MAPID].city&&F.length&&n<60){const p=pick(F);x=p.x+rnd(-1.5,1.5);z=p.z+rnd(-1.5,1.5);if(n<45&&!fairNow(x,z))continue}else if(SUBM){const p=pick(SUBM.road);x=p[0]+rnd(-4,4);z=p[1]+rnd(-4,4);if(!spawnOK0(x,z))continue}else if(MAPS[MAPID].city){const rs=CITY.roads.filter(r=>r.kind!=='path'&&r.kind!=='dirt'),r=pick(rs);pAt(r.pl,rnd(0,r.pl.len),q);x=q.x;z=q.z;if(Math.abs(x)>B-8||Math.abs(z)>B-8||Math.hypot(x,z)<24||(ocAt(x,z)&O_WATER)||district(x,z)===D_FARM)continue;let sm=0;gEach(x,z,16,o=>{if(o.alive&&o.need<=.5)sm++});if(sm<10&&n<60)continue}
   else{const r=pick(ROADS),u=rnd(-BB+6,BB-6);x=Math.random()<.5?r:u;z=x===r?u:r}
   if(heads.every(o=>o===h||Math.hypot(o.x-x,o.z-z)>40+o.rs*2)){h.x=x;h.z=z;return}}h.x=rnd(-100,100);h.z=rnd(-100,100)}
 // only the camera's own character uses the full sculpt; every rival (bot or party friend) uses the light one, which is what it
@@ -4474,11 +4557,12 @@ function spawnHeads(withPlayer){for(const h of heads){scene.remove(h.g);h.g.trav
   const TRK2=Object.keys(TRAILS);for(const h of heads)h.trail=h===player?(TRAILS[save.trail]?save.trail:''):Math.random()<.3?pick(TRK2):'';if(MODE.gp)for(const h of heads){h.gp=MODE.gp;h.rs=Rof(h.gp)}spawnAll()}
 // fair, spread-out starts: every head gets a start from the fair band, each as far as possible from those already placed
 function spawnCand(F,q){const city=MAPS[MAPID].city;let x,z;if(city&&F.length){const p=pick(F);x=p.x+rnd(-1.5,1.5);z=p.z+rnd(-1.5,1.5)}
+  else if(SUBM){const p=pick(SUBM.road);x=p[0]+rnd(-4,4);z=p[1]+rnd(-4,4);if(!spawnOK0(x,z))return null}
   else if(city){const rs=CITY.roads.filter(r=>r.kind!=='path'&&r.kind!=='dirt'),r=pick(rs);pAt(r.pl,rnd(0,r.pl.len),q);x=q.x;z=q.z;if(Math.abs(x)>B-8||Math.abs(z)>B-8||Math.hypot(x,z)<24||(ocAt(x,z)&O_WATER)||district(x,z)===D_FARM)return null}
   else{const r=pick(ROADS),u=rnd(-BB+6,BB-6);x=Math.random()<.5?r:u;z=x===r?u:r}return {x,z}}
 function spawnAll(){const F=SPAWN.pts.filter(p=>p.fair),q={},placed=[];
   for(const h of heads){const C=[];for(let n=0;n<70;n++){const c=spawnCand(F,q);if(!c)continue;let md=1e4;for(const o of placed)md=Math.min(md,Math.hypot(o.x-c.x,o.z-c.z)-o.rs*2);c.sc=Math.min(md,150)+rnd(0,10);C.push(c)}
-    C.sort((a,b)=>b.sc-a.sc);let c=C.find((c,i)=>i>=12||!F.length||fairNow(c.x,c.z))||C[0];if(!c)c={x:rnd(-100,100),z:rnd(-100,100)};h.x=c.x;h.z=c.z;placed.push(h)}}
+    C.sort((a,b)=>b.sc-a.sc);let c=C.find((c,i)=>i>=12||!F.length||fairNow(c.x,c.z))||C[0];if(!c)c={x:rnd(-100,100),z:rnd(-100,100)};h.x=c.x;h.z=c.z;placed.push(h)}subStarts()}
 
 /* ================= fx ================= */
 const zeroM=new THREE.Matrix4().makeScale(0,0,0),dM=new THREE.Matrix4(),dQ=new THREE.Quaternion(),dE=new THREE.Euler(),dP=new THREE.Vector3(),dS=new THREE.Vector3();
@@ -5084,7 +5168,7 @@ function jumpStart(h,dir){if(dir&&dir.length>3&&Number.isFinite(dir[2])&&Number.
   const l=Math.hypot(ax,az)||1;ax/=l;az/=l;const D=abR(A.D,r),H=abR(A.H,r),bl=[];
   gEach(h.x+ax*D/2,h.z+az*D/2,D/2+r+2,o=>{if(o.alive&&o.need>r)bl.push(o)});
   for(const f of[1,.85,.7,.55,.4]){const x1=clamp(h.x+ax*D*f,-B+r+1,B-r-1),z1=clamp(h.z+az*D*f,-B+r+1,B-r-1),L=Math.hypot(x1-h.x,z1-h.z);if(L<D*.3)continue;
-    const hh=H*Math.sqrt(L/D);if(jumpOK(h,x1,z1,hh,bl)){h.jmp={x0:h.x,z0:h.z,x1,z1,t:0,d:A.dur*(.7+.3*L/D),H:hh};h.vx=h.vz=0;return true}}
+    const hh=H*Math.sqrt(L/D);if(!subLand(x1,z1))continue;if(jumpOK(h,x1,z1,hh,bl)){h.jmp={x0:h.x,z0:h.z,x1,z1,t:0,d:A.dur*(.7+.3*L/D),H:hh};h.vx=h.vz=0;return true}}
   return false}
 function jumpOK(h,x1,z1,H,bl){const r=h.rs,x0=h.x,z0=h.z,L=Math.hypot(x1-x0,z1-z0),n=Math.max(3,Math.ceil(L/Math.max(.7,r*.5)));
   for(let i=1;i<=n;i++){const u=i/n,px=x0+(x1-x0)*u,pz=z0+(z1-z0)*u,y=4*H*u*(1-u),rr=i===n?r:r*.8;
@@ -5281,8 +5365,8 @@ const BOT_TIERS=[{id:'casual',share:.60,s:[.03,.15]},{id:'average',share:.30,s:[
 // one for no reason). Same for every match and every player.
 const BOTK={pace:[.55,.4],drift:[.62,.3],noise:1.5,agg:[.62,.5],chase:[11,4,3.8],late:[.25,.6],aim:[1.3,.5],akWait:.8,walkOut:[.1,.65],dodge:[.3,.45],counter:[.15,.6],abEvery:[2.6,1.4],abPress:.35};
 // what is left to smash, per 24 m block and per growth stage (prefix sums, rebuilt once a second)
-const DNC=Math.ceil(2*B/CELL)+2,DEN=new Float32Array(DNC*DNC*12),DENB=new Float32Array(DNC*DNC*12),DREF=new Float32Array(12);let denI=0;
-const dci=(x,z)=>clamp(Math.floor((x+B)/CELL)+1,0,DNC-1)*DNC+clamp(Math.floor((z+B)/CELL)+1,0,DNC-1),dcx=c=>(Math.floor(c/DNC)-.5)*CELL-B,dcz=c=>(c%DNC-.5)*CELL-B;
+const DB=340,DNC=Math.ceil(2*DB/CELL)+2,DEN=new Float32Array(DNC*DNC*12),DENB=new Float32Array(DNC*DNC*12),DREF=new Float32Array(12);let denI=0;
+const dci=(x,z)=>clamp(Math.floor((x+DB)/CELL)+1,0,DNC-1)*DNC+clamp(Math.floor((z+DB)/CELL)+1,0,DNC-1),dcx=c=>(Math.floor(c/DNC)-.5)*CELL-DB,dcz=c=>(c%DNC-.5)*CELL-DB;
 // counted a slice per frame into a back buffer (a full pass about every 40 frames), then published at once
 function denStep(n){const N=objs.length,e=Math.min(N,denI+n);for(let i=denI;i<e;i++){const o=objs[i];if(!o.alive||o.gone)continue;let b=0;while(b<11&&TIERS[b][0]<o.need-1e-6)b++;DENB[dci(o.x,o.z)*12+b]+=o.val}denI=e;if(e<N)return;denI=0;
   DREF.fill(0);const nz=new Uint16Array(12);for(let c=0,k=0;c<DNC*DNC;c++,k+=12){let t=0;for(let b=0;b<12;b++){t+=DENB[k+b];DENB[k+b]=t;if(t>0){DREF[b]+=t;nz[b]++}}}for(let b=0;b<12;b++)DREF[b]=nz[b]?DREF[b]/nz[b]:1;DEN.set(DENB);DENB.fill(0)}
@@ -5468,18 +5552,20 @@ function update(dt,T){dbBudget=dbBudget0;CRUM.fx=0;NOW=T;PEDU.uPT.value=T;pedThr
     let dx=0,dz=0,amt=0,gy=0;h.prot=Math.max(0,h.prot-dt);h.bnc=Math.max(0,h.bnc-dt);if(h.nact&&h.nact.length)netActs(h);abTick(h,dt);cbTick(h,dt);
     if(h.jmp)jumpStep(h,dt);else{
     if(h.stun>0){h.stun-=dt;if(h.stun<=0){h.stun=0;h.prot=Z.on?BR.prot:PROT;h.pop=.4;if(h===player)sfx('recover')}}
-    else if(h.bot){if(h.tb)tutBot(h,dt);else{abBot(h,dt);cbBot(h,dt);h.think-=dt;if(h.think<=0)think(h)}let tx=h.tx,tz=h.tz;if(h.avT>0){h.avT-=dt;tx=h.wx;tz=h.wz}else if(h.tgt&&typeof h.tgt==='object'){const g=h.tgt;if(g.alive===false||g.stun>0||g.prot>0||(g.at&&g.at.shield>0))h.think=Math.min(h.think,h.react||0);else if(g.cc!==undefined){const dx=h.x-g.x,dz=h.z-g.z,lx=clamp(dx*g.cc-dz*g.cs,-g.hx,g.hx),lz=clamp(dx*g.cs+dz*g.cc,-g.hz,g.hz);tx=g.x+lx*g.cc+lz*g.cs+(h.aox||0);tz=g.z-lx*g.cs+lz*g.cc+(h.aoz||0)}else{const ld=(h.sk||0)*.5*Math.hypot(g.x-h.x,g.z-h.z)/(7+h.rs*1.05);tx=g.x+g.vx*ld;tz=g.z+g.vz*ld}}
+    else if(h.bot){if(h.tb)tutBot(h,dt);else{abBot(h,dt);cbBot(h,dt);h.think-=dt;if(h.think<=0){think(h);if(SUBM&&!subLandL(SUBM,h.tx,h.tz)){const q=subPull(h.tx,h.tz);h.tx=q[0];h.tz=q[1]}}}let tx=h.tx,tz=h.tz;if(h.avT>0){h.avT-=dt;tx=h.wx;tz=h.wz}else if(h.tgt&&typeof h.tgt==='object'){const g=h.tgt;if(g.alive===false||g.stun>0||g.prot>0||(g.at&&g.at.shield>0))h.think=Math.min(h.think,h.react||0);else if(g.cc!==undefined){const dx=h.x-g.x,dz=h.z-g.z,lx=clamp(dx*g.cc-dz*g.cs,-g.hx,g.hx),lz=clamp(dx*g.cs+dz*g.cc,-g.hz,g.hz);tx=g.x+lx*g.cc+lz*g.cs+(h.aox||0);tz=g.z-lx*g.cs+lz*g.cc+(h.aoz||0)}else{const ld=(h.sk||0)*.5*Math.hypot(g.x-h.x,g.z-h.z)/(7+h.rs*1.05);tx=g.x+g.vx*ld;tz=g.z+g.vz*ld}}
       const l=Math.hypot(tx-h.x,tz-h.z);if(l>.3){dx=(tx-h.x)/l;dz=(tz-h.z)/l;amt=h.tgt==='f'||h.tgt==='z'||(h.tgt&&h.tgt.c)?1:h.pace||1}}
     else if(state==='play'){if(h.net){dx=h.nin[0];dz=h.nin[1];amt=h.nin[2]}else{inputDir(IN);dx=IN[0];dz=IN[1];amt=IN[2]}}
     const wet=ocWater(h.x,h.z),sp=(7+h.rs*1.05)*(h.cel?0:amt)*(wet?.6:1)*(h.at.speed>0?ABIL.speed.mul:1)*MODE.spd*cbMove(h),k=Math.min(1,dt*(h.bnc>0?2.5:9));h.vx+=(dx*sp-h.vx)*k;h.vz+=(dz*sp-h.vz)*k;
     if(h.dsh>0){const s=(CMB.dodge.dist[0]+CMB.dodge.dist[1]*h.rs)/CMB.dodge.dur;h.vx=h.ddx*s;h.vz=h.ddz*s}
     h.rs+=(RofH(h.gp)-h.rs)*Math.min(1,dt*3);const r=h.rs,swR=r*1.45,stunned=h.stun>0,nS=h.dsh>0?Math.min(5,Math.ceil(Math.hypot(h.vx,h.vz)*dt/(r*.7+.05))):1;
+    const ox0=h.x,oz0=h.z;
     for(let si=0;si<nS;si++){h.x=clamp(h.x+h.vx*dt/nS,-B,B);h.z=clamp(h.z+h.vz*dt/nS,-B,B);
     gEach(h.x,h.z,swR+1,o=>{if(!o.alive)return;const tiny=!stunned&&o.need<=r*.35,rr=tiny?swR:r;if(Math.abs(o.x-h.x)>o.br+rr||Math.abs(o.z-h.z)>o.br+rr)return;
       const ddx=h.x-o.x,ddz=h.z-o.z,lx=ddx*o.cc-ddz*o.cs,lz=ddx*o.cs+ddz*o.cc,qx=clamp(lx,-o.hx,o.hx),qz=clamp(lz,-o.hz,o.hz),nlx=lx-qx,nlz=lz-qz,d=Math.hypot(nlx,nlz);if(d>=rr)return;
       if(!stunned&&o.need<=r){if(tiny&&r>=CRUM.r&&!h.pup)crumble(o,h);else contact(o,h);return}if(tiny)return;
       let px,pz;if(d<1e-4){const ex=o.hx-Math.abs(lx),ez=o.hz-Math.abs(lz);if(ex<ez){px=(Math.sign(lx)||1)*(ex+r);pz=0}else{px=0;pz=(Math.sign(lz)||1)*(ez+r)}}else{px=nlx/d*(r-d);pz=nlz/d*(r-d)}
       h.x+=px*o.cc+pz*o.cs;h.z+=-px*o.cs+pz*o.cc})}
+    if(SUBM&&!subLandL(SUBM,h.x,h.z)){if(subLandL(SUBM,h.x,oz0)){h.z=oz0;h.vz=0}else if(subLandL(SUBM,ox0,h.z)){h.x=ox0;h.vx=0}else{const q=subPull(h.x,h.z);h.x=q[0];h.z=q[1];h.vx=h.vz=0}}
     const v=Math.hypot(h.vx,h.vz);if(v>.6&&!stunned&&h.ak!==1&&!h.dsh)h.face=lerpA(h.face,Math.atan2(h.vx,h.vz),Math.min(1,dt*10));gy=wet?-Math.min(.6,h.rs*.18):0}
     if(h.mq.length||h.at.magnet>0)magStep(h,dt);if(h.sw)smashStep(h,dt);
     if(TUT.on)tutFence(h);flushBatch(h,dt);h.g.position.set(h.x,gy+h.jy,h.z);h.g.rotation.y=h.face;animChar(h,dt,T);if(h.trail)trailStep(h,dt,gy+h.jy)}
@@ -5501,7 +5587,7 @@ function update(dt,T){dbBudget=dbBudget0;CRUM.fx=0;NOW=T;PEDU.uPT.value=T;pedThr
   if(waterTex)waterTex.offset.y=-T*.04;WU.uT.value=T%600;if(ZV.on)zoneDraw(T);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
   if(NET.M)netFrame(dt)}
-function ocWater(x,z){return CITY&&(ocAt(x,z)&O_WATER)&&!(ocAt(x,z)&O_ROAD)}
+function ocWater(x,z){return !SUBM&&CITY&&(ocAt(x,z)&O_WATER)&&!(ocAt(x,z)&O_ROAD)}
 
 /* ================= Battle Royale: three lives each, a shrinking zone, the last one standing wins ================= */
 // Each stage: w = seconds of calm before the zone shrinks, s = seconds the shrink takes, f = the planned radius as a share of the
@@ -5569,7 +5655,7 @@ function brHide(){$('brOut').classList.add('hide');$('brSpec').classList.add('hi
 function brRoom(){let a=0,n=0;for(const h of heads){if(h.out)continue;n++;const q=BR.room.k*h.rs+BR.room.b;a+=q*q}if(!n)return 0;
   const L=BR.late,k=Z.T<=L[0]?1:Math.max(0,1-(Z.T-L[0])/(L[1]-L[0]));return Math.sqrt(a/Math.min(.95,BR.room.f0+BR.room.f1/n))*k}
 // the share of a circle that is land inside the map (40 spots spread evenly over it)
-function brLand(x,z,r){let n=0;for(let i=0;i<40;i++){const a=i*2.39996,d=r*Math.sqrt((i+.5)/40),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(Math.abs(px)<B&&Math.abs(pz)<B&&!ocWater(px,pz))n++}return n/40}
+function brLand(x,z,r){let n=0;for(let i=0;i<40;i++){const a=i*2.39996,d=r*Math.sqrt((i+.5)/40),px=x+Math.cos(a)*d,pz=z+Math.sin(a)*d;if(Math.abs(px)<B&&Math.abs(pz)<B&&!ocWater(px,pz)&&subLand(px,pz))n++}return n/40}
 // the radius this stage closes in to (never wider than the zone is now)
 function brPlan(){const S=BR.st[Z.st],n=brLeft(),sh=BR.show.a*n+BR.show.c;return Math.min(Z.r,Math.max(B*Math.min(S.f,sh),brRoom()))}
 // plan the next shrink: the next circle lies wholly inside the current one; its centre is a street-side spot where one fits (never
@@ -5670,7 +5756,7 @@ function zoneBuild(){if(ZV.wall)return;const wg=new THREE.CylinderGeometry(1,1,1
     vertexShader:'varying vec2 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vP=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:'uniform float uT;uniform vec3 uZ;varying vec2 vP;void main(){float d=length(vP-uZ.xy)-uZ.z;if(d<0.)discard;'+
       'float s=.5+.5*sin((vP.x*.7+vP.y)*.12-uT*1.4);float e=smoothstep(0.,5.,d);gl_FragColor=vec4(mix(vec3(.62,.36,1.),vec3(.4,.2,.9),s),.13+.12*e);}'});
-  ZV.gnd=new THREE.Mesh(gg,gm);ZV.gnd.scale.set(2*B+180,1,2*B+180);ZV.gnd.position.y=.18;ZV.gnd.renderOrder=2;ZV.gnd.frustumCulled=false;scene.add(ZV.gnd);
+  ZV.gnd=new THREE.Mesh(gg,gm);ZV.gnd.scale.set(2*DB+180,1,2*DB+180);ZV.gnd.position.y=.18;ZV.gnd.renderOrder=2;ZV.gnd.frustumCulled=false;scene.add(ZV.gnd);
   const nm=new THREE.ShaderMaterial({uniforms:ZV.NU,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-8,
     vertexShader:'varying vec2 vL;void main(){vL=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform float uT,uR,uW;varying vec2 vL;void main(){float a=atan(vL.y,vL.x);if(fract(a*uR/7.-uT*(.25+uW*.55))>.55+uW*.1)discard;float p=uW*(.5+.5*sin(uT*8.));gl_FragColor=vec4(mix(vec3(1.),vec3(1.,.8,.28),p),.9+.1*uW);}'});
@@ -6739,7 +6825,7 @@ $('mapWorld').addEventListener('click',e=>{const b=e.target.closest('.isle');if(
 $('mapPrevBg').addEventListener('click',mapPrevClose);$('mpX').addEventListener('click',mapPrevClose);
 $('mpGo').addEventListener('click',()=>{const m=MP;if(!m||!pgMapOpen(m)||m===save.map)return;save.map=m;persist();menuUI();mapPrevClose();renderMaps();sfx('equip');buzz([15,30]);
   // the world is rebuilt while the map page is still up, then the lobby shows the new map
-  setTimeout(()=>{try{if(MAPID!==m){buildWorld(m);clearHeads()}}catch(err){showErr(err,'map')}setTimeout(()=>sheet('maps',false),120)},420)});
+  setTimeout(()=>{try{if(MAPID!==m){menuWorld(m);clearHeads()}}catch(err){showErr(err,'map')}setTimeout(()=>sheet('maps',false),120)},420)});
 
 $('mapsBtn').addEventListener('click',()=>{renderMaps();sheet('maps',true)});$('statsBtn').addEventListener('click',()=>{renderStats();sheet('stats',true)});$('gearBtn').addEventListener('click',()=>sheet('settings',true));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>sheet(b.dataset.close,false)));
@@ -6754,7 +6840,7 @@ function pfLoad(p){const dev={};for(const k of PF_DEV)if(save[k]!==undefined)dev
   if(!Array.isArray(save.owned))save.owned=['robot','classic'];if(!save.owned.includes('robot'))save.owned.push('robot');if(!SK.find(k=>k.id===save.skin))save.skin='robot';
   for(const k of['life','wins','matches','best'])if(typeof save[k]!=='number')save[k]=0;if(typeof save.coins!=='number')save.coins=300;
   PROF.cur=p.id;pgMigrate();if(!pgMapOpen(save.map))save.map='city';pfPersist();persist();try{pgMisRoll()}catch(e){}
-  if(save.map!==m0){try{buildWorld(save.map);clearHeads()}catch(err){showErr(err,'map')}}
+  if(save.map!==m0){try{menuWorld(save.map);clearHeads()}catch(err){showErr(err,'map')}}
   coinsUI();heroUI();updGfx();updHapt();menuUI();pgCelebrateSoon()}
 function pfHello(){const b=$('profBtn');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');try{tick()}catch(e){}}
 function pfRender(){const full=PROF.list.length>=PF_MAX;
@@ -6915,7 +7001,7 @@ function lobbyChar(){const ST=LOB.stage,id=ST?ST.id:LOBV||save.skin,hv=ST?ST.hv:
   c.g.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=false;if(c.fig&&m.userData.figPart)m.material=m.material.userData.fin?finMat(m.material.userData.fin,true):lobbyFigMat()}});c.g.updateMatrixWorld(true);
   const bb=new THREE.Box3().setFromObject(c.g);LOB.H=Math.max(.5,bb.max.y-bb.min.y);LOB.y0=-bb.min.y;LOB.cy=(bb.min.y+bb.max.y)/2;LOB.root.add(c.g);LOB.ch=c;LOB.id=id;LOB.hv=hv;LOB.pop=0;LOB.emo=null;LOB.next=2.4;LOB.blink=1.5}
 function lobbyEmote(name,snd){if(!LOB.ch)return;const list=(EMOS[LOB.id]||['hop','wave','spin']).concat(save.emotes.filter(e=>EMO[e]));LOB.emo=EMO[name]?name:pick(list);LOB.ep=0;LOB.eo={hit:0,snd:!!snd}}
-function coverOpen(){for(const id of['locker','shop','buyDlg','buyOk','maps','stats','settings','unlock','abil','prof','pedit','lvr','mis','modes','me','lvup','evs','party','pjoin','proom','ptPick','ptMsg','ptLoad'])if(!$(id).classList.contains('hide'))return true;return false}
+function coverOpen(){for(const id of['locker','shop','buyDlg','buyOk','maps','stats','settings','unlock','abil','prof','pedit','lvr','mis','modes','me','lvup','evs','party','pjoin','proom','ptPick','ptMsg','ptLoad','subLoad'])if(!$(id).classList.contains('hide'))return true;return false}
 // fit the pedestal and character into the #lobStage box of the layout, then animate
 function lobbyUpdate(dt){const L=LOB,ST=L.stage;L.on=state==='menu'&&(!!ST||!$('start').classList.contains('hide'));L.cov=L.on&&!ST&&coverOpen()?L.cov+dt:0;L.draw=L.on&&L.cov<.4;if(!L.draw)return;
   lobbyChar();const ar=app.getBoundingClientRect(),r=(ST?ST.el:$('lobStage')).getBoundingClientRect(),W=ar.width,H=ar.height;if(r.height<40||!W){L.draw=false;return}L.t+=dt;
@@ -7009,11 +7095,11 @@ if(PWA){for(const t of[50,250,600,1200,2500,5000])setTimeout(refit,t);for(const 
 /* ================= flow ================= */
 function clearFx(){for(const I of[IB,IT,IG])for(const q of I.p)q.l=0;PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]=-1;pAll=true;for(const d of RG){d.l=0;d.m.visible=false}}
 // PLAY SOLO: the world chosen on the Worlds page (always an open one). The very first time, the basics lesson comes first
-function playSolo(){if(!save.tut){tutStart('solo');return}MATCH={mode:'solo',map:pgMapOpen(save.map)?save.map:'city',lastMp:MATCH.lastMp};startGame()}
+function playSolo(){if(!save.tut){tutStart('solo');return}MATCH={mode:'solo',map:pgMapOpen(save.map)?save.map:'city',lastMp:MATCH.lastMp};subEnsure(MATCH.map,MODES.solo,startGame)}
 // Multiplayer against AI rivals (Classic, Battle Royale, an event mode): a random world each match. The first time, the combat lesson comes
 // first (or, for someone who never had the basics either, the whole lesson)
-function playMP(mode){if(!MODES[mode]||MODES[mode].solo)mode='classic';if(!save.cbt){tutStart(save.tut?'combat':'full',mode);return}const map=rndWorld();MATCH={mode,map,lastMp:map};startGame()}
-function startGame(){initAudio();if(!MAPS[MATCH.map])MATCH.map='city';const MM=MATCH.map;BOOT.mark('match '+MATCH.mode+' '+MM);paused=false;MODE=modeCfg();rsStop();$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');if(MAPID!==MM||!objs.length)buildWorld(MM);else resetWorld();spawnHeads(true);denBuild();try{makeAvatars()}catch(e){}clearFx();abReset();abHudSetup();abWarmup();
+function playMP(mode){if(!MODES[mode]||MODES[mode].solo)mode='classic';if(!save.cbt){tutStart(save.tut?'combat':'full',mode);return}const map=rndWorld();MATCH={mode,map,lastMp:map};subEnsure(map,MODES[mode],startGame)}
+function startGame(){initAudio();if(!MAPS[MATCH.map])MATCH.map='city';const MM=MATCH.map;BOOT.mark('match '+MATCH.mode+' '+MM);paused=false;MODE=modeCfg();rsStop();$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');{const LK=MM==='city'?subKey(MODE):null,WK=LK&&subReady(LK)?'city:'+LK:MM;if(MAPK!==WK||!objs.length)buildWorld(MM,LK);else resetWorld()}spawnHeads(true);denBuild();try{makeAvatars()}catch(e){}clearFx();abReset();abHudSetup();abWarmup();
   timeLeft=MAPS[MM].time;$('abBar').classList.toggle('solo',!!MODE.solo);state='play';$('start').classList.add('hide');$('end').classList.add('hide');cosCloseAll();$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('abBar').classList.remove('hide');
   CAMZ.h=null;CAMZ.zf=1;camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0;hudReset();pgMatchStart();brStart();
   // regular Multiplayer matches are against the computer for now, and say so (Battle Royale's intro card says it too)
@@ -7052,7 +7138,7 @@ const TUTHUD=['scoreCard','pauseBtn','tm','lb','mini','cbAtk','cbDg','ab0','ab1'
 const TPRAISE=['Nice!','Great!','Awesome!','Perfect!','Smashing!'],TUT_RACE=20;
 const me0=h=>h===player;
 function tutStart(kind,next){kind=TSEQ[kind]?kind:'solo';initAudio();paused=false;rsStop();MODE=kind==='solo'?MODES.solo:MODES.classic;MATCH={mode:MODE.id,map:'city',lastMp:MATCH.lastMp};$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');
-  if(MAPID!=='city'||!objs.length)buildWorld('city');else resetWorld();
+  if(MAPK!=='city'||!objs.length)buildWorld('city');else resetWorld();
   clearHeads();player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout());player.x=TUTC.x;player.z=TUTC.z;player.face=PI;player.prot=0;
   clearFx();abReset();abHudSetup();abWarmup();try{makeAvatars()}catch(e){}
   Object.assign(TUT,{on:true,s:0,k:0,t:0,wait:0,n:0,big:0,gk:kind==='combat'?1:.25,bots:[],tg:null,gl:[],hand:null,lay:0,fz:0,used:{},done:false,ct:-1,cb:0,lfU:0,kind,seq:TSEQ[kind],next:next||'classic'});
@@ -7274,7 +7360,7 @@ let introBlock=0;addEventListener('click',e=>{if(performance.now()<introBlock){e
 intro.addEventListener('pointerdown',e=>{e.preventDefault();introBlock=performance.now()+700;if(performance.now()-introT0>900&&(figLobbyOk()||performance.now()-introT0>4000)){initAudio();introEnd()}});
 figOnReady=id=>{const sk=SK.filter(k=>k.id===id);if(sk.length)makeThumbs(sk);heroUI();if(CARTQ.length&&!CARTT)cartStep();if(id.endsWith('~lo')&&figLoAll())setTimeout(()=>{try{makeAvatars()}catch(e){}},400);
   if(!id.endsWith('~lo')){if(!$('lvr').classList.contains('hide'))varThumbs($('lvrBody'),'lvr');if(!$('lvup').classList.contains('hide'))varThumbs($('luRw'),'lvup');if(!$('stats').classList.contains('hide'))try{renderStats()}catch(e){}if(!$('party').classList.contains('hide')&&NET.code)try{ptRoomRender()}catch(e){}}};
-for(const [n,f] of[['figs',figPreload],['world',()=>buildWorld(save.map)],['heads',clearHeads],['ui',()=>{try{pgMisRoll()}catch(e){}coinsUI();heroUI();updGfx();updHapt();menuUI();if(PROF.list.length>1)pfOpen();pgCelebrateSoon()}]]){try{BOOT.mark(n);f()}catch(e){showErr(e,n);renderer.setScissorTest(false);resize()}}
+for(const [n,f] of[['figs',figPreload],['world',()=>menuWorld(save.map)],['heads',clearHeads],['ui',()=>{try{pgMisRoll()}catch(e){}coinsUI();heroUI();updGfx();updHapt();menuUI();if(PROF.list.length>1)pfOpen();pgCelebrateSoon()}]]){try{BOOT.mark(n);f()}catch(e){showErr(e,n);renderer.setScissorTest(false);resize()}}
 BOOT.mark('booted');
 // screens and overlays hidden with "hide" are only transparent, so they can fade. Once the fade is over they are also taken out of
 // rendering: Safari otherwise keeps every transparent screen's layers in memory and runs their animations (the spinning rays of the
@@ -7481,7 +7567,7 @@ function pjGo(){const v=pjCode();if(!/^\d{6}$/.test(v)){pjBad(PTERR.invalid);ret
   ptConnect(()=>{ptBusy(true,'Joining party '+v.slice(0,3)+' '+v.slice(3)+'…','');ptSend({t:'join',v:PT_PROTO,b:ptBuild(),code:v,me:ptMe()})})}
 
 /* ---- waiting room ---- */
-function ptRoomOpen(){sheet('proom',true);gmBgFill2('proom');ptRoomRender();$('prBody').scrollTop=0}
+function ptRoomOpen(){subPrefetch();sheet('proom',true);gmBgFill2('proom');ptRoomRender();$('prBody').scrollTop=0}
 const ptAv=m=>AVT[m.skin+'@'+(m.hue|0)]||THUMB[m.skin]||'';
 function ptAvEnsure(){for(const m of NET.mem)if(m.me&&m.me.skin)figWant(m.me.skin+'~lo');const need=NET.mem.filter(m=>!AVT[m.me.skin+'@'+(m.me.hue|0)]&&FIGC[m.me.skin+'~lo']);if(!need.length)return;
   const keep=heads;try{heads=need.map(m=>({skin:m.me.skin,hue:m.me.hue}));makeAvatars()}catch(e){}finally{heads=keep}}
@@ -7587,10 +7673,11 @@ function netRoster(L){return (Array.isArray(L)?L:[]).slice(0,32).map(e=>{e=e&&ty
 /* ---------------- the host ---------------- */
 function ptHostStart(){if(NET.role!=='host'||NET.M||state!=='menu')return;const L=NET.mem;
   if(!L.length||!L.every(m=>m.on)){ptMsg('p-wifi','Not everyone is connected','Wait until everybody in the party is back, then start the match.',[['OK','white']]);return}
-  ptPickClose();netLoad('Starting the match…','');setTimeout(()=>{try{netHostSetup()}catch(e){showErr(e,'party start');netTeardown();ptRoomOpen()}},60)}
+  ptPickClose();netLoad('Starting the match…','');const hm=ptModeOk(NET.cfg.mode)?NET.cfg.mode:'classic';
+  subEnsure(MAPS[NET.cfg.map]?NET.cfg.map:'city',MODES[hm],()=>setTimeout(()=>{try{netHostSetup()}catch(e){showErr(e,'party start');netTeardown();ptRoomOpen()}},60),()=>{netLoad(false);ptMsg('p-wifi','The town could not load','Check the connection and start the match again.',[['OK','white']])})}
 function netHostSetup(){if(NET.role!=='host'||NET.M||state!=='menu')return netLoad(false);
   const mode=ptModeOk(NET.cfg.mode)?NET.cfg.mode:'classic',map=MAPS[NET.cfg.map]?NET.cfg.map:'city';initAudio();MODE=MODES[mode];MATCH={mode,map,party:true,lastMp:MATCH.lastMp};
-  if(MAPID!==map||!objs.length)buildWorld(map);else resetWorld();netIndex();
+  {const LK=map==='city'?subKey(MODE):null,WK=LK&&subReady(LK)?'city:'+LK:map;if(MAPK!==WK||!objs.length)buildWorld(map,LK);else resetWorld()}netIndex();
   // the field: the host, the friends in the order they joined, then bots up to sixteen
   const mem=NET.mem.slice().sort((a,b)=>(b.pid===NET.you)-(a.pid===NET.you)),ro=[];
   for(const m of mem){const self=m.pid===NET.you,me=self?ptMe():m.me;ro.push({n:ptName(me.name),s:self?save.skin:me.skin,u:self?skinLook()|0:me.hue,tr:me.trail||'',fx:me.fx||'',ab:self?abLoadout():me.ab,pid:m.pid})}
@@ -7674,9 +7761,10 @@ function ptGuestStart(d){if(NET.role!=='guest')return;
   if(me<0){ptMsg('p-wifi','The match could not start','Something in the host\'s match didn\'t arrive. Ask the host to try again.',[['OK','white']]);return}
   if(NET.M)netTeardown();if(state==='end')ptResultsOff();else if(state==='play')leaveMatch();
   for(const id of['party','pjoin','proom'])sheet(id,false);ptPickClose();$('ptMsg').classList.add('hide');cosCloseAll();
-  const M=MODES[d.mode];netLoad('Loading the match…',MAPS[d.map].n+' · '+(M.pn||M.n));setTimeout(()=>{try{netGuestSetup(d,me)}catch(e){showErr(e,'party load');netTeardown();ptLeave();ptLeaveLocal();ptMsg('p-wifi','The match could not load','Head Smash had a problem loading this match. Join the party again to play.',[['OK','white']])}},60)}
+  const M=MODES[d.mode];netLoad('Loading the match…',MAPS[d.map].n+' · '+(M.pn||M.n));subEnsure(d.map,M,()=>setTimeout(()=>{try{netGuestSetup(d,me)}catch(e){showErr(e,'party load');netTeardown();ptLeave();ptLeaveLocal();ptMsg('p-wifi','The match could not load','Head Smash had a problem loading this match. Join the party again to play.',[['OK','white']])}},60),
+    ()=>{netLoad(false);netTeardown();ptLeave();ptLeaveLocal();ptMsg('p-wifi','The town could not load','Your connection did not bring in the Suburban City. Join the party again to play.',[['OK','white']])})}
 function netGuestSetup(d,me){if(NET.role!=='guest'||!NET.code||NET.M)return;initAudio();MODE=ptModeOk(d.mode)?MODES[d.mode]:MODES.classic;MATCH={mode:MODE.id,map:d.map,party:true,lastMp:MATCH.lastMp};
-  if(MAPID!==d.map||!objs.length)buildWorld(d.map);else resetWorld();netIndex();
+  {const LK=d.map==='city'?subKey(MODE):null,WK=LK&&subReady(LK)?'city:'+LK:d.map;if(MAPK!==WK||!objs.length)buildWorld(d.map,LK);else resetWorld()}netIndex();
   const sp=d.sp.map(p=>Array.isArray(p)?[ptNum(p[0],-B*100,B*100,0),ptNum(p[1],-B*100,B*100,0),ptNum(p[2],-700,700,0)]:[0,0,0]);
   netSpawn(netRoster(d.ro),sp,me);for(const h of heads)if(h!==player)h.pup=true;
   const M=NET.M={host:false,me,sb:[],evq:[],pred:new Map(),hist:[],seqT:new Map(),seq:0,actSeq:0,acts:[],inT:0,C:{x:0,z:0},dly:.12,jit:0,rt:0,rtOk:false,st:0,
