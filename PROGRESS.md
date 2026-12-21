@@ -49,6 +49,8 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   - Honest notes: tested here with software rendering in Chromium, not on an iPhone. The sounds were checked with level meters,
     spectrograms and the giant-destruction audio test, not by ear. Vibration could not be felt here.
 - Tests: every suite passes (list in the destruction section of `PERFORMANCE.md`), plus the new `tests/dxtest.js`.
+- Hosted test copy checked on GitHub Pages (`tests/hostcheck3.js`): it serves 2026-12-21b, the debris pack and the new sound
+  file load, a new visitor's first Play starts the tutorial on the new city, no page errors. The live game still serves 2026-12-13a.
 
 ## Earlier status (21 December 2026, build 2026-12-21a)
 
