@@ -2074,7 +2074,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-21a';
+const BUILD='2026-12-21b';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3626,7 +3626,7 @@ function resetWorld(){dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;f
    Each kind of match has its own layout: Solo plays Grand Estuary, Battle Royale Crown Basin and every other mode Sugar Pier. The
    other worlds and the first-time lessons keep the procedural town. Models keep their authored paint (vertex colours with
    roughness, metal and glow per vertex) and are drawn through the same per-template instance sets as everything else. */
-const SUBV='2.1.0a';
+const SUBV='2.1.0b';
 const SUB={base:new URL('assets/suburban/',document.baseURI).href,kit:null,bin:null,kp:null,lay:{},lp:{},g:[],tp:{},err:''};
 let SUBM=null,DECO=[];   // SUBM: the layout of the world being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
 const subKey=M=>M&&M.br?'royale':M&&M.solo?'solo':'classic';
@@ -4737,6 +4737,8 @@ const DBR={p:{},L:[],ok:0,lv:0,lt:0,fb:260,fb0:260,max:1100};
 // slots per shape (the pools are rings: when one is full its oldest piece makes way)
 const DBCAP={plank:120,branch:60,leafs:150,brick:220,masonry:150,sash:60,tyre:60,panel:120,glass:200,tile:160,bark:50,chip:130,fence:50,leaf:240,canopy:40,twig:100,plaster:120,cornice:80,fender:50,rotor:40,glass2:120,spring:40};
 // until the debris pack is in (or if it cannot load), the shapes are stood in for by blocks and shards in these colours
+// far from the camera every debris kind folds into six common shapes: fewer kinds of piece in flight, fewer draw calls when giants smash everywhere
+const DBFAR={branch:'plank',bark:'plank',fence:'plank',twig:'chip',spring:'chip',leafs:'leaf',masonry:'brick',cornice:'brick',plaster:'brick',tile:'brick',sash:'panel',tyre:'panel',fender:'panel',rotor:'panel',canopy:'panel',glass2:'glass'};
 const DBF={glass:'tet',glass2:'tet',leaf:'tet',leafs:'tet',chip:'tet',twig:'tet',spring:'tet',branch:'tet'};
 const DBDC={plank:'#9d5a2a',branch:'#6b3a1c',leafs:'#4cb944',brick:'#c4553c',masonry:'#a7adb8',sash:'#f3e3c0',tyre:'#2a2d36',panel:'#ff7a1a',glass:'#9fd0f5',tile:'#c0473a',
   bark:'#7a4b2a',chip:'#a0703e',fence:'#b07a45',leaf:'#3aa64a',canopy:'#3c9e5a',twig:'#5a3418',plaster:'#e9d8c2',cornice:'#c3c9d6',fender:'#3b4a7a',rotor:'#4a4f5c',glass2:'#5fd8ea',spring:'#5a606c',cube:'#d9d4c7',tet:'#d9d4c7'};
@@ -4976,20 +4978,21 @@ function dxKind(o){if(o.dxk)return o.dxk;let k;const t=o.ta,s=o.s,h=o.h;
 // pieces by size, before the distance, crowd and quality shares: small things 5 to 7, cars about 8, houses about 20, towers 30 to 50
 const dxN=s=>(s<1.2?6:s<2.5?8.5:s<5?14:s<9?21:s<16?31:44)*rnd(.85,1.15);
 const DXDC={brick:lin('#e3c6a8'),conc:lin('#d9d3c7'),wood:lin('#d8c29a'),veg:lin('#bfe3a0'),glass:lin('#eef6ff'),metal:lin('#aab1bc'),soft:lin('#efe9df')},FLC=new THREE.Color(1.9,1.75,1.45),SMOK=lin('#8a919c');
-const DX={sink:0,sk:0};
+const DX={sink:0,sk:0,far:false};
 // the effect of one smash. batch: true for every smash (a head, a jump, a shockwave, a magnet), 'c' for a giant crumbling small things as it walks
 function dxSmash(o,h,batch,fx,ax,az){
   if(batch==='c'){if(CRUM.fx>=CRUM.fxMax)return;CRUM.fx++}
   const C=camLook,dist=Math.hypot(o.x-C.x,o.z-C.z),D=Math.max(8,camPos.distanceTo(C)),tier=dist<D*.5+18?0:dist<D+35?1:dist<D*1.8+60?2:3;if(tier>2)return;
   const K=dxKind(o),q=dxQ(),s=o.s,fy=o.y0!=null?o.y0:o.y;
   if(K==='ppl'){if(tier<2)bits(o,['#ffe27a','#ffffff'],batch==='c'?2:7,4,6,.24,3,.7);dust(o.x,o.z,.4,.4,1,1.6,batch==='c'?2:4);return}
-  const R=DXR[K],cl=dxCols(o),fc=fx&&fx.c,gl=!!(fx&&fx.glow),P=camHead(),rs=P?P.rs:1,share=batch==='c'?.3:batch&&h.bn>6?.45:batch&&h.bn>2?.75:1;
+  const R=DXR[K],cl=dxCols(o),fc=fx&&fx.c,gl=!!(fx&&fx.glow),P=camHead(),rs=P?P.rs:1,me=h===P,share=batch==='c'?(me&&s>=3?.55:.3):batch&&h.bn>6?.45:batch&&h.bn>2?.75:1;
   let mode=0;
-  if(batch!=='c'&&o.die===0&&!o.gone&&!o.dk){
+  if((batch!=='c'||me)&&o.die===0&&!o.gone&&!o.dk){   // a giant walking through houses still breaks them into recognisable chunks (its own, near the camera)
     if(tier===0&&o.ta&&s>=Math.max(1,rs*.45)&&chBreak(o,ax,az,q,fc,gl)){o.dk='ch';o.ax=o.ay=o.az=.001;o.dirty=true;mode=1}
     else if(o.bld&&o.h>=3.5&&tier<2&&DX.sink<6&&dying.length<60){dkSink(o,ax,az);mode=2}}
   let n=tier===2?0:Math.round(dxN(Math.max(s,o.h*.25))*share*q*(tier?.5:1)*(mode===1?.7:1));n=Math.max(0,Math.min(n,DBR.fb,Math.round(DBR.max*q-DBR.lv)));DBR.fb-=n;
-  if(n)dxPieces(o,R,cl,n,ax,az,fy,fc,gl,1,1);
+  DX.far=tier>0||h!==camHead();const zk=clamp(D/60,1,1.7);   // a zoomed-out giant camera sees bigger, faster pieces, so the breakup still reads on a phone
+  if(n)dxPieces(o,R,cl,n,ax,az,fy,fc,gl,zk,Math.sqrt(zk));DX.far=false;
   if(tier===0&&R.big&&s>=8&&DBR.fb>0){const m=Math.round(Math.min(6,2+s*.12)*q*share);DBR.fb-=m;dxPieces(o,R.big,cl,m,ax,az,fy,fc,gl,2.3,.6)}   // and a few big structural pieces
   dxDust(o,K,R,cl,tier,share,q,fy,mode,fc);
   if(tier<2&&batch!=='c'){dxFlash(o.x,fy+Math.min(o.h*.5,1+s*.25),o.z,s);if(s>=2.5)dxShock(o,fy,tier,DXDC[R.d]||DUSTC)}
@@ -4997,7 +5000,7 @@ function dxSmash(o,h,batch,fx,ax,az){
 function dxPieces(o,R,cl,n,ax,az,fy,fc,gl,km,vm){const s=o.s,se=Math.max(s,o.h*.28),bs=clamp(.09*se+.14,.14,3.2)*km,sp0=(1+s*.045)*vm,up0=(1+s*.025)*Math.sqrt(vm);
   for(let i=0;i<n;i++){const e=dxPick(R),k=bs*e[2]*rnd(.7,1.35),a=rnd(0,TAU);let vx=Math.cos(a)*.8+ax*.6,vz=Math.sin(a)*.8+az*.6;const l=Math.hypot(vx,vz)||1,sp=rnd(3.5,9)*sp0;
     const lx=rnd(-.8,.8)*o.hx,lz=rnd(-.8,.8)*o.hz,col=fc?lin(fc[i%fc.length]):e[3]?cl[e[3]]:null;
-    dbp(e[0],o.x+lx*o.cc+lz*o.cs,fy+rnd(.12,.92)*o.h,o.z-lx*o.cs+lz*o.cc,vx/l*sp,rnd(5,11)*up0,vz/l*sp,k,rnd(1.8,3)+(e[5]?.9:0),col,fc?1:.8,gl,fy,e[4],e[5])}}
+    dbp(DX.far?DBFAR[e[0]]||e[0]:e[0],o.x+lx*o.cc+lz*o.cs,fy+rnd(.12,.92)*o.h,o.z-lx*o.cs+lz*o.cc,vx/l*sp,rnd(5,11)*up0,vz/l*sp,k,rnd(1.8,3)+(e[5]?.9:0),col,fc?1:.8,gl,fy,e[4],e[5])}}
 // dust at the foot, chips in the colours of what broke, and what the material adds: leaves, glints of glass, sparks and smoke, stars
 function dxDust(o,K,R,cl,tier,sh,q,fy,mode,fc){const s=o.s,far=tier===2,dc=DXDC[R.d]||DUSTC,m=(far?.45:1)*Math.max(.3,sh)*q,big=s>9;
   const nd=Math.round(clamp(3+s*1.1,4,22)*m*(mode===2?.6:1));
@@ -5026,7 +5029,8 @@ function dxChar(o,cols,ax,az,m){const n=Math.round(clamp(10+o.s*3,10,40)*m*dxQ()
     dbp(i%3===2?'tet':'cube',o.x+rnd(-.7,.7)*o.hx,rnd(.3,o.h*.9),o.z+rnd(-.7,.7)*o.hz,vx*sp,rnd(6,14)*(1+o.s*.03),vz*sp,clamp(o.s*.1,.14,2)*rnd(.5,1.3),rnd(1.6,2.6),lin(cols[i%cols.length]),1,false,0,.35)}}
 /* ---- collapses: a building out of reach of the section pieces sinks into its own dust, leaning away from the hit ---- */
 // it is hidden when it is under, and its regrowth timer is shortened by the extra time, so it comes back exactly when it would have
-function dkSink(o,ax,az){o.dk='sink';o.y0=o.y;o.dT=clamp(1.05+o.h*.02,1.2,2);const lx=Math.cos(o.rot),lz=-Math.sin(o.rot);o.wd=(ax*lx+az*lz>0?-1:1)*rnd(.05,.1);o.sdT=0}
+function dkSink(o,ax,az){o.dk='sink';o.y0=o.y;o.dT=clamp(1.05+o.h*.02,1.2,2);const lx=Math.cos(o.rot),lz=-Math.sin(o.rot);o.wd=(ax*lx+az*lz>0?-1:1)*rnd(.05,.1);o.sdT=0;
+  {const k=dxKind(o);if(k!=='tower'&&k!=='lmk'){const v=sndNear(o,30);if(v>.05)sfx('rubble',{v:v*clamp(.35+o.h*.012,.35,.85),r:clamp(1.05-o.h*.004,.85,1.05),at:.1})}}}
 function dkFx(o,q){const C=camLook,d=Math.hypot(o.x-C.x,o.z-C.z),D=Math.max(8,camPos.distanceTo(C));if(d>D+35)return;const s=o.s,y=o.y0,R=DXR[dxKind(o)],dc=DXDC[R.d]||DUSTC,near=d<D*.5+18;
   for(let i=0;i<(near?3:2);i++){const a=rnd(0,TAU),r=o.br*rnd(.8,1.1),sp=rnd(.6,1.8)*(1+s*.05);pEmit(o.x+Math.cos(a)*r,y+rnd(.3,1.5),o.z+Math.sin(a)*r,Math.cos(a)*sp,rnd(.8,2.2),Math.sin(a)*sp,dc,rnd(1.3,2.2),clamp(s*.55,1.6,14)*rnd(.8,1.3),1)}
   if(near&&q<.85&&DBR.fb>1){DBR.fb-=2;const cl=dxCols(o);for(let i=0;i<2;i++){const e=dxPick(R),a=rnd(0,TAU),r=o.br*.8,sp=rnd(3,7)*(1+s*.03);
@@ -5040,7 +5044,7 @@ function dieStep(o,dt){o.die+=dt;
   const t=Math.min(1,o.die/.22);o.ax=o.az=1+t*.3;o.ay=Math.max(.01,1-t);o.dirty=true;return t>=1}
 function dkEnd(o){if(o.y0!=null){o.y=o.y0;o.y0=null}o.dk=null;o.wob=0}
 // the thud of a big section or a fallen tree landing (quieter for rivals far off)
-function dxThud(o,s){const v=sndNear(o,30)*clamp(.25+s*.05,.25,.75);if(v>.03)sfx('stone',{v,r:clamp(.95-s*.025,.72,.95)})}
+function dxThud(o,s){const v=sndNear(o,30)*clamp(.3+s*.05,.3,.8);if(v>.03)sfx('thud',{v,r:clamp(1.05-s*.012,.75,1.05)})}
 
 function ring(x,z,r,L){const d=RG[rgi++%RG.length];d.l=d.L=L||.5;d.r=r;d.m.position.set(x,.12,z);d.m.visible=true}
 // the lowest edge of the bar along the top of the screen (score, timer, leaderboard, pause, tutorial card), measured once a second:
@@ -5058,7 +5062,7 @@ let shake=0,punch=0;
    touch, is suspended while the page is hidden, and only one music track ever plays. Music and sound effects each have an on/off
    switch and a volume in Settings (kept on this device). Everything is quiet until the files arrive, and the game never waits for them. */
 const AUD={ac:null,ok:false,mst:null,mb:null,dk:null,jd:null,sb:null,spr:{},raw:{},song:{},ld:{},bad:{},vo:[],jv:null,mus:null,want:undefined,pend:null,gate:0,st:null,
-  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a1'};   // q: change it whenever the files in audio/ change
+  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a2'};   // q: change it whenever the files in audio/ change
 const MUSIC=['lobby','solo','classic','royale'],AUDMAX=14;
 const audV=(k,d)=>typeof save[k]==='number'&&isFinite(save[k])?clamp(save[k],0,1):d;
 const audOn=()=>{const A=AUD;return !!(A.ac&&A.ac.state==='running')};
@@ -5101,7 +5105,9 @@ const SFXD={pop:{v:.42,p:1,m:4,n:4,rr:.1},ppl:{v:.4,p:1,m:3,n:3,rr:.1},wood:{v:.
   ab_speed:{v:.55,p:3,m:1},ab_jump:{v:.55,p:3,m:1},ab_shield:{v:.5,p:3,m:1},ab_smash:{v:.7,p:4,m:2},ab_magnet:{v:.45,p:3,m:1},ab_double:{v:.5,p:3,m:1},
   tap:{v:.45,p:2,m:2,rr:.04},back:{v:.45,p:2,m:2},tick:{v:.35,p:1,m:2},open:{v:.28,p:1,m:1},close:{v:.28,p:1,m:1},toggle:{v:.45,p:2,m:1},error:{v:.5,p:3,m:1},
   coin:{v:.42,p:2,m:3,rr:.04},coins:{v:.55,p:3,m:1},star:{v:.55,p:3,m:2},claim:{v:.6,p:3,m:1},buy:{v:.65,p:4,m:1},equip:{v:.5,p:3,m:1},
-  cd:{v:.55,p:4,m:1},go:{v:.65,p:5,m:1},whistle:{v:.38,p:5,m:1},clock:{v:.5,p:3,m:1},zone:{v:.55,p:4,m:1}};
+  cd:{v:.55,p:4,m:1},go:{v:.65,p:5,m:1},whistle:{v:.38,p:5,m:1},clock:{v:.5,p:3,m:1},zone:{v:.55,p:4,m:1},
+  glass:{v:.5,p:2,m:3,n:3,rr:.08},glassh:{v:.6,p:3,m:2,rr:.05},veg:{v:.5,p:2,m:3,n:3,rr:.1},brick:{v:.6,p:3,m:2,n:2,rr:.07},conc:{v:.62,p:3,m:2,n:2,rr:.06},
+  rubble:{v:.55,p:3,m:2,n:2,rr:.05},thud:{v:.5,p:3,m:3,n:2,rr:.06},woodh:{v:.6,p:3,m:2,rr:.06}};
 const SFXL={};
 function sfx(k,o){const A=AUD,sp=A.spr.sfx;if(!sp||!audOn()||save.sfx===false)return null;o=o||{};const D=SFXD[k]||{v:.5,p:2,m:2};let key=k;
   if(D.n){let i=Math.random()*D.n|0;if(i===SFXL[k])i=(i+1)%D.n;SFXL[k]=i;key=k+i}
@@ -5121,20 +5127,46 @@ function jingle(k){const A=AUD,sp=A.spr.jingles;if(!sp||!audOn()||save.sfx===fal
   if(A.jv&&A.jv.end>now){try{A.jv.g.gain.setTargetAtTime(0,now,.04);A.jv.s.stop(now+.2)}catch(e){}}
   const s=ac.createBufferSource(),g=ac.createGain();s.buffer=sp.buf;g.gain.value=.75;s.connect(g);g.connect(A.sb);s.start(now,cl.o+sp.o,cl.d);A.jv={s,g,end:now+cl.d};
   const j=A.jd.gain;j.cancelScheduledValues(now);j.setTargetAtTime(.35,now,.05);j.setTargetAtTime(1,now+cl.d-.3,.25)}
-// smashes by material and size: pops for small things, a springy poink for people, cracks for wood, a crunch for metal, crack and
-// gravel for stone, a punch and a collapse for houses, a deep impact and a rumble for towers. Bigger sounds lower.
-function smMat(o){const s=o.s||1,c=o.cat;if(o.walk||o.ped)return'ppl';if(c==='car')return s>=3.4?'metalh':'metal';if(c==='tree')return'wood';
-  if(o.bld||c==='bld'||s>=6)return s>=15?'sky':s>=9?'househ':'house';if(c==='stone'||s>=2.5)return'stone';return'pop'}
-const SMR={pop:[1.15,.1,.85,1.3],ppl:[1.05,.05,.9,1.15],wood:[1.15,.07,.8,1.25],metal:[1.12,.04,.92,1.15],metalh:[1.05,.03,.9,1.1],stone:[1.1,.08,.8,1.2],
-  house:[1.15,.03,.9,1.15],househ:[1.15,.02,.92,1.1],sky:[1.12,.008,.85,1.05]};
+// destruction sounds, by material and size. Each smash is filed under what the thing is made of (the same kinds the debris uses). When a
+// smash lands, the biggest thing plays its own sound, up to two other materials add a quieter accent (the glass of a car, the bricks and
+// windows of a house), and many things at once add a burst of pops or a rubble tail. Bigger things play lower and louder, and every sound
+// varies a little in pitch and volume. Rivals play their main sound (and one accent when close), quieter with distance
+const SMK=['ppl','prop','soft','bush','tree','wood','metal','glass','stone','car','house','shop','tower','lmk'],SMKI={},NSK=SMK.length,SMU=[];SMK.forEach((k,i)=>SMKI[k]=i);
+const SMP={ppl:['ppl'],pop:['pop'],veg:['veg'],treeS:['veg','wood'],tree:['wood','veg'],wood:['wood'],woodh:['woodh','wood'],metal:['metal'],metalh:['metalh','glass'],
+  glass:['glass','metal'],stone:['stone'],conc:['conc','stone'],car:['metal','glass'],carh:['metalh','glass'],house:['house','brick','glass'],househ:['househ','brick','glass'],
+  shop:['house','glass','brick'],shoph:['househ','glassh','brick'],tower:['sky','glassh','rubble'],lmk:['sky','rubble','conc']};
+function smOf(k,s){const P=SMP;switch(k){case'ppl':return P.ppl;case'bush':return P.veg;case'tree':return s<1.2?P.treeS:P.tree;case'wood':return s>=2.5?P.woodh:P.wood;
+  case'metal':return s>=3.4?P.metalh:P.metal;case'glass':return P.glass;case'stone':return s>=4?P.conc:P.stone;case'car':return s>=3.4?P.carh:P.car;
+  case'house':return s>=9?P.househ:P.house;case'shop':return s>=9?P.shoph:P.shop;case'tower':return P.tower;case'lmk':return P.lmk;default:return P.pop}}
+const SMR={pop:[1.15,.1,.85,1.3],ppl:[1.05,.05,.9,1.15],wood:[1.15,.07,.8,1.25],woodh:[1.05,.03,.85,1.1],veg:[1.15,.08,.85,1.25],metal:[1.12,.04,.92,1.15],
+  metalh:[1.05,.03,.9,1.1],glass:[1.15,.03,.9,1.2],glassh:[1.05,.01,.88,1.1],stone:[1.1,.08,.8,1.2],conc:[1.05,.02,.85,1.1],brick:[1.12,.025,.88,1.15],
+  house:[1.15,.03,.9,1.15],househ:[1.15,.02,.92,1.1],sky:[1.12,.008,.85,1.05],rubble:[1.1,.01,.85,1.1],thud:[1.1,.02,.75,1.1]};
+const smR=(k,s)=>{const R=SMR[k]||SMR.pop;return clamp(R[0]-R[1]*s,R[2],R[3])};
+const smV=(k,s)=>k==='pop'||k==='ppl'||k==='veg'?clamp(.7+s*.2,.7,1.1):k==='glass'||k==='metal'||k==='wood'?clamp(.8+s*.05,.8,1.05):1;
+function smOne(k,s,v,at){sfx(k,{v:v*smV(k,s),r:smR(k,s),at:at||0})}
+function smAdd(h,o){const k=SMKI[dxKind(o)];if(k==null)return;const B=h.bk||(h.bk=new Float32Array(NSK));if(o.s>B[k])B[k]=o.s}
+function smMix(h,n,v,few){const B=h.bk;if(!B)return;let b=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(b<0||B[i]>B[b]))b=i;if(b<0||!audOn()){B.fill(0);return}
+  const s=B[b],L=smOf(SMK[b],s),U=SMU;U.length=0;U.push(L[0]);B[b]=0;smOne(L[0],s,v,0);
+  if(!few&&s>=5&&s<15)smOne('thud',s,v*.4,0);   // houses and shops: a heavier punch under the crash
+  let na=0;const lim=few?(v>.3?1:0):2;
+  for(let i=1;i<L.length&&na<lim;i++){const k=L[i];if(U.includes(k))continue;U.push(k);na++;smOne(k,s,v*(k==='rubble'?.75:.42),k==='rubble'?.2:.015*na)}
+  if(!few)for(let t=0;t<2;t++){let c=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(c<0||B[i]>B[c]))c=i;if(c<0)break;const sc=B[c],k=smOf(SMK[c],sc)[0];B[c]=0;
+    if(U.includes(k))continue;U.push(k);smOne(k,sc,v*.5,.02+.015*t)}
+  if(n>=4&&!few)sfx(s>=6?'rubble':'burst',{v:v*Math.min(1,.45+n*.05),at:s>=6?.12:0});
+  B.fill(0)}
+// one thing on its own (kept for the few places that break a single object outside a smash)
 let SMW=0,SMN=0,SMB=0;
 function smashSnd(o,v){if(!audOn()||!o)return;const now=AUD.ac.currentTime;v=v==null?1:v;if(now-SMW>.06){SMW=now;SMN=0;SMB=0}
   if(++SMN>3){if(!SMB){SMB=1;sfx('burst',{v:v*.8})}return}   // many at once: one burst of pops instead of a pile of sounds
-  const m=smMat(o),s=o.s||1,R=SMR[m];sfx(m,{v:v*(m==='pop'||m==='ppl'?clamp(.7+s*.2,.7,1.1):1),r:clamp(R[0]-R[1]*s,R[2],R[3])})}
-function smashBatch(o,n){smashSnd(o,1);if(n>=4)sfx('burst',{v:Math.min(1,.5+n*.06)})}
-// the soft crunch of a giant walking through small things: quiet, at most every .12 s, a little quieter while it keeps going
-let crT=0,crN=0;function crunch(n){if(!audOn())return;const t=AUD.ac.currentTime;if(t-crT<.12)return;crN=t-crT<.6?Math.min(6,crN+1):0;crT=t;
-  sfx(Math.random()<.5?'burst':'stone',{v:Math.min(.5,.22+n*.03)*(1-crN*.08),r:rnd(.78,.95)})}
+  const s=o.s||1;smOne(smOf(dxKind(o),s)[0],s,v,0)}
+// the soft crunch of a giant walking through small things: quiet, at most every .12 s, a little quieter while it keeps going; leaves
+// rustle and glass tinkles when that is mostly what was crushed
+let crT=0,crN=0;function crunch(n,h){const B=h&&h.bk;if(!audOn()){if(B)B.fill(0);return}const t=AUD.ac.currentTime;if(t-crT<.12){if(B)B.fill(0);return}
+  crN=t-crT<.6?Math.min(6,crN+1):0;crT=t;let k=Math.random()<.5?'burst':'stone';
+  if(B){let b=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(b<0||B[i]>B[b]))b=i;const m=b<0?'':SMK[b];if(m==='bush'||m==='tree')k='veg';else if(m==='glass'||m==='car')k=Math.random()<.5?'glass':'burst';B.fill(0)}
+  sfx(k,{v:Math.min(.5,.22+n*.03)*(1-crN*.08)*(k==='veg'||k==='glass'?1.3:1),r:rnd(.78,.95)})}
+// a short tap on phones that can vibrate: stronger for bigger things, at most one every 80 ms. (iPhone browsers have no vibration)
+let hapT=0;function hap(s){const t=performance.now();if(t-hapT<80)return;hapT=t;buzz(s>=15?[26,30,30]:s>=8?22:s>=3?14:s>=1.2?9:6)}
 // a rival's sounds fade with distance. They carry about as far as the camera sees: R when small, up to five times R for a giant
 // whose view takes in the whole block, so the giants on screen are heard
 const hearF=()=>clamp(camPos.distanceTo(camLook)/28,1,5);
@@ -5286,19 +5318,19 @@ function breakObj(o,h,batch){if(o.gone||o.die>=0)return;if(NET.g&&!netBrk(o,h))r
   if(!NET.g){if(h===player)pgObj(o);h.score+=gv;h.gp+=o.val*(TUT.on&&me0(h)?TUT.gk:brGrow(o,h));if(TUT.on&&h===player)tutObj(o);if(NET.h)netEv(1,o.oi,h.hi,nq1(o.x),nq1(o.z),batch==='c'?1:0)}   // a guest's score comes from the host
   const me=h===player,fx=me?FX.find(f=>f.id===save.fx):h.fxId?FX.find(f=>f.id===h.fxId):null;
   let ax=o.x-h.x,az=o.z-h.z;const al=Math.hypot(ax,az)||1,near=!player||Math.abs(o.x-player.x)+Math.abs(o.z-player.z)<90;
-  if(batch){h.bv+=gv;h.bn++;if(!h.bo||o.s>h.bo.s)h.bo=o;h.bx+=o.x;h.bz+=o.z;h.bh=Math.max(h.bh,o.h);if(batch==='c')h.bc++}
+  if(batch){h.bv+=gv;h.bn++;if(!h.bo||o.s>h.bo.s)h.bo=o;smAdd(h,o);h.bx+=o.x;h.bz+=o.z;h.bh=Math.max(h.bh,o.h);if(batch==='c')h.bc++}
   dxSmash(o,h,batch,fx,ax/al,az/al);if(batch)return;   // the effects: pieces, dust, flash, shockwave, collapse (decoration only)
   if(!near)return;if(me)buzz(o.s>4?25:10);else if(o.s>=1.5){const v=sndNear(o,30);if(v>0)smashSnd(o,.4*v)}
   if(me){if(o.s>=3)pop(pick(WORDS),'+'+gv,o.x,o.h*.7+1,o.z,x2&&'dbl');else pop('+'+gv,null,o.x,o.h+.5,o.z,x2&&'dbl');smashSnd(o,1);shake=Math.min(2,shake+.12+o.s*.07);if(o.s>6)punch=Math.min(8,punch+o.s*.3)}}
 function flushBatch(h,dt,force){h.bt-=dt;if(h.bn<=0||(h.bt>0&&!force))return;if(h===player){const n=h.bn,x=h.bx/n,z=h.bz/n,soft=h.bc>=n;
   const x2=h.at&&h.at.double>0&&'dbl';if(soft)pop('+'+h.bv+(n>2?' x'+n:''),null,x,h.bh+.5+h.rs*.6,z,x2);else if(n>=5||(force&&h.bh>2.5))pop(n>=5?'CRUSH!':pick(WORDS),'+'+h.bv+(n>1?'  x'+n:''),x,h.bh+h.rs,z,x2);else pop('+'+h.bv,null,x,h.bh+.5,z,x2);
-  if(soft)crunch(n);else{smashBatch(h.bo,n);shake=Math.min(2.2,shake+.04*n)}}else if(h.bo&&h.bc<h.bn&&player){const v=sndNear(h,30);if(v>0)smashSnd(h.bo,.4*v)}h.bo=null;h.bv=h.bn=h.bc=h.bx=h.bz=h.bh=0;h.bt=soft0(h)?.3:.22}
+  if(soft)crunch(n,h);else{smMix(h,n,1);hap(h.bo?h.bo.s:1);shake=Math.min(2.2,shake+.04*n)}}else if(h.bo&&h.bc<h.bn&&player){const v=sndNear(h,30);if(v>0)smMix(h,h.bn,.4*v,true)}if(h.bk)h.bk.fill(0);h.bo=null;h.bv=h.bn=h.bc=h.bx=h.bz=h.bh=0;h.bt=soft0(h)?.3:.22}
 const soft0=h=>h.rs>=CRUM.r;
 // the headbutt lands: queued objects break; big characters also crush smaller things around the impact point
 function impact(h){if(h.pup){if(NOW-(h.impT||-9)<.25)return;h.impT=NOW}const q=h.q;h.q=[];for(const o of q)breakObj(o,h,true);const r=h.rs,fx=h.x+Math.sin(h.face)*r*.9,fz=h.z+Math.cos(h.face)*r*.9;
   if(q.length||r>=1.5){ring(fx,fz,r*3.5,.6);ring(fx,fz,r*2,.4);dust(fx,fz,r,r,r,r*1.5,Math.min(10,3+r|0))}
   if(r>=1.5&&!h.pup){const lim=r*.75,R=r*1.6;let n=0;gEach(fx,fz,R,o=>{if(n>48||!o.alive||o.need>lim)return;const dx=fx-o.x,dz=fz-o.z,lx=clamp(dx*o.cc-dz*o.cs,-o.hx,o.hx),lz=clamp(dx*o.cs+dz*o.cc,-o.hz,o.hz),wx=lx*o.cc+lz*o.cs,wz=-lx*o.cs+lz*o.cc;
-    if(Math.hypot(dx-wx,dz-wz)<R){o.alive=false;n++;breakObj(o,h,true)}})}flushBatch(h,0,r>=1.5||q.some(o=>o.need>=r*.5));
+    if(Math.hypot(dx-wx,dz-wz)<R){o.alive=false;n++;breakObj(o,h,true)}})}flushBatch(h,0,r>=1.5||q.length>0);
   {let m=0;for(const o of q)m=Math.max(m,o.need/r);if(m>=.5)h.hs=m>=.8?.075:.055}   // a heavier smash holds its hit pose a moment longer
   if(h===player&&(q.length||r>=1.5)){const big=q.some(o=>o.need>=r*.5);if(big||NOW-CAMZ.pT>.9){CAMZ.pT=NOW;shake=Math.min(3,shake+.15+r*(big?.1:.05));punch=Math.min(10,punch+(big?.6+r*.45:Math.min(2.2,.5+r*.15)))}else shake=Math.min(1.2,shake+.08)}}
 /* ---- player vs player: squashing (see combat below) ---- */

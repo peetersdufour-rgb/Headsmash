@@ -24,7 +24,7 @@ try{
     setInterval(()=>{const t=AUD.ac.currentTime;__ST.maxVo=Math.max(__ST.maxVo,AUD.vo.filter(v=>v.end>t).length);const r=AUD.lim.reduction;__ST.red=Math.min(__ST.red,r);__ST.redS+=r;__ST.redN++},30);
     return 1})()`));
   await sleep(300);
-  const SM=['pop','ppl','wood','metal','metalh','stone','house','househ','sky','burst'];
+  const SM=['pop','ppl','wood','woodh','veg','metal','metalh','glass','glassh','stone','conc','brick','house','househ','sky','burst','rubble','thud'];
   async function measure(label){
     await E("__ST.calls=0;__ST.started=0;__ST.keys={};__ST.maxVo=0;__ST.red=0;__ST.redS=0;__ST.redN=0;0");await P.p.evaluate(()=>__ev('__M()'));
     await E(`(()=>{paused=true;pauseDraw=0;let last=performance.now(),acc=0;window.__steps=0;window.__drv=setInterval(()=>{const now=performance.now();acc+=Math.min(.1,(now-last)/1000);last=now;let k=0;

@@ -3,7 +3,54 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (21 December 2026)
+## Where things stand (21 December 2026, later: build 2026-12-21b)
+
+- **Destruction overhaul and the tutorial on the new city, build 2026-12-21b: on the test copy only.** The live game stays
+  2026-12-13a, and the branch is not merged, until the owner approves on an iPhone.
+- **Tutorial on the new Suburban City.** The lesson now starts at the Solo start plaza of the new city; the Solo lesson ends
+  with a practice world-bar round (fill a small bar) instead of the old race for first place. If the city cannot load, it
+  falls back to the procedural Maple Hills street as before.
+- **Destruction overhaul: pictures and sound only.** Scoring, growth, collision rules, abilities, combat and world progression
+  are untouched: `tests/dxtest.js` breaks the same 60 Suburban City objects in this build and in the build before it and gets
+  the same score, growth points, size and world-bar counts, and respawn times keep their old ranges whichever way a thing breaks.
+  The same effects run in Solo, Classic and Battle Royale (and in parties, where breaks arrive from the host).
+  - **Pieces shaped like what broke.** The Codex debris pack is now used (`assets/fx/debris.bin` + `.json`, 54 KB, made by
+    `tools/suburban_pack.py`): planks, branches, leaf clumps, bricks, masonry, window sashes, tyres, panels, glass, roof tiles,
+    bark, chips, fence slats, awning canopy, twigs, plaster, cornices, fenders, rotors and springs, coloured from the object
+    itself (its roof, walls, trim, leaves). Recipes by kind: trees (trunk, branches, bark, leaves), houses (roof tiles, bricks,
+    plaster, window sashes, planks), shops (glass, awning, sign panels, cornices), towers (masonry, glass, panels, a dust column),
+    landmarks (the same plus gold stars), cars (tyres, doors and panels, fenders, glass), street furniture by material (wood,
+    metal, stone, glass, soft). Size, spin, direction, speed and bounce are random for every piece.
+  - **Chunks near the camera.** A Suburban City building, car or tree close to the camera breaks into its own parts (roof,
+    walls, windows, wheels, crown, trunk, signs). Trees topple and their crowns burst into leaves; wheels spin off; roofs pop
+    and flip; walls fall outward; skyscrapers come down floor by floor with a trailing dust cloud and land with thuds. At most
+    28 chunks at once; past that, and for the procedural worlds, a building sinks into its dust cloud with a slight lean.
+  - **Counts by size** (starting points, then scaled): small things 5-10 pieces, medium 12-25, large 25-50, the biggest add a few
+    large "hero" pieces. Fewer on the Low and Medium graphics settings and when frames run slow, half as many far from the camera,
+    fewer when many things break at once; a budget per frame (200-260) and in flight (1,100).
+  - **Impact:** a short flash, an expanding ground shockwave for bigger things, dust in the material's colour (brick, concrete,
+    wood, leaves, glass, metal), glints for glass, sparks and smoke for metal; the camera shake grows with the size of what broke
+    and with the camera distance, is smooth rather than jittery, and has a cap.
+  - **Smash feel:** the smash pose holds for 55-75 ms when the thing is big for the one smashing it, never for small things, so a
+    giant walking through a town never stutters. The sound and the score text land on the impact frame.
+  - **Giants:** the player's own walk-through smashes of bigger things also break into chunks and more pieces, and pieces grow
+    and speed up as the camera pulls back, so a giant's destruction still reads on a phone. Rivals' smashes use six common piece
+    shapes (fewer draw calls); far away, effects thin out and the farthest ones are skipped.
+  - **Sounds:** 16 new sounds (glass x3, heavy glass, leaves x3, brick x2, concrete x2, rubble x2, heavy thud x2, heavy wood),
+    synthesised here like the existing ones (nothing bought). A smash plays the biggest thing's own sound with up to two accents
+    (a house: the crash with bricks and glass; a car: the crunch with glass; a tree: the crack with leaves), up to two other
+    materials, and a rubble or pop burst when many things break at once. Bigger things play lower; every sound varies a little in
+    pitch and volume; the existing voice limits and limiter keep crowds of smashes clean. Sound file 424 KB -> 556 KB.
+  - **Haptics:** a short vibration scaled by size (at most one every 80 ms), off with the Haptics setting. Browsers on Android
+    vibrate; iPhone Safari has no vibration for web pages, so there is none on iPhone (a native app wrapper could add it).
+  - **Performance:** pieces are GPU-instanced (one draw call per piece shape; their flight, bounce, tumble and fade are computed in
+    the vertex shader, so the CPU only writes a piece once), pooled in ring buffers, chunks pooled (28), all cleared at the start
+    and end of a match. Numbers: `PERFORMANCE.md` (destruction section).
+  - Honest notes: tested here with software rendering in Chromium, not on an iPhone. The sounds were checked with level meters,
+    spectrograms and the giant-destruction audio test, not by ear. Vibration could not be felt here.
+- Tests: every suite passes (list in the destruction section of `PERFORMANCE.md`), plus the new `tests/dxtest.js`.
+
+## Earlier status (21 December 2026, build 2026-12-21a)
 
 - **New Suburban City and the new Solo, build 2026-12-21a: on the test copy only.** The live game stays 2026-12-13a until the
   owner approves on an iPhone. The performance pass (2026-12-17a, below) is inside this build.
@@ -11,11 +58,11 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   `assets/suburban/` (kit.bin 28 MB, also gzipped as kit.bin.gz, 6.3 MB, which browsers with DecompressionStream use (iOS 16.4
   and later); GitHub Pages compresses kit.bin on the wire too, about 6.5 MB; plus one layout file per mode). Each mode plays its own layout on world 'city': Solo "Grand Estuary" (6,750
   smashable objects, about 631 x 484 m of land), Classic "Sugar Pier", Battle Royale "Crown Basin" (16 surveyed starts).
-  Every head stays on land; spawns use the road network. The other four worlds and the tutorial street are the procedural
-  ones, unchanged. If the layout cannot load, the match falls back to the procedural town.
+  Every head stays on land; spawns use the road network. The other four worlds are the procedural ones, unchanged (the tutorial
+  moved to the new city in 2026-12-21b). If the layout cannot load, the match falls back to the procedural town.
   - Honest notes: the Solo map is not bigger in extent than the old 600 x 600 town (its land is about 631 x 484 m); the old town
     had 14,179 objects and the new Solo map has 7,071 (6,750 targets plus pedestrians). Cars are parked (no moving traffic yet).
-    The package's break-apart debris models are not used yet.
+    The package's break-apart debris models were not used yet (they are from 2026-12-21b).
 - **New Solo (hole.io style).** No places, no winners or losers: a round on a timer (Suburban City 5:00, Tropical 6:00, Frozen
   6:30, Neon 7:00, Royal Rumble 8:00), rivals still there with the contact squish.
   - Each world has a bar (`PRG.bar`). A finished round adds its score to the bar of the world played, at most 60% of the bar

@@ -37,13 +37,13 @@ for(const sc of SC){
       player:+player.rs.toFixed(2),biggest:+Math.max(...heads.map(h=>h.rs)).toFixed(2),broken:objs.filter(o=>!o.alive).length,objs:objs.length}})()`);
   // after a fast-forward (late game, giants) the page has 100+ seconds of name tags and score pop-ups whose layout was never done;
   // the first drawn frame would pay all of it at once, which never happens in play. A few unmeasured frames settle it first.
-  if(sc.endsWith('-late')||sc.includes('giant'))await E(`(async()=>{for(let i=0;i<30&&state==='play';i++){T+=1/60;update(1/60,T);updateCamera(1/60,T);renderObjs();pFlush(T);updateOverlay(1/60);renderer.shadowMap.autoUpdate=true;renderFrame(T);await new Promise(r=>setTimeout(r,0))}return 1})()`);
+  if(sc.endsWith('-late')||sc.includes('giant'))await E(`(async()=>{for(let i=0;i<30&&state==='play';i++){T+=1/60;update(1/60,T);updateCamera(1/60,T);renderObjs();pFlush(T);if(typeof dbFlush==='function')dbFlush(T);updateOverlay(1/60);renderer.shadowMap.autoUpdate=true;renderFrame(T);await new Promise(r=>setTimeout(r,0))}return 1})()`);
   // 2. measure real frames
   const cdp=(PROF||ALLOC)?await ctx.newCDPSession(p):null;if(ALLOC){await cdp.send('HeapProfiler.enable');await cdp.send('HeapProfiler.startSampling',{samplingInterval:16384,includeObjectsCollectedByMinorGC:true,includeObjectsCollectedByMajorGC:true})}if(PROF){await cdp.send('Profiler.enable');await cdp.send('Profiler.setSamplingInterval',{interval:200});await cdp.send('Profiler.start')}
   const r=await E(`(async()=>{const N=${SEC}*60,ph={upd:[],cam:[],cull:[],fx:[],ovl:[],shadow:[],render:[],frame:[]},calls=[],tris=[],sc=[],st=[],heap=[];let alloc=0,gcs=0,last=performance.memory.usedJSHeapSize;
     const SM=renderer.shadowMap,smr=SM.render.bind(SM);let shT=0,shC=0,shTr=0;SM.render=function(...a){const c0=renderer.info.render.calls,t0=renderer.info.render.triangles,q=performance.now();smr(...a);shT=performance.now()-q;shC=renderer.info.render.calls-c0;shTr=renderer.info.render.triangles-t0};
     const P=()=>performance.now();
-    for(let s=0;s<N&&state==='play';s++){const t0=P();T+=1/60;update(1/60,T);const t1=P();audFrame();updateCamera(1/60,T);lobbyUpdate(1/60);occUpdate(1/60);const t2=P();renderObjs();const t3=P();pFlush(T);const t4=P();updateOverlay(1/60);const t5=P();
+    for(let s=0;s<N&&state==='play';s++){const t0=P();T+=1/60;update(1/60,T);const t1=P();audFrame();updateCamera(1/60,T);lobbyUpdate(1/60);occUpdate(1/60);const t2=P();renderObjs();const t3=P();pFlush(T);if(typeof dbFlush==='function')dbFlush(T);const t4=P();updateOverlay(1/60);const t5=P();
       renderer.shadowMap.autoUpdate=true;cloudIM.position.x=((T*2.5)%300)-150;shT=shC=shTr=0;renderFrame(T);const t6=P();fc++;
       ph.upd.push(t1-t0);ph.cam.push(t2-t1);ph.cull.push(t3-t2);ph.fx.push(t4-t3);ph.ovl.push(t5-t4);ph.shadow.push(shT);ph.render.push(t6-t5-shT);ph.frame.push(t6-t0);
       calls.push(renderer.info.render.calls);tris.push(renderer.info.render.triangles);sc.push(shC);st.push(shTr);
@@ -66,9 +66,9 @@ for(const sc of SC){
     let meshes=0,vis=0,inst=0;scene.traverse(m=>{if(m.isMesh||m.isPoints||m.isLine){meshes++;if(m.visible){vis++;if(m.isInstancedMesh)inst+=m.count}}});
     o.gpu={geoMB:+(gb/1048576).toFixed(1),texMB:+(tb/1048576).toFixed(1),textures:Tx.size,geometries:G.size,programs:renderer.info.programs.length,shadowMap:sun.shadow.mapSize.x,meshes,visibleMeshes:vis,instances:inst};
     // one more frame with every draw call labelled: which objects cost the triangles, in the main pass and in the shadow pass
-    {const D={},RB=renderer.renderBufferDirect.bind(renderer),lab=o=>{if(o.isInstancedMesh){const s=ISL.find(s=>s.im===o||s.fim===o);if(s)return 'objects';if(FOREST.some(f=>f.im===o))return 'forest';if(o===cloudIM)return 'clouds';if(o===blobIM)return 'blob shadows';if([IB,IT,IG].some(I=>I.im===o))return 'debris';return 'instanced '+(o.geometry.index?o.geometry.index.count/3:0)+'t'}
+    {const D={},RB=renderer.renderBufferDirect.bind(renderer),lab=o=>{if(DBR.L.some(p=>p.m===o))return 'debris';if(CH.L.some(c=>c.m===o))return 'chunks';if(o.isInstancedMesh){const s=ISL.find(s=>s.im===o||s.fim===o);if(s)return 'objects';if(FOREST.some(f=>f.im===o))return 'forest';if(o===cloudIM)return 'clouds';if(o===blobIM)return 'blob shadows';return 'instanced '+(o.geometry.index?o.geometry.index.count/3:0)+'t'}
         let a=o;while(a){if(heads.some(h=>h.g===a))return 'characters';a=a.parent}if(o===PTS)return 'particles';if(o.parent===world)return 'world mesh';return o.type},
-      cnt=o=>{const g=o.geometry,n=g.index?g.index.count:g.attributes.position.count;return (o.isInstancedMesh?o.count:1)*n/3};
+      cnt=o=>{const g=o.geometry,n=g.index?g.index.count:g.attributes.position.count;return (o.isInstancedMesh?o.count:g.isInstancedBufferGeometry?g.instanceCount:1)*n/3};
       renderer.renderBufferDirect=function(cam,sc,geo,mat,obj,grp){const k=(cam===sun.shadow.camera?'shadow ':'main ')+lab(obj);const d=D[k]||(D[k]={calls:0,tris:0});d.calls++;d.tris+=Math.round(cnt(obj));return RB(cam,sc,geo,mat,obj,grp)};
       renderObjs();renderFrame(T);renderer.renderBufferDirect=RB;o.draws=Object.entries(D).sort((a,b)=>b[1].tris-a[1].tris).map(([k,v])=>k+' '+v.calls+'/'+Math.round(v.tris/1000)+'k')}
     o.after={T:+T.toFixed(1),left:Z.on?brLeft():null,biggest:+Math.max(...heads.filter(h=>!h.out).map(h=>h.rs)).toFixed(2),broken:objs.filter(o=>!o.alive).length};
