@@ -9,9 +9,13 @@ Writes:
                        one scale per model, shared with its LOD1, so the game folds them into the model's matrix),
                        normals int8, linear paint uint16, roughness/metal/glow uint8, indices uint16 or uint32.
   solo.json, classic.json, royale.json   the placements (one flat row per object), shoreline, blocks, spawns, rules.
+  ../fx/debris.bin / debris.json   the 22 reusable debris models (planks, bricks, roof tiles, window sashes, glass, tyres, panels,
+                       leaves...) in the same compact format, kept apart from the kit so every world can use them without loading it.
+Each model split into named sections in the package (roof, walls, wheels, trunk, crown, tower setbacks...) also gets its sections'
+index ranges, boxes and a kind (kit.json "pr"), so a smashed model can burst into its own pieces.
 Paths and names come from the package's own maps.json and asset-manifest.json; nothing is invented here.
 """
-import json, os, struct, sys
+import json, os, re, struct, sys
 import numpy as np
 
 SRC, OUT = sys.argv[1], sys.argv[2]
@@ -77,6 +81,29 @@ def qbox(ms):
     # the half size is a power-of-two step above the largest half extent, so it is exact in float32
     return (lo + hi) / 2, float(max((hi - lo).max() / 2, 1e-3)) * 1.0001
 
+# what a model's named section does when the model is smashed: 0 body, 1 top (roof, crown, chimney), 2 wheel, 3 foliage, 4 trunk or
+# branch, 5 glass, 6 light decoration (sign, awning, lantern), 7 tower block (setback, tier)
+def pkind(cat, name):
+    n = name.lower()
+    if re.search(r'wheel|axle|tire|tyre', n): return 2
+    if cat == 'Vegetation': return 4 if re.search(r'trunk|buttress|stem|bough|branch|fork', n) else 3
+    if re.search(r'glaz|glass|window|display', n): return 5
+    if re.search(r'sign|identity|marquee|awning|beacon|logo|cup|lantern|flag|sundae|sails|pod ', n): return 6
+    if re.search(r'roof|mansard|dormer|gable|crown|coping|cap\b|chimney|spire|dome|penthouse|turret|garden', n): return 1
+    if cat == 'Downtown' or re.search(r'tier|setback|skyline|storey|offices|atrium|rotunda', n): return 7
+    return 0
+
+def parts_of(a, m):
+    """[start, count, box centre xyz, box half size xyz, kind] for each named section (models with two or more)"""
+    pr = a.get('partRanges') or []
+    if len(pr) < 2: return None
+    I, P, out = m['I'], m['P'], []
+    assert sum(p['indexCount'] for p in pr) == len(I), a['id']
+    for p in pr:
+        V = P[np.unique(I[p['startIndex']:p['startIndex'] + p['indexCount']])]; lo, hi = V.min(0), V.max(0)
+        out.append([p['startIndex'], p['indexCount']] + [round(float(x), 3) for x in (lo + hi) / 2] + [round(float(x), 3) for x in (hi - lo) / 2] + [pkind(a['category'], p['part'])])
+    return out
+
 man = json.load(open(os.path.join(SRC, 'asset-manifest.json')))
 A = {a['id']: a for a in man['assets']}
 maps = json.load(open(os.path.join(SRC, 'maps.json')))
@@ -106,6 +133,8 @@ for i in used:
     c = a.get('collision')
     kit[i] = dict(g=g, l=l, n=a['name'], cat=a['category'], sz=a['size'], db=a['debris'], pal=a.get('palette', []),
                   tri=a['triangles'], dim=a['dimensions'], c=[c['hx'], c['hz'], c['h'], c.get('basis', 'box')] if c else None)
+    pr = parts_of(a, near)
+    if pr: kit[i]['pr'] = pr
 terr = {}
 for key, (L, rows) in layouts.items():
     terr[key] = []
@@ -136,3 +165,16 @@ for key, (L, rows) in layouts.items():
 tv = sum(g['v'] for g in geoms)
 print('models', len(used), 'geoms', len(geoms), 'vertices', tv, 'kit.bin', len(blob), 'bytes', 'max position error', round(maxerr, 4))
 for k in layouts: print(k, os.path.getsize(os.path.join(OUT, k + '.json')), 'bytes', len(layouts[k][1]), 'rows')
+print('models split into sections:', sum(1 for k in kit.values() if 'pr' in k))
+# the debris models: their own small pack (the package's groups: wood and vegetation, building and stone, metal and vehicles, glass)
+FXN = {1: 'plank', 2: 'branch', 3: 'leafs', 4: 'brick', 5: 'masonry', 6: 'sash', 7: 'tyre', 8: 'panel', 9: 'glass', 10: 'tile', 11: 'bark',
+       12: 'chip', 13: 'fence', 14: 'leaf', 15: 'canopy', 16: 'twig', 17: 'plaster', 18: 'cornice', 19: 'fender', 20: 'rotor', 21: 'glass2', 22: 'spring'}
+blob = bytearray(); geoms = []; fx = {}
+for n, key in FXN.items():
+    a = A['hs_fx_%02d' % n]; m = merge(read_glb(os.path.join(SRC, a['file'])))
+    g, e = put(m, key); maxerr = max(maxerr, e)
+    fx[key] = dict(g=g, id=a['id'], n=a['name'], db=a['debris'], dim=a['dimensions'])
+FXO = os.path.join(os.path.dirname(os.path.abspath(OUT)), 'fx'); os.makedirs(FXO, exist_ok=True)
+open(os.path.join(FXO, 'debris.bin'), 'wb').write(bytes(blob))
+json.dump(dict(version=man['version'], geoms=geoms, fx=fx), open(os.path.join(FXO, 'debris.json'), 'w'), separators=(',', ':'))
+print('debris models', len(fx), 'debris.bin', len(blob), 'bytes', 'vertices', sum(g['v'] for g in geoms))
