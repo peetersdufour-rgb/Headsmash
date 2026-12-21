@@ -23,7 +23,13 @@ Left: the procedural town after the performance pass (2026-12-17a). Right: the n
 
 - GPU memory: geometry 41-44 MB (budget 40 MB: a little over), textures 2.3 MB (was ~39 MB: the new models use vertex colours,
   no textures), so about 30 MB less in all. Shader programs 42-50 (budget 64).
-- The map kit (every model of the three layouts) is 28 MB in memory while it loads; the browser downloads it gzipped (6.3 MB).
+- The map kit (every model of the three layouts) is 28 MB in memory while it loads. GitHub Pages sends it compressed either way
+  (kit.bin.gz 6.3 MB, or kit.bin which the host gzips to 6.5 MB on the wire: checked on the hosted test copy).
+- WebKit (WebKitGTK MiniBrowser, 447 x 918 at 3x, `tests/wkff.sh` with MODE=solo START='playSolo()'): a whole 5-minute Solo round
+  on the new map and its results screen, no crash. Web process during play 1.45-1.73 GB, results screen 1.60-1.92 GB. The old
+  town (2026-12-17a, Classic): 1.68-1.71 GB in play, 1.83-1.89 GB on the results screen. So about the same. Both of today's runs
+  stopped about a minute after the results screen, when another browser test was started next to them in this container (the
+  WebDriver connection itself was lost); not seen on a phone, and worth watching on the owner's iPhone.
 - Main-pass draw calls sit at 88-121 (budget 120): the Solo start is at the limit. If a phone struggles, the first lever is fewer
   distinct small props in view (each model is one instanced set).
 

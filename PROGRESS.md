@@ -9,7 +9,7 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   owner approves on an iPhone. The performance pass (2026-12-17a, below) is inside this build.
 - **Suburban City from the Codex package (v2.1).** `tools/suburban_pack.py` turns the package's GLB models and layouts into
   `assets/suburban/` (kit.bin 28 MB, also gzipped as kit.bin.gz, 6.3 MB, which browsers with DecompressionStream use (iOS 16.4
-  and later); plus one layout file per mode). Each mode plays its own layout on world 'city': Solo "Grand Estuary" (6,750
+  and later); GitHub Pages compresses kit.bin on the wire too, about 6.5 MB; plus one layout file per mode). Each mode plays its own layout on world 'city': Solo "Grand Estuary" (6,750
   smashable objects, about 631 x 484 m of land), Classic "Sugar Pier", Battle Royale "Crown Basin" (16 surveyed starts).
   Every head stays on land; spawns use the road network. The other four worlds and the tutorial street are the procedural
   ones, unchanged. If the layout cannot load, the match falls back to the procedural town.
@@ -35,6 +35,9 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   whole week: 150 coins, 120 XP, 250 coins, 200 XP, 400 coins, 300 coins + 200 XP, and on day 7 600 coins plus a cosmetic that
   changes each week (one already owned is shown, and paid, as 250 coins). A missed day pauses the streak (never back to day 1).
   Stored per player profile (`save.dc`). No purchases, nothing random.
+- Measured: frames on the new maps are as fast or faster than on the old town in every scenario, and WebKit memory through a whole
+  Solo round and its results is about the same as before (details and numbers: `PERFORMANCE.md`). Hosted test copy checked from
+  here: build 2026-12-21a, the chest on a first visit, the gzipped kit and the layouts load; the live root still serves 2026-12-13a.
 - Tests: every suite passes (smoke, pgtest, solotest, hometest, migtest, restest, maptest, pftest, celtest, cbtest, brtest, abtest,
   tuttest, tutlayout, settest, audtest), plus new `wbtest.js` (bars, cap, leaving, migration, reload: 27 checks), `dctest.js`
   (chest: 12 checks) and `soloui.js` (HUD and results screenshots). On the test site the chest only appears when a test asks for
