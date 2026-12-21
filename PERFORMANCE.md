@@ -1,8 +1,134 @@
 # Performance: what costs what, what was fixed, and the budgets for new assets
 
-Build 2026-12-17a. Measured on 17 December 2026 with `tests/perfprof.js` and `tests/shaderprobe.js`
-(how to run them: `tests/README.md`). The numbers in the tables below come from those two tools.
+Newest first. The destruction overhaul (build 2026-12-21b) and the new Suburban City maps (2026-12-21a) were measured on
+21 December 2026; the performance pass further down is build 2026-12-17a, measured on 17 December 2026. The tools are
+`tests/perfprof.js`, `tests/shaderprobe.js`, `tests/giantstep.js`, `tests/audgiant.js` and `tests/wkff.sh` (how to run them:
+`tests/README.md`).
 
+
+## Destruction overhaul (build 2026-12-21b, 21 December 2026)
+
+What the new destruction costs, how it is kept cheap, and what was checked. Same machine and tools as the sections below:
+Chromium with software rendering at 390 x 844, a 4-core cloud machine, **no iPhone**. Left of each arrow: build 2026-12-21a
+(before the overhaul, same maps); right: 2026-12-21b.
+
+### How it is kept cheap
+
+- **Pieces are drawn by the GPU, one draw call per piece shape.** Each of the 22 shapes in the Codex debris pack (and two
+  stand-in blocks used until the pack has loaded) is one instanced mesh with a fixed ring of slots: 40-240 per shape, 3,200
+  in all (256 KB). Throwing a piece writes its start once (position, throw, spin, size, life, colour, bounce: 80 bytes).
+  The flight itself (gravity, two bounces, the slide to a stop, the tumble, the shrink at the end) is worked out in the
+  vertex shader from the time, so the CPU does nothing per piece per frame. Each frame only the slots written that frame
+  are sent to the GPU; a shape with nothing in flight is hidden (no draw call). When a ring is full its oldest piece makes
+  way. Nothing is created or freed during play, and the pieces do not cast shadows.
+- **No fracturing at run time.** Break-ups use parts that already exist: the pack's shapes, and the named sections of the
+  Suburban City models (roof, walls, windows, wheels, crown, trunk, signs), drawn from the model's own buffers as pooled
+  chunks (28 at most at once; past that, a building sinks into its dust instead).
+- **Budgets.** At most 260 new pieces a frame and 1,100 in flight, both times a quality factor: Low graphics 0.5, Medium
+  0.75, High 1, and 0.6 of that while a device is struggling at its lowest resolution. Things broken by one smash share:
+  the third to sixth get 75% of their pieces, from the seventh on 45%; what a giant crumbles as it walks gets 30% (55% for
+  the player's own crumbles of things of size 3 or more). Counts at full quality: small things 5-7 pieces, medium 14-21,
+  large 31-44; things of size 8 and up also throw 3-6 large structural pieces; chunks come on top near the camera.
+- **Distance.** Near the camera: everything (chunks, pieces, flash, shockwave, dust). Middle distance: half the pieces, in
+  six common shapes (plank, chip, leaf, brick, panel, glass), no chunks. Far: dust only. Farther: nothing. Rivals' pieces
+  always use the six common shapes. Dust, flashes and sparks go through the existing particle system (one draw call).
+- **Sound:** short clips in the one sprite file; a smash plays one main sound, at most two accents and two other materials,
+  under the existing voice limits and limiter.
+- Everything is cleared at the start and end of every match.
+
+### Frames, before and after (`perfprof.js`, 480 frames each)
+
+The late rows play the same seeded match, but the new effects draw random numbers too, so the two builds' matches take
+different paths (Classic late: the player at size 6.6 before, 4.8 after; Battle Royale: 5 left at 198 s before, 216 s
+after). Compare those rows loosely; the early and giant rows start from the same state.
+
+| Scenario | Frame avg (ms) | p95 | Worst | Frames > 16.7 ms (of 480) | Draw calls, main pass: avg (most) | Shadow-pass calls | Triangles main / shadow (k) | Debris + chunk calls (after) |
+|---|---|---|---|---|---|---|---|---|
+| Solo, early | 6.1 → 5.9 | 9.2 → 8.7 | 31 → 34 | 3 → 4 | 148 (156) → 127 (155) | 93 → 89 | 396 / 99 → 344 / 94 | 2 + 0 |
+| Classic, late | 6.2 → 4.9 | 10.2 → 7.6 | 24 → 60 | 3 → 1 | 112 (127) → 74 (89) | 96 → 51 | 475 / 319 → 345 / 115 | 4 + 0 |
+| Battle Royale, late (5 left) | 4.9 → 5.5 | 8.5 → 8.8 | 20 → 23 | 3 → 1 | 86 (108) → 104 (145) | 71 → 75 | 318 / 198 → 395 / 153 | 17 + 16 |
+| All 16 giants | 6.0 → 6.3 | 8.9 → 9.3 | 20 → 34 | 1 → 3 | 121 (136) → 138 (164) | 117 → 128 | 509 / 435 → 502 / 402 | 18 + 14 |
+| Solo giant | 4.9 → 5.5 | 7.3 → 7.9 | 36 → 28 | 1 → 1 | 76 (88) → 105 (126) | 63 → 78 | 314 / 137 → 353 / 137 | 7 + 0 |
+
+- **CPU per frame is about the same** (from 0.2 ms less to 0.6 ms more), and so is the number of slow frames (11 → 10 over
+  the five scenarios).
+- **The single worst frames** (Classic late 60 ms, its game update 47.6 ms) did not come back when the same scenes were
+  replayed with a timer on every effect function: no game update over 12 ms in 1,200 frames of sixteen giants or 480 frames
+  of late Classic. The old build has frames like it (55 ms in earlier runs): garbage collection or the machine, not a
+  particular effect.
+- **Draw calls:** debris and chunks add up to 18 + 16 calls in the heaviest scenes, so the main pass reaches 138 on average
+  (164 at most) with sixteen giants in view, over the 120 budget below. Triangles stay within budget (debris pieces are
+  8-212 triangles each).
+- **GPU load proxy, sampled 10 times through the all-giants scene** (the single end-of-run sample above is too noisy): before
+  1.84 ms with shadows, 1.44 ms without; after 1.50 and 1.12 ms. The old pieces cast shadows; the new ones do not, and the
+  flying chunks' shadows cost nothing measurable (1.50 ms with them turned off).
+
+### Sixteen giants smashing at once (`giantstep.js`, 20 s, CPU only, no drawing)
+
+| Mode | Frame (ms) | p95 | Objects broken / s | Pieces thrown / s | Pieces in flight: avg (most) | Chunk break-ups / s (in flight, most) |
+|---|---|---|---|---|---|---|
+| Battle Royale | 3.53 → 3.59 | 6.70 → 7.30 | 109.5 → 109.5 | 46 → 101 | 116 (240) → 229 (398) | 0 |
+| Solo | 1.47 → 1.54 | 3.60 → 3.40 | 66 → 70 | 40 → 121 | 109 (464) → 243 (435) | 1.1 (17) |
+
+Two to three times the pieces for the same CPU time. The effect functions themselves took 37 ms in all over 20 s of this
+scene (under 0.03 ms a frame); a single break, scoring and all, took 2.8 ms at the most.
+
+### Sound with giants (`audgiant.js`, all checks pass)
+
+| Scene | Voices at once (limit 14) | Loudest 100 ms (limit -6 dBFS) | Different clips | Sounds started / s |
+|---|---|---|---|---|
+| Solo, giant player | 7 | -11.5 dBFS | 20 | 8.2 |
+| Classic, giants all around | 9 | -9.4 dBFS | 30+ | 6.4 |
+
+The sound file grew from 424 KB to 556 KB (16 new clips).
+
+### Shader compiles
+
+`shaderprobe.js` (now also drawing the debris): no shader compiled during play in Classic (30 s, with chunks and pieces),
+Solo (30 s, the player grown to giant size halfway) or Battle Royale (10 s). The overhaul adds one program (the debris
+material) and removes the old debris ones; it is compiled with the rest while the match is set up. The number of programs
+at a match start (46-56) depends on which skin finishes the bots happen to wear, not on the destruction.
+
+### Memory in WebKit
+
+A whole 5-minute Solo round and its results screen in WebKitGTK (447 x 918 at 3x, `tests/wkff.sh` with MODE=solo
+START='playSolo()'), both builds in the same session, no crash in either:
+
+| Build | During play | Results screen | Peak |
+|---|---|---|---|
+| 2026-12-21a | 1.42-1.59 GB | 1.72-1.97 GB | 1.97 GB |
+| 2026-12-21b | 1.54-1.73 GB | 1.87-2.06 GB | 2.06 GB |
+
+About 90-140 MB more, already 30 s into the round, before many break-ups. The destruction's own data is small (debris
+buffers about 0.3 MB, the bigger sound file about 5 MB once decoded). The bots' skins are random, and each skin finish adds
+shaders, which WebKit's software renderer here keeps in memory. With the same bots in both builds (random numbers seeded
+before the match), the first 90 s of the round measure 1.43-1.51 GB before and 1.46-1.53 GB after (peaks 1.73 and
+1.74 GB while loading; 42 and 41 shader programs): the same within the noise. So most of the difference above is which
+skins the bots wore. The whole round was not repeated with seeded bots.
+
+### Checked
+
+- `tests/dxtest.js`: the same 60 Suburban City breaks give exactly the score (534), growth points, size and Solo world-bar
+  counts of the build before; in Solo, Classic and Battle Royale a small thing, a house or shop and a giant's rampage break up
+  within the budgets; respawn times keep their old ranges; no page errors.
+- Every suite passes on this build: smoke, cbtest, brtest, abtest, restest, tuttest, tutlayout, solotest, hometest, migtest,
+  rbtest, audtest, audloop, maptest, wbtest, dctest, soloui, gztest, pftest, settest, cztest, trtest, frtest, celtest,
+  pgtest (its world-star check updated for the 2026-12-21a star change), ptoffline, ptui, ptmatch, ptmatch2, plus the
+  measurements camtest, brm (a stepped Battle Royale match: 4.8 minutes, zone stages as before), giantstep, audgiant.
+
+### If the iPhone struggles
+
+In order: the Low and Medium graphics settings already halve or cut a quarter of the pieces; fold the player's own
+walk-through pieces into the six common shapes (fewer debris draw calls for a giant); lower the in-flight budget (1,100) and
+the per-frame budget (260); lower the chunk cap (28).
+
+### Honest notes
+
+- Software rendering on a cloud machine, not an iPhone: the CPU side of a frame and the GPU's work (draw calls, triangles)
+  are measured; an iPhone GPU's own speed is not. 60 FPS has to be confirmed on the phone.
+- This machine runs the effects at the 0.6 "struggling" factor, so the tests see fewer pieces than a phone at full speed.
+- The sounds were checked with level meters, spectrograms and `audgiant.js`, not by ear. Vibration could not be felt here,
+  and iPhone Safari does not let web pages vibrate.
 
 ## New Suburban City maps (build 2026-12-21a, 21 December 2026)
 

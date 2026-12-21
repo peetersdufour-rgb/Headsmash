@@ -41,6 +41,7 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | dctest.js | Daily chest: shown on the first visit of the day, fixed contents shown before opening, paid once, a missed day pauses the streak, day 7 cosmetic (an owned one becomes coins). On the test site the chest only appears for tests that set `hs-test-chest` (see sync.sh) |
 | soloui.js | Screenshots of the Solo world card (start, round max, mid-round unlock banner), the results, and the home panel; env W and H for the screen size |
 | gztest.js | The map kit loads gzipped where the browser can unpack it, and plain where it cannot |
+| hostcheck3.js | The hosted test copy on GitHub Pages (env URL, WANT for the build): it serves the expected build, the debris pack (`assets/fx/debris.json` and `.bin`) and the current sound file load with status 200, a fresh visitor's first Play starts the tutorial, no page errors. Needs `site/three.min.js` next to it (the CDN is not reachable here) |
 | pftest.js | Player profiles on one device |
 | settest.js | Settings switches and the options they control |
 | cztest.js | Locker and Shop tabs, previews, a purchase, bundles, equipping |

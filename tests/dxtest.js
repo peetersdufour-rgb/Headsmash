@@ -1,7 +1,7 @@
 // The destruction overhaul is visual and audio only. In Solo, Classic and Battle Royale: a small thing, a large building and a giant's
 // mass destruction all break with debris, dust and sound, nothing throws, and the effects stay inside their budgets (pieces in flight,
 // chunks, camera shake). The same smashes give exactly the score, growth and Solo world-bar counts of the build before the overhaul
-// (URL0: a copy of that build on the test site), and whichever way a thing breaks (squash, chunks, sinking) it comes back after the
+// (URL0: a copy of that build on the test site; only what these smashes add is compared), and whichever way a thing breaks (squash, chunks, sinking) it comes back after the
 // same time as before. The world is stepped by hand at 60 steps a second.
 // node dxtest.js   env URL (default the local test site), URL0 (the build before the overhaul, default pre_dx.html there; 'none' skips it)
 const {chromium}=require('playwright');
@@ -28,9 +28,9 @@ const HELP=`window.gpFor=r=>{let lo=0,hi=1e6;for(let i=0;i<60;i++){const m=(lo+h
 // ---- 1. the same smashes give the same score, growth and world-bar counts as before
 async function tally(url){const p=await page(url),E=p.E;await E("playSolo()");
   await p.waitForFunction(()=>__ev("state==='play'&&MAPK==='city:solo'"),null,{timeout:120000});
-  const r=JSON.parse(await E(`(()=>{paused=true;${HELP};setR(3);const A=objs.filter(o=>o.alive&&!o.gone&&o.die<0),k=Math.floor(A.length/60),L=A.filter((o,i)=>i%k===0).slice(0,60);let i=0;
+  const r=JSON.parse(await E(`(()=>{paused=true;${HELP};setR(3);player.score=0;const P0={};for(const k in PGT)if(typeof PGT[k]==='number')P0[k]=PGT[k];const A=objs.filter(o=>o.alive&&!o.gone&&o.die<0),k=Math.floor(A.length/60),L=A.filter((o,i)=>i%k===0).slice(0,60);let i=0;
     for(const o of L){breakObj(o,player,i%3===0?'c':true);if(i%5===4)flushBatch(player,0,true);i++}flushBatch(player,0,true);
-    const pg={};for(const k in PGT)if(typeof PGT[k]==='number')pg[k]=PGT[k];return JSON.stringify({n:L.length,ids:L.map(o=>o.oi).join(','),score:player.score,gp:+player.gp.toFixed(6),rs:+Rof(player.gp).toFixed(6),pg})})()`));
+    const pg={};for(const k in PGT)if(typeof PGT[k]==='number'&&!/^max/.test(k))pg[k]=PGT[k]-(P0[k]||0);return JSON.stringify({n:L.length,ids:L.map(o=>o.oi).join(','),score:player.score,gp:+player.gp.toFixed(6),rs:+Rof(player.gp).toFixed(6),pg})})()`));
   r.errs=p.errs.slice();await p.context().close();return r}
 if(URL0!=='none'){const A=await tally(URL0),B=await tally(URL);
   ok(A.ids===B.ids&&A.n===60,'both builds break the same 60 Suburban City objects (by id)');

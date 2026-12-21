@@ -32,7 +32,7 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
     wood, leaves, glass, metal), glints for glass, sparks and smoke for metal; the camera shake grows with the size of what broke
     and with the camera distance, is smooth rather than jittery, and has a cap.
   - **Smash feel:** the smash pose holds for 55-75 ms when the thing is big for the one smashing it, never for small things, so a
-    giant walking through a town never stutters. The sound and the score text land on the impact frame.
+    giant walking through a town never stutters. Only the follow-through slows; the next smash's impact lands when it always did. The sound and the score text land on the impact frame.
   - **Giants:** the player's own walk-through smashes of bigger things also break into chunks and more pieces, and pieces grow
     and speed up as the camera pulls back, so a giant's destruction still reads on a phone. Rivals' smashes use six common piece
     shapes (fewer draw calls); far away, effects thin out and the farthest ones are skipped.

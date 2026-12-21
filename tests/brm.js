@@ -13,7 +13,7 @@ await p.evaluate(()=>__ev(`window.BL=[];window.__mc={imp:0,impBig:0,brk:0,brkBig
  {const f=impact;impact=function(h){__mc.imp++;if(h.rs>5)__mc.impBig++;return f(h)}}
  {const f=breakObj;breakObj=function(o,h,b){__mc.brk++;if(h&&h.rs>5)__mc.brkBig++;return f(o,h,b)}}
  {const f=pEmit;pEmit=function(...a){__mc.emit++;return f(...a)}}
- {const f=debris;debris=function(...a){__mc.deb++;return f(...a)}}
+ {const f=dbp;dbp=function(...a){__mc.deb++;return f(...a)}}
  {const f=sfx;sfx=function(...a){__mc.boom++;return f(...a)}}`));
 const all=[];
 for(let m=0;m<N;m++){const r=await p.evaluate(([psk,seed,TWEAK])=>__ev(`(()=>{const R0=Math.random;Math.random=SR(${seed});${TWEAK};BL.length=0;for(const k in __mc)__mc[k]=0;save.map='city';MATCH={mode:'royale',map:save.map};save.tut=1;startGame();
@@ -30,7 +30,7 @@ for(let m=0;m<N;m++){const r=await p.evaluate(([psk,seed,TWEAK])=>__ev(`(()=>{co
   const f=s=>s?`n${s.n} t${s.t}s zone r${s.zr} sizes max ${s.mx} mean ${s.mean} crowd ${s.crowd}`:'-';
   console.log(`match ${m+1}: ${(r.len/60).toFixed(2)} min, player #${r.rank}, lives lost squash ${r.sl} zone ${r.zl}, elim squash ${r.so} zone ${r.zo}, biggest ever ${r.maxRs}`);
   console.log(`   10 left: ${f(r.at10)}\n    6 left: ${f(r.at6)}\n    4 left: ${f(r.at4)}`);
-  console.log(`   per match: slams ${r.mc.imp} (by size>5: ${r.mc.impBig}), objects broken ${r.mc.brk} (by size>5: ${r.mc.brkBig}), particles ${r.mc.emit}, debris calls ${r.mc.deb}, sound calls ${r.mc.boom}; update ${r.ut} ms avg, ${r.utMax} max`);
+  console.log(`   per match: slams ${r.mc.imp} (by size>5: ${r.mc.impBig}), objects broken ${r.mc.brk} (by size>5: ${r.mc.brkBig}), particles ${r.mc.emit}, debris pieces ${r.mc.deb}, sound calls ${r.mc.boom}; update ${r.ut} ms avg, ${r.utMax} max`);
   console.log('   zone: '+r.stg.map(s=>`${s.t}s:${s.hd?'H':s.ph===1?'S':'W'}${s.st} r${s.zr} n${s.n} m${s.mean}`).join(' | '));
   all.push(r)}
 const mean=f=>all.reduce((s,r)=>s+f(r),0)/all.length,L=all.map(r=>r.len/60);
