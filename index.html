@@ -7317,21 +7317,27 @@ $('play').addEventListener('click',()=>{if(LOBV){LOBV=null;heroUI()}playSolo()})
 $('home').addEventListener('click',()=>{if(NET.code){ptLeave();ptLeaveLocal()}ptEndUI2();rsStop();abReset();SPEC=null;state='menu';$('end').classList.add('hide');$('start').classList.remove('hide');resetWorld();clearHeads();heroUI();menuUI();
   if(LASTR&&LASTR.r.rank===1&&save.emote)setTimeout(()=>{if(state==='menu'&&!coverOpen())lobbyEmote(save.emote,true)},450);pgCelebrateSoon()});
 /* ================= tutorial: the first press of Play teaches the game by playing it (about 60-90 seconds) ================= */
-// Maple Hills is a quiet street of Suburban City: small things to smash, lamps and trees, and no traffic. The map itself is not changed:
-// a glowing fence keeps the lesson in one circle for a while, and the world is reset when the tutorial ends. Nothing here counts toward
-// stats, missions or records. save.tut: 0 not seen yet (the first Play starts it), 1 completed, 2 skipped; save.tutR: the reward was paid.
-const TUTC={x:-196,z:-34,R:15,goal:[.5,-6.5],reward:250,cbReward:100};
+// The lesson is played on the Suburban City's Solo layout, in the little plaza where every Solo round starts: hydrants, cones, bins,
+// postboxes and young trees all round, parked cars too big to smash yet, and no traffic. (Should the new city fail to load, it falls
+// back to Maple Hills, a quiet street of the classic procedural town.) The map itself is not changed: a glowing fence keeps the lesson
+// in one circle for a while, and the world is reset when the tutorial ends. Nothing here counts toward stats, missions, records or the
+// world bars. save.tut: 0 not seen yet (the first Play starts it), 1 completed, 2 skipped; save.tutR: the reward was paid.
+// spot: [x, z, goal dx, goal dz] for each town (the goal of the first step is up the screen, clear of everything)
+const TUTC={x:-192,z:168,R:15,goal:[-1.7,-6.3],reward:250,cbReward:100,spot:{sub:[-192,168,-1.7,-6.3],old:[-196,-34,.5,-6.5]},bar:16};   // bar: points that fill the practice bar (a scripted player needs about 13 s)
 // the lessons, as steps of the one lesson they used to be: the basics before the first Solo match, combat before the first Multiplayer
 // match, and all of it for someone whose first match is a Multiplayer one. save.cbt: like save.tut, for the combat lesson
 const TSEQ={solo:[1,2,3,6,7],combat:[4,5],full:[1,2,3,4,5,6,7]};
 const tutNx=()=>{const q=TUT.seq,i=q.indexOf(TUT.s);return i<0||i>=q.length-1?8:q[i+1]};
 const TUT={on:false,s:0,k:0,t:0,wait:0,n:0,big:0,gk:1,bots:[],tg:null,gl:[],hand:null,lay:0,fz:0,used:{}};
 const TTOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
-const TUTHUD=['scoreCard','pauseBtn','tm','lb','mini','cbAtk','cbDg','ab0','ab1'];
+const TUTHUD=['scoreCard','pauseBtn','tm','lb','spc','mini','cbAtk','cbDg','ab0','ab1'];
 const TPRAISE=['Nice!','Great!','Awesome!','Perfect!','Smashing!'],TUT_RACE=20;
 const me0=h=>h===player;
-function tutStart(kind,next){kind=TSEQ[kind]?kind:'solo';initAudio();paused=false;rsStop();MODE=kind==='solo'?MODES.solo:MODES.classic;MATCH={mode:MODE.id,map:'city',lastMp:MATCH.lastMp};$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');
-  if(MAPK!=='city'||!objs.length)buildWorld('city');else resetWorld();
+// the lesson waits for the Suburban City (a short loading card the first time; the lobby has usually loaded it already)
+function tutStart(kind,next){initAudio();subEnsure('city',MODES.solo,()=>{if(state==='menu'||state==='end'||state==='tdone')tutBegin(kind,next)})}
+function tutBegin(kind,next){kind=TSEQ[kind]?kind:'solo';initAudio();paused=false;rsStop();MODE=kind==='solo'?MODES.solo:MODES.classic;MATCH={mode:MODE.id,map:'city',lastMp:MATCH.lastMp};$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');
+  if(subReady('solo')){if(MAPK!=='city:solo'||!objs.length)buildWorld('city','solo');else resetWorld()}else if(MAPK!=='city'||!objs.length)buildWorld('city');else resetWorld();
+  {const sp=TUTC.spot[MAPK==='city:solo'?'sub':'old'];TUTC.x=sp[0];TUTC.z=sp[1];TUTC.goal=[sp[2],sp[3]]}
   clearHeads();player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout());player.x=TUTC.x;player.z=TUTC.z;player.face=PI;player.prot=0;
   clearFx();abReset();abHudSetup();abWarmup();try{makeAvatars()}catch(e){}
   Object.assign(TUT,{on:true,s:0,k:0,t:0,wait:0,n:0,big:0,gk:kind==='combat'?1:.25,bots:[],tg:null,gl:[],hand:null,lay:0,fz:0,used:{},done:false,ct:-1,cb:0,lfU:0,kind,seq:TSEQ[kind],next:next||'classic'});
@@ -7339,7 +7345,7 @@ function tutStart(kind,next){kind=TSEQ[kind]?kind:'solo';initAudio();paused=fals
   timeLeft=60;state='play';$('start').classList.add('hide');$('end').classList.add('hide');cosCloseAll();$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('abBar').classList.remove('hide');
   CAMZ.h=null;CAMZ.zf=1;camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0;hudReset();SOLOB.on=false;$('hud').classList.remove('solo');brStart();
   for(const id of TUTHUD)$(id).classList.add('tuth');tutFenceOn(true);$('tut').classList.remove('hide');tutGo(TUT.seq[0])}
-function tutOff(){if(!TUT.on)return;TUT.on=false;TUT.s=0;TUT.tg=null;TUT.bots=[];$('tut').classList.add('hide');$('tutDone').classList.add('hide');
+function tutOff(){if(!TUT.on)return;TUT.on=false;TUT.s=0;TUT.tg=null;TUT.bots=[];$('tut').classList.add('hide');$('tutDone').classList.add('hide');$('hud').classList.remove('solo');
   for(const id of TUTHUD)$(id).classList.remove('tuth','tutin');tutGlow([]);tutHand(null);tutFenceOn(false);toastQ=0;for(const id of['lvlUp','brMsg','tutCard'])$(id).style.top='';$('tutArr').style.opacity=$('tutEdge').style.opacity=0}
 // the instruction card: step number, the segmented progress bar, an icon, one short line and a hint
 function tutCard(n,o){const c=$('tutCard'),seg=[...$('tutSeg').children],N=TUT.seq.length,ix=n<8?TUT.seq.indexOf(n)+1:N+1;$('tutN').textContent=n<8?`STEP ${ix} OF ${N}`:'ALL DONE';seg.forEach((e,i)=>e.className=i<ix-1||n>=8?'done':i===ix-1?'on':'');
@@ -7355,12 +7361,14 @@ function tutGo(n){const P=player;TUT.s=n;TUT.k=0;TUT.t=0;TUT.wait=0;TUT.tg=null;
   if(n===1){const g=TUTC.goal;TUT.goal={x:TUTC.x+g[0],z:TUTC.z+g[1]};TUT.tg={x:TUT.goal.x,z:TUT.goal.z,r:1.3,goal:1};tutHand('drag');
     tutCard(1,{ic:'t-move',t:TTOUCH?'Drag to move':'Move with W A S D',s:'Walk into the glowing circle',keys:['W','A','S','D']})}
   else if(n===2){TUT.gk=.25;tutShow('scoreCard');tutCard(2,{ic:'a-smash',t:'Smash 3 small things',s:'Just run into them!',cnt:'0/3'})}
-  else if(n===3){TUT.gk=1;tutGlow(['scoreCard']);tutCard(3,{ic:'ic-up',t:'Smashing makes you grow!',s:'Fill the bar to smash bigger things'})}
+  else if(n===3){TUT.gk=1;tutGlow(['scoreCard']);tutCard(3,{ic:'ic-up',t:'Smashing makes you grow!',s:'Fill the size bar to smash bigger things'})}
   else if(n===4){tutShow('cbAtk');const [x,z]=tutSpot(4.6),b=tutBotAdd('Practice Bot',x,z,0);TUT.h0=P.cbH;TUT.tg={h:b};tutGlow(['cbAtk']);tutHand('cbAtk');P.acd=0;
     tutCard(4,{ic:'c-atk',t:TTOUCH?'Walk up and tap ATTACK':'Walk up and press SPACE',s:'Your blue circle shows where you smash',keys:['SPACE']})}
   else if(n===5){tutShow('cbDg');for(const b of TUT.bots.slice())tutBotDel(b);const big=tutBigAdd();TUT.tg={h:big};TUT.tries=0;
     tutCard(5,{ic:'c-dodge',t:'A big one is coming!',s:'Watch the ground for its red circle',keys:['SHIFT']})}
   else if(n===6){tutShow('ab0');tutShow('ab1');for(const id of P.ab){P.ac[id]=0}TUT.a0=P.abUsed;TUT.used={};for(const b of TUT.bots.slice())tutBotDel(b);tutAbCard(0)}
+  else if(n===7&&TUT.kind==='solo'){tutShow('tm');tutShow('mini');tutSb(true);tutShow('spc');timeLeft=TUT_RACE;TUT.p0=P.score;TUT.pb=0;tutSbSet(0);
+    tutGlow(['spc','tm']);tutCard(7,{ic:'i-clock',t:'Fill the bar by 0:00!',s:'Every round fills your world bar',cnt:'0%'})}
   else if(n===7){tutShow('tm');tutShow('lb');tutShow('mini');timeLeft=TUT_RACE;const sk=tutSkins();
     const r1=tutBotAdd('Rookie Rae',...tutSpot(6,1),sk[1]),r2=tutBotAdd('Rookie Rob',...tutSpot(7,2),sk[2]),r3=tutBotAdd('Rookie Ray',...tutSpot(6.5,3),sk[0]);for(const b of TUT.bots){b.tbm='wander';b.wt=rnd(.5,1.5)}
     const base=P.score;r1.score=base+32;r3.score=base+18;r2.score=base+9;try{makeAvatars()}catch(e){}hudReset();
@@ -7368,6 +7376,12 @@ function tutGo(n){const P=player;TUT.s=n;TUT.k=0;TUT.t=0;TUT.wait=0;TUT.tg=null;
 function tutAbCard(i){const P=player,id=P.ab[i],A=ABIL[id];tutGlow(['ab'+i]);tutHand('ab'+i);
   tutCard(6,{ic:A.ic,t:(Object.keys(TUT.used).length?'Now use ':'Use ')+A.n+'!',s:Object.keys(TUT.used).length?'Every ability recharges after use':A.d,keys:[i?'E':'Q']})}
 const tutRank=()=>1+heads.filter(h=>h!==player&&h.score>=player.score).length;
+// the Solo lesson's practice round shows the real Solo card (the Suburban City bar), filled by the lesson's points: nothing is saved
+function tutSb(on){$('hud').classList.toggle('solo',on);if(!on)return;const m='city',I=wbInfo(m),c=$('spc');c.className='hcard';
+  $('spU').setAttribute('href','#'+MAPS[m].ic);$('spN').textContent=MAPS[m].n;fitFont($('spN'),16,11);$('spS').textContent='PRACTICE BAR';
+  if(I.nx){$('spLU').setAttribute('href','#'+MAPS[I.nx].ic);$('spL').classList.remove('open','near');$('spKU').setAttribute('href','#i-lock')}
+  $('spCap').style.display='none';for(const e of[$('spB0'),$('spB1')]){e.style.transition='none';e.style.width='0%';void e.offsetWidth;e.style.transition=''}$('spT').innerHTML='Practice round'}
+function tutSbSet(p){$('spB1').style.width=(p*100).toFixed(2)+'%';$('spP').textContent=Math.floor(p*100+1e-9)+'%';$('spL').classList.toggle('near',p>=.85&&p<1)}
 function tutSkins(){const ids=['ninja','pumpkin','alien','robot'].filter(id=>id!==save.skin&&SK.some(k=>k.id===id));return ids.length>=3?ids:ids.concat(ids,ids)}
 // a free spot near the player, preferably up the screen (in front of the camera)
 function tutFree(x,z,r){let ok=Math.hypot(x-TUTC.x,z-TUTC.z)<TUTC.R-1.8;if(ok)gEach(x,z,r+2,o=>{if(!ok||!o.alive||o.need<=.5)return;const dx=x-o.x,dz=z-o.z,lx=dx*o.cc-dz*o.cs,lz=dx*o.cs+dz*o.cc;
@@ -7428,6 +7442,10 @@ function tutStep(dt){const P=player;if(!P)return;TUT.t+=dt;if(TUT.fz>0)TUT.fz=Ma
   else if(s===4){if(P.cbH>TUT.h0){const b=TUT.bots[0];if(b&&b.stun>1.4){b.stun=b.stunT=1.4}tutWin('Squashed!')}else if(!(P.vul>0)&&!P.ak&&P.acd>.8)P.acd=.8}
   else if(s===5)tutFight(dt);
   else if(s===6){if(P.abUsed>TUT.a0){TUT.a0=P.abUsed;TUT.used[P.abLast]=1;const left=P.ab.filter(id=>!TUT.used[id]);if(!left.length)tutWin();else{tutOk();tutAbCard(P.ab.indexOf(left[0]))}}}
+  else if(s===7&&TUT.kind==='solo'){timeLeft=Math.max(0,timeLeft-dt);const p=Math.min(1,Math.max(0,(P.score-TUT.p0)/TUTC.bar)),pi=Math.floor(p*100+1e-9);
+    if(pi!==TUT.pb){TUT.pb=pi;tutSbSet(p);const c=$('tutC');c.textContent=pi+'%';c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
+    if(p>=1){const c=$('spc');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');$('spT').innerHTML='<span class="g">Bar full!</span>';tutWin('Bar full!');return}
+    if(timeLeft<=0){tutWin('Round over!');return}tutAim(dt,can,true)}
   else if(s===7){timeLeft=Math.max(0,timeLeft-dt);const r=tutRank(),c=$('tutC'),t='#'+r;if(c.textContent!==t){c.textContent=t;c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}
     if(timeLeft<=0){if(r===1){tutWin('You win!');return}timeLeft=15;brMsg('+15 SECONDS','So close! Bonus time',null,'i-clock');sfx('star')}
     TUT.lt=(TUT.lt||0)-dt;if(TUT.lt<=0&&(r===1)!==!!TUT.lead){TUT.lead=r===1?1:0;TUT.lt=1.5;tutCard(7,TUT.lead?{ic:'i-trophy',t:"You're #1! Stay there",s:'Keep smashing until 0:00',cnt:'#1'}:{ic:'i-trophy',t:'Be #1 when time runs out!',s:'Most points at 0:00 wins',cnt:'#'+r})}
@@ -7475,7 +7493,7 @@ function tutFrame(dt){const now=performance.now()/1000,g=TUT.tg,arr=$('tutArr'),
 // where an element sits in the game column, ignoring any scale or slide animation it is playing (so the card goes straight to its final place)
 function tutBox(e){let x=0,y=0,n=e;while(n&&n!==app){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return{l:x,t:y,r:x+e.offsetWidth,b:y+e.offsetHeight}}
 function tutLayout(){const a=app.getBoundingClientRect(),c=$('tutCard'),cw=Math.min(350,ovW-20),L=(ovW-cw)/2,R=L+cw;let b=0;
-  if(TUT.on){for(const id of['scoreCard','pauseBtn','tm','brRow','lb']){const e=$(id);if(!e||e.classList.contains('tuth'))continue;const r=tutBox(e);if(r.r-r.l<2||r.b-r.t<2||r.r<L-6||r.l>R+6)continue;b=Math.max(b,r.b)}
+  if(TUT.on){for(const id of['scoreCard','pauseBtn','tm','brRow','lb','spc']){const e=$(id);if(!e||e.classList.contains('tuth'))continue;const r=tutBox(e);if(r.r-r.l<2||r.b-r.t<2||r.r<L-6||r.l>R+6)continue;b=Math.max(b,r.b)}
     const top=b?Math.round(b+10):0;if(TUT.ct!==top){TUT.ct=top;c.style.top=top?top+'px':''}const cb=Math.round((top||c.offsetTop)+c.offsetHeight);TUT.cb=cb;for(const id of['lvlUp','brMsg','tutOk'])$(id).style.top=(cb+16)+'px'}
   for(let i=0;i<2;i++){const gl=$('tutG'+i),e=TUT.gl[i]&&$(TUT.gl[i]);if(!e||!TUT.on){gl.style.opacity=0;continue}const r=e.getBoundingClientRect(),pd=6,br=getComputedStyle(e).borderRadius,round=e.classList.contains('abtn')||br.includes('%');
     Object.assign(gl.style,{opacity:1,left:(r.left-a.left-pd)+'px',top:(r.top-a.top-pd)+'px',width:(r.width+pd*2)+'px',height:(r.height+pd*2)+'px',borderRadius:round?'50%':((parseFloat(br)||16)+pd)+'px'})}
@@ -7487,7 +7505,7 @@ function tutComplete(){const K=TUT.kind,cb=K==='combat',first=cb?!save.cbtR:!sav
 function tutDoneShow(first){const K=TUT.kind,cb=K==='combat',M=MODES[TUT.next]||MODES.classic,amt=cb?TUTC.cbReward:TUTC.reward;
   $('hud').classList.add('hide');$('abBar').classList.add('hide');$('mini').classList.add('hide');$('tut').classList.add('hide');
   $('tdT').innerHTML=cb?'COMBAT LESSON<br>COMPLETE!':'TUTORIAL<br>COMPLETE!';
-  $('tdSub').innerHTML=K==='solo'?'You can smash, grow and use abilities.<br>Time to play Solo!':cb?'You can attack, dodge and counter.<br>Time for your match!':'You can smash, grow, attack and dodge.<br>Time for a real match!';
+  $('tdSub').innerHTML=K==='solo'?'You can smash, grow and use abilities.<br>Fill your world bar to open new worlds!':cb?'You can attack, dodge and counter.<br>Time for your match!':'You can smash, grow, attack and dodge.<br>Time for a real match!';
   $('tdPlayT').textContent=K==='solo'?'Play Solo':'Play '+(M.pn||M.n);
   $('tdRw').innerHTML=first?`<span class="tdc">${ICO('i-coin')}<b id="tdN">+0</b></span><small>${cb?'Lesson reward':'Tutorial reward'}</small>`:`<small>Reward already collected</small>`;
   const art=$('tdArt');try{if(!GMA.wreck||GMAk!==save.skin+'@'+skinLook())gmChar('wreck')}catch(e){}art.style.backgroundImage=GMA.wreck?`url(${GMA.wreck})`:THUMB[save.skin]?`url(${THUMB[save.skin]})`:'';
