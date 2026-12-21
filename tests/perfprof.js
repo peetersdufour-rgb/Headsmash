@@ -20,6 +20,8 @@ for(const sc of SC){
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
   await p.goto(URL,{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
   const E=s=>p.evaluate(s=>__ev(s),s);
+  // the Suburban City layouts load before a match (playSolo and the Multiplayer buttons wait for them too)
+  await E("window.subLoad?Promise.all([subLoad('solo'),subLoad('classic'),subLoad('royale')]).then(()=>1):1");
   // 1. set the scene up (deterministic), fast-forward to the late game where asked
   const setup=await E(`(()=>{Math.random=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7);
     const sc=${JSON.stringify(sc)};const mode=sc.startsWith('solo')?'solo':sc.startsWith('classic')?'classic':'royale';

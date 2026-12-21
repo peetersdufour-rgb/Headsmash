@@ -3,6 +3,30 @@
 Build 2026-12-17a. Measured on 17 December 2026 with `tests/perfprof.js` and `tests/shaderprobe.js`
 (how to run them: `tests/README.md`). The numbers in the tables below come from those two tools.
 
+
+## New Suburban City maps (build 2026-12-21a, 21 December 2026)
+
+Same profiler (`tests/perfprof.js`, now loading the three layouts before a match), same machine and settings as the table below.
+Left: the procedural town after the performance pass (2026-12-17a). Right: the new Codex maps (Solo "Grand Estuary", Classic
+"Sugar Pier", Battle Royale "Crown Basin"). CPU time per frame on software rendering; a phone's GPU is not measured here.
+
+| Scenario | Frame avg (ms) | p95 | Worst | Frames > 16.7 ms (of 480) | Draw calls, main / shadow | Triangles main / shadow (k) |
+|---|---|---|---|---|---|---|
+| Solo, early | 7.1 → 6.9 | 11.4 → 13.4 | 44 → 22 | 8 → 6 | 103 → 121 / 92 | 518 / 217 → 343 / 96 |
+| Solo, late | 6.6 → 4.9 | 9.5 → 9.8 | 33 → 20 | 3 → 5 | 80 → 98 / 79 | 362 / 164 → 338 / 122 |
+| Classic, early | 8.1 → 5.1 | 12.3 → 8.2 | 43 → 51 | 9 → 3 | 139 → 120 / 79 | 573 / 226 → 377 / 133 |
+| Classic, late | 7.5 → 5.6 | 10.6 → 8.6 | 24 → 25 | 3 → 2 | 79 → 111 / 90 | 378 / 194 → 456 / 279 |
+| Battle Royale, early | 7.9 → 5.2 | 12.1 → 8.5 | 35 → 34 | 3 → 3 | 108 → 114 / 80 | 561 / 242 → 355 / 125 |
+| Battle Royale, late (5 left) | 6.3 → 4.3 | 9.1 → 6.4 | 46 → 15 | 3 → 0 | 75 → 99 / 78 | 339 / 140 → 390 / 217 |
+| All 16 giants | 7.6 → 5.2 | 11.1 → 7.7 | 20 → 44 | 3 → 2 | 73 → 110 / 114 | 438 / 451 → 474 / 438 |
+| Solo giant | 7.0 → 5.3 | 10.3 → 8.6 | 44 → 26 | 2 → 1 | 74 → 88 / 75 | 370 / 119 → 343 / 132 |
+
+- GPU memory: geometry 41-44 MB (budget 40 MB: a little over), textures 2.3 MB (was ~39 MB: the new models use vertex colours,
+  no textures), so about 30 MB less in all. Shader programs 42-50 (budget 64).
+- The map kit (every model of the three layouts) is 28 MB in memory while it loads; the browser downloads it gzipped (6.3 MB).
+- Main-pass draw calls sit at 88-121 (budget 120): the Solo start is at the limit. If a phone struggles, the first lever is fewer
+  distinct small props in view (each model is one instanced set).
+
 ## How it was measured, and what that can and cannot say
 
 - **Where:** Chromium with software rendering (SwiftShader) in a 390 x 844 phone-size window, on a

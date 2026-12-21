@@ -3,7 +3,44 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (17 December 2026)
+## Where things stand (21 December 2026)
+
+- **New Suburban City and the new Solo, build 2026-12-21a: on the test copy only.** The live game stays 2026-12-13a until the
+  owner approves on an iPhone. The performance pass (2026-12-17a, below) is inside this build.
+- **Suburban City from the Codex package (v2.1).** `tools/suburban_pack.py` turns the package's GLB models and layouts into
+  `assets/suburban/` (kit.bin 28 MB, also gzipped as kit.bin.gz, 6.3 MB, which browsers with DecompressionStream use (iOS 16.4
+  and later); plus one layout file per mode). Each mode plays its own layout on world 'city': Solo "Grand Estuary" (6,750
+  smashable objects, about 631 x 484 m of land), Classic "Sugar Pier", Battle Royale "Crown Basin" (16 surveyed starts).
+  Every head stays on land; spawns use the road network. The other four worlds and the tutorial street are the procedural
+  ones, unchanged. If the layout cannot load, the match falls back to the procedural town.
+  - Honest notes: the Solo map is not bigger in extent than the old 600 x 600 town (its land is about 631 x 484 m); the old town
+    had 14,179 objects and the new Solo map has 7,071 (6,750 targets plus pedestrians). Cars are parked (no moving traffic yet).
+    The package's break-apart debris models are not used yet.
+- **New Solo (hole.io style).** No places, no winners or losers: a round on a timer (Suburban City 5:00, Tropical 6:00, Frozen
+  6:30, Neon 7:00, Royal Rumble 8:00), rivals still there with the contact squish.
+  - Each world has a bar (`PRG.bar`). A finished round adds its score to the bar of the world played, at most 60% of the bar
+    (`PRG.cap`), so every world takes at least two rounds. A full bar opens the next world at once, mid-round, with a banner;
+    the round carries on. Leaving a round early keeps what it added to the bar (no coins or XP, as before).
+  - Bars from simulated rounds (solosim2.js, bot-driven player): Suburban City 75,000 (a typical player scores about 41,000 in
+    5 minutes: 2 rounds; a weak one also about 38,000), Tropical 140,000 (about 51,000 a round: 3 rounds), Frozen 150,000
+    (about 55,000: 3 rounds), Neon 220,000 (about 59,000: 4 rounds). Royal Rumble is the last world and has no bar.
+  - In the round: the leaderboard is replaced by a world card (world, bar with this round's share in gold over the saved part,
+    a tick where this round's 60% ends, the next world's badge). Results: the header shows the bar percentage, a world bar row
+    animates the round's gain, and Solo pays a flat "Round complete" bonus instead of place and victory (missions and the
+    win/top-three statistics count Multiplayer only). World stars were resized for the longer rounds; the old "Win a match here"
+    star is now "Knock down 80 buildings in one round" (stars already earned stay).
+  - Saves move onto the bars once: every world whose next world is open gets a full bar; the furthest open world keeps the share
+    of the way its World Points had covered (at most 95%). World Points stay in the save as lifetime "Solo points".
+- **Daily chest.** Free once a day, first visit to the home screen. Its contents are fixed and shown before it opens, with the
+  whole week: 150 coins, 120 XP, 250 coins, 200 XP, 400 coins, 300 coins + 200 XP, and on day 7 600 coins plus a cosmetic that
+  changes each week (one already owned is shown, and paid, as 250 coins). A missed day pauses the streak (never back to day 1).
+  Stored per player profile (`save.dc`). No purchases, nothing random.
+- Tests: every suite passes (smoke, pgtest, solotest, hometest, migtest, restest, maptest, pftest, celtest, cbtest, brtest, abtest,
+  tuttest, tutlayout, settest, audtest), plus new `wbtest.js` (bars, cap, leaving, migration, reload: 27 checks), `dctest.js`
+  (chest: 12 checks) and `soloui.js` (HUD and results screenshots). On the test site the chest only appears when a test asks for
+  it (sync.sh), so older suites see the lobby as before.
+
+## Earlier status (17 December 2026)
 
 - **Performance pass, build 2026-12-17a: on the test copy only.** The live game stays 2026-12-13a until the owner approves.
   Full write-up, before/after numbers and the budgets for the upcoming Blender assets: `PERFORMANCE.md`.

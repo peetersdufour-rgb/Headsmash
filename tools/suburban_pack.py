@@ -4,7 +4,7 @@
 usage: python3 -I tools/suburban_pack.py <unzipped package dir> <out dir, e.g. assets/suburban>
 
 Writes:
-  kit.bin / kit.json   every model the three layouts use (full detail + the lower-detail LOD1 when there is one),
+  kit.bin / kit.json   (and kit.bin.gz, the same bytes gzipped) every model the three layouts use (full detail + the lower-detail LOD1 when there is one),
                        plus each map's terrain, in one binary the GPU reads as it is: positions int16 (one centre and
                        one scale per model, shared with its LOD1, so the game folds them into the model's matrix),
                        normals int8, linear paint uint16, roughness/metal/glow uint8, indices uint16 or uint32.
@@ -118,6 +118,10 @@ for key, (L, rows) in layouts.items():
             g, e = put(merge(part), key + ':' + nm); maxerr = max(maxerr, e)
             terr[key].append(dict(g=g, kind=nm))
 open(os.path.join(OUT, 'kit.bin'), 'wb').write(bytes(blob))
+# kit.bin.gz: the same bytes gzipped (GitHub Pages does not compress every file type); the game unpacks it where the browser can
+import gzip
+with open(os.path.join(OUT, 'kit.bin.gz'), 'wb') as f:
+    f.write(gzip.compress(bytes(blob), compresslevel=9, mtime=0))
 json.dump(dict(version=man['version'], src=man['kit'], geoms=geoms, assets=kit, terrain=terr), open(os.path.join(OUT, 'kit.json'), 'w'), separators=(',', ':'))
 for key, (L, rows) in layouts.items():
     ids = sorted(set(r['id'] for r in rows)); ix = {k: n for n, k in enumerate(ids)}

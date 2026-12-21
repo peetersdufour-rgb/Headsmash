@@ -51,7 +51,8 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   ok(await ev(p,"JSON.parse(localStorage.getItem(saveKey())).tut")===1,'completion is in storage');
   await p.click('#tdPlay',{force:true});await p.waitForTimeout(800);
   ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='solo'&&heads.length===SOLO_BOTS+1&&$('tut').classList.contains('hide')&&!['tm','lb','ab0','pauseBtn'].some(id=>$(id).classList.contains('tuth'))"),'Play Solo starts a Solo match with the full HUD');
-  ok(await ev(p,"objs.filter(o=>o.alive&&!o.gone).length")===alive0,'the city is whole again in the next match (no objects missing from the lesson)');
+  // the lesson is in the procedural town; the match after it is on the new Suburban City layout, so it is whole when every object stands
+  ok(await ev(p,"MAPK==='city'?objs.filter(o=>o.alive&&!o.gone).length===alive0:objs.every(o=>o.deco||o.ped||(o.alive&&!o.gone))"),'the city is whole again in the next match (no objects missing from the lesson)');
   ok(await ev(p,"!scene.children.includes(TUT.fence)&&!scene.children.includes(TUT.beam)"),'the lesson fence and markers are gone');
   await ev(p,"pauseGame();0");await p.click('#pzLeave',{force:true});ok(await ev(p,"$('pzQh').textContent==='Leave match?'"),'leave question in a normal match still says match');await p.click('#pzNo',{force:true});await ev(p,"resumeGame();0");
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);

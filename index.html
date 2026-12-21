@@ -525,7 +525,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .sp1{display:flex;align-items:center;gap:7px;min-width:0}
 .spw{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#5ee7c6,#1fa98d);box-shadow:inset 0 0 0 1.5px #0b3a35,inset 0 2px 0 #ffffff66,0 2px 0 #080b2a80}
 .spw .ic{font-size:24px;filter:drop-shadow(0 1px 0 #0b3a35)}
-.spn{flex:1;min-width:0;display:flex;flex-direction:column}.spn small{font:900 9px/1 Nunito,sans-serif;letter-spacing:1.1px;color:#9ff3df;white-space:nowrap}
+.spn{flex:1;min-width:0;display:flex;flex-direction:column}.spn small{font:900 9px/1 Nunito,sans-serif;letter-spacing:1.1px;color:#9ff3df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spn b{margin-top:2px;font:400 16px/1.05 'Lilita One',Nunito,sans-serif;letter-spacing:.3px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #080b2a}
 #spP{position:absolute;z-index:4;left:0;right:20px;top:0;bottom:0;display:grid;place-items:center;font:400 14px/1 'Lilita One',Nunito,sans-serif;letter-spacing:.4px;color:#fff;text-shadow:0 1.5px 0 #080b2a,1px 0 0 #080b2a,-1px 0 0 #080b2a,0 -1px 0 #080b2a;font-variant-numeric:tabular-nums;pointer-events:none}
 .sp2{display:flex;align-items:center;margin-top:7px;padding-right:2px}
@@ -557,6 +557,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #wUp canvas{position:absolute;left:50%;top:50%;width:360px;height:260px;margin:-130px 0 0 -180px;pointer-events:none;z-index:-1}
 #wUp.on{animation:wupin 3.6s cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes wupin{0%{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.5)}9%{opacity:1;transform:translateX(-50%) scale(1.12)}16%{transform:translateX(-50%) scale(1)}86%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.92)}}
+@media (max-width:380px){.spn small{font-size:8px;letter-spacing:.5px}}
 @media (max-width:365px){#spc{padding:7px 7px}.sp3{font-size:10px}#wUp b{font-size:20px}}
 .pzbox{width:100%;max-width:330px;display:flex;flex-direction:column;align-items:stretch;gap:14px;transition:transform .24s cubic-bezier(.3,1.6,.5,1)}
 #pause.hide .pzbox{transform:translateY(16px) scale(.92)}
@@ -2073,7 +2074,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-17a';
+const BUILD='2026-12-21a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3630,7 +3631,11 @@ const SUB={base:new URL('assets/suburban/',document.baseURI).href,kit:null,bin:n
 let SUBM=null,DECO=[];   // SUBM: the layout of the world being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
 const subKey=M=>M&&M.br?'royale':M&&M.solo?'solo':'classic';
 function subGet(f,bin){return fetch(SUB.base+f+'?v='+SUBV).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()})}
-function subKit(){return SUB.kp||(SUB.kp=Promise.all([subGet('kit.json'),subGet('kit.bin',1)]).then(([j,b])=>{SUB.kit=j;SUB.bin=b}).catch(e=>{SUB.kp=null;SUB.err=String(e);throw e}))}
+// the kit comes gzipped (about 6.5 MB instead of 28 MB) where the browser can unpack it (iOS 16.4 and later), else as it is;
+// a server that already unpacked it is fine too (the bytes are checked for the gzip mark)
+function subBin(){if(typeof DecompressionStream!=='function')return subGet('kit.bin',1);
+  return subGet('kit.bin.gz',1).then(b=>{const u=new Uint8Array(b,0,2);return u[0]===0x1f&&u[1]===0x8b?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}).catch(()=>subGet('kit.bin',1))}
+function subKit(){return SUB.kp||(SUB.kp=Promise.all([subGet('kit.json'),subBin()]).then(([j,b])=>{SUB.kit=j;SUB.bin=b}).catch(e=>{SUB.kp=null;SUB.err=String(e);throw e}))}
 function subLay(k){return SUB.lp[k]||(SUB.lp[k]=subGet(k+'.json').then(j=>{SUB.lay[k]=subPrep(j)}).catch(e=>{SUB.lp[k]=null;SUB.err=String(e);throw e}))}
 const subReady=k=>!!(SUB.kit&&SUB.lay[k]);
 function subLoad(k){return Promise.all([subKit(),subLay(k)])}
@@ -4272,9 +4277,10 @@ const PRG={ // ---- all tuning in one place (the progression tests and simulatio
   // Solo world bars (the hole.io-style Solo): playing a world fills its bar with the round's score; a full bar opens the next world.
   // One round adds at most cap of a bar, so every world takes two rounds or more. From simulated rounds (solosim2.js, PROGRESS.md): a typical
   // player scores about 41,000 in a 5-minute Suburban City round (2 rounds), about 51,000-55,000 in the longer Tropical and Frozen rounds (3 rounds)
-  // and Neon takes about 4. The last world has no bar: there is nothing after it. wp above stays only to move older saves onto the bars
-  bar:{city:75000,tropical:140000,frozen:150000,neon:200000},cap:.6,
-  mm:{plays:3,score:{city:15000,tropical:15000,frozen:16000,neon:16000,royal:18000},objs:{city:450,tropical:400,frozen:400,neon:420,royal:400}},  // map mastery stars
+  // and about 59,000 in a Neon round (4 rounds). The last world has no bar: there is nothing after it. wp above stays only to move older saves onto the bars
+  bar:{city:75000,tropical:140000,frozen:150000,neon:220000},cap:.6,
+  // world stars, sized for the longer Solo rounds (simulated: about 160 buildings and 1,700-1,900 objects in a 5-minute Suburban City round)
+  mm:{plays:3,bld:80,score:{city:28000,tropical:35000,frozen:38000,neon:42000,royal:60000},objs:{city:1000,tropical:1000,frozen:1000,neon:1000,royal:1000}},  // map mastery stars
   daily:{n:3,rw:[60,30],bonus:{coins:100,xp:40}},weekly:{n:3,rw:[250,100],bonus:{coins:400,xp:150}}};   // rw: [coins, XP] per mission
 
 /* ---- cosmetics added by this update (every existing character and effect stays as it was) ---- */
@@ -4545,8 +4551,9 @@ const achRw=a=>{const o=[];if(a.rw.xp)o.push({t:'xp',n:a.rw.xp});if(a.rw.coins)o
 function pgAchCheck(){const out=[];for(let k=0;k<4;k++){let more=false;for(const a of ACH){if(save.achD.includes(a.id))continue;if(a.v()>=a.g){save.achD.push(a.id);achRw(a).forEach(pgGive);out.push(a.id);more=true}}if(!more)break}return out}
 
 /* ---- map mastery: stars for objectives on each map ---- */
-const MMS=[{n:()=>`Play ${PRG.mm.plays} Solo matches here`,ok:(r,m)=>(save.st.so.mp[m]||0)>=PRG.mm.plays},{n:()=>'Win a match here',ok:r=>r.rank===1},
-  {n:m=>`Score ${PRG.mm.score[m].toLocaleString()} in one match`,ok:(r,m)=>r.score>=PRG.mm.score[m]},{n:m=>`Destroy ${PRG.mm.objs[m]} objects in one match`,ok:(r,m)=>r.objs>=PRG.mm.objs[m]},
+// (Solo has no winners: the second star, once 'Win a match here', is knocking down buildings; a star already earned stays)
+const MMS=[{n:()=>`Play ${PRG.mm.plays} Solo rounds here`,ok:(r,m)=>(save.st.so.mp[m]||0)>=PRG.mm.plays},{n:()=>`Knock down ${PRG.mm.bld} buildings in one round`,ok:r=>(r.bld|0)>=PRG.mm.bld},
+  {n:m=>`Score ${PRG.mm.score[m].toLocaleString()} in one round`,ok:(r,m)=>r.score>=PRG.mm.score[m]},{n:m=>`Destroy ${PRG.mm.objs[m]} objects in one round`,ok:(r,m)=>r.objs>=PRG.mm.objs[m]},
   {n:()=>'Reach maximum size here',ok:r=>pgMaxed(r.maxR)}];
 const mmStars=m=>{const b=save.mm[m]|0;let n=0;for(let i=0;i<MMS.length;i++)if(b>>i&1)n++;return n};
 const pgStarsAll=()=>MAPORDER.reduce((s,m)=>s+mmStars(m),0);
@@ -5996,7 +6003,7 @@ function sbUnlock(){const S=SOLOB;S.got=true;save.wbar[S.m]=S.T;S.newW=pgWorldSy
   if(S.nx){$('wUpU').setAttribute('href','#'+MAPS[S.nx].ic);$('wUpT').textContent=MAPS[S.nx].n;const w=$('wUp');w.classList.remove('on');void w.offsetWidth;w.classList.add('on');try{confetti($('wUpC'),2600)}catch(e){}}
   try{jingle('unlock')}catch(e){}buzz([30,40,30])}
 // leaving a Solo round early keeps what it added to the bar (nothing else: coins and XP come only with a finished round)
-function sbBank(){const S=SOLOB;if(!S.on)return;S.on=false;if(!S.T)return;const b=Math.min(S.T,S.b0+sbGain());if(b>(save.wbar[S.m]|0)){save.wbar[S.m]=b;pgWorldSync(save);try{persist()}catch(e){}}}
+function sbBank(){const S=SOLOB;if(!S.on)return;const b=Math.min(S.T,S.b0+sbGain());S.on=false;if(!S.T)return;if(b>(save.wbar[S.m]|0)){save.wbar[S.m]=b;pgWorldSync(save);try{persist()}catch(e){}}}
 const TAGQ=[];
 function updateOverlay(dt){ovW=app.clientWidth;ovH=app.clientHeight;TAGQ.length=0;const C=camera.position;
   for(const h of heads){if(h.out){if(h.tag.style.display!=='none'){h.tag.style.display='none';h.rc.style.display='none'}continue}if(h.stun>0){h.rc.style.display='block';h.rc.style.background=`conic-gradient(#ffd23f ${(1-h.stun/h.stunT)*360}deg,#1d234099 0)`}else if(h.rc.style.display!=='none')h.rc.style.display='none';const p=project(h.x,h.rs*(h.stun>0?1.6:3.3)+.4+h.c.body.position.y*h.rs,h.z);if(!p){h.tag.style.display='none';continue}
@@ -6726,16 +6733,17 @@ const DC7=[{t:'trail',id:'tr_bubble'},{t:'frame',id:'fr_silver'},{t:'banner',id:
 const dcReady=()=>!!save&&save.dc&&save.dc.d!==pgDay();
 // the chest of streak position n (0-based, all weeks): what it holds for this player right now
 function dcItems(n){const w=Math.floor(n/7);return DCR[n%7].map(r=>r||DC7[w%DC7.length]).map(r=>pgResolve(r))}
+const dcName=r=>rwName(r)+({trail:' trail',frame:' frame',banner:' banner'}[r.t]||'');
 function dcTile(r){return r.t==='xp'?`<span class="rwi">${ICO('ic-xp')}</span>`:rwTile(r)}
 function dcShow(){const s=save,n=s.dc.n,day=n%7;$('dcSub').textContent='Day '+(day+1)+' of 7 · a missed day never resets it';
-  const it=dcItems(n);$('dcIn').className='dcin';$('dcIn').innerHTML=it.map(r=>`<span class="dci">${dcTile(r)}<span>${esc(rwName(r))}<small>${r.t==='coins'?'Coins':r.t==='xp'?'XP':'Day 7 bonus'}</small></span></span>`).join('');
+  const it=dcItems(n);$('dcIn').className='dcin';$('dcIn').innerHTML=it.map(r=>`<span class="dci">${dcTile(r)}<span>${esc(dcName(r))}<small>${r.t==='coins'?'Coins':r.t==='xp'?'XP':'Day 7 bonus'}</small></span></span>`).join('');
   const w0=n-day;$('dcWk').innerHTML=[0,1,2,3,4,5,6].map(i=>{const r=dcItems(w0+i)[0],ic=i===6?'ic-gift':r.t==='xp'?'ic-xp':'i-coin',st=i<day?' got':i===day?' now':'';
     return `<span class="dcd${st}${i===6?' big':''}" role="listitem" aria-label="Day ${i+1}${i<day?', collected':i===day?', today':''}">Day ${i+1}${ICO(ic)}<b>${i===6?'Bonus':r.t==='xp'?fmt(r.n)+' XP':fmtK(r.n)+(DCR[i].length>1?'+XP':'')}</b></span>`}).join('');
-  const b7=dcItems(w0+6);$('dcNote').textContent='Day 7 bonus: '+b7.map(rwName).join(' + ');const a=$('dcArt');a.className='dcart';a.disabled=false;const g=$('dcGo');g.className='gb gold big';g.textContent='Open';g.dataset.k='open';
+  const b7=dcItems(w0+6);$('dcNote').textContent='Day 7 bonus: '+b7.map(dcName).join(' + ');const a=$('dcArt');a.className='dcart';a.disabled=false;const g=$('dcGo');g.className='gb gold big';g.textContent='Open';g.dataset.k='open';
   $('dchest').classList.remove('hide');try{jingle('unlock')}catch(e){}}
 function dcOpen(){const s=save;if(!dcReady()||$('dcGo').dataset.k!=='open')return;$('dcGo').dataset.k='busy';const a=$('dcArt');a.disabled=true;a.classList.add('shake');initAudio();tick();buzz([20,40,20]);
   setTimeout(()=>{const n=s.dc.n,got=dcItems(n).map(pgGive);s.dc.n=n+1;s.dc.d=pgDay();pgLevelSync();persist();coinsUI();
-    a.classList.remove('shake');a.classList.add('open');$('dcIn').innerHTML=got.map(r=>`<span class="dci">${dcTile(r)}<span>${esc(rwName(r))}<small>Collected!</small></span></span>`).join('');$('dcIn').classList.add('got');
+    a.classList.remove('shake');a.classList.add('open');$('dcIn').innerHTML=got.map(r=>`<span class="dci">${dcTile(r)}<span>${esc(dcName(r))}<small>Collected!</small></span></span>`).join('');$('dcIn').classList.add('got');
     const t=$('dcWk').querySelector('.dcd.now');if(t){t.classList.remove('now');t.classList.add('got')}
     $('dcNote').textContent=(n%7)===6?'Week complete! A new week starts tomorrow.':'Come back tomorrow for day '+((n%7)+2)+'.';
     try{confetti($('dcC'),2600)}catch(e){}sfx('claim');buzz([15,30,15]);const g=$('dcGo');g.className='gb green big';g.textContent='Collect';g.dataset.k='done'},560)}

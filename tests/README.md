@@ -36,6 +36,10 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | audtest.js | The audio manager: nothing before the first tap, the tap starts it, sprites decoded, every sound present, one music track at a time (lobby, Solo, Classic, Battle Royale) and the lobby track carrying on across menus, the Classic finish and the Battle Royale layers and opening, pause ducking, a hidden page suspending audio, Music and Sound effects switches and volumes saved on the device, smash sounds by material, voice limits, no clipping |
 | audloop.js | The music loops without a seam: in the notes of all four tracks no silent bar and no gap longer than a beat, also across the loop point; live, the lobby and Solo tracks jumped to just before their end keep every note on the same beat grid through the loop point, with no drop-out in the sound |
 | maptest.js | Every map builds and plays |
+| wbtest.js | Solo world bars: moving old World Points onto the bars, a round adds at most 60%, leaving keeps the bar, Classic never fills it, a full bar opens the next world mid-round (once), longer rounds per world, kept after a reload |
+| dctest.js | Daily chest: shown on the first visit of the day, fixed contents shown before opening, paid once, a missed day pauses the streak, day 7 cosmetic (an owned one becomes coins). On the test site the chest only appears for tests that set `hs-test-chest` (see sync.sh) |
+| soloui.js | Screenshots of the Solo world card (start, round max, mid-round unlock banner), the results, and the home panel; env W and H for the screen size |
+| gztest.js | The map kit loads gzipped where the browser can unpack it, and plain where it cannot |
 | pftest.js | Player profiles on one device |
 | settest.js | Settings switches and the options they control |
 | cztest.js | Locker and Shop tabs, previews, a purchase, bundles, equipping |

@@ -33,16 +33,16 @@ ok(S.cbt===1&&S.tut===1,'a finished tutorial counts for both lessons (tut '+S.tu
 const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===4&&raw.wp===wpF,'the upgraded save is written to storage');
 await p.load();const S2=await E('JSON.parse(JSON.stringify(save))');
 ok(S2.wp===S.wp&&S2.coins===S.coins&&S2.xp===S.xp&&S2.achD.length===S.achD.length&&S2.pend.length===0&&S2.pendMaps.length===0,'reloading changes nothing (the upgrade runs once)');
-ok((await E("$('wjWp').textContent"))==='375,000'&&/Neon Metropolis/.test(await E("$('wjNx').textContent")),'home: World Journey shows 375,000 WP and Neon Metropolis next');
+ok((await E("$('wjWp').textContent"))==='0%'&&(await E("$('wjWn').textContent"))==='Frozen Village'&&/Neon Metropolis/.test(await E("$('wjNx').textContent")),'home: World Journey at Frozen Village 0% (its World Points were exactly its total) and Neon Metropolis next');
 
 // ---- Stats tabs
 const tabs=async()=>E("[...document.querySelectorAll('#stats .stabs button')].map(b=>b.textContent+(b.classList.contains('on')?'*':''))");
 await E("$('statsBtn').click()");await p.waitForTimeout(400);
 ok((await tabs()).join()==='Solo*,Classic,Battle Royale,Overall','Stats opens with four tabs, Solo first');
 let t=await E("$('statGrid').innerText");
-ok(/World Points\s*375,000/.test(t)&&/Next world: Neon Metropolis at 900,000 WP/.test(t),'Solo tab: World Points and the next world');
+ok(/Frozen Village\s*0%/.test(t)&&/Fill it to open Neon Metropolis/.test(t)&&/375K\s*Solo points/.test(t),'Solo tab: the world bar, the next world and the Solo points kept');
 ok((await E("document.querySelectorAll('#statGrid .swr').length"))===5&&(await E("document.querySelectorAll('#statGrid .swr.lk').length"))===2,'Solo tab: all five worlds, two still locked');
-ok(/Opens at 900,000 WP/.test(t)&&/No Solo score yet/.test(t)&&/3 \/ 25 stars/.test(t),'Solo tab: locked worlds show their price, no invented high scores, star count');
+ok(/Fill the Frozen Village bar \(0%\)/.test(t)&&/No Solo score yet/.test(t)&&/3 \/ 25 stars/.test(t),'Solo tab: locked worlds show their price, no invented high scores, star count');
 if(SH)await p.screenshot({path:SH+'/st_solo.png'});
 await E("document.querySelector('#stats [data-st=cl]').click()");await p.waitForTimeout(200);t=await E("$('statGrid').innerText");
 ok(/30\s*Matches/.test(t)&&/7\s*Wins/.test(t)&&/23%\s*Win rate/.test(t)&&/15,000/.test(t),'Classic tab: matches, wins, win rate, best score');
