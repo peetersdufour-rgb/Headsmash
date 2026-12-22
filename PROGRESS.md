@@ -3,7 +3,211 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (13 December 2026)
+## Where things stand (22 December 2026, later: build 2026-12-22b, released to the live game)
+
+- **The owner's approval:** a screenshot of the lab on their iPhone at the default settings (Pieces 1.00x, Launch 1.00x, Spread
+  1.00x, Lifetime 2.4 s) with "Could you publish to main game with these settings". Later: "You don't need to do anything for
+  any other maps beside suburban city. The other ones I will implement later" (the generated worlds had already been done and
+  tested by then, so they keep the bursts; nothing more was spent on them).
+- **Live now:** build 2026-12-22b at the game's address (`main`, merged from this branch) and on the test copy at `/test/` (the
+  same build, with the lab). It brings everything the test copy had since the last release (2026-12-13a): the new Suburban City
+  maps, the new Solo with timed rounds and world bars, the daily chest, the tutorial on the new city, the destruction overhaul's
+  sounds and impacts, and now the bursts. Restore point: 2026-12-13a, commit `323e021` on `main` (CHECKPOINT.md).
+- **Every smash in every mode now bursts the thing into its own pieces** with the lab's default settings: Solo, Classic, Battle
+  Royale, Private Parties and the tutorial, on the Suburban City (the kit models, cut along their own parts exactly as in the lab)
+  and in the generated worlds (Tropical, Frozen, Neon, Royal Rumble). People still go flat with their small bits (they have no
+  model to break). **Removed:** the squash for things, the section chunks (`chBreak` and its helpers) and the sinking collapse
+  (`dkSink`), about 170 lines. Scoring, growth, world bars, collisions and respawn times are untouched (`tests/dxtest.js`: the
+  same 60 smashes give the same score, growth and world-bar counts as before the overhaul; respawn times keep their ranges).
+- **Cut ahead, in a worker** (a thread of its own, made from the page's own cutting code, so the game never waits on it): four
+  times a second the look-ahead asks for the models of what the camera's player could break next (within 16 m plus 3.4 times
+  its size, nearest first) and of what the rivals in view could break, within two thirds of the memory budget and at most 60
+  models; what a head winds up to smash and what a magnet catches are asked for first. In the measured matches no smash ever
+  had to wait (`tests/gameperf.js`). If one does, the thing stands a few frames, unsquashed, until its pieces arrive (at most
+  0.45 s; pieces more than 0.5 s late are dropped). Where no worker can start, the cutting runs on the page, one model a frame.
+- **Memory:** at most 24 MB of cut models, on the GPU only (the page's copy is dropped once uploaded); the longest unused go
+  first, and a new world drops the old world's generated models.
+- **Far and many:** things out of sight just go; far off, only a model already cut bursts; past about 320,000 triangles of
+  pieces in flight (scaled down on lower graphics settings and when the device struggles), far-off or small things just go
+  while big ones near the camera always burst. One mesh per model draws all its bursts at once (up to 64), and a burst is drawn
+  only until its last piece is gone. The burst shader is compiled at the start of every match, with the others.
+- **The generated worlds:** a thing's model is its parts' geometry with their colours; a building's blocks are made floor by
+  floor with their window bands (glass darker and glossy), so towers break floor by floor into wall panels and windows. Pieces
+  measured (four of each kind per world): houses 83-100, shops 110-157, towers 208-264, skyscrapers and landmarks 199-369,
+  cars 35-47, trees 40-49, small things 9-20 (the owner's ranges: 50-100, 80-150, 150-250, 200-400, 30-60, 25-50, 10-20).
+- **The destruction lab** stays on the test copy only (`test/?lab`), as before.
+- **Tests before the release** (build 2026-12-22b on the local site, two lanes, about an hour): all pass. labtest (the lab, and
+  a Classic match bursting things), dxtest (score, growth and world bars as before; bursts in Solo, Classic and Battle Royale,
+  none squashed; respawn times), smoke, solotest, tuttest, brtest, abtest, pgtest, ptmatch, ptmatch2, ptoffline, ptui,
+  hometest, dctest, audtest, maptest, wbtest, cbtest, gztest, camtest, soloui, restest, migtest, settest, trtest, frtest,
+  celtest, cztest, pftest, tutlayout, and rbtest against 2026-12-13a (a save played here opens there with everything, and comes
+  back with nothing lost or paid twice). Two first-run misses, both in the tests: dxtest's Battle Royale check counted pieces of
+  things the bots broke after the building (it now looks at that building's own pieces); ptmatch missed a rival's red circle
+  on the guest's screen within 3 s under the two-lane load (positions identical; it passes run on its own).
+- **Performance** (`tests/gameperf.js`, phone size, Chromium with a software GPU): on the Suburban City the bursts cost about
+  what the old effects did, per frame of script: Solo 5.2-6.3 ms on average against 5.7-6.2 ms, Classic 7.5 against 7.0, Battle
+  Royale 7.8 against 7.6; no smash waited for its cut; at most 24 MB of cut models (PERFORMANCE.md).
+- **Memory in WebKit** (Safari's engine, an iPhone Pro Max screen, a giant smashing through town for three minutes): the page
+  peaked at 2,036 MB while the city loaded and stayed at 1,378-1,648 MB during 2,198 bursts, against 2,079 MB and 1,494-1,808 MB
+  for the previous build; no crashes in either (`tests/wkburst.sh`, PERFORMANCE.md).
+- **Not tested on a real iPhone.** The owner's lab screenshot is the only run on their phone; the numbers above come from
+  Chromium and WebKitGTK on a Linux machine with a software GPU.
+
+## Where things stand (22 December 2026: build 2026-12-22a, the destruction lab)
+
+- **The owner's verdict on 2026-12-21b:** buildings broke into about 4 large pieces, trees into small coloured circles, cars
+  squashed. Wanted instead (their Roblox Head Smash as the reference): whole objects bursting into dozens or hundreds of
+  substantial 3D pieces of their own colours, thrown forcefully outward and upward, tumbling, bouncing and scattering wide,
+  no squash, no slow collapse, no circles, not hidden behind dust or flashes. Visual targets near the player: props 10-20,
+  trees 25-50, cars 30-60, small houses 50-100, medium buildings 80-150, large 150-250, skyscrapers and landmarks 200-400.
+  They asked for a test demonstration with sliders and four examples (tree, car, small house, large building) to approve
+  **before** the system is applied across the game.
+- **Build 2026-12-22a on the test copy only: the destruction lab** at `test/?lab` (it does nothing on the live page). A quiet
+  Solo round on the Suburban City with no rivals, no clock and nothing recorded (no stats, missions, world bar or coins).
+  Buttons: Tree, Car, House, Big building, Skyscraper (each stands you, at the size that can just smash it, diagonally in
+  front of one, with the camera on it, and smashes it), Whole block (a giant walks through a block of houses). Sliders:
+  Pieces (x0.25-2), Launch (x0.5-2), Spread (x0.4-2), Lifetime (1-4 s); Again, Slow motion (x0.3), Reset town, Exit lab. You
+  can also walk and smash anything. **Normal play is unchanged in this build:** the new break-up runs only inside the lab
+  (`tests/dxtest.js`: the same 60 smashes give the same score, growth and world-bar counts as before; Solo, Classic and Battle
+  Royale break things the 2026-12-21b way).
+- **How the new break-up works.** The Suburban City models are assemblies of separate closed parts (a small house about 60,
+  a tree 51, a sedan 55, a coffee house 284, a downtown tower 867, the Solstice tower 1,792). `frBuild` (pure JavaScript, in
+  the page) welds each model's parts, then picks a piece size so the count lands on the target for its kind and size: parts
+  much bigger than that are cut into blocks along jittered planes (the cut faces are capped with a darker version of the
+  part's colour), tiny parts are merged with their neighbours, the rest stay whole. So a house becomes roof panels, wall
+  chunks, window frames, trim and its own props; a car its body blocks, wheels, glass and lights; a tree its foliage clumps,
+  branches and trunk pieces; a tower its glass panels, frame and roof. Each model is cut the same way every time (its own
+  seed), and a cut that lands outside its kind's range is made once more, aimed inside it (the lab's examples: Cherry cloud
+  48 pieces, Comet sedan 39, Cedar Ranch 93, Star movie palace 178, Sunrise Spire 388). Cutting takes about 1-11 ms for small
+  and medium models and up to about 30 ms for the biggest towers (desktop); the lab cuts the models round its examples while
+  it opens.
+- **Flight on the GPU.** One draw call per broken-up model (8 smashes of it at once); every piece's path is computed in the
+  vertex shader from its seed: it leaves from where it was within 80 ms of the blow (nearest first), flies outward from the
+  point of impact (biased away from the smasher) and upward, tumbles about a random axis, bounces twice and slides, rests,
+  then shrinks away over the last 0.35 s of its 1.9-2.9 s life (a tower's pieces get time to fall). Shadows follow the pieces.
+  How high and how far scales with the object's size (a tower's height counts only in part, small things still fly) and is
+  up to 1.5x harder when the smasher is much bigger than what it smashes. No dust curtain or coloured circles with it; the
+  flash is a third of its old size; a few small pieces from the debris pack add grit.
+- **Memory:** a broken-up model keeps its data on the GPU only (the page's copy is dropped once uploaded); at most 20 MB of
+  broken-up models are kept, the longest unused go first. In WebKit at an iPhone Pro Max screen the lab used no more memory
+  with the new break-up than with the old effects (1.62-1.70 GB during the smashes against 1.71-1.77 GB; both peak at 2.18 GB
+  while the city loads; no crashes); see PERFORMANCE.md.
+- **The lab's read-out** names the example while you walk up to it, then its own pieces the moment it bursts (a small thing
+  the same blow broke first no longer shows in its place); once you steer yourself it follows whatever you smash.
+- **Smoothness:** the lab compiles its shaders while it opens (as a match does at its start, plus one burst drawn already over
+  for the burst's own and its shadow's), and each button cuts the models its smash will break, so nothing is compiled or cut at
+  the blow. Smash frames now cost about 3 ms of script on average and at most 10-21 ms (the town standing still: up to 25 ms);
+  before, the first smash took up to 197 ms and the skyscraper's up to 60 ms (PERFORMANCE.md, `tests/labperf.js`).
+- **Shown to the owner:** two videos recorded on the virtual clock at phone size (`tests/labrec.js`, `tests/labvid.py`): the five
+  examples and the block walk in real time, each with a card giving its pieces against their target; the house and the big
+  building with 0.3x slow motion from the blow.
+- **Not done yet (waiting for the owner's approval of the look):** using it in every mode; cutting the whole map in a worker
+  in the background (so no smash ever waits for a cut); a simpler version far from the camera; the procedural worlds; then
+  removing the squash, chunks and sinking paths.
+
+## Where things stand (21 December 2026, later: build 2026-12-21b)
+
+- **Destruction overhaul and the tutorial on the new city, build 2026-12-21b: on the test copy only.** The live game stays
+  2026-12-13a, and the branch is not merged, until the owner approves on an iPhone.
+- **Tutorial on the new Suburban City.** The lesson now starts at the Solo start plaza of the new city; the Solo lesson ends
+  with a practice world-bar round (fill a small bar) instead of the old race for first place. If the city cannot load, it
+  falls back to the procedural Maple Hills street as before.
+- **Destruction overhaul: pictures and sound only.** Scoring, growth, collision rules, abilities, combat and world progression
+  are untouched: `tests/dxtest.js` breaks the same 60 Suburban City objects in this build and in the build before it and gets
+  the same score, growth points, size and world-bar counts, and respawn times keep their old ranges whichever way a thing breaks.
+  The same effects run in Solo, Classic and Battle Royale (and in parties, where breaks arrive from the host).
+  - **Pieces shaped like what broke.** The Codex debris pack is now used (`assets/fx/debris.bin` + `.json`, 54 KB, made by
+    `tools/suburban_pack.py`): planks, branches, leaf clumps, bricks, masonry, window sashes, tyres, panels, glass, roof tiles,
+    bark, chips, fence slats, awning canopy, twigs, plaster, cornices, fenders, rotors and springs, coloured from the object
+    itself (its roof, walls, trim, leaves). Recipes by kind: trees (trunk, branches, bark, leaves), houses (roof tiles, bricks,
+    plaster, window sashes, planks), shops (glass, awning, sign panels, cornices), towers (masonry, glass, panels, a dust column),
+    landmarks (the same plus gold stars), cars (tyres, doors and panels, fenders, glass), street furniture by material (wood,
+    metal, stone, glass, soft). Size, spin, direction, speed and bounce are random for every piece.
+  - **Chunks near the camera.** A Suburban City building, car or tree close to the camera breaks into its own parts (roof,
+    walls, windows, wheels, crown, trunk, signs). Trees topple and their crowns burst into leaves; wheels spin off; roofs pop
+    and flip; walls fall outward; skyscrapers come down floor by floor with a trailing dust cloud and land with thuds. At most
+    28 chunks at once; past that, and for the procedural worlds, a building sinks into its dust cloud with a slight lean.
+  - **Counts by size** (starting points, then scaled): small things 5-10 pieces, medium 12-25, large 25-50, the biggest add a few
+    large "hero" pieces. Fewer on the Low and Medium graphics settings and when frames run slow, half as many far from the camera,
+    fewer when many things break at once; a budget per frame (200-260) and in flight (1,100).
+  - **Impact:** a short flash, an expanding ground shockwave for bigger things, dust in the material's colour (brick, concrete,
+    wood, leaves, glass, metal), glints for glass, sparks and smoke for metal; the camera shake grows with the size of what broke
+    and with the camera distance, is smooth rather than jittery, and has a cap.
+  - **Smash feel:** the smash pose holds for 55-75 ms when the thing is big for the one smashing it, never for small things, so a
+    giant walking through a town never stutters. Only the follow-through slows; the next smash's impact lands when it always did. The sound and the score text land on the impact frame.
+  - **Giants:** the player's own walk-through smashes of bigger things also break into chunks and more pieces, and pieces grow
+    and speed up as the camera pulls back, so a giant's destruction still reads on a phone. Rivals' smashes use six common piece
+    shapes (fewer draw calls); far away, effects thin out and the farthest ones are skipped.
+  - **Sounds:** 16 new sounds (glass x3, heavy glass, leaves x3, brick x2, concrete x2, rubble x2, heavy thud x2, heavy wood),
+    synthesised here like the existing ones (nothing bought). A smash plays the biggest thing's own sound with up to two accents
+    (a house: the crash with bricks and glass; a car: the crunch with glass; a tree: the crack with leaves), up to two other
+    materials, and a rubble or pop burst when many things break at once. Bigger things play lower; every sound varies a little in
+    pitch and volume; the existing voice limits and limiter keep crowds of smashes clean. Sound file 424 KB -> 556 KB.
+  - **Haptics:** a short vibration scaled by size (at most one every 80 ms), off with the Haptics setting. Browsers on Android
+    vibrate; iPhone Safari has no vibration for web pages, so there is none on iPhone (a native app wrapper could add it).
+  - **Performance:** pieces are GPU-instanced (one draw call per piece shape; their flight, bounce, tumble and fade are computed in
+    the vertex shader, so the CPU only writes a piece once), pooled in ring buffers, chunks pooled (28), all cleared at the start
+    and end of a match. Numbers: `PERFORMANCE.md` (destruction section).
+  - Honest notes: tested here with software rendering in Chromium, not on an iPhone. The sounds were checked with level meters,
+    spectrograms and the giant-destruction audio test, not by ear. Vibration could not be felt here.
+- Tests: every suite passes (list in the destruction section of `PERFORMANCE.md`), plus the new `tests/dxtest.js`.
+- Hosted test copy checked on GitHub Pages (`tests/hostcheck3.js`): it serves 2026-12-21b, the debris pack and the new sound
+  file load, a new visitor's first Play starts the tutorial on the new city, no page errors. The live game still serves 2026-12-13a.
+
+## Earlier status (21 December 2026, build 2026-12-21a)
+
+- **New Suburban City and the new Solo, build 2026-12-21a: on the test copy only.** The live game stays 2026-12-13a until the
+  owner approves on an iPhone. The performance pass (2026-12-17a, below) is inside this build.
+- **Suburban City from the Codex package (v2.1).** `tools/suburban_pack.py` turns the package's GLB models and layouts into
+  `assets/suburban/` (kit.bin 28 MB, also gzipped as kit.bin.gz, 6.3 MB, which browsers with DecompressionStream use (iOS 16.4
+  and later); GitHub Pages compresses kit.bin on the wire too, about 6.5 MB; plus one layout file per mode). Each mode plays its own layout on world 'city': Solo "Grand Estuary" (6,750
+  smashable objects, about 631 x 484 m of land), Classic "Sugar Pier", Battle Royale "Crown Basin" (16 surveyed starts).
+  Every head stays on land; spawns use the road network. The other four worlds are the procedural ones, unchanged (the tutorial
+  moved to the new city in 2026-12-21b). If the layout cannot load, the match falls back to the procedural town.
+  - Honest notes: the Solo map is not bigger in extent than the old 600 x 600 town (its land is about 631 x 484 m); the old town
+    had 14,179 objects and the new Solo map has 7,071 (6,750 targets plus pedestrians). Cars are parked (no moving traffic yet).
+    The package's break-apart debris models were not used yet (they are from 2026-12-21b).
+- **New Solo (hole.io style).** No places, no winners or losers: a round on a timer (Suburban City 5:00, Tropical 6:00, Frozen
+  6:30, Neon 7:00, Royal Rumble 8:00), rivals still there with the contact squish.
+  - Each world has a bar (`PRG.bar`). A finished round adds its score to the bar of the world played, at most 60% of the bar
+    (`PRG.cap`), so every world takes at least two rounds. A full bar opens the next world at once, mid-round, with a banner;
+    the round carries on. Leaving a round early keeps what it added to the bar (no coins or XP, as before).
+  - Bars from simulated rounds (solosim2.js, bot-driven player): Suburban City 75,000 (a typical player scores about 41,000 in
+    5 minutes: 2 rounds; a weak one also about 38,000), Tropical 140,000 (about 51,000 a round: 3 rounds), Frozen 150,000
+    (about 55,000: 3 rounds), Neon 220,000 (about 59,000: 4 rounds). Royal Rumble is the last world and has no bar.
+  - In the round: the leaderboard is replaced by a world card (world, bar with this round's share in gold over the saved part,
+    a tick where this round's 60% ends, the next world's badge). Results: the header shows the bar percentage, a world bar row
+    animates the round's gain, and Solo pays a flat "Round complete" bonus instead of place and victory (missions and the
+    win/top-three statistics count Multiplayer only). World stars were resized for the longer rounds; the old "Win a match here"
+    star is now "Knock down 80 buildings in one round" (stars already earned stay).
+  - Saves move onto the bars once: every world whose next world is open gets a full bar; the furthest open world keeps the share
+    of the way its World Points had covered (at most 95%). World Points stay in the save as lifetime "Solo points".
+- **Daily chest.** Free once a day, first visit to the home screen. Its contents are fixed and shown before it opens, with the
+  whole week: 150 coins, 120 XP, 250 coins, 200 XP, 400 coins, 300 coins + 200 XP, and on day 7 600 coins plus a cosmetic that
+  changes each week (one already owned is shown, and paid, as 250 coins). A missed day pauses the streak (never back to day 1).
+  Stored per player profile (`save.dc`). No purchases, nothing random.
+- Measured: frames on the new maps are as fast or faster than on the old town in every scenario, and WebKit memory through a whole
+  Solo round and its results is about the same as before (details and numbers: `PERFORMANCE.md`). Hosted test copy checked from
+  here: build 2026-12-21a, the chest on a first visit, the gzipped kit and the layouts load; the live root still serves 2026-12-13a.
+- Tests: every suite passes (smoke, pgtest, solotest, hometest, migtest, restest, maptest, pftest, celtest, cbtest, brtest, abtest,
+  tuttest, tutlayout, settest, audtest), plus new `wbtest.js` (bars, cap, leaving, migration, reload: 27 checks), `dctest.js`
+  (chest: 12 checks) and `soloui.js` (HUD and results screenshots). On the test site the chest only appears when a test asks for
+  it (sync.sh), so older suites see the lobby as before.
+
+## Earlier status (17 December 2026)
+
+- **Performance pass, build 2026-12-17a: on the test copy only.** The live game stays 2026-12-13a until the owner approves.
+  Full write-up, before/after numbers and the budgets for the upcoming Blender assets: `PERFORMANCE.md`.
+  - Fixed: shaders no longer compile during play (the worst hitch: 158-512 ms frames at the start of a match, now 20-46 ms);
+    the player's shadow is cast by the light character; party friends use the light character (was the full one, built on the
+    spot); empty instanced sets are no longer drawn (main-pass draw calls ~265 to ~75-140); the 16 MB ground painting is
+    released once on the GPU. Nothing visible changes (pixel comparison of the shadow).
+  - Measured (software rendering, same session): average frame 10-25% shorter, frames over 16.7 ms about halved, the render
+    call 35-55% cheaper, shadow-pass triangles 30-60% fewer. WebKit memory through a Classic match unchanged (peak 1.89 GB,
+    old build 1.96 GB, within the spread).
+  - Not done here: a real iPhone. The owner's check is listed at the end of `PERFORMANCE.md`.
+
+## Earlier status (13 December 2026)
 
 - **Live (root of the site):** build 2026-12-13a, released at the owner's request ("Can you just publish to main"), before the
   owner's own iPhone test. It is 2026-12-11g plus the Battle Royale refinement (2026-12-12a) and the Solo and Multiplayer update with

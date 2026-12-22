@@ -63,9 +63,9 @@ ok(R.ach.includes('win1')||(await E('save.achD.includes("win1")')),'first victor
 await load();ok((await E('save.matches'))===post.m&&(await E('save.xp'))===post.xp,'reload after a match changes nothing');
 // 4b. a Solo match: the score becomes World Points, and Solo earns the world stars
 await E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(400);const w0=await E('save.wp');
-await E('for(const h of heads)h.score=h.bot?100:9000;player.score=9000;timeLeft=0.01');await p.waitForTimeout(1500);
+await E('for(const h of heads)h.score=h.bot?100:9000;player.score=9000;PGT.bld=Math.max(PGT.bld|0,PRG.mm.bld);timeLeft=0.01');await p.waitForTimeout(1500);
 const R2=await E('JSON.parse(JSON.stringify(LASTR))'),w1=await E('save.wp');
-ok(R2&&R2.solo&&R2.mm&&R2.mm.m==='city'&&R2.mm.s1>=1,'a Solo win on Suburban City earns its win star ('+(R2&&R2.mm&&R2.mm.s1)+')');
+ok(R2&&R2.solo&&R2.mm&&R2.mm.m==='city'&&R2.mm.s1>=1,'a Solo round on Suburban City with 80 buildings knocked down earns that world star ('+(R2&&R2.mm&&R2.mm.s1)+')');
 ok(w1===w0+9000,'the Solo score becomes World Points (+'+(w1-w0)+')');
 await load();ok((await E('save.wp'))===w1,'World Points kept after a reload, not paid twice');
 // 5. missions

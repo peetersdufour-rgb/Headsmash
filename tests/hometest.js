@@ -23,7 +23,7 @@ try{
   const pn=JSON.parse(await E(`JSON.stringify({L:$('lvNum').textContent,L2:pgLv(),xp:$('lvXp').textContent,I:lvInfo(save.xp),rw:$('lvRw').textContent,wp:$('wjWp').textContent,nx:$('wjNx').textContent,bar:$('wjBar').style.width,W:wpInfo()})`));
   ok(pn.L===String(pn.L2)&&pn.xp===pn.I.into.toLocaleString()+' / '+pn.I.need.toLocaleString()+' XP','Player Level panel: level '+pn.L+', '+pn.xp);
   ok(/Next Reward:/.test(pn.rw),'Player Level panel shows the next reward: '+pn.rw);
-  ok(pn.wp==='45,210'&&/Tropical Paradise/.test(pn.nx)&&/45,210 \/ 75,000 WP/.test(pn.nx),'World Journey panel: '+pn.wp+' WP, '+pn.nx);
+  ok(pn.wp==='60%'&&/Tropical Paradise/.test(pn.nx)&&/Fill the Suburban City bar/.test(pn.nx),'World Journey panel (45,210 old World Points move onto the bar as 60%): '+pn.wp+', '+pn.nx);
   ok(Math.abs(parseFloat(pn.bar)-pn.W.p*100)<.01&&pn.W.p>.5&&pn.W.p<.7,'World Journey bar at '+pn.bar);
   const back=async()=>{await E("for(const id of['me','lvr','maps','mis','evs','abil','stats','settings','modes','party','locker','shop'])if(!$(id).classList.contains('hide'))sheet(id,false);if(DET.on)detClose&&detClose();$('ptMsg').classList.add('hide');0");await sleep(700)};
   const tap=async(sel,ms)=>{await P.p.click(sel,{force:true});await sleep(ms||900)};
@@ -35,7 +35,7 @@ try{
   await tap('#lvInf',600);ok(await E("!$('ptMsg').classList.contains('hide')&&$('pmH').textContent==='Player Level'&&/never decides which worlds/.test($('pmP').textContent)"),'(i) explains Player Level');
   await P.p.click('#pmRow button:last-child');await sleep(500);ok(await E("$('ptMsg').classList.contains('hide')"),'Got it closes it');
   await tap('#wjPanel');ok(await vis(P,'maps'),'World Journey panel opens Worlds');await back();
-  await tap('#wjInf',600);ok(await E("!$('ptMsg').classList.contains('hide')&&$('pmH').textContent==='World Journey'&&/Solo/.test($('pmP').textContent)&&/not World Points/.test($('pmP').textContent)"),'(i) explains World Points');
+  await tap('#wjInf',600);ok(await E("!$('ptMsg').classList.contains('hide')&&$('pmH').textContent==='World Journey'&&/Solo/.test($('pmP').textContent)&&/full bar opens the next world/.test($('pmP').textContent)&&/60%/.test($('pmP').textContent)"),'(i) explains the world bars');
   await P.p.click('#pmRow button:first-child');await sleep(900);ok(await vis(P,'maps'),'its Worlds button opens Worlds');await back();
   await tap('#misBtn');ok(await E("!$('mis').classList.contains('hide')&&misTab!=='a'"),'Missions tile opens missions');await back();
   await tap('#achBtn');ok(await E("!$('mis').classList.contains('hide')&&misTab==='a'"),'Achievements tile opens achievements');await back();

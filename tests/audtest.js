@@ -42,15 +42,17 @@ try{
   ok(await E("PF_DEV.includes('mus')&&PF_DEV.includes('musV')&&PF_DEV.includes('sfxV')"),'audio settings belong to the device, not to a profile');
   await E("sheet('settings',false);0");await sleep(400);
 
-  // smash materials and sizes
-  const mats=JSON.parse(await E(`JSON.stringify([smMat({cat:'tree',s:2}),smMat({cat:'car',s:3}),smMat({cat:'car',s:4}),smMat({cat:'small',s:.5}),smMat({walk:1,s:.5}),smMat({cat:'stone',s:1}),smMat({bld:1,cat:'bld',s:7}),smMat({bld:1,cat:'bld',s:12}),smMat({bld:1,cat:'bld',s:22}),smMat({s:3})])`));
-  ok(mats.join()==='wood,metal,metalh,pop,ppl,stone,house,househ,sky,stone','materials: '+mats.join());
-  const cats=JSON.parse(await E(`(()=>{const o={};for(const x of objs){const m=smMat(x);o[m]=(o[m]||0)+1}return JSON.stringify(o)})()`));
-  ok(['pop','ppl','wood','metal','house','sky'].every(k=>cats[k]>0),'City objects by smash sound: '+JSON.stringify(cats));
+  // smash sounds by material and size (the kinds the debris uses): main sound first, then its accents
+  const mats=JSON.parse(await E(`JSON.stringify([smOf('tree',2)[0],smOf('tree',.8)[0],smOf('car',3)[0],smOf('car',4)[0],smOf('prop',.5)[0],smOf('ppl',.5)[0],smOf('stone',1)[0],
+    smOf('house',7)[0],smOf('house',12)[0],smOf('tower',22)[0],smOf('bush',1)[0],smOf('glass',2)[0],smOf('wood',3)[0],smOf('stone',5)[0],smOf('shop',10).join('+'),smOf('lmk',30).join('+')])`));
+  ok(mats.join()==='wood,veg,metal,metalh,pop,ppl,stone,house,househ,sky,veg,glass,woodh,conc,househ+glassh+brick,sky+rubble+conc','materials: '+mats.join());
+  const cats=JSON.parse(await E(`(()=>{const o={};for(const x of objs){const m=smOf(dxKind(x),x.s)[0];o[m]=(o[m]||0)+1}return JSON.stringify(o)})()`));
+  ok(['pop','ppl','wood','veg','metal','house','sky'].every(k=>cats[k]>0),'City objects by smash sound: '+JSON.stringify(cats));
+  ok(await E("smR('sky',20)<smR('sky',8)&&smR('pop',2)<smR('pop',.5)&&smR('house',12)<smR('house',6)"),'bigger things play lower');
   // voice limits and grouping: 40 pops at once play as at most 4, and never more than 14 sounds together
   await E("for(let i=0;i<40;i++)sfx('pop');0");let vc=JSON.parse(await E("JSON.stringify({all:AUD.vo.length,pop:AUD.vo.filter(v=>v.k==='pop').length})"));
   ok(vc.pop<=4&&vc.all<=14,'40 pops at once: '+vc.pop+' pop voices, '+vc.all+' in all');
-  await E("for(const k of['sky','househ','house','metalh','metal','wood','stone','burst','squash','counter','bonk','ab_smash','go','elim','wind','zone'])sfx(k);0");
+  await E("for(const k of['sky','househ','house','metalh','metal','wood','stone','burst','glassh','rubble','brick','conc','squash','counter','bonk','ab_smash','go','elim','wind','zone'])sfx(k);0");
   vc=JSON.parse(await E("JSON.stringify({all:AUD.vo.length,sky:AUD.vo.some(v=>v.k==='sky'),pops:AUD.vo.filter(v=>v.k==='pop').length})"));
   ok(vc.all<=14&&vc.sky,'a pile of big sounds: '+vc.all+' voices, the skyscraper kept (pops left: '+vc.pops+')');
   let pk=0;for(let i=0;i<10;i++){await sleep(60);pk=Math.max(pk,JSON.parse(await E(meter)).pk)}
@@ -66,9 +68,16 @@ try{
   ok(await E("AUD.mus.t0>=AUD.gate-.001"),'the Solo track starts only after the lobby track has faded (no overlap)');
   ok(await E("!AUD.spr.lobby&&!!AUD.spr.solo"),'only one music track stays decoded: '+await E("Object.keys(AUD.spr).join()"));
   await sleep(1200);m=JSON.parse(await E(meter));ok(m.rms>.003,'Solo music is audible (rms '+m.rms.toFixed(4)+')');
-  // a smash makes a sound by material
-  const sm=await E(`(()=>{let o=null,bd=1e9;for(const x of objs)if(x.alive&&x.cat==='tree'&&!x.gone&&x.die<0){const d=Math.hypot(x.x-player.x,x.z-player.z);if(d<bd){bd=d;o=x}}if(!o)return 'none';const n0=AUD.vo.length;breakObj(o,player);return AUD.vo.some(v=>v.k==='wood')?'wood':'none ('+AUD.vo.map(v=>v.k)+')'})()`);
-  ok(sm==='wood','the player smashing a tree plays a wood crack ('+sm+')');
+  // a smash makes a sound by material: a tree cracks (wood) with a leafy accent, or rustles (leaves) with a crack when small
+  let sm=JSON.parse(await E(`(()=>{let o=null,bd=1e9;for(const x of objs)if(x.alive&&dxKind(x)==='tree'&&!x.gone&&x.die<0){const d=Math.hypot(x.x-player.x,x.z-player.z);if(d<bd){bd=d;o=x}}if(!o)return '{}';
+    for(const v of AUD.vo.slice())vStop(v,AUD.ac.currentTime);breakObj(o,player,true);flushBatch(player,0,true);return JSON.stringify({s:+o.s.toFixed(2),ks:AUD.vo.map(v=>v.k)})})()`));
+  const want=sm.s>=1.2?['wood','veg']:['veg','wood'];
+  ok(sm.ks&&sm.ks[0]===want[0]&&sm.ks.includes(want[1]),`the player smashing a tree (size ${sm.s}) plays ${want[0]} with a ${want[1]} accent (${sm.ks})`);
+  // several things in one smash: the biggest plays its own sound, at most two accents and two other materials, a burst for many
+  sm=JSON.parse(await E(`(()=>{for(const v of AUD.vo.slice())vStop(v,AUD.ac.currentTime);const h=player;h.bk=h.bk||new Float32Array(NSK);h.bk.fill(0);
+    for(const [k,s] of [['house',7],['car',2.5],['tree',2],['bush',.8],['ppl',.5],['prop',.6]])h.bk[SMKI[k]]=s;smMix(h,6,1);return JSON.stringify({ks:AUD.vo.map(v=>v.k),left:[...h.bk].some(x=>x>0)})})()`));
+  ok(sm.ks[0]==='house'&&sm.ks.includes('brick')&&sm.ks.includes('glass')&&sm.ks.includes('metal')&&sm.ks.includes('wood')&&sm.ks.includes('rubble')&&sm.ks.length<=7&&!sm.left,
+    'house + car + tree + bush + person + prop at once: '+sm.ks.join(', ')+' ('+sm.ks.length+' sounds, record cleared)');
   // last seconds: the clock ticks
   await E("timeLeft=4.5;0");await sleep(400);ok(await E("AUD.clk===5||AUD.clk===4"),'the clock ticks in the last five seconds (clk '+await E("AUD.clk")+')');
   // pause ducks the music, resume restores it
