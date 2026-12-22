@@ -50,6 +50,11 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 - **Memory in WebKit** (Safari's engine, an iPhone Pro Max screen, a giant smashing through town for three minutes): the page
   peaked at 2,036 MB while the city loaded and stayed at 1,378-1,648 MB during 2,198 bursts, against 2,079 MB and 1,494-1,808 MB
   for the previous build; no crashes in either (`tests/wkburst.sh`, PERFORMANCE.md).
+- **Checked on the live site after the release:** the game's address and the test copy both serve 2026-12-22b with every file
+  (the map packs and the debris pack at the root now). A Solo match played from the live files (`tests/hostburst.js`, the test
+  hook added to the page on its way in): 59 bursts in 20 s from 71 models cut in the worker, 2 waited a moment, none late,
+  nothing squashed, the smashes scored as usual, no errors and no failed requests. The lab on the hosted test copy passes
+  (`tests/hostlab.js`: the house 93 pieces, the skyscraper 388).
 - **Not tested on a real iPhone.** The owner's lab screenshot is the only run on their phone; the numbers above come from
   Chromium and WebKitGTK on a Linux machine with a software GPU.
 
