@@ -3,10 +3,11 @@
 // build afterwards keeps everything with nothing paid twice. A world the previous build opened by level stays open here, and World
 // Points rise to its total (the one-time upgrade's rule), so the World Journey points to a world that is still closed.
 // node rbtest.js   env OLD: the previous build served next to index.html (default live11g.html; make it with
-//   ./sync.sh <path to the 2026-12-11g index.html> and copy site/index.html to site/live11g.html, then sync this build again)
+//   ./sync.sh <path to the 2026-12-11g index.html> and copy site/index.html to site/live11g.html, then sync this build again);
+//   OLDB: that build's number (default 2026-12-11g; for the restore point of the 2026-12-22b release: OLD=live13a.html OLDB=2026-12-13a)
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};const OLD=process.env.OLD||'live11g.html';
+let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};const OLD=process.env.OLD||'live11g.html',OLDB=process.env.OLDB||'2026-12-11g';
 // a level-35 player of the live game who opened three worlds by level
 const old={v:3,coins:1234,xp:24000,lvClaim:0,tut:1,tutR:1,owned:['robot','classic','ninja','ninja~gold','pumpkin','confetti'],skin:'ninja',fx:'confetti',map:'frozen',
   maps:['city','tropical','frozen'],titles:['rookie','street'],icons:['star','pc_robot','pc_ninja','pc_pumpkin'],abil:['magnet','double'],achD:['win1','m10','o1k'],matches:40,wins:9,
@@ -20,14 +21,14 @@ const load=async u=>{await p.goto('http://localhost:8765/'+u);await p.waitForFun
 const snap=()=>E('JSON.parse(JSON.stringify(save))');
 const finish=async()=>{await E('timeLeft=0.4;0');await p.waitForFunction(()=>__ev("state!=='play'"),null,{timeout:60000});await p.waitForTimeout(1500)};
 // 1. this build: the upgrade, then one Solo match
-await load('index.html');ok((await E('BUILD'))!=='2026-12-11g','this build opened ('+await E('BUILD')+')');
+await load('index.html');ok((await E('BUILD'))!==OLDB,'this build opened ('+await E('BUILD')+')');
 await E("save.lvClaim=lvInfo(save.xp).L;save.pend=[];persist();0");
 await E('playSolo()');await p.waitForTimeout(600);ok(await E("state==='play'&&MODE.id==='solo'"),'a Solo match runs in this build');
 await E('player.score+=9000;0');await finish();
 const A=await snap();const LVA=await E('lvInfo(save.xp).L');ok(A.v===4&&A.wp>375000&&A.st.so.m===1,'upgraded and paid World Points for one Solo match (wp '+A.wp+')');
 ok(!errs.length,'no errors in this build'+(errs.length?': '+errs.join(' | '):''));errs=[];
 // 2. the previous live build reads the same save
-await load(OLD);ok((await E('BUILD'))==='2026-12-11g','the previous live build opened ('+await E('BUILD')+')');
+await load(OLD);ok((await E('BUILD'))===OLDB,'the previous live build opened ('+await E('BUILD')+')');
 const B=await snap();
 ok(B.xp===A.xp&&B.coins===A.coins&&B.lvClaim===A.lvClaim,'XP, level and coins kept ('+B.xp+' XP, '+B.coins+' coins)');
 ok(A.owned.every(x=>B.owned.includes(x))&&B.skin===A.skin&&B.fx===A.fx&&JSON.stringify(B.abil)===JSON.stringify(A.abil),'characters, looks and abilities kept and still equipped');

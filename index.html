@@ -2085,7 +2085,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-22a';
+const BUILD='2026-12-22b';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3627,7 +3627,7 @@ function groundFor(m,types){const M=MAPS[m],add=o=>{world.add(o);return o},dum=n
   x.fillStyle=m==='beach'?'#f6e7c6':'#e6e0d2';x.fillRect(Q(-B),Q(-B),2*B*k,2*B*k);for(const t of types){x.fillStyle=MINIC[PADT[t.t]]||'#ccc';x.fillRect(Q(t.cx-14),Q(t.cz-14),28*k,28*k)}
   x.fillStyle=m==='beach'?'#b88a55':'#4b5163';for(const r of ROADS){x.fillRect(Q(-B),Q(r-4),2*B*k,8*k);x.fillRect(Q(r-4),Q(-B),8*k,2*B*k)}miniBase=c}
 // lay: the Suburban City layout for this kind of match (subKey); without one (or before it has loaded) the city is the procedural town
-function buildWorld(m,lay){if(!MAPS[m])m='city';const nk=m==='city'&&lay&&subReady(lay)?lay:null;MAPID=m;MAPK=nk?'city:'+nk:m;applyTheme(m);scene.remove(world);for(const g of bGeo)g.dispose();for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}bGeo=[];objs=[];movers=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;DECO=[];SUBM=null;B=300;
+function buildWorld(m,lay){if(!MAPS[m])m='city';const nk=m==='city'&&lay&&subReady(lay)?lay:null;MAPID=m;MAPK=nk?'city:'+nk:m;applyTheme(m);scene.remove(world);for(const g of bGeo)g.dispose();for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}bGeo=[];objs=[];movers=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();fbWorld();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;DECO=[];SUBM=null;B=300;
   if(nk)subBuild(nk);else{const blds=buildCity();cityGround(blds)}isetsBuild();mgBuild();cellsBuild();for(const o of movers)o.p0=[o.x,o.z,o.pt,o.dir,o.rot];spawnSurvey()}
 // a new round on the same map: put every object back instead of rebuilding the city
 function resetWorld(){dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;for(const o of objs){if(o.mg)magHome(o);dkEnd(o);o.alive=true;o.gone=false;o.die=-1;o.pend=false;o.grow=-1;o.ax=o.ay=o.az=1;o.wob=0;o.fa=1;o.occT=0;o.dirty=true;
@@ -4790,14 +4790,7 @@ function dbClear(){for(const p of DBR.L){p.hw=0;p.i=0;p.end=0;p.lo=p.cap;p.hi=-1
 const dxQ=()=>(gqK==='low'?.5:gqK==='med'?.75:1)*(ftE>1/47&&prCur<=prLo+.01?.6:1);
 const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 
-/* ---- chunks: the named sections of a Suburban City model break off as real pieces ---- */
-const CH={L:[],G:new Map(),cap:28,n:0};
-const chM=new THREE.Matrix4(),chM2=new THREE.Matrix4(),chQ=new THREE.Quaternion(),chV=new THREE.Vector3(),chS=new THREE.Vector3(),chU=new THREE.Vector3();
-// a section's own geometry: the model's buffers, drawn from its range of the index (shared, so nothing is copied)
-function chGeo(gi,s,c){const k=gi+':'+s+':'+c;let g=CH.G.get(k);if(g)return g;const src=subGeo(gi);g=new THREE.BufferGeometry();for(const n in src.attributes)g.setAttribute(n,src.attributes[n]);
-  g.setIndex(src.index);g.setDrawRange(s,c);g.boundingSphere=src.boundingSphere;g.userData.keep=true;CH.G.set(k,g);return g}
-function chFree(){for(const c of CH.L)if(!c.on)return c;if(CH.L.length>=CH.cap)return null;const m=new THREE.Mesh(new THREE.BufferGeometry(),CM.n);m.matrixAutoUpdate=false;m.castShadow=true;m.receiveShadow=true;m.visible=false;scene.add(m);
-  const c={m,on:false,B:new THREE.Matrix4(),P:new THREE.Vector3(),V:new THREE.Vector3(),K:new THREE.Vector3(0,1,0),q:new THREE.Quaternion(),pv:new THREE.Vector3(),C0:new THREE.Vector3(),cr:new THREE.Vector3(),ex:new THREE.Vector3(),ez:new THREE.Vector3()};CH.L.push(c);return c}
+/* ---- the colours of a Suburban City model, for the dust and bits of its smash ---- */
 // the average colour of each section, from its vertices (once per model)
 function subPC(t){if(t.pc)return t.pc;const a=t.a,geo=subGeo(a.g),C=geo.attributes.color.array,I=geo.index.array,pr=a.pr||[[0,I.length,0,0,0,0,0,0,0]];
   return t.pc=pr.map(p=>{let r=0,g=0,b=0,n=0;const st=Math.max(1,Math.floor(p[1]/600))*3;for(let i=p[0];i<p[0]+p[1];i+=st){const v=I[i]*3;r+=C[v];g+=C[v+1];b+=C[v+2];n++}
@@ -4811,18 +4804,6 @@ function subCols(t){const P=subPC(t),by=k=>{let b=null;for(const p of P)if(p.k==
   for(const q of P)if(q.k!==2&&q.k!==5){const v=satOf(q.col)*Math.sqrt(q.c)*(q.col.r+q.col.g+q.col.b>.06?1:.2);if(v>ps){ps=v;p=q.col}}
   const w=by(0)||by(7)||by(1)||P[0].col,veg=t.a.db==='vegetation'||t.a.cat==='Vegetation';
   return {w,r:by(1)||w,a:by(6)||by(1)||w,p:p||w,f:by(3)||(veg&&!t.a.pr?P[0].col:lin(LEAF[0])),k:by(4)||lin('#7a4b2a')}}
-// a model's sections as pieces: neighbours of one kind (tops, foliage, trunks, trim) go together, then the smallest neighbours join until
-// at most seven remain. Glass is kept apart: it shatters. A tree is one piece, so it can fall over whole.
-function chGroups(t){if(t.chg!==undefined)return t.chg;const a=t.a;t.chg=null;if(!a.pr||a.pr.length<2)return null;const PC=subPC(t);
-  const mrg=(u,v)=>({s:Math.min(u.s,v.s),c:u.c+v.c,x0:Math.min(u.x0,v.x0),x1:Math.max(u.x1,v.x1),y0:Math.min(u.y0,v.y0),y1:Math.max(u.y1,v.y1),z0:Math.min(u.z0,v.z0),z1:Math.max(u.z1,v.z1),k:u.c>=v.c?u.k:v.k,
-    r:u.r+v.r,g:u.g+v.g,b:u.b+v.b});
-  let G=a.pr.map((p,i)=>({s:p[0],c:p[1],x0:p[2]-p[5],x1:p[2]+p[5],y0:p[3]-p[6],y1:p[3]+p[6],z0:p[4]-p[7],z1:p[4]+p[7],k:p[8],r:PC[i].col.r*p[1],g:PC[i].col.g*p[1],b:PC[i].col.b*p[1]})).sort((u,v)=>u.s-v.s);
-  let crown=null;for(const g of G)if(g.k===3)crown=crown?mrg(crown,g):g;
-  if(a.cat==='Vegetation'||a.db==='vegetation'){const g=G.reduce(mrg);g.k=9;G=[g]}
-  else{for(let i=0;i<G.length-1;)if(G[i].k===G[i+1].k&&[1,3,4,6].includes(G[i].k)){G[i]=mrg(G[i],G[i+1]);G.splice(i+1,1)}else i++;
-    while(G.length>7){let b=-1,bc=1e18;for(let j=0;j<G.length-1;j++){if(G[j].k===5||G[j+1].k===5)continue;const c=G[j].c+G[j+1].c;if(c<bc){bc=c;b=j}}if(b<0)break;G[b]=mrg(G[b],G[b+1]);G.splice(b+1,1)}}
-  for(const g of G){g.cx=(g.x0+g.x1)/2;g.cy=(g.y0+g.y1)/2;g.cz=(g.z0+g.z1)/2;g.hx=(g.x1-g.x0)/2;g.hy=(g.y1-g.y0)/2;g.hz=(g.z1-g.z0)/2;g.col=new THREE.Color(g.r/g.c,g.g/g.c,g.b/g.c)}
-  G.crown=crown?[(crown.x0+crown.x1)/2,(crown.y0+crown.y1)/2,(crown.z0+crown.z1)/2,Math.max(crown.x1-crown.x0,crown.z1-crown.z0)/2]:null;return t.chg=G}
 const RG=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.RingGeometry(.8,1,56),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));m.material.color.setRGB(2.6,2.3,1.8);m.rotation.x=-PI/2;m.visible=false;scene.add(m);RG.push({m,l:0})}
 let rgi=0;
 /* ================= GPU particles: one draw call, motion computed in the vertex shader ================= */
@@ -4887,77 +4868,6 @@ function dust(x,z,hx,hz,h,s,n){n=n||clamp(Math.round(s*1.6),3,14);for(let i=0;i<
 const BITC={};function bitCol(h){if(BITC[h])return BITC[h];const c=lin(h).clone(),l=c.r*.2126+c.g*.7152+c.b*.0722;if(l<.05)c.lerp(lin('#6b7385'),clamp((.05-l)/.05,0,1)*.7);return BITC[h]=c}
 function bits(o,cols,n,sp,up,sz,type,life){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.4,1)*sp;pEmit(o.x+rnd(-1,1)*o.hx*.8,rnd(.2,Math.max(.6,o.h*.8)),o.z+rnd(-1,1)*o.hz*.8,Math.cos(a)*v,rnd(.4,1)*up,Math.sin(a)*v,bitCol(cols[i%cols.length]),life||rnd(1.4,2.4),sz*rnd(.6,1.4),type||0)}}
 function buzz(ms){if(save.hapt!==false&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
-// break a model into its sections; false when it has none or the pool is short (it then collapses or squashes as before)
-function chBreak(o,ax,az,q,fc,gl){const t=o.ta;if(!t||!t.a)return false;const G=chGroups(t);if(!G)return false;
-  let need=0;for(const g of G)if(g.k!==5)need++;if(CH.n+need>Math.round(CH.cap*q))return false;
-  const k=o.k,base=o.y,f=clamp(Math.sqrt(o.s)*.55,.6,3.2),cr=Math.cos(o.rot),sr=Math.sin(o.rot),H=o.h;
-  chM.makeRotationY(o.rot).scale(chS.setScalar(k)).setPosition(o.x,o.y,o.z);chM2.fromArray(t.lm).premultiply(chM);
-  const tow=H>18||G.some(g=>g.k===7),blk=G.filter(g=>g.k!==5&&g.k!==6&&g.k!==2).sort((u,v)=>u.cy-v.cy);
-  for(const g of G){
-    if(g.k===5){chGlass(o,g,ax,az,f,q);continue}
-    const c=chFree();if(!c)break;c.on=true;CH.n++;c.t=0;c.o=o;c.k=g.k;c.gnd=0;c.mode=0;c.d=0;c.e=.25;c.w=0;c.col=fc?lin(fc[CH.n%fc.length]):g.col;c.gl=gl;c.fy=c.base=base;
-    c.C0.set(g.cx,g.cy,g.cz).applyMatrix4(chM);c.B.makeTranslation(-c.C0.x,-c.C0.y,-c.C0.z).multiply(chM2);
-    c.m.geometry=chGeo(t.a.g,g.s,g.c);c.m.visible=true;c.P.copy(c.C0);c.V.set(0,0,0);c.q.identity();
-    c.hx=g.hx*k;c.hy=g.hy*k;c.hz=g.hz*k;c.ex.set(cr,0,-sr);c.ez.set(sr,0,cr);const sz=Math.max(c.hx,c.hy,c.hz),hv=1/Math.sqrt(sz+.6);c.big=sz>1.6;c.sink=Math.min(7,c.hy*2+1);c.L=rnd(1.5,2.1);
-    let ox=c.C0.x-o.x,oz=c.C0.z-o.z;const ol=Math.hypot(ox,oz);if(ol<.15*o.br+.05){ox=ax;oz=az}else{ox/=ol;oz/=ol}
-    if(g.k===9||g.k===4){   // a tree (or a trunk) falls over away from the hit, pivoting on its foot, and bursts where it lands
-      c.mode=1;c.big=false;c.pv.set(g.k===9?o.x:c.C0.x,base,g.k===9?o.z:c.C0.z);c.K.set(az,0,-ax);c.al=rnd(6,8)/Math.max(1,Math.sqrt(H/6));c.thm=rnd(1.3,1.5);c.L=9;
-      if(G.crown){const w=G.crown;c.cr.set(w[0],w[1],w[2]).applyMatrix4(chM);c.crr=w[3]*k}else{c.cr.set(c.C0.x,base+H*.75,c.C0.z);c.crr=Math.max(o.hx,o.hz)}}
-    else if(g.k===3){c.mode=2;c.L=.5;chLeaves(o,c.C0,c.hx,c.hy,fc?c.col:g.col,dxCols(o).k,q,1)}   // loose foliage puffs up and bursts into leaves
-    else if(tow&&g.k!==6){   // a tower comes down floor by floor: the lowest first, each dropping into the dust; the upper ones lean over as they fall
-      const rk=blk.indexOf(g),u=clamp(g.cy*k/Math.max(1,H),0,1);c.mode=3;c.d=Math.max(0,rk)*.03+rnd(0,.03);c.V.set(ax*rnd(2.5,4.5)*f*u,-rnd(3,6)*Math.sqrt(f)*(.4+u),az*rnd(2.5,4.5)*f*u);c.K.set(az,0,-ax);c.w=rnd(1,1.4)*(.15+u);
-      c.gv=22*clamp(H/18,1,2.6);c.fy=base-c.hy*1.6;c.e=0;c.L=c.d+rnd(1.9,2.4);c.big=true;c.tr=0}
-    else{
-      if(g.k===2){c.V.set(ox*rnd(3,6)+ax*1.2,rnd(3.5,6),oz*rnd(3,6)+az*1.2);c.K.copy(c.ex);c.w=rnd(10,18)*(Math.random()<.5?-1:1)}   // wheels bounce off, spinning
-      else if(g.k===1){c.V.set(ax*rnd(1,2.5)+ox*rnd(.4,1.2),rnd(5,8),az*rnd(1,2.5)+oz*rnd(.4,1.2));const a=rnd(0,TAU);c.K.set(Math.cos(a),0,Math.sin(a));c.w=rnd(2.5,5)*hv}   // roofs pop up and flip
-      else if(g.k===6){c.V.set(ox*rnd(2.5,5),rnd(5,9),oz*rnd(2.5,5));c.K.set(rnd(-1,1),rnd(-1,1),rnd(-1,1)).normalize();c.w=rnd(5,10)*hv}   // signs, awnings and lamps spin away
-      else{c.V.set(ox*rnd(1.5,3.5)+ax*rnd(1.5,3),rnd(2.5,5),oz*rnd(1.5,3.5)+az*rnd(1.5,3));c.K.set(oz,0,-ox);c.w=rnd(1.5,3.5)*hv}   // walls and bodywork fall outward
-      c.V.x*=f;c.V.y*=Math.sqrt(f);c.V.z*=f}}
-  return true}
-// windows and shopfronts shatter into glass
-function chGlass(o,g,ax,az,f,q){chU.set(g.cx,g.cy,g.cz).applyMatrix4(chM);const k=o.k,w=Math.max(g.hx,g.hz)*k,h=g.hy*k,n=Math.round(clamp(4+w*h*.8,5,16)*q);DBR.fb-=n;
-  for(let i=0;i<n;i++){const a=rnd(0,TAU),sp=rnd(2.5,6)*f;dbp(Math.random()<.6?'glass':'glass2',chU.x+rnd(-1,1)*w*.8,chU.y+rnd(-1,1)*h*.8,chU.z+rnd(-1,1)*w*.8,Math.cos(a)*sp+ax*2*f,rnd(3,7),Math.sin(a)*sp+az*2*f,
-    clamp(.18+o.s*.04,.2,1.4)*rnd(.7,1.3),rnd(1.4,2.2),null,0,false,o.y,.15)}
-  for(let i=0;i<Math.round(n*1.3);i++)pEmit(chU.x+rnd(-1,1)*w,chU.y+rnd(-1,1)*h,chU.z+rnd(-1,1)*w,rnd(-3,3)*f,rnd(1,5),rnd(-3,3)*f,GLS,rnd(.6,1.1),rnd(.2,.45),3)}
-// a burst of leaves and twigs (a tree landing, a hedge popping)
-function chLeaves(o,P,rx,ry,fcol,kcol,q,m){const s=Math.max(o.s,o.h*.3),n=Math.round(clamp(5+s*2.5,6,22)*q*m);DBR.fb-=n;
-  for(let i=0;i<n;i++){const a=rnd(0,TAU),sp=rnd(1.5,4.5)*(1+s*.05),r=Math.random(),sh=r<.4?'leafs':r<.75?'leaf':r<.85?'canopy':'twig';
-    dbp(sh,P.x+rnd(-1,1)*rx*.7,P.y+rnd(-1,1)*ry*.6,P.z+rnd(-1,1)*rx*.7,Math.cos(a)*sp,rnd(1.5,5),Math.sin(a)*sp,clamp(.25+s*.07,.25,2)*(sh==='canopy'?1.5:sh==='leaf'?.6:1)*rnd(.7,1.3),rnd(2.2,3.2),
-      sh==='twig'?kcol:fcol,.8,false,o.y,.1,sh!=='twig'&&sh!=='canopy')}
-  const lc=[fcol,lin(LEAF[1]),lin(LEAF[3])];for(let i=0;i<Math.round(n*2.2);i++){const a=rnd(0,TAU),sp=rnd(1,3.5);pEmit(P.x+rnd(-1,1)*rx,P.y+rnd(-1,1)*ry*.6,P.z+rnd(-1,1)*rx,Math.cos(a)*sp,rnd(1,4),Math.sin(a)*sp,lc[i%3],rnd(1.6,2.6),.3*rnd(.7,1.4),2)}
-  for(let i=0;i<Math.round(3*m);i++)pEmit(P.x+rnd(-1,1)*rx*.5,P.y,P.z+rnd(-1,1)*rx*.5,rnd(-1,1),rnd(.3,1),rnd(-1,1),DXDC.veg,rnd(1,1.6),clamp(rx*1.2,1.2,8),1)}
-// a big section hitting the ground: a few pieces and a puff of dust
-function chLand(c){const o=c.o,P=c.P,s=Math.max(c.hx,c.hz,c.hy),R=DXR[dxKind(o)]||DXR.prop,cl=dxCols(o),dc=DXDC[R.d]||DUSTC;
-  for(let i=0;i<Math.round(clamp(2+s,3,9));i++){const a=rnd(0,TAU),sp=rnd(1,3)*(1+s*.08);pEmit(P.x+Math.cos(a)*s*.5,c.base+.3,P.z+Math.sin(a)*s*.5,Math.cos(a)*sp,rnd(.3,1),Math.sin(a)*sp,dc,rnd(1,1.7),clamp(s*1.1,1.2,12)*rnd(.8,1.2),1)}
-  if(DBR.fb<=0)return;const n=Math.round(clamp(2+s*1.5,3,10)*dxQ());DBR.fb-=n;
-  for(let i=0;i<n;i++){const e=dxPick(R),a=rnd(0,TAU),sp=rnd(2,5)*(1+s*.1);dbp(e[0],P.x+rnd(-1,1)*c.hx*.6,c.base+.3,P.z+rnd(-1,1)*c.hz*.6,Math.cos(a)*sp,rnd(3,6),Math.sin(a)*sp,
-    clamp(.15+s*.12,.15,1.6)*e[2]*rnd(.7,1.2),rnd(1.3,2),e[3]?cl[e[3]]:null,.8,c.gl,c.base,e[4],e[5])}
-  if(c.big)dxThud(o,s)}
-// a fallen tree: its crown bursts into leaves and branches where it lands
-function chTreeLand(c,P){const o=c.o,cl=dxCols(o),q=dxQ();chLeaves(o,P,c.crr,c.crr*.7,c.gl?c.col:cl.f,cl.k,q,1.3);
-  for(let i=0;i<Math.round(4*q);i++){const a=rnd(0,TAU),sp=rnd(2,5);dbp(i%2?'branch':'bark',P.x+rnd(-1,1)*c.crr*.5,P.y,P.z+rnd(-1,1)*c.crr*.5,Math.cos(a)*sp,rnd(3,6),Math.sin(a)*sp,
-    clamp(.3+o.h*.06,.3,1.8)*rnd(.7,1.2),rnd(1.6,2.4),cl.k,.8,false,o.y,.3)}
-  for(let i=0;i<5;i++){const u=i/4;pEmit(c.pv.x+(P.x-c.pv.x)*u,o.y+.3,c.pv.z+(P.z-c.pv.z)*u,rnd(-1,1),rnd(.3,1),rnd(-1,1),DXDC.wood,rnd(1,1.6),clamp(o.h*.25,1.2,5),1)}
-  dxThud(o,o.h*.4)}
-// a falling floor of a tower trails dust and sheds bits
-function chTrail(c,lo){const o=c.o,R=DXR[dxKind(o)]||DXR.prop,dc=DXDC[R.d]||DUSTC,w=Math.max(c.hx,c.hz);
-  for(let i=0;i<3;i++){const a=rnd(0,TAU);pEmit(c.P.x+Math.cos(a)*w*1.1,lo+rnd(0,c.hy*.6),c.P.z+Math.sin(a)*w*.8,Math.cos(a)*rnd(.5,1.5),rnd(-.5,.8),Math.sin(a)*rnd(.5,1.5),dc,rnd(1.4,2.2),clamp(w*1.3,2,14)*rnd(.8,1.2),1)}
-  if(DBR.fb>0&&Math.random()<.6){DBR.fb--;const e=dxPick(R),a=rnd(0,TAU),cl=dxCols(o);dbp(e[0],c.P.x+Math.cos(a)*w*.9,lo+rnd(0,c.hy),c.P.z+Math.sin(a)*w*.9,Math.cos(a)*rnd(2,5),rnd(1,4),Math.sin(a)*rnd(2,5),
-    clamp(.09*o.s+.14,.14,3.2)*e[2]*rnd(.7,1.2),rnd(1.4,2.1),e[3]?cl[e[3]]:null,.8,c.gl,c.base,e[4],e[5])}}
-function chStep(dt){if(!CH.n)return;
-  for(const c of CH.L){if(!c.on)continue;c.t+=dt;const t=c.t;if(t>=c.L){c.on=false;c.m.visible=false;CH.n--;continue}let sc=1,dy=0;
-    if(c.mode===1){const th=Math.min(c.thm,.5*c.al*t*t);c.q.setFromAxisAngle(c.K,th);c.P.copy(c.C0).sub(c.pv).applyQuaternion(c.q).add(c.pv);
-      if(th>=c.thm&&!c.gnd){c.gnd=1;c.L=t+.42;chU.copy(c.cr).sub(c.pv).applyQuaternion(c.q).add(c.pv);chTreeLand(c,chU)}}
-    else if(c.mode===2){sc=t<.12?1+t/.12*.22:1.22*(1-sst(.12,.5,t));c.P.y=c.C0.y+t*1.2}
-    else if(t>=c.d){c.V.y-=(c.gv||22)*dt;c.P.addScaledVector(c.V,dt);if(c.w){chQ.setFromAxisAngle(c.K,c.w*dt);c.q.premultiply(chQ)}
-      // the lowest corner of the section's box as it tumbles
-      const ey=Math.abs(chU.copy(c.ex).applyQuaternion(c.q).y)*c.hx+Math.abs(chU.set(0,1,0).applyQuaternion(c.q).y)*c.hy+Math.abs(chU.copy(c.ez).applyQuaternion(c.q).y)*c.hz,lo=c.P.y-ey;
-      if(c.mode===3){if(!c.gnd&&lo<=c.base+.1&&t>c.d+.02){c.gnd=1;chLand(c)}if(lo<c.fy){c.P.y+=c.fy-lo;c.V.set(0,0,0);c.w=0}else if(lo>c.base&&(c.tr-=dt)<=0){c.tr=.07;chTrail(c,lo)}}
-      else if(lo<c.fy){c.P.y+=c.fy-lo;if(c.V.y<0){if(!c.gnd){c.gnd=1;if(c.big)chLand(c)}c.V.y=-c.V.y*c.e;if(c.V.y<1.2)c.V.y=0;c.V.x*=.6;c.V.z*=.6;c.w*=.55}else{const fr=Math.exp(-4*dt);c.V.x*=fr;c.V.z*=fr;c.w*=fr}}}
-    // the end: small pieces shrink away, big ones sink into the ground
-    const z=1-sst(c.L-.45,c.L,t);if(z<1){if(c.big)dy=-(1-z)*c.sink;else sc*=z}
-    chV.copy(c.P);chV.y+=dy;c.m.matrix.compose(chV,c.q,chS.setScalar(Math.max(1e-3,sc))).multiply(c.B);c.m.matrixWorldNeedsUpdate=true}}
-function chClear(){for(const c of CH.L){c.on=false;c.m.visible=false}CH.n=0}
 /* ---- fracture: a model comes apart along its own parts ----
    The town's models are built like toy kits: every wall, slab, window, wheel, trunk and leaf blob is its own closed piece. A smash
    flies those pieces apart. Big ones (a whole floor, a car body, a crown of leaves) are first cut into thick blocks, and their cut
@@ -5047,11 +4957,16 @@ function frClip(p,a,v,sg){const o=[],n=p.length/12;for(let i=0;i<n;i++){const j=
    One mesh per broken-up model, instanced per smash. Its vertex shader throws every piece out and up from the blow (the blow travels
    through: further pieces go a moment later), spins it, drops it with two bounces and a slide, and shrinks it away at the end of its
    life; its shadow is drawn from the same motion. The pieces are the model's own geometry, so a burst costs about what the standing
-   model did. FB.on: bursts replace the older break-ups (for now only in the destruction lab); cnt, str, spr, life: the lab's sliders. */
-const FB={on:false,cnt:1,str:1,spr:1,life:2.4,nb:0,G:new Map(),L:[],bytes:0,max:20e6,last:null,mat:null,dep:null};
-const FBU={uT:{value:0}};
+   model did. Every smash in every mode breaks this way (people excepted): a Suburban City model along its own parts, a thing of the
+   generated worlds along its parts too (a building floor by floor, with its windows). Models are cut in a worker (a thread of its
+   own) ahead of the smashes, the ones the player could break next first, and kept while memory allows (the longest unused go); a
+   smash whose model is not cut yet stands a few frames until it is. Far off, only a model already cut bursts; out of sight things
+   just go. cnt, str, spr, life: the destruction lab's sliders (their defaults are the look the owner approved). */
+const FB={on:true,cnt:1,str:1,spr:1,life:2.4,nb:0,G:new Map(),L:[],bytes:0,max:24e6,last:null,mat:null,dep:null,
+  J:new Map(),Q:[],run:0,W:null,pT:0,mt:0,oc:0,pf:0,prime:null,lt:0,lt0:0,tb:3.2e5,st:{cut:0,ms:0,wait:0,late:0,main:0,bad:0,over:0,mk:0,mkx:0}};
+const FBU={uT:{value:0}},FBI=['bO','bK','bI','bD'];
 const FBV=`uniform float uT;
-attribute vec4 fa,fb,bO,bK,bI,bD;
+attribute vec4 fa,bO,bK,bI,bD;attribute vec2 fb;
 mat3 fbRot(vec3 a,float g){float l=length(a);if(l<1e-4)return mat3(1.);a/=l;float s=sin(g),c=cos(g),o=1.-c;
   return mat3(o*a.x*a.x+c,o*a.x*a.y+a.z*s,o*a.z*a.x-a.y*s,o*a.x*a.y-a.z*s,o*a.y*a.y+c,o*a.y*a.z+a.x*s,o*a.z*a.x+a.y*s,o*a.y*a.z-a.x*s,o*a.z*a.z+c);}
 `;
@@ -5088,45 +5003,174 @@ function fbMats(){if(FB.mat)return;const m=VCM(.74,0);
 function fbRange(a){const d=a.dim,c=a.cat,db=a.db;
   return c==='Vehicles'||db==='vehicle'?[30,60]:c==='Vegetation'||db==='vegetation'?(d[1]>3?[25,50]:[10,20]):c==='Residential'?[50,150]:c==='Commercial'?[80,250]:
     c==='Downtown'?[150,400]:c==='Landmarks'?[200,400]:c==='Farm'&&d[1]>4?[50,150]:[10,20]}
-function fbTarget(a){const d=a.dim,r=fbRange(a);return Math.max(4,Math.round(clamp(12*Math.pow(d[0]*d[1]*d[2],.36),r[0],r[1])*FB.cnt))}
-// a model broken up, once (kept: when they take too much memory the longest unused go)
-function fbGeo(a){const tg=fbTarget(a),key=a.g+':'+tg;let e=FB.G.get(key);if(e){e.lu=NOW;return e}
-  const r=SUB.kit.geoms[a.g],s=subGeo(a.g),A=s.attributes,t0=performance.now();
-  // the same cut every time for a model (its own seed); a cut that lands outside its range is made once more, aimed to land inside
-  const cut=(t,sd)=>frBuild(A.position.array,A.normal.array,A.color.array,A.rme.array,s.index.array,r.c[0],r.c[1],r.c[2],r.s,t,pgRng(pgHash('fb'+a.g)+sd));
-  let f=cut(tg,0);{const R=fbRange(a),lo=Math.max(4,R[0]*FB.cnt),hi=R[1]*FB.cnt,n=f.F.length;if(n>hi||n<lo)f=cut(Math.max(4,Math.round(tg*tg/n*(n>hi?.97:1.03))),1)}
-  const V=f.V,n=V.length/12,pos=new Float32Array(n*3),nrm=new Int8Array(n*3),col=new Uint16Array(n*3),rme=new Uint8Array(n*3),fa=new Float32Array(n*4),fbv=new Float32Array(n*4);
-  for(let v=0;v<n;v++){const j=v*12,o=v*3;for(let i=0;i<3;i++){pos[o+i]=V[j+i];nrm[o+i]=Math.round(clamp(V[j+3+i],-1,1)*127);col[o+i]=Math.round(clamp(V[j+6+i],0,1)*65535);rme[o+i]=Math.round(clamp(V[j+9+i],0,1)*255)}}
-  for(const p of f.F){const h=p.h.slice().sort((x,y)=>x-y),rest=h[0]+(h[1]-h[0])*.3,sz=h[2]*2;for(let v=p.v0;v<p.v1;v++){const o=v*4;fa[o]=p.c[0];fa[o+1]=p.c[1];fa[o+2]=p.c[2];fa[o+3]=p.sd;fbv[o]=rest;fbv[o+1]=sz}}
-  const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nrm,3,true));
-  g.setAttribute('color',new THREE.BufferAttribute(col,3,true));g.setAttribute('rme',new THREE.BufferAttribute(rme,3,true));g.setAttribute('fa',new THREE.BufferAttribute(fa,4));g.setAttribute('fb',new THREE.BufferAttribute(fbv,4));
-  g.setIndex(new THREE.BufferAttribute(n<65536?new Uint16Array(f.T):new Uint32Array(f.T),1));
+// the same for the generated worlds' things, by kind: houses 50-100, shops 80-150, towers 150-250 (skyscrapers 200-400)
+const fbRangeK=(k,h)=>k==='car'?[30,60]:k==='tree'?[25,50]:k==='house'?[50,100]:k==='shop'?[80,150]:k==='tower'?(h>60?[200,400]:[150,250]):k==='lmk'?[200,400]:[10,20];
+const fbTgt=(V,r)=>Math.max(4,Math.round(clamp(12*Math.pow(V,.36),r[0],r[1])*FB.cnt));
+function fbTarget(a){const d=a.dim;return fbTgt(d[0]*d[1]*d[2],fbRange(a))}
+// the model a thing breaks along (null: none, as for people): its key in the store, about how many pieces, where its geometry is
+function fbModelA(a){const c=a.fbm;if(c&&c.cnt===FB.cnt)return c;const tg=fbTarget(a),R=fbRange(a),r=SUB.kit.geoms[a.g];
+  return a.fbm={key:a.g+':'+tg,tg,lo:Math.max(4,R[0]*FB.cnt),hi:R[1]*FB.cnt,sd:pgHash('fb'+a.g),a,est:r.v*80+r.i*3,cnt:FB.cnt,name:a.n}}
+function fbModel(o){const c=o.fbm;if(c!==undefined&&(!c||c.cnt===FB.cnt))return c;let m=null;const t=o.ta;
+  if(t&&t.a){if(!SUB.kit)return null;m=fbModelA(t.a)}
+  else if(!o.deco&&dxKind(o)!=='ppl'&&o.parts&&o.parts.some(p=>p.s.key==='BOX'||p.s.mat===CM.n)){const p0=o.parts[0],one=o.parts.length===1&&p0.s.mat===CM.n,
+      R=fbRangeK(dxKind(o),o.h),b=one?p0.s.key+(p0.lm?'@'+pgHash(Array.from(p0.lm,v=>Math.round(v*1e3)).join()):''):'o'+(o.fbi||(o.fbi=++FB.oc));
+    // the cut's seed from where the thing stands, so it breaks the same way every time
+    m={key:b+':'+FB.cnt,lo:Math.max(4,R[0]*FB.cnt),hi:R[1]*FB.cnt,R,sd:pgHash('fb'+(one?b:Math.round(o.x*4)+','+Math.round(o.z*4)+','+o.parts.length)),o,est:one?1.5e5:4e5,cnt:FB.cnt,name:''}}
+  return o.fbm=m}
+// what the worker is sent: the model's geometry (copies), where it sits, how many pieces
+function fbJob(m){if(m.a){const r=SUB.kit.geoms[m.a.g],s=subGeo(m.a.g),A=s.attributes;
+    return {key:m.key,P:A.position.array.slice(),N:A.normal.array.slice(),C:A.color.array.slice(),E:A.rme.array.slice(),I:s.index.array.slice(),o:r.c.slice(),s:r.s,tg:m.tg,lo:m.lo,hi:m.hi,sd:m.sd}}
+  const d=fbSrcProc(m.o);if(!d)return null;m.tg=d.tg=fbTgt(d.V,m.R);d.key=m.key;d.lo=m.lo;d.hi=m.hi;d.sd=m.sd;return d}
+// cut and pack (in the worker, or here without one): the same cut every time for a model (its own seed); a cut that lands outside
+// its range is made once more, aimed to land inside
+function fbCut(d){const cut=(t,s)=>frBuild(d.P,d.N,d.C,d.E,d.I,d.o[0],d.o[1],d.o[2],d.s,t,pgRng(d.sd+s));let f=cut(d.tg,0);const n0=f.F.length;
+  if(n0>d.hi||n0<d.lo)f=cut(Math.max(4,Math.round(d.tg*d.tg/n0*(n0>d.hi?.97:1.03))),1);
+  const V=f.V,n=V.length/12,u=x=>x<0?0:x>1?1:x,pos=new Float32Array(n*3),nrm=new Int8Array(n*3),col=new Uint16Array(n*3),rme=new Uint8Array(n*3),fa=new Float32Array(n*4),fb=new Float32Array(n*2);
+  for(let v=0;v<n;v++){const j=v*12,o=v*3;for(let i=0;i<3;i++){pos[o+i]=V[j+i];nrm[o+i]=Math.round(Math.max(-1,Math.min(1,V[j+3+i]))*127);col[o+i]=Math.round(u(V[j+6+i])*65535);rme[o+i]=Math.round(u(V[j+9+i])*255)}}
+  for(const p of f.F){const h=p.h.slice().sort((x,y)=>x-y),rest=h[0]+(h[1]-h[0])*.3,sz=h[2]*2;for(let v=p.v0;v<p.v1;v++){const o=v*4;fa[o]=p.c[0];fa[o+1]=p.c[1];fa[o+2]=p.c[2];fa[o+3]=p.sd;fb[v*2]=rest;fb[v*2+1]=sz}}
+  return {pos,nrm,col,rme,fa,fb,idx:n<65536?new Uint16Array(f.T):new Uint32Array(f.T),n:f.F.length,parts:f.parts,tri:f.T.length/3}}
+// the worker: the cutting code above, sent as its own script; false where none can start (the cutting then runs here, a model a frame)
+function fbWk(){if(FB.W!==null)return FB.W;FB.W=false;
+  try{const src='"use strict";const pgRng='+pgRng+';\n'+[frBuild,frSplit,frSection,frClip,fbCut].join('\n')+
+      '\nonmessage=e=>{const d=e.data;try{const t0=performance.now(),r=fbCut(d);r.key=d.key;r.ms=performance.now()-t0;postMessage(r,[r.pos.buffer,r.nrm.buffer,r.col.buffer,r.rme.buffer,r.fa.buffer,r.fb.buffer,r.idx.buffer])}catch(x){postMessage({key:d.key,err:String(x)})}}';
+    const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));w.onmessage=e=>{FB.run=Math.max(0,FB.run-1);fbDone(e.data)};
+    w.onerror=e=>{if(e&&e.preventDefault)e.preventDefault();fbWkFail()};FB.W=w}catch(e){FB.W=false}return FB.W}
+function fbWkFail(){try{if(FB.W)FB.W.terminate()}catch(e){}FB.W=false;FB.run=0;for(const j of FB.J.values())if(j.run){j.run=false;FB.Q.push(j)}}
+// a model wanted: pri lower = sooner (0: a smash is waiting for it); w: a burst to throw once it is cut
+function fbWant(m,pri,w){if(m.bad||FB.G.has(m.key))return;let j=FB.J.get(m.key);if(!j){j={m,key:m.key,pri,w:[],run:false,t:NOW};FB.J.set(m.key,j);FB.Q.push(j)}
+  else{if(pri<j.pri)j.pri=pri;j.t=NOW}if(w)j.w.push(w)}
+// the next job: the most wanted (one not wanted again for a second, with no smash waiting on it, is dropped)
+function fbNext(){let b=-1;for(let i=FB.Q.length-1;i>=0;i--){const j=FB.Q[i];if(!j.w.length&&NOW-j.t>1){FB.Q[i]=FB.Q[FB.Q.length-1];FB.Q.pop();FB.J.delete(j.key);if(b===FB.Q.length)b=i;continue}
+    if(b<0||j.pri<FB.Q[b].pri)b=i}
+  if(b<0)return null;const j=FB.Q[b];FB.Q[b]=FB.Q[FB.Q.length-1];FB.Q.pop();return j}
+// keeps the worker busy with two jobs at most (without a worker: one model a frame, here)
+function fbPump(){const W=fbWk();
+  if(W){while(FB.run<2){const j=fbNext();if(!j)break;let d=null;try{d=fbJob(j.m)}catch(e){}if(!d){fbBad(j);continue}
+      j.run=true;FB.run++;W.postMessage(d,[d.P.buffer,d.N.buffer,d.C.buffer,d.E.buffer,d.I.buffer])}return}
+  if(FB.mt)return;const j=fbNext();if(!j)return;FB.mt=1;const t0=performance.now();let d=null;try{d=fbJob(j.m);if(d)d=Object.assign(fbCut(d),{key:j.key})}catch(e){d=null}
+  FB.st.main++;if(!d){fbBad(j);return}d.ms=performance.now()-t0;fbDone(d)}
+function fbBad(j){FB.J.delete(j.key);j.m.bad=1;FB.st.bad++;for(const w of j.w)fbOff(w.o)}
+// a cut back: its model is stored, and the bursts waiting for it are thrown (from where they would be by now, at most a moment late)
+function fbDone(d){const j=FB.J.get(d.key);if(j)FB.J.delete(d.key);if(d.err||!d.pos){if(j)fbBad(j);fbPump();return}
+  const t0=performance.now(),e=fbMake(j?j.m:{key:d.key},d),mk=performance.now()-t0;FB.st.cut++;FB.st.ms+=d.ms||0;FB.st.mk+=mk;if(mk>FB.st.mkx)FB.st.mkx=mk;
+  if(j)for(const w of j.w){const late=NOW-w.t0;if(late<.5&&state==='play'){fbLaunch(e,w.o,w.ax,w.az,w.S,NOW-Math.min(late,.05));FB.st.wait++}else FB.st.late++;fbOff(w.o)}
+  fbPump()}
+// a thing standing while its pieces are cut goes when they fly (or when it has waited long enough)
+function fbOff(o){if(o&&o.dk==='fbw'){o.dk='ch';o.ax=o.ay=o.az=.001;o.dirty=true}}
+// a cut model on the GPU: one mesh, eight bursts to start with (more when they are all still flying)
+function fbMake(m,d){let e=FB.G.get(m.key);if(e)return e;const n=d.pos.length/3,g=new THREE.InstancedBufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(d.pos,3));g.setAttribute('normal',new THREE.BufferAttribute(d.nrm,3,true));g.setAttribute('color',new THREE.BufferAttribute(d.col,3,true));
+  g.setAttribute('rme',new THREE.BufferAttribute(d.rme,3,true));g.setAttribute('fa',new THREE.BufferAttribute(d.fa,4));g.setAttribute('fb',new THREE.BufferAttribute(d.fb,2));g.setIndex(new THREE.BufferAttribute(d.idx,1));
   for(const k in g.attributes)g.attributes[k].onUpload(fbFree);g.index.onUpload(fbFree);
-  const cap=8,IA=[];for(const k of['bO','bK','bI','bD']){const b=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,b);IA.push(b)}g.instanceCount=0;
-  fbMats();const m=new THREE.Mesh(g,FB.mat);m.customDepthMaterial=FB.dep;m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;m.visible=false;scene.add(m);
-  e={key,g,m,A:IA,cap,i:0,hw:0,end:0,lo:cap,hi:-1,n:f.F.length,parts:f.parts,tri:f.T.length/3,ms:performance.now()-t0,bytes:n*56+f.T.length*(n<65536?2:4),lu:NOW};
-  FB.G.set(key,e);FB.L.push(e);FB.bytes+=e.bytes;fbTrim();return e}
+  const cap=8,IA=[];for(const k of FBI){const b=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,b);IA.push(b)}g.instanceCount=0;
+  fbMats();const me=new THREE.Mesh(g,FB.mat);me.customDepthMaterial=FB.dep;me.frustumCulled=false;me.castShadow=true;me.receiveShadow=true;me.visible=false;scene.add(me);
+  e={key:m.key,g,m:me,A:IA,cap,i:0,hw:0,end:0,lo:cap,hi:-1,n:d.n,parts:d.parts,tri:d.tri,ms:d.ms||0,bytes:n*48+d.idx.byteLength,lu:NOW,name:m.name||''};
+  FB.G.set(m.key,e);FB.L.push(e);FB.bytes+=e.bytes;fbWarm(e);fbTrim();return e}
+// the destruction lab cuts its examples here and now, at the button
+function fbGeo(a){return fbGeoM(fbModelA(a))}
+function fbGeoM(m){let e=FB.G.get(m.key);if(e){e.lu=NOW;return e}const t0=performance.now(),d=fbJob(m);if(!d)return null;const r=fbCut(d);r.ms=performance.now()-t0;FB.st.main++;return fbMake(m,r)}
 function fbFree(){this.array=null}
-function fbTrim(){while(FB.bytes>FB.max){let b=null;for(const e of FB.L)if(!e.hw&&(!b||e.lu<b.lu))b=e;if(!b)return;FB.L.splice(FB.L.indexOf(b),1);FB.G.delete(b.key);FB.bytes-=b.bytes;scene.remove(b.m);b.g.dispose()}}
-// throw one model apart: false if it has no pieces to give (then the older effects play)
-function fbBurst(o,ax,az,h){const t=o.ta;if(!t||!t.a||!SUB.kit)return false;const e=fbGeo(t.a);
-  const i=e.i;e.i=(i+1)%e.cap;if(i>=e.hw)e.hw=i+1;if(i<e.lo)e.lo=i;if(i>e.hi)e.hi=i;
-  // how high and how far: from its size (a tower's height counts only in part; small things still fly), harder when something much
-  // bigger than it hits it (a giant's foot on a car)
-  const R0=Math.min(Math.max(2*o.hx,2*o.hz,o.h,.6),16+o.h*.45),R=Math.max(R0,3+R0*.6),Rf0=Math.max(2*o.hx,2*o.hz,Math.min(o.h,12+o.h*.35),.6),Rf=Math.max(Rf0,3+Rf0*.6),
-    S=FB.str*(h&&h.rs?clamp(Math.sqrt(h.rs/Math.max(.3,o.need||.3)),1,1.5):1),j=i*4,F=e.A.map(b=>b.array);
-  F[0][j]=o.x;F[0][j+1]=o.y;F[0][j+2]=o.z;F[0][j+3]=o.rot;F[1][j]=o.k;F[1][j+1]=NOW;F[1][j+2]=FB.life;F[1][j+3]=R;
+function fbTrim(){while(FB.bytes>FB.max){let b=null;for(const e of FB.L)if(!e.hw&&(!b||e.lu<b.lu))b=e;if(!b)return;fbDrop(b)}}
+function fbDrop(b){FB.L.splice(FB.L.indexOf(b),1);FB.G.delete(b.key);FB.bytes-=b.bytes;scene.remove(b.m);b.g.dispose()}
+// a new world: the cut models of the old one's generated things go (the town's models are kept: every world that has them uses them)
+function fbWorld(){for(const e of FB.L.slice())if(e.key[0]==='o')fbDrop(e);for(const [k,j] of FB.J)if(k[0]==='o'&&!j.run)FB.J.delete(k);FB.Q=FB.Q.filter(j=>j.key[0]!=='o')}
+// a thing thrown apart: 3 its pieces fly now, 2 they fly once its model is cut (a few frames; it stands till then), 0 not here
+// (people; far off with no model cut yet; out of sight)
+function fbBurst(o,ax,az,h,tier){if(tier>2)return 0;const m=fbModel(o);if(!m||m.bad)return 0;const e=FB.G.get(m.key);
+  // the GPU's share: past about 320,000 triangles in flight (less on lower graphics settings or a struggling device), things far
+  // off or small for the camera's player just go; big ones always burst
+  if(FB.lt>FB.tb*dxQ()){const P=camHead();if(tier>0||o.need<(P?P.rs:1)*.35){FB.st.over++;return 0}}
+  // how hard: harder when something much bigger than it hits it (a giant's foot on a car)
+  const S=FB.str*(h&&h.rs?clamp(Math.sqrt(h.rs/Math.max(.3,o.need||.3)),1,1.5):1);
+  if(e){fbLaunch(e,o,ax,az,S,NOW);return 3}if(tier>1)return 0;
+  fbWant(m,0,{o,ax,az,S,t0:NOW});fbPump();return 2}
+// what a smash is about to break (a head's wind-up, a magnet's catch) is cut first
+function fbSoon(o){if(!FB.on)return;const m=fbModel(o);if(m&&!m.bad&&!FB.G.has(m.key)){fbWant(m,.5);fbPump()}}
+// one burst written into a model's pool; the pool grows (to 64) when the slot it would reuse still has pieces flying, as when a giant
+// breaks a row of the same tree
+function fbLaunch(e,o,ax,az,S,t0){let i=e.i;if(i<e.hw&&e.cap<64){const F1=e.A[1].array;if(t0<F1[i*4+1]+F1[i*4+2]*1.25+1.5)i=fbGrow(e)}
+  e.i=(i+1)%e.cap;if(i>=e.hw)e.hw=i+1;if(i<e.lo)e.lo=i;if(i>e.hi)e.hi=i;
+  // how high and how far: from its size (a tower's height counts only in part; small things still fly)
+  const R0=Math.min(Math.max(2*o.hx,2*o.hz,o.h,.6),16+o.h*.45),R=Math.max(R0,3+R0*.6),Rf0=Math.max(2*o.hx,2*o.hz,Math.min(o.h,12+o.h*.35),.6),Rf=Math.max(Rf0,3+Rf0*.6),j=i*4,F=e.A.map(b=>b.array);
+  F[0][j]=o.x;F[0][j+1]=o.y;F[0][j+2]=o.z;F[0][j+3]=o.rot;F[1][j]=o.k;F[1][j+1]=t0;F[1][j+2]=FB.life;F[1][j+3]=R;
   F[2][j]=o.x-ax*o.br*.5;F[2][j+1]=o.y+o.h*.6;F[2][j+2]=o.z-az*o.br*.5;F[2][j+3]=Rf;F[3][j]=ax;F[3][j+1]=az;F[3][j+2]=S;F[3][j+3]=FB.spr;
-  e.end=Math.max(e.end,NOW+FB.life*1.25+3.5);e.lu=NOW;e.m.visible=true;e.g.instanceCount=e.hw;FB.nb++;FB.last={name:t.a.n,n:e.n,parts:e.parts,tri:e.tri,ms:e.ms};if(o===LAB.o){LAB.info=FB.last;LAB.rt=0}return true}
+  // drawn until its last piece is gone: the lifetime, or (a tall thing thrown hard) its first fall to the ground and a bounce
+  const G=clamp(26*Math.pow(R/4,.42),18,75),vy=Math.sqrt(2*G*R*.66*S*S*1.15),T1=(vy+Math.sqrt(vy*vy+2*G*Math.max(o.h,1)))/G;
+  e.end=Math.max(e.end,t0+Math.max(FB.life*1.2,T1+.8)+.2);e.lu=NOW;e.m.visible=true;e.g.instanceCount=e.hw;FB.nb++;FB.lt+=e.tri;FB.last={name:e.name,n:e.n,parts:e.parts,tri:e.tri,ms:e.ms};if(o===LAB.o){LAB.info=FB.last;LAB.rt=0}}
+function fbGrow(e){const cap=e.cap*2,g=e.g;e.A=e.A.map((b,k)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);a.array.set(b.array);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(FBI[k],a);return a});
+  const i=e.cap;e.cap=cap;e.lo=0;e.hi=e.hw-1;return i}
+// ahead of the smashes, four times a second: the models of what the camera's player could break next (nearest first), and of what
+// the rivals in view could, are cut and kept, within two thirds of the memory budget
+function fbAhead(){if(!FB.on||NOW<FB.pT)return;FB.pT=NOW+.25;const P=camHead();if(!P||P.out)return;const L=[],D=Math.max(8,camPos.distanceTo(camLook));
+  const look=(h,R,lim,w)=>gEach(h.x,h.z,R,o=>{if(!o.alive||o.need>lim)return;const m=fbModel(o);if(m&&!m.bad)L.push({d:Math.max(0,Math.hypot(o.x-h.x,o.z-h.z)-o.br)*w,m})});
+  look(P,Math.min(110,16+P.rs*3.4),P.rs*1.1,1);
+  for(const h of heads)if(h!==P&&!h.out&&Math.hypot(h.x-camLook.x,h.z-camLook.z)<D+35)look(h,6+h.rs*2,h.rs*1.1,2);
+  L.sort((a,b)=>a.d-b.d);const seen=new Set();let by=0;
+  for(const q of L){const m=q.m;if(seen.has(m.key))continue;seen.add(m.key);const e=FB.G.get(m.key);by+=e?e.bytes:m.est;if(by>FB.max*.66||seen.size>60)break;if(e)e.lu=NOW;else fbWant(m,1+q.d)}
+  fbPump()}
 // once a frame: the clock, the slots written this frame, and pools with nothing left flying are hidden
-function fbFlush(t){FBU.uT.value=t;for(const e of FB.L){if(e.hi>=0){const off=e.lo*4,cnt=(e.hi-e.lo+1)*4;for(const b of e.A){b.updateRange.offset=off;b.updateRange.count=cnt;b.needsUpdate=true}e.lo=e.cap;e.hi=-1}
-  if(e.hw&&t>e.end){e.hw=0;e.i=0;e.g.instanceCount=0;e.m.visible=false}}}
-// draws one burst that is already over (its pieces have shrunk to nothing, far below the ground) for a second, so the burst's
-// shader and its shadow's are compiled now rather than on the first smash
-function fbWarm(e){if(FB.warm||!e||e.hw)return;FB.warm=true;const F=e.A.map(b=>b.array);
+function fbFlush(t){FBU.uT.value=t;FB.mt=0;FB.lt*=Math.exp(-Math.min(1,Math.max(0,t-FB.lt0))/2.4);FB.lt0=t;if(FB.pf>0&&--FB.pf===0&&FB.prime)FB.prime.visible=false;
+  for(const e of FB.L){if(e.hi>=0){const off=e.lo*4,cnt=(e.hi-e.lo+1)*4;for(const b of e.A){b.updateRange.offset=off;b.updateRange.count=cnt;b.needsUpdate=true}e.lo=e.cap;e.hi=-1}
+    if(e.hw&&t>e.end){e.hw=0;e.i=0;e.g.instanceCount=0;e.m.visible=false}}
+  if(FB.Q.length)fbPump()}
+// a new model's pieces are drawn once, as a burst that is already over (shrunk to nothing, far below the ground), so its buffers go
+// to the GPU now rather than at the blow
+function fbWarm(e){if(!e||e.hw)return;const F=e.A.map(b=>b.array);
   F[0][0]=0;F[0][1]=-500;F[0][2]=0;F[0][3]=0;F[1][0]=.001;F[1][1]=NOW-100;F[1][2]=.1;F[1][3]=1;F[2][0]=0;F[2][1]=-500;F[2][2]=0;F[2][3]=1;F[3][0]=0;F[3][1]=1;F[3][2]=1;F[3][3]=1;
-  e.hw=1;e.i=1%e.cap;e.lo=0;e.hi=0;e.end=NOW+1;e.m.visible=true;e.g.instanceCount=1}
-function fbClear(){for(const e of FB.L){e.hw=0;e.i=0;e.end=0;e.lo=e.cap;e.hi=-1;e.g.instanceCount=0;e.m.visible=false}}
+  e.hw=1;e.i=1%e.cap;e.lo=0;e.hi=0;e.end=NOW+.3;e.m.visible=true;e.g.instanceCount=1}
+// at the start of a match (and of the lab): a burst of one tiny triangle drawn for half a second, so the burst shader and its shadow's
+// are compiled then rather than at the first smash
+function fbPrime(){fbMats();let p=FB.prime;if(!p){const g=new THREE.InstancedBufferGeometry(),A=k=>new THREE.BufferAttribute(new Float32Array(3*k),k);
+    for(const [k,n] of[['position',3],['normal',3],['color',3],['rme',3],['fa',4],['fb',2]])g.setAttribute(k,A(n));
+    const V=[[0,-500,0,0],[.001,-1e6,.1,1],[0,-500,0,1],[0,1,1,1]];FBI.forEach((k,i)=>g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(V[i]),4)));g.instanceCount=1;
+    p=FB.prime=new THREE.Mesh(g,FB.mat);p.customDepthMaterial=FB.dep;p.frustumCulled=false;p.castShadow=true;p.receiveShadow=true;scene.add(p)}
+  p.visible=true;FB.pf=30}
+function fbClear(){FB.lt=0;for(const e of FB.L){e.hw=0;e.i=0;e.end=0;e.lo=e.cap;e.hi=-1;e.g.instanceCount=0;e.m.visible=false}
+  for(const [k,j] of FB.J){j.w.length=0;if(!j.run)FB.J.delete(k)}FB.Q.length=0}
+// a generated thing (the procedural worlds) as one model in its own frame (before its turn and scale): its parts' geometry with their
+// colours. A block of a building is made floor by floor (closed boxes a hair apart, so it breaks floor by floor), with its windows
+// as faces of their own (the game paints them in its shader). Water and people are left out.
+function fbSrcProc(o){const P=[],N=[],C=[],E=[],I=[];
+  for(const p of o.parts){const s=p.s;if(s.key==='BOX'){fbBox(p,P,N,C,E,I);continue}if(s.mat!==CM.n)continue;
+    const g=s.geo0,A=g.attributes,pa=A.position.array,na=A.normal.array,ca=A.color?A.color.array:null,ea=A.rme?A.rme.array:null,l=p.lm||FBID,v0=P.length/3,n=pa.length/3,
+      kp=A.position.normalized?1/32767:1,kn=A.normal.normalized?1/127:1,kc=A.color&&A.color.normalized?1/65535:1,ke=A.rme&&A.rme.normalized?1/255:1,
+      sx=l[0]*l[0]+l[1]*l[1]+l[2]*l[2]||1,sy=l[4]*l[4]+l[5]*l[5]+l[6]*l[6]||1,sz=l[8]*l[8]+l[9]*l[9]+l[10]*l[10]||1,cl=s.col&&p.col?p.col:null;
+    for(let i=0;i<n;i++){const x=pa[i*3]*kp,y=pa[i*3+1]*kp,z=pa[i*3+2]*kp,a=na[i*3]*kn/sx,b=na[i*3+1]*kn/sy,c=na[i*3+2]*kn/sz;
+      P.push(l[0]*x+l[4]*y+l[8]*z+l[12],l[1]*x+l[5]*y+l[9]*z+l[13],l[2]*x+l[6]*y+l[10]*z+l[14]);const nx=l[0]*a+l[4]*b+l[8]*c,ny=l[1]*a+l[5]*b+l[9]*c,nz=l[2]*a+l[6]*b+l[10]*c,nl=Math.hypot(nx,ny,nz)||1;N.push(nx/nl,ny/nl,nz/nl);
+      for(let k=0;k<3;k++)C.push((ca?ca[i*3+k]*kc:.8)*(cl?cl[k]:1));if(ea)E.push(ea[i*3]*ke,ea[i*3+1]*ke,ea[i*3+2]*ke);else E.push(.8,0,0)}
+    const ix=g.index?g.index.array:null;if(ix)for(let i=0;i<ix.length;i++)I.push(v0+ix[i]);else for(let i=0;i<n;i++)I.push(v0+i)}
+  const nv=P.length/3;if(nv<3||I.length<3)return null;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;
+  for(let i=0;i<P.length;i+=3){const x=P[i],y=P[i+1],z=P[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,cz=(z0+z1)/2,sc=Math.max(x1-x0,y1-y0,z1-z0)/2*1.001+1e-4,q=32767/sc,u=x=>x<0?0:x>1?1:x;
+  const Pq=new Int16Array(nv*3),Nq=new Int8Array(nv*3),Cq=new Uint16Array(nv*3),Eq=new Uint8Array(nv*3);
+  for(let i=0;i<nv*3;i+=3){Pq[i]=Math.round((P[i]-cx)*q);Pq[i+1]=Math.round((P[i+1]-cy)*q);Pq[i+2]=Math.round((P[i+2]-cz)*q);
+    for(let k=0;k<3;k++){Nq[i+k]=Math.round(Math.max(-1,Math.min(1,N[i+k]))*127);Cq[i+k]=Math.round(u(C[i+k])*65535);Eq[i+k]=Math.round(u(E[i+k])*255)}}
+  return {P:Pq,N:Nq,C:Cq,E:Eq,I:nv<65536?Uint16Array.from(I):Uint32Array.from(I),o:[cx,cy,cz],s:sc,V:Math.max(.05,(x1-x0)*(y1-y0)*(z1-z0))}}
+const FBID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
+// one block of a generated building (the instanced box the game draws with painted windows): its floors as closed boxes, each side
+// with its band of windows (the same proportions as the shader's), the top a shade darker; plain blocks (roofs, plinths) stay whole
+function fbBox(p,P,N,C,E,I){const l=p.lm,w=Math.hypot(l[0],l[2]),h=l[5],d=Math.hypot(l[8],l[10]);if(w<1e-3||h<1e-3||d<1e-3)return;
+  const ca=l[0]/w,sa=-l[2]/w,X=l[12],Y=l[13],Z=l[14],st=p.sty||[3,3.4,3,0],kind=Math.round(st[0]),fh=Math.max(2.4,st[1]||3.4),ww=Math.max(1.2,st[2]||3),cl=p.col||[.8,.8,.8];
+  const wall=[cl[0],cl[1],cl[2]],top=[cl[0]*.8,cl[1]*.8,cl[2]*.8],inner=[cl[0]*.62,cl[1]*.62,cl[2]*.62];
+  let gl=[.2,.33,.52];if(kind===2)gl=[gl[0]*.55+(cl[0]*.5+.05)*.45,gl[1]*.55+(cl[1]*.5+.12)*.45,gl[2]*.55+(cl[2]*.5+.22)*.45];
+  const win=kind!==3&&h>2.2,nf=win&&h>fh*1.5?Math.max(1,Math.round(h/fh)):1,fhh=h/nf,gap=.025;
+  // a point of the block (u across, v up, t deep, in metres from its centre at the foot) into the thing's frame
+  const pt=(u,v,t)=>[X+ca*u+sa*t,Y+v,Z-sa*u+ca*t],nr=(a,b,c)=>[ca*a+sa*c,b,-sa*a+ca*c];
+  const quad=(A,B,Cc,D,n,col,ro)=>{const v0=P.length/3;for(const q of[A,B,Cc,D]){P.push(q[0],q[1],q[2]);N.push(n[0],n[1],n[2]);C.push(col[0],col[1],col[2]);E.push(ro,0,0)}I.push(v0,v0+1,v0+2,v0,v0+2,v0+3)};
+  const win0=(f)=>kind===1?[.05,.95,.28,.86]:kind===2?[.04,.96,.07,.99]:kind===4?(f===0?[.06,.94,.12,.74]:[.22,.78,.3,.8]):kind===5?[.1,.9,.62,.86]:[.25,.75,.3,.8];
+  for(let f=0;f<nf;f++){const y0=f*fhh+(f?gap:0),y1=(f+1)*fhh-(f<nf-1?gap:0),W=win0(f);
+    // the four sides: +z (front), -z, +x, -x; each as a strip under the windows, the band (wall, glass, wall, ...) and a strip above
+    for(const [ax,sg] of[[2,1],[2,-1],[0,1],[0,-1]]){const L=ax===2?w:d,T=(ax===2?d:w)/2*sg,n=ax===2?nr(0,0,sg):nr(sg,0,0);
+      const at=(a,v)=>ax===2?pt(a*sg,v,T):pt(T,v,-a*sg);
+      const band=(a0,a1,v0,v1,col,ro)=>quad(at(a0,v0),at(a1,v0),at(a1,v1),at(a0,v1),n,col,ro);
+      if(!win||f===0&&y1-y0<.9){band(-L/2,L/2,y0,y1,wall,.8);continue}
+      const vy0=f*fhh+W[2]*fhh,vy1=f*fhh+W[3]*fhh,nm=Math.max(1,Math.round(L/ww)),mw=L/nm;
+      band(-L/2,L/2,y0,vy0,wall,.8);band(-L/2,L/2,vy1,y1,wall,.8);
+      let a=-L/2;for(let k=0;k<nm;k++){const g0=-L/2+(k+W[0])*mw,g1=-L/2+(k+W[1])*mw;if(g0>a+1e-3)band(a,g0,vy0,vy1,wall,.8);band(g0,g1,vy0,vy1,gl,.12);a=g1}
+      if(L/2>a+1e-3)band(a,L/2,vy0,vy1,wall,.8)}
+    // its floor and ceiling
+    const hw=w/2,hd=d/2,ccol=f===nf-1?top:inner;
+    quad(pt(-hw,y1,hd),pt(hw,y1,hd),pt(hw,y1,-hd),pt(-hw,y1,-hd),nr(0,1,0),ccol,.85);quad(pt(-hw,y0,-hd),pt(hw,y0,-hd),pt(hw,y0,hd),pt(-hw,y0,hd),nr(0,-1,0),inner,.85)}}
 // how many pieces are flying now (for the lab's read-out)
 function fbLive(){let n=0;for(const e of FB.L)if(e.hw){const F=e.A[1].array;for(let i=0;i<e.hw;i++)if(NOW-F[i*4+1]<F[i*4+2]*1.2+.6)n+=e.n}return n}
 
@@ -5160,20 +5204,19 @@ function dxKind(o){if(o.dxk)return o.dxk;let k;const t=o.ta,s=o.s,h=o.h;
 // pieces by size, before the distance, crowd and quality shares: small things 5 to 7, cars about 8, houses about 20, towers 30 to 50
 const dxN=s=>(s<1.2?6:s<2.5?8.5:s<5?14:s<9?21:s<16?31:44)*rnd(.85,1.15);
 const DXDC={brick:lin('#e3c6a8'),conc:lin('#d9d3c7'),wood:lin('#d8c29a'),veg:lin('#bfe3a0'),glass:lin('#eef6ff'),metal:lin('#aab1bc'),soft:lin('#efe9df')},FLC=new THREE.Color(1.9,1.75,1.45),SMOK=lin('#8a919c');
-const DX={sink:0,sk:0,far:false};
+const DX={far:false};
 // the effect of one smash. batch: true for every smash (a head, a jump, a shockwave, a magnet), 'c' for a giant crumbling small things as it walks
 function dxSmash(o,h,batch,fx,ax,az){
+  const C=camLook,dist=Math.hypot(o.x-C.x,o.z-C.z),D=Math.max(8,camPos.distanceTo(C)),tier=dist<D*.5+18?0:dist<D+35?1:dist<D*1.8+60?2:3,K=dxKind(o);
+  // the thing itself bursts into its own pieces: now, or in a few frames once its model is cut (it stands till then); otherwise
+  // (far off, or out of sight) it just goes. Never squashed, sunk or broken into a few chunks (people still go flat).
+  let mode=0;if(FB.on&&K!=='ppl'){const b=fbBurst(o,ax,az,h,tier);if(b)mode=3;if(o.die===0&&!o.gone&&!o.dk){if(b===2)o.dk='fbw';else{o.dk='ch';o.ax=o.ay=o.az=.001;o.dirty=true}}}
   if(batch==='c'){if(CRUM.fx>=CRUM.fxMax)return;CRUM.fx++}
-  const C=camLook,dist=Math.hypot(o.x-C.x,o.z-C.z),D=Math.max(8,camPos.distanceTo(C)),tier=dist<D*.5+18?0:dist<D+35?1:dist<D*1.8+60?2:3;if(tier>2)return;
-  const K=dxKind(o),q=dxQ(),s=o.s,fy=o.y0!=null?o.y0:o.y;
+  if(tier>2)return;
+  const q=dxQ(),s=o.s,fy=o.y0!=null?o.y0:o.y;
   if(K==='ppl'){if(tier<2)bits(o,['#ffe27a','#ffffff'],batch==='c'?2:7,4,6,.24,3,.7);dust(o.x,o.z,.4,.4,1,1.6,batch==='c'?2:4);return}
-  const R=DXR[K],cl=dxCols(o),fc=fx&&fx.c,gl=!!(fx&&fx.glow),P=camHead(),rs=P?P.rs:1,me=h===P,share=batch==='c'?(me&&s>=3?.55:.3):batch&&h.bn>6?.45:batch&&h.bn>2?.75:1;
-  let mode=0;
-  if(FB.on&&tier<2&&o.die===0&&!o.gone&&!o.dk&&fbBurst(o,ax,az,h)){o.dk='ch';o.ax=o.ay=o.az=.001;o.dirty=true;mode=3}   // the model's own pieces fly apart
-  else if((batch!=='c'||me)&&o.die===0&&!o.gone&&!o.dk){   // a giant walking through houses still breaks them into recognisable chunks (its own, near the camera)
-    if(tier===0&&o.ta&&s>=Math.max(1,rs*.45)&&chBreak(o,ax,az,q,fc,gl)){o.dk='ch';o.ax=o.ay=o.az=.001;o.dirty=true;mode=1}
-    else if(o.bld&&o.h>=3.5&&tier<2&&DX.sink<6&&dying.length<60){dkSink(o,ax,az);mode=2}}
-  let n=tier===2?0:Math.round(dxN(Math.max(s,o.h*.25))*share*q*(tier?.5:1)*(mode===1?.7:mode===3?.45:1));n=Math.max(0,Math.min(n,DBR.fb,Math.round(DBR.max*q-DBR.lv)));DBR.fb-=n;
+  const R=DXR[K],cl=dxCols(o),fc=fx&&fx.c,gl=!!(fx&&fx.glow),P=camHead(),me=h===P,share=batch==='c'?(me&&s>=3?.55:.3):batch&&h.bn>6?.45:batch&&h.bn>2?.75:1;
+  let n=tier===2?0:Math.round(dxN(Math.max(s,o.h*.25))*share*q*(tier?.5:1)*(mode===3?.45:1));n=Math.max(0,Math.min(n,DBR.fb,Math.round(DBR.max*q-DBR.lv)));DBR.fb-=n;
   DX.far=tier>0||h!==camHead();const zk=clamp(D/60,1,1.7);   // a zoomed-out giant camera sees bigger, faster pieces, so the breakup still reads on a phone
   if(n)dxPieces(o,R,cl,n,ax,az,fy,fc,gl,zk,Math.sqrt(zk));DX.far=false;
   if(tier===0&&R.big&&s>=8&&DBR.fb>0&&mode!==3){const m=Math.round(Math.min(6,2+s*.12)*q*share);DBR.fb-=m;dxPieces(o,R.big,cl,m,ax,az,fy,fc,gl,2.3,.6)}   // and a few big structural pieces
@@ -5210,20 +5253,10 @@ function dxShake(o,h,dist,D,mode){const P=camHead();if(!P||state!=='play')return
 function dxChar(o,cols,ax,az,m){const n=Math.round(clamp(10+o.s*3,10,40)*m*dxQ());DBR.fb-=n;
   for(let i=0;i<n;i++){const a=rnd(0,TAU),sp=rnd(4,11)*(1+o.s*.05),vx=Math.cos(a)*.75+ax*.65,vz=Math.sin(a)*.75+az*.65;
     dbp(i%3===2?'tet':'cube',o.x+rnd(-.7,.7)*o.hx,rnd(.3,o.h*.9),o.z+rnd(-.7,.7)*o.hz,vx*sp,rnd(6,14)*(1+o.s*.03),vz*sp,clamp(o.s*.1,.14,2)*rnd(.5,1.3),rnd(1.6,2.6),lin(cols[i%cols.length]),1,false,0,.35)}}
-/* ---- collapses: a building out of reach of the section pieces sinks into its own dust, leaning away from the hit ---- */
-// it is hidden when it is under, and its regrowth timer is shortened by the extra time, so it comes back exactly when it would have
-function dkSink(o,ax,az){o.dk='sink';o.y0=o.y;o.dT=clamp(1.05+o.h*.02,1.2,2);const lx=Math.cos(o.rot),lz=-Math.sin(o.rot);o.wd=(ax*lx+az*lz>0?-1:1)*rnd(.05,.1);o.sdT=0;
-  {const k=dxKind(o);if(k!=='tower'&&k!=='lmk'){const v=sndNear(o,30);if(v>.05)sfx('rubble',{v:v*clamp(.35+o.h*.012,.35,.85),r:clamp(1.05-o.h*.004,.85,1.05),at:.1})}}}
-function dkFx(o,q){const C=camLook,d=Math.hypot(o.x-C.x,o.z-C.z),D=Math.max(8,camPos.distanceTo(C));if(d>D+35)return;const s=o.s,y=o.y0,R=DXR[dxKind(o)],dc=DXDC[R.d]||DUSTC,near=d<D*.5+18;
-  for(let i=0;i<(near?3:2);i++){const a=rnd(0,TAU),r=o.br*rnd(.8,1.1),sp=rnd(.6,1.8)*(1+s*.05);pEmit(o.x+Math.cos(a)*r,y+rnd(.3,1.5),o.z+Math.sin(a)*r,Math.cos(a)*sp,rnd(.8,2.2),Math.sin(a)*sp,dc,rnd(1.3,2.2),clamp(s*.55,1.6,14)*rnd(.8,1.3),1)}
-  if(near&&q<.85&&DBR.fb>1){DBR.fb-=2;const cl=dxCols(o);for(let i=0;i<2;i++){const e=dxPick(R),a=rnd(0,TAU),r=o.br*.8,sp=rnd(3,7)*(1+s*.03);
-    dbp(e[0],o.x+Math.cos(a)*r,y+rnd(.5,2),o.z+Math.sin(a)*r,Math.cos(a)*sp,rnd(4,8),Math.sin(a)*sp,clamp(.09*s+.14,.14,3.2)*e[2]*rnd(.6,1.1),rnd(1.5,2.3),e[3]?cl[e[3]]:null,.8,false,y,e[4],e[5])}}
-  if(near&&state==='play')shake=Math.max(shake,.0023*D*(1-q))}
-// one step of a smashed object on its way out: squashed flat in .22 s (as always), held hidden while its sections fly, or sinking
+// one step of a smashed object on its way out: hidden while its pieces fly (or standing the few frames until they do); people go flat
 function dieStep(o,dt){o.die+=dt;
   if(o.dk==='ch'){o.ax=o.ay=o.az=.001;o.dirty=true;return o.die>=.22}
-  if(o.dk==='sink'){DX.sk++;const u=Math.min(1,o.die/o.dT),q=Math.max(0,(u-.04)/.96);o.y=o.y0-(o.h+.6)*q*(.3+.7*q);o.wob=o.wd*Math.min(1,q*1.5)+(u<.12?Math.sin(o.die*80)*.015:0);o.ax=o.az=1+.04*q;o.dirty=true;
-    if((o.sdT-=dt)<=0){o.sdT=.075;dkFx(o,q)}return u>=1}
+  if(o.dk==='fbw'){if(o.die>=.45)fbOff(o);return false}
   const t=Math.min(1,o.die/.22);o.ax=o.az=1+t*.3;o.ay=Math.max(.01,1-t);o.dirty=true;return t>=1}
 function dkEnd(o){if(o.y0!=null){o.y=o.y0;o.y0=null}o.dk=null;o.wob=0}
 // the thud of a big section or a fallen tree landing (quieter for rivals far off)
@@ -5493,7 +5526,7 @@ const PROT=3;let STUN=5;
 // head-smash, which stays for the things worth one. Light effects are capped per frame, and repeated sounds are throttled.
 const CRUM={r:2.2,fxMax:10,fx:0};
 function crumble(o,h){o.alive=false;breakObj(o,h,'c')}
-function contact(o,h){o.alive=false;o.pend=true;o.dirty=true;h.q.push(o);const p=h.slam<0?1:h.slam/h.SL;if(p>=.5){const big=o.need>=h.rs*.6;h.SL=(big?.34:.26)+Math.min(.3,h.rs*.02);h.slam=big?0:h.SL*.18;h.hs=0}}   // a new smash cancels the hit pause: impacts land exactly when they did
+function contact(o,h){o.alive=false;o.pend=true;o.dirty=true;h.q.push(o);fbSoon(o);const p=h.slam<0?1:h.slam/h.SL;if(p>=.5){const big=o.need>=h.rs*.6;h.SL=(big?.34:.26)+Math.min(.3,h.rs*.02);h.slam=big?0:h.SL*.18;h.hs=0}}   // a new smash cancels the hit pause: impacts land exactly when they did
 function startDie(o){o.alive=false;o.pend=false;o.wob=0;o.dirty=true;   // not alive from here on (a guest breaks other players' smashes straight from the host's word)
   if(o.mg||dying.length>70||(player&&Math.abs(o.x-player.x)+Math.abs(o.z-player.z)>140)){hideObj(o);return}o.die=0;dying.push(o)}
 function hideObj(o){const ex=o.die>.22?o.die-.22:0;o.die=-1;o.gone=true;o.ax=o.ay=o.az=1;dkEnd(o);o.rt=(o.lmk?rnd(26,34):o.bld?rnd(14,22):(o.drive||o.walk||o.path)?rnd(6,12):rnd(8,15))-ex;if(!NET.g)goneL.push(o)}
@@ -5801,7 +5834,7 @@ function magStep(h,dt){const A=ABIL.magnet,r=h.rs;
   for(let i=h.mq.length-1;i>=0;i--){const o=h.mq[i],m=o.mg;m.t+=dt;const u=Math.min(1,m.t/m.d),e=u*u*(1.6-.6*u);
     o.x=m.x0+(h.x-m.x0)*e;o.z=m.z0+(h.z-m.z0)*e;o.y=m.y0+(h.rs*1.1+h.jy)*e+Math.sin(u*PI)*(.6+h.rs*.45);o.rot=m.r0+e*m.sp;const s=Math.max(.15,1-.75*e);o.ax=o.az=s;o.ay=s;o.dirty=true;if(o.mk!==undefined)mgMove(o);
     if(u>=1){h.mq[i]=h.mq[h.mq.length-1];h.mq.pop();magDone(o,h)}}}
-function magGrab(h,o,d){o.alive=false;o.pend=true;o.mg={h,x0:o.x,z0:o.z,y0:o.y||0,r0:o.rot,t:0,d:.3+d/(14+h.rs*2.5),sp:rnd(-5,5)};h.mq.push(o);MAGL.push(o);abFxGrab(h,o);netEv(11,h.hi,o.oi,nq3(o.mg.d))}
+function magGrab(h,o,d){o.alive=false;o.pend=true;fbSoon(o);o.mg={h,x0:o.x,z0:o.z,y0:o.y||0,r0:o.rot,t:0,d:.3+d/(14+h.rs*2.5),sp:rnd(-5,5)};h.mq.push(o);MAGL.push(o);abFxGrab(h,o);netEv(11,h.hi,o.oi,nq3(o.mg.d))}
 function magDone(o,h){o.pend=false;const i=MAGL.indexOf(o);if(i>=0){MAGL[i]=MAGL[MAGL.length-1];MAGL.pop()}if(NET.g)NET.M.mgd=1;try{breakObj(o,h,true)}finally{if(NET.M)NET.M.mgd=0}abFxCollect(h,o);magHome(o)}
 // back to where it came from: used when the magnet's owner is squashed, and when a match ends
 function magHome(o){const m=o.mg;if(!m)return;o.x=m.x0;o.z=m.z0;o.y=m.y0;o.rot=m.r0;o.mg=null;o.dirty=true;if(o.mk!==undefined)mgMove(o)}
@@ -5850,7 +5883,7 @@ let abWarm=null;
 // compile every shader the match can need before it starts (hidden ones too: ability effects, the Battle Royale zone), so none
 // compiles on the spot mid-match (a visible hitch on a phone). Compiled for the screen: the last render may have gone into an
 // off-screen target (avatars, thumbnails), which would compile versions without tone mapping that the screen never uses.
-function abWarmup(){if(!abWarm){abWarm=new THREE.Group();abWarm.visible=false;
+function abWarmup(){fbPrime();if(!abWarm){abWarm=new THREE.Group();abWarm.visible=false;
   abWarm.add(new THREE.Mesh(SHG,SHM),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0},uI:{value:.3}},MGF)),new THREE.Mesh(DISC,fxMat({uT:ABU.T,uA:{value:0}},AUF)))}
   // the see-through twins of objects between the camera and the player are made on first use: make one per kind of shader now
   {const K=new Set();for(const t of ISL){const m=t.mat,k=m.type+(m.customProgramCacheKey?m.customProgramCacheKey():'')+(m.map?'m':'')+(m.vertexColors?'v':'')+(t.col?'c':'')+(t.sty?'s':'');if(!K.has(k)){K.add(k);fimOf(t)}}}
@@ -6139,7 +6172,7 @@ function moveMover(o,dt,T){if(o.ped){pedMove(o,dt);return}
     if(player){const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<player.rs+3&&d>.01){o.vx=(o.x-player.x)/d*3.4*o.sp;o.vz=(o.z-player.z)/d*3.4*o.sp;o.tt=.4}}
     o.x=clamp(o.x+o.vx*dt,o.box[0],o.box[1]);o.z=clamp(o.z+o.vz*dt,o.box[2],o.box[3]);const mv=o.vx||o.vz;o.y=mv?Math.abs(Math.sin(T*12+o.x))*.08:0;if(mv)o.rot=Math.atan2(o.vx,o.vz);o.dirty=true}}
 const IN=[0,0,0];
-function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;DX.sink=DX.sk;DX.sk=0;NOW=T;PEDU.uPT.value=T;pedThreats();if(state==='play')denStep((objs.length>>5)+1);
+function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;NOW=T;PEDU.uPT.value=T;pedThreats();if(state==='play')denStep((objs.length>>5)+1);
   if(BRI.on)briStep(dt);
   if(state==='play'&&!NET.w&&!BRI.on){if(TUT.on)tutStep(dt);else if(LAB.on)labStep(dt);else if(NET.g)netGStep(dt);else if(Z.on)brStep(dt);else{timeLeft-=dt;if(timeLeft<=0){timeLeft=0;endGame()}}}
   for(const h of heads){
@@ -6167,6 +6200,7 @@ function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;DX.sink=DX.sk;D
     if(h.mq.length||h.at.magnet>0)magStep(h,dt);if(h.sw)smashStep(h,dt);
     if(TUT.on)tutFence(h);flushBatch(h,dt);h.g.position.set(h.x,gy+h.jy,h.z);h.g.rotation.y=h.face;animChar(h,dt,T);if(h.trail)trailStep(h,dt,gy+h.jy)}
   if(state==='play'&&player&&!player.out&&!NET.w&&!BRI.on)pgTrack(player,dt);
+  if(state==='play')fbAhead();
   for(let i=0;i<heads.length;i++)for(let j=i+1;j<heads.length;j++){const a=heads[i],b=heads[j],ddx=a.x-b.x,ddz=a.z-b.z;if(a.jmp||b.jmp||a.out||b.out||(a.pup&&b.pup))continue;if(Math.abs(ddx)>a.rs+b.rs||Math.abs(ddz)>a.rs+b.rs)continue;const d=Math.hypot(ddx,ddz),m=(a.rs+b.rs)*.82;if(d>=m)continue;
     const nx=d>1e-3?ddx/d:1,nz=d>1e-3?ddz/d:0,ma=a.rs*a.rs,mb=b.rs*b.rs,wa=mb/(ma+mb),pen=m-d,wp=a.pup?0:b.pup?1:wa;a.x+=nx*pen*wp;a.z+=nz*pen*wp;b.x-=nx*pen*(1-wp);b.z-=nz*pen*(1-wp);
     if(MODE.solo&&!NET.g&&!a.dsh&&!b.dsh&&a.stun<=0&&b.stun<=0){const big=a.rs>=b.rs*SOLO_SQ?a:b.rs>=a.rs*SOLO_SQ?b:null,sm=big===a?b:a;
@@ -6179,7 +6213,7 @@ function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;DX.sink=DX.sk;D
   for(let i=growing.length-1;i>=0;i--){const o=growing[i];o.grow+=dt;const t=Math.min(1,o.grow/.6),s=t<1?1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2):1;o.ax=o.ay=o.az=Math.max(.001,s);o.dirty=true;if(t>=1){o.grow=-1;growing[i]=growing[growing.length-1];growing.pop()}}
   if(!NET.g)for(let i=goneL.length-1;i>=0;i--){const o=goneL[i];o.rt-=dt;if(o.rt<=0&&respawnObj(o)){goneL[i]=goneL[goneL.length-1];goneL.pop()}}
   for(const h of heads)for(const o of h.q){if(o.pend){o.wob=Math.sin(T*70)*.05;o.ax=o.az=1.05;o.ay=.95;o.dirty=true}}
-  if(!NET.g)cbPendStep();cbTelFrame(dt);abFxFrame(dt,T);chStep(dt);
+  if(!NET.g)cbPendStep();cbTelFrame(dt);abFxFrame(dt,T);
   for(const d of RG){if(d.l<=0)continue;d.l-=dt;if(d.l<=0){d.m.visible=false;continue}const p=1-d.l/d.L;d.m.scale.setScalar(d.r*(.25+p*.95));d.m.material.opacity=.85*(1-p)}
   if(waterTex)waterTex.offset.y=-T*.04;WU.uT.value=T%600;if(ZV.on)zoneDraw(T);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
@@ -7750,7 +7784,7 @@ if(PWA){for(const t of[50,250,600,1200,2500,5000])setTimeout(refit,t);for(const 
   if(window.visualViewport){visualViewport.addEventListener('resize',refit);visualViewport.addEventListener('scroll',refit)}setInterval(refit,2000)}
 
 /* ================= flow ================= */
-function clearFx(){dbClear();chClear();fbClear();PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]=-1;pAll=true;for(const d of RG){d.l=0;d.m.visible=false}}
+function clearFx(){dbClear();fbClear();PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]=-1;pAll=true;for(const d of RG){d.l=0;d.m.visible=false}}
 // PLAY SOLO: the world chosen on the Worlds page (always an open one). The very first time, the basics lesson comes first
 function playSolo(){if(!save.tut){tutStart('solo');return}MATCH={mode:'solo',map:pgMapOpen(save.map)?save.map:'city',lastMp:MATCH.lastMp};subEnsure(MATCH.map,MODES.solo,startGame)}
 // Multiplayer against AI rivals (Classic, Battle Royale, an event mode): a random world each match. The first time, the combat lesson comes
@@ -8089,13 +8123,13 @@ function labStart(){initAudio();subEnsure('city',MODES.solo,labBegin,()=>toast('
 function labBegin(){if(LAB.on)return;paused=false;rsStop();MODE=MODES.solo;MATCH={mode:'solo',map:'city',lastMp:MATCH.lastMp};
   if(MAPK!=='city:solo'||!objs.length)buildWorld('city','solo');else resetWorld();
   clearHeads();player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout());const S=SUBM&&SUBM.spawns&&SUBM.spawns[0];if(S){player.x=S.position[0];player.z=S.position[2]}player.face=PI;
-  clearFx();abReset();abWarmup();try{makeAvatars()}catch(e){}PGT.on=false;SOLOB.on=false;LAB.on=true;FB.on=true;timeLeft=0;state='play';
+  clearFx();abReset();abWarmup();try{makeAvatars()}catch(e){}PGT.on=false;SOLOB.on=false;LAB.on=true;timeLeft=0;state='play';
   for(const id of['start','end','hud','mini','abBar','dchest','lvup'])if($(id))$(id).classList.add('hide');cosCloseAll();
   CAMZ.h=null;CAMZ.zf=1;camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudReset();labUI();labQueue()}
 function labQueue(){const seen=new Set(),Q=[],add=a=>{if(a&&!seen.has(a)){seen.add(a);Q.push(a)}},C=[];
   for(const k in LABX){const o=labPick(LABX[k][1]);if(o){add(o.ta.a);C.push(o)}}if(player)C.push(player);
   const near=[];for(const o of objs)if(o.ta&&o.ta.a&&!seen.has(o.ta.a)){let d=1e9;for(const c of C)d=Math.min(d,Math.hypot(o.x-c.x,o.z-c.z));if(d<60)near.push([d,o.ta.a])}
-  near.sort((p,q)=>p[0]-q[0]);for(const [,a] of near)add(a);LAB.pre=Q}
+  near.sort((p,q)=>p[0]-q[0]);for(const [,a] of near)add(a);LAB.pre=Q.map(a=>fbModelA(a))}
 function labExit(){location.href=location.pathname}
 // the instance of an example the lab uses: the first of its models on this map, the one nearest the Solo start
 function labPick(ids){const S=SUBM&&SUBM.spawns&&SUBM.spawns[0],sx=S?S.position[0]:0,sz=S?S.position[2]:0;
@@ -8129,8 +8163,8 @@ function labStep(dt){LAB.t-=dt;if(LAB.go&&LAB.t<=0&&player&&player.slam<0){LAB.g
   // walking off: the camera comes back to you
   if(!LAB.go&&!LAB.walk&&player&&(joy.on||Math.hypot(player.vx,player.vz)>1.5)){const k=Math.exp(-dt*3);LAB.fx*=k;LAB.fz*=k}
   if(LAB.info&&!LAB.walk&&inputDir(LAB.v)[2]>0)LAB.info=null;
-  // the models around the examples are broken up ahead of time, one a frame (the game will do this in the background)
-  if(LAB.pre.length){const a=LAB.pre.shift();try{fbWarm(fbGeo(a))}catch(e){}}
+  // the models around the examples are cut ahead of time, in the worker (nearest the examples first)
+  if(LAB.pre.length){LAB.pre=LAB.pre.filter(m=>!m.bad&&!FB.G.has(m.key));LAB.pre.forEach((m,i)=>fbWant(m,2+i*.01));fbPump()}
   if((LAB.rt-=dt/Math.max(.05,LAB.ts))<=0){LAB.rt=.4;const wait=LAB.k&&LAB.k!=='block'&&LAB.o&&LAB.o.alive,L=LAB.k==='block'?FB.last:LAB.info||(wait?null:FB.last),e=$('lbInfo');if(e)e.textContent=(L&&L.name?L.name.split(' • ').pop()+': '+L.n+' pieces from '+L.parts+' parts':wait||LAB.walk>0?LABX[LAB.k][0]+'…':'Pick something to smash, or walk and smash anything')+'\n'+fbLive()+' pieces flying · '+Math.round(1/Math.max(.001,ftE))+' fps'}}
 function labUI(){if($('lab'))return;const d=document.createElement('div');d.id='lab';
   const sl=(id,n,lo,hi,st,v)=>`<label>${n}<input type="range" id="${id}" min="${lo}" max="${hi}" step="${st}" value="${v}"><output></output></label>`;

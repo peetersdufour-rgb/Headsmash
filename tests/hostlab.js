@@ -1,9 +1,9 @@
-// the destruction lab on the hosted test copy (build 2026-12-22a), driven like a player: test/?lab opens the lab over the Suburban
+// the destruction lab on the hosted test copy (build 2026-12-22b and later), driven like a player: test/?lab opens the lab over the Suburban
 // City with nothing covering it (daily chest, welcome cards), the House and Skyscraper buttons smash their example and the lab's
 // read-out names it with its pieces, the pieces show on screen, and nothing throws.
 // node hostlab.js   env URL (default the hosted test copy), WANT (build); needs site/three.min.js next to it; screenshots in shots/
 const {chromium}=require('playwright');const fs=require('fs');
-(async()=>{const URL=process.env.URL||'https://peetersdufour-rgb.github.io/Headsmash/test/',WANT=process.env.WANT||'2026-12-22a';let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
+(async()=>{const URL=process.env.URL||'https://peetersdufour-rgb.github.io/Headsmash/test/',WANT=process.env.WANT||'2026-12-22b';let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
 fs.mkdirSync(__dirname+'/shots',{recursive:true});
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});
