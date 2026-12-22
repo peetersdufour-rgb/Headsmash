@@ -25,6 +25,34 @@ The peak is the city loading at full resolution, before anything is broken up, a
 held 19.9 MB (67 models) at the end, inside the 20 MB cap; their data lives on the GPU only (the page's copy is dropped after
 upload), so the new break-up costs no more memory than the old effects in this run.
 
+### Frames (`labperf.js`-style run: phone size 390 x 844 at 1x, Chromium with SwiftShader, virtual clock)
+
+Script time per frame (JavaScript and WebGL calls on the main thread; the drawing itself is not in it), from the button to 3 s
+after the burst (4 s for the walk). Cutting ahead while the lab opens: 57 models, 19.3 MB; a model takes 1.9 ms (median), 7.3 ms
+(90%), 23.6 ms at most (the downtown towers).
+
+| Example | Mean | 95% | Worst frame | Most pieces in the air | Draw calls | Triangles |
+|---|---|---|---|---|---|---|
+| Nothing smashed | 3.3 ms | 4.6 ms | 25.5 ms | 0 | 116 | 331k |
+| House | 3.3 ms | 5.1 ms | 10.7 ms | 159 | 91 | 279k |
+| Big building | 2.8 ms | 4.4 ms | 10.0 ms | 252 | 83 | 274k |
+| Skyscraper | 3.0 ms | 4.2 ms | 20.4 ms | 1,522 | 100 | 423k |
+| Giant walking through a block | 3.2 ms | 4.8 ms | 20.8 ms | 1,607 | 126 | 378k |
+
+Two hitches found and fixed in this run (`spikeprobe`: per frame, the shaders compiled and the models cut on the spot):
+- **The first smash took 131-197 ms**: the burst's shader, its shadow's and the usual smash effects' (debris, flash) were
+  compiled on the spot, because the lab did not warm its shaders up as a match does at its start. Now the lab warms up like a
+  match, and while it opens it draws one burst that is already over (nothing shows) for a second, so the burst's and its
+  shadow's shaders are compiled then. No shader is compiled during the five smashes (`labtest.js` checks it).
+- **The skyscraper's frame took 44-60 ms**: its break-up had been pushed out of the 20 MB cache by the models cut round the
+  other examples, and was cut again at the blow (18 ms), with some of its neighbours'. Now the button cuts (or keeps) the
+  models the smash will break, the example's and those the blow and the giant's arrival crush, so the cutting happens at the
+  button, where the camera jumps across town anyway: 7-26 ms there for most examples, 116 ms for the skyscraper (most of it
+  bringing back the downtown blocks round it).
+
+The full game will cut each map's models in the background (a worker) before the round, so no smash and no button waits for a
+cut; that is not built yet.
+
 ## Destruction overhaul (build 2026-12-21b, 21 December 2026)
 
 What the new destruction costs, how it is kept cheap, and what was checked. Same machine and tools as the sections below:

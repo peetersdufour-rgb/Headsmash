@@ -44,6 +44,13 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   while the city loads; no crashes); see PERFORMANCE.md.
 - **The lab's read-out** names the example while you walk up to it, then its own pieces the moment it bursts (a small thing
   the same blow broke first no longer shows in its place); once you steer yourself it follows whatever you smash.
+- **Smoothness:** the lab compiles its shaders while it opens (as a match does at its start, plus one burst drawn already over
+  for the burst's own and its shadow's), and each button cuts the models its smash will break, so nothing is compiled or cut at
+  the blow. Smash frames now cost about 3 ms of script on average and at most 10-21 ms (the town standing still: up to 25 ms);
+  before, the first smash took up to 197 ms and the skyscraper's up to 60 ms (PERFORMANCE.md, `tests/labperf.js`).
+- **Shown to the owner:** two videos recorded on the virtual clock at phone size (`tests/labrec.js`, `tests/labvid.py`): the five
+  examples and the block walk in real time, each with a card giving its pieces against their target; the house and the big
+  building with 0.3x slow motion from the blow.
 - **Not done yet (waiting for the owner's approval of the look):** using it in every mode; cutting the whole map in a worker
   in the background (so no smash ever waits for a cut); a simpler version far from the camera; the procedural worlds; then
   removing the squash, chunks and sinking paths.

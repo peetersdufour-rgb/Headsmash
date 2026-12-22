@@ -41,6 +41,7 @@ async function run(k){await E(`labGo('${k}')`);let hit=null,pre='',txt='';
   if(hit){await p.step(2);txt=await E(RT)}const name=await E('LAB.o.ta.a.n'),lb=await E(`LABX['${k}'][0]`);
   RO.push({ok:pre.startsWith(lb+'…')&&txt.startsWith(name.split(' • ').pop()+':'),s:pre.split('\n')[0]+' then '+txt.split('\n')[0]});
   return {hit,info:JSON.parse(await E('JSON.stringify(LAB.info)')),name}}
+const P0=await E('renderer.info.programs.length');
 for(const k of['tree','car','house','big','sky']){const r=await run(k),[lo,hi]=RANGE[k];const n=r.info&&r.info.n;
   ok(r.hit&&n>=lo&&n<=hi,`${k}: ${r.name} bursts into ${n} of its own pieces (from ${r.info&&r.info.parts} parts; wanted ${lo}-${hi})`);
   ok(r.hit&&r.hit.vis<.01,`${k}: the whole model is hidden the moment it bursts (no squash)`);
@@ -48,6 +49,8 @@ for(const k of['tree','car','house','big','sky']){const r=await run(k),[lo,hi]=R
 // the read-out names the example while you walk up to it, then its own pieces the moment it bursts (not a small thing the
 // same blow broke first)
 ok(RO.length===5&&RO.every(x=>x.ok),'the read-out names each example, then its pieces: '+RO.map(x=>x.s).join('; '));
+// the burst's shaders (and its shadow's) are compiled while the lab opens, not on a smash (a visible hitch on a phone)
+const P1=await E('renderer.info.programs.length');ok(P1===P0,`no shader is compiled during the five smashes (${P0} programs before, ${P1} after)`);
 // they are gone after their lifetime (2.4 s, some up to 2.9 s, plus the time a tower's pieces take to fall)
 await p.fast(60*5);ok(await E('fbLive()')===0,'5 s later every piece is gone');
 // a giant walking through a block breaks everything it touches into pieces, several at a time
