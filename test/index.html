@@ -5085,14 +5085,16 @@ function fbMats(){if(FB.mat)return;const m=VCM(.74,0);
   FB.mat=m;FB.dep=d}
 // about how many pieces, by kind and size (the owner's targets, nearby): props 10-20, trees 25-50, cars 30-60, houses 50-150,
 // shops 80-250, downtown 150-400, landmarks 200-400; times the lab's Pieces slider
-function fbTarget(a){const d=a.dim,V=d[0]*d[1]*d[2],c=a.cat,db=a.db;
-  const r=c==='Vehicles'||db==='vehicle'?[30,60]:c==='Vegetation'||db==='vegetation'?(d[1]>3?[25,50]:[10,20]):c==='Residential'?[50,150]:c==='Commercial'?[80,250]:
-    c==='Downtown'?[150,400]:c==='Landmarks'?[200,400]:c==='Farm'&&d[1]>4?[50,150]:[10,20];
-  return Math.max(4,Math.round(clamp(12*Math.pow(V,.36),r[0],r[1])*FB.cnt))}
+function fbRange(a){const d=a.dim,c=a.cat,db=a.db;
+  return c==='Vehicles'||db==='vehicle'?[30,60]:c==='Vegetation'||db==='vegetation'?(d[1]>3?[25,50]:[10,20]):c==='Residential'?[50,150]:c==='Commercial'?[80,250]:
+    c==='Downtown'?[150,400]:c==='Landmarks'?[200,400]:c==='Farm'&&d[1]>4?[50,150]:[10,20]}
+function fbTarget(a){const d=a.dim,r=fbRange(a);return Math.max(4,Math.round(clamp(12*Math.pow(d[0]*d[1]*d[2],.36),r[0],r[1])*FB.cnt))}
 // a model broken up, once (kept: when they take too much memory the longest unused go)
 function fbGeo(a){const tg=fbTarget(a),key=a.g+':'+tg;let e=FB.G.get(key);if(e){e.lu=NOW;return e}
   const r=SUB.kit.geoms[a.g],s=subGeo(a.g),A=s.attributes,t0=performance.now();
-  const f=frBuild(A.position.array,A.normal.array,A.color.array,A.rme.array,s.index.array,r.c[0],r.c[1],r.c[2],r.s,tg,Math.random);
+  // the same cut every time for a model (its own seed); a cut that lands outside its range is made once more, aimed to land inside
+  const cut=(t,sd)=>frBuild(A.position.array,A.normal.array,A.color.array,A.rme.array,s.index.array,r.c[0],r.c[1],r.c[2],r.s,t,pgRng(pgHash('fb'+a.g)+sd));
+  let f=cut(tg,0);{const R=fbRange(a),lo=Math.max(4,R[0]*FB.cnt),hi=R[1]*FB.cnt,n=f.F.length;if(n>hi||n<lo)f=cut(Math.max(4,Math.round(tg*tg/n*(n>hi?.97:1.03))),1)}
   const V=f.V,n=V.length/12,pos=new Float32Array(n*3),nrm=new Int8Array(n*3),col=new Uint16Array(n*3),rme=new Uint8Array(n*3),fa=new Float32Array(n*4),fbv=new Float32Array(n*4);
   for(let v=0;v<n;v++){const j=v*12,o=v*3;for(let i=0;i<3;i++){pos[o+i]=V[j+i];nrm[o+i]=Math.round(clamp(V[j+3+i],-1,1)*127);col[o+i]=Math.round(clamp(V[j+6+i],0,1)*65535);rme[o+i]=Math.round(clamp(V[j+9+i],0,1)*255)}}
   for(const p of f.F){const h=p.h.slice().sort((x,y)=>x-y),rest=h[0]+(h[1]-h[0])*.3,sz=h[2]*2;for(let v=p.v0;v<p.v1;v++){const o=v*4;fa[o]=p.c[0];fa[o+1]=p.c[1];fa[o+2]=p.c[2];fa[o+3]=p.sd;fbv[o]=rest;fbv[o+1]=sz}}
@@ -5115,7 +5117,7 @@ function fbBurst(o,ax,az,h){const t=o.ta;if(!t||!t.a||!SUB.kit)return false;cons
     S=FB.str*(h&&h.rs?clamp(Math.sqrt(h.rs/Math.max(.3,o.need||.3)),1,1.5):1),j=i*4,F=e.A.map(b=>b.array);
   F[0][j]=o.x;F[0][j+1]=o.y;F[0][j+2]=o.z;F[0][j+3]=o.rot;F[1][j]=o.k;F[1][j+1]=NOW;F[1][j+2]=FB.life;F[1][j+3]=R;
   F[2][j]=o.x-ax*o.br*.5;F[2][j+1]=o.y+o.h*.6;F[2][j+2]=o.z-az*o.br*.5;F[2][j+3]=Rf;F[3][j]=ax;F[3][j+1]=az;F[3][j+2]=S;F[3][j+3]=FB.spr;
-  e.end=Math.max(e.end,NOW+FB.life*1.25+3.5);e.lu=NOW;e.m.visible=true;e.g.instanceCount=e.hw;FB.nb++;FB.last={name:t.a.n,n:e.n,parts:e.parts,tri:e.tri,ms:e.ms};if(o===LAB.o)LAB.info=FB.last;return true}
+  e.end=Math.max(e.end,NOW+FB.life*1.25+3.5);e.lu=NOW;e.m.visible=true;e.g.instanceCount=e.hw;FB.nb++;FB.last={name:t.a.n,n:e.n,parts:e.parts,tri:e.tri,ms:e.ms};if(o===LAB.o){LAB.info=FB.last;LAB.rt=0}return true}
 // once a frame: the clock, the slots written this frame, and pools with nothing left flying are hidden
 function fbFlush(t){FBU.uT.value=t;for(const e of FB.L){if(e.hi>=0){const off=e.lo*4,cnt=(e.hi-e.lo+1)*4;for(const b of e.A){b.updateRange.offset=off;b.updateRange.count=cnt;b.needsUpdate=true}e.lo=e.cap;e.hi=-1}
   if(e.hw&&t>e.end){e.hw=0;e.i=0;e.g.instanceCount=0;e.m.visible=false}}}
@@ -8075,7 +8077,7 @@ function diagShow(note){let d=$('diag');if(!d){d=document.createElement('div');d
    Try the new break-up on a tree, a car, a house, a big building and a skyscraper, and tune it with sliders. A quiet Solo round on the
    Suburban City that never ends and counts for nothing (no stats, missions, world bar, coins or rewards). Each button stands you, at the
    size that can just smash it, in front of one of those and smashes it; you can also walk about and smash anything. */
-const LAB={on:false,ts:1,o:null,t:0,go:false,k:'',rt:0,fx:0,fz:0,walk:0,info:null,pre:[]};
+const LAB={on:false,ts:1,o:null,t:0,go:false,k:'',rt:0,fx:0,fz:0,walk:0,info:null,pre:[],v:[0,0,0]};
 const LABX={tree:['Tree',['hs_veg_02','hs_veg_01']],car:['Car',['hs_veh_03','hs_veh_01','hs_veh_08']],house:['House',['hs_res_05','hs_res_01','hs_res_07']],
   big:['Big building',['hs_com_17','hs_com_01','hs_dt_03']],sky:['Skyscraper',['hs_dt_02','hs_dt_05','hs_dt_13']],block:['Whole block',['hs_res_05','hs_res_01']]};
 function labStart(){initAudio();subEnsure('city',MODES.solo,labBegin,()=>toast('The Suburban City did not load'))}
@@ -8117,9 +8119,10 @@ function labStep(dt){LAB.t-=dt;if(LAB.go&&LAB.t<=0&&player&&player.slam<0){LAB.g
   if(LAB.walk>0){LAB.walk-=dt;keys.arrowup=LAB.walk>0}
   // walking off: the camera comes back to you
   if(!LAB.go&&!LAB.walk&&player&&(joy.on||Math.hypot(player.vx,player.vz)>1.5)){const k=Math.exp(-dt*3);LAB.fx*=k;LAB.fz*=k}
+  if(LAB.info&&!LAB.walk&&inputDir(LAB.v)[2]>0)LAB.info=null;
   // the models around the examples are broken up ahead of time, one a frame (the game will do this in the background)
   if(LAB.pre.length){const a=LAB.pre.shift();try{fbGeo(a)}catch(e){}}
-  if((LAB.rt-=dt/Math.max(.05,LAB.ts))<=0){LAB.rt=.4;const L=LAB.info||FB.last,e=$('lbInfo');if(e)e.textContent=(L&&L.name?L.name.split(' • ').pop()+': '+L.n+' pieces from '+L.parts+' parts':LAB.go||LAB.walk>0?LABX[LAB.k][0]+'…':'Pick something to smash, or walk and smash anything')+'\n'+fbLive()+' pieces flying · '+Math.round(1/Math.max(.001,ftE))+' fps'}}
+  if((LAB.rt-=dt/Math.max(.05,LAB.ts))<=0){LAB.rt=.4;const wait=LAB.k&&LAB.k!=='block'&&LAB.o&&LAB.o.alive,L=LAB.k==='block'?FB.last:LAB.info||(wait?null:FB.last),e=$('lbInfo');if(e)e.textContent=(L&&L.name?L.name.split(' • ').pop()+': '+L.n+' pieces from '+L.parts+' parts':wait||LAB.walk>0?LABX[LAB.k][0]+'…':'Pick something to smash, or walk and smash anything')+'\n'+fbLive()+' pieces flying · '+Math.round(1/Math.max(.001,ftE))+' fps'}}
 function labUI(){if($('lab'))return;const d=document.createElement('div');d.id='lab';
   const sl=(id,n,lo,hi,st,v)=>`<label>${n}<input type="range" id="${id}" min="${lo}" max="${hi}" step="${st}" value="${v}"><output></output></label>`;
   d.innerHTML=`<div class="lbTop">${Object.keys(LABX).map(k=>`<button type="button" data-k="${k}" data-ns>${LABX[k][0]}</button>`).join('')}</div>
