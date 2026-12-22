@@ -8112,14 +8112,14 @@ function labWalkSpot(o,r){const sw=r*1.45+1;for(let z=o.z+o.br+sw;z<o.z+o.br+sw+
 function labGo(k){const X=LABX[k];if(!X||!player||state!=='play')return;LAB.walk=0;keys.arrowup=false;LAB.k=k;const o=labPick(X[1]);if(!o){toast(X[0]+': not on this map');return}
   clearFx();const r=k==='block'?9.5:Math.min(RMAX,Math.max(o.need*1.12,o.need+.25));for(const q of objs)if(q===o||Math.hypot(q.x-o.x,q.z-o.z)<70)labRestore(q);
   labSize(r);const wk=k==='block',sp=wk?labWalkSpot(o,r):labSpot(o,r);player.x=sp[0];player.z=sp[1];player.face=Math.atan2(o.x-sp[0],o.z-sp[1]);player.vx=player.vz=0;player.slam=-1;player.q=[];player.hs=0;player.stun=0;
-  LAB.fx=wk?0:(o.x-sp[0])*.75;LAB.fz=wk?-r*1.5:(o.z-sp[1])*.75;labCam();LAB.o=o;LAB.info=null;LAB.t=.5;LAB.go=!wk;LAB.walk=wk?2.8:0;keys.arrowup=false;document.querySelectorAll('#lab .lbTop button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+  LAB.fx=wk?0:(o.x-sp[0])*.75;LAB.fz=wk?-r*1.5:(o.z-sp[1])*.75;labCam();LAB.o=o;LAB.info=null;FB.last=null;LAB.rt=0;LAB.t=.5;LAB.go=!wk;LAB.walk=wk?2.8:0;keys.arrowup=false;document.querySelectorAll('#lab .lbTop button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
 function labStep(dt){LAB.t-=dt;if(LAB.go&&LAB.t<=0&&player&&player.slam<0){LAB.go=false;if(LAB.o&&LAB.o.alive)contact(LAB.o,player)}
   if(LAB.walk>0){LAB.walk-=dt;keys.arrowup=LAB.walk>0}
   // walking off: the camera comes back to you
   if(!LAB.go&&!LAB.walk&&player&&(joy.on||Math.hypot(player.vx,player.vz)>1.5)){const k=Math.exp(-dt*3);LAB.fx*=k;LAB.fz*=k}
   // the models around the examples are broken up ahead of time, one a frame (the game will do this in the background)
   if(LAB.pre.length){const a=LAB.pre.shift();try{fbGeo(a)}catch(e){}}
-  if((LAB.rt-=dt/Math.max(.05,LAB.ts))<=0){LAB.rt=.4;const L=LAB.info||FB.last,e=$('lbInfo');if(e)e.textContent=(L&&L.name?L.name.split(' • ').pop()+': '+L.n+' pieces from '+L.parts+' parts':'Pick something to smash, or walk and smash anything')+'\n'+fbLive()+' pieces flying · '+Math.round(1/Math.max(.001,ftE))+' fps'}}
+  if((LAB.rt-=dt/Math.max(.05,LAB.ts))<=0){LAB.rt=.4;const L=LAB.info||FB.last,e=$('lbInfo');if(e)e.textContent=(L&&L.name?L.name.split(' • ').pop()+': '+L.n+' pieces from '+L.parts+' parts':LAB.go||LAB.walk>0?LABX[LAB.k][0]+'…':'Pick something to smash, or walk and smash anything')+'\n'+fbLive()+' pieces flying · '+Math.round(1/Math.max(.001,ftE))+' fps'}}
 function labUI(){if($('lab'))return;const d=document.createElement('div');d.id='lab';
   const sl=(id,n,lo,hi,st,v)=>`<label>${n}<input type="range" id="${id}" min="${lo}" max="${hi}" step="${st}" value="${v}"><output></output></label>`;
   d.innerHTML=`<div class="lbTop">${Object.keys(LABX).map(k=>`<button type="button" data-k="${k}" data-ns>${LABX[k][0]}</button>`).join('')}</div>
