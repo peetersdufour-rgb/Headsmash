@@ -26,8 +26,11 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   much bigger than that are cut into blocks along jittered planes (the cut faces are capped with a darker version of the
   part's colour), tiny parts are merged with their neighbours, the rest stay whole. So a house becomes roof panels, wall
   chunks, window frames, trim and its own props; a car its body blocks, wheels, glass and lights; a tree its foliage clumps,
-  branches and trunk pieces; a tower its glass panels, frame and roof. Cutting takes about 1-11 ms for small and medium
-  models and up to about 30 ms for the biggest towers (desktop); the lab cuts the models round its examples while it opens.
+  branches and trunk pieces; a tower its glass panels, frame and roof. Each model is cut the same way every time (its own
+  seed), and a cut that lands outside its kind's range is made once more, aimed inside it (the lab's examples: Cherry cloud
+  48 pieces, Comet sedan 39, Cedar Ranch 93, Star movie palace 178, Sunrise Spire 388). Cutting takes about 1-11 ms for small
+  and medium models and up to about 30 ms for the biggest towers (desktop); the lab cuts the models round its examples while
+  it opens.
 - **Flight on the GPU.** One draw call per broken-up model (8 smashes of it at once); every piece's path is computed in the
   vertex shader from its seed: it leaves from where it was within 80 ms of the blow (nearest first), flies outward from the
   point of impact (biased away from the smasher) and upward, tumbles about a random axis, bounces twice and slides, rests,
@@ -36,7 +39,11 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
   up to 1.5x harder when the smasher is much bigger than what it smashes. No dust curtain or coloured circles with it; the
   flash is a third of its old size; a few small pieces from the debris pack add grit.
 - **Memory:** a broken-up model keeps its data on the GPU only (the page's copy is dropped once uploaded); at most 20 MB of
-  broken-up models are kept, the longest unused go first.
+  broken-up models are kept, the longest unused go first. In WebKit at an iPhone Pro Max screen the lab used no more memory
+  with the new break-up than with the old effects (1.62-1.70 GB during the smashes against 1.71-1.77 GB; both peak at 2.18 GB
+  while the city loads; no crashes); see PERFORMANCE.md.
+- **The lab's read-out** names the example while you walk up to it, then its own pieces the moment it bursts (a small thing
+  the same blow broke first no longer shows in its place); once you steer yourself it follows whatever you smash.
 - **Not done yet (waiting for the owner's approval of the look):** using it in every mode; cutting the whole map in a worker
   in the background (so no smash ever waits for a cut); a simpler version far from the camera; the procedural worlds; then
   removing the squash, chunks and sinking paths.

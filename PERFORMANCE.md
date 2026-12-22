@@ -6,6 +6,25 @@ Newest first. The destruction overhaul (build 2026-12-21b) and the new Suburban 
 `tests/README.md`).
 
 
+## Destruction lab (build 2026-12-22a, 22 December 2026): the new break-up
+
+Measured in the lab (`test/?lab`), where the new break-up runs; the rest of the game does not use it yet.
+
+### Memory in WebKit (Safari's engine)
+
+WebKitGTK at an iPhone Pro Max screen (447 x 918 at 3x, `tests/wkmem.js`, iPhone user agent), 260 s in the lab: the House,
+Big building and Skyscraper examples, a giant's walk through a block, the Skyscraper again (90 burst objects in all). The same
+run with the new break-up switched off (the old effects: chunks, sinking, squash) for comparison:
+
+| Run | Loading peak | Settled, before the smashes | During the smashes | Crashes |
+|---|---|---|---|---|
+| New break-up | 2.18 GB | 1.64-1.74 GB | 1.62-1.70 GB | 0 |
+| Old effects | 2.18 GB | 1.71-1.76 GB | 1.71-1.77 GB | 0 |
+
+The peak is the city loading at full resolution, before anything is broken up, and the same in both. The broken-up models
+held 19.9 MB (67 models) at the end, inside the 20 MB cap; their data lives on the GPU only (the page's copy is dropped after
+upload), so the new break-up costs no more memory than the old effects in this run.
+
 ## Destruction overhaul (build 2026-12-21b, 21 December 2026)
 
 What the new destruction costs, how it is kept cheap, and what was checked. Same machine and tools as the sections below:

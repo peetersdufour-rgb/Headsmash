@@ -35,13 +35,19 @@ for(let i=0;i<200&&await E('LAB.pre.length');i++)await p.fast(4);
 ok(await E('LAB.pre.length===0&&FB.G.size>=6'),'the models round the examples are broken up ahead of time ('+await E('FB.G.size')+' models, '+await E('(FB.bytes/1e6).toFixed(1)')+' MB)');
 // the owner's ranges for nearby destruction (the Pieces slider at 1)
 const RANGE={tree:[25,50],car:[30,60],house:[50,100],big:[80,250],sky:[200,400]};
-async function run(k){await E(`labGo('${k}')`);let hit=null,die=null;
-  for(let i=0;i<400&&!hit;i++){await p.step(1);const s=JSON.parse(await E('JSON.stringify({dk:LAB.o.dk,die:LAB.o.die,vis:LAB.o.ax})'));if(s.dk==='ch')hit=s;}
-  return {hit,info:JSON.parse(await E('JSON.stringify(LAB.info)')),name:await E('LAB.o.ta.a.n')}}
+const RT="document.getElementById('lbInfo').textContent",RO=[];
+async function run(k){await E(`labGo('${k}')`);let hit=null,pre='',txt='';
+  for(let i=0;i<400&&!hit;i++){await p.step(1);if(i===1)pre=await E(RT);const s=JSON.parse(await E('JSON.stringify({dk:LAB.o.dk,die:LAB.o.die,vis:LAB.o.ax})'));if(s.dk==='ch')hit=s;}
+  if(hit){await p.step(2);txt=await E(RT)}const name=await E('LAB.o.ta.a.n'),lb=await E(`LABX['${k}'][0]`);
+  RO.push({ok:pre.startsWith(lb+'…')&&txt.startsWith(name.split(' • ').pop()+':'),s:pre.split('\n')[0]+' then '+txt.split('\n')[0]});
+  return {hit,info:JSON.parse(await E('JSON.stringify(LAB.info)')),name}}
 for(const k of['tree','car','house','big','sky']){const r=await run(k),[lo,hi]=RANGE[k];const n=r.info&&r.info.n;
   ok(r.hit&&n>=lo&&n<=hi,`${k}: ${r.name} bursts into ${n} of its own pieces (from ${r.info&&r.info.parts} parts; wanted ${lo}-${hi})`);
   ok(r.hit&&r.hit.vis<.01,`${k}: the whole model is hidden the moment it bursts (no squash)`);
   const L=await E('fbLive()');await p.step(30);const L2=await E('fbLive()');ok(L>=n&&L2>=n,`${k}: its pieces are in the air (${L2} pieces flying 0.5 s later, other things the blow broke included)`)}
+// the read-out names the example while you walk up to it, then its own pieces the moment it bursts (not a small thing the
+// same blow broke first)
+ok(RO.length===5&&RO.every(x=>x.ok),'the read-out names each example, then its pieces: '+RO.map(x=>x.s).join('; '));
 // they are gone after their lifetime (2.4 s, some up to 2.9 s, plus the time a tower's pieces take to fall)
 await p.fast(60*5);ok(await E('fbLive()')===0,'5 s later every piece is gone');
 // a giant walking through a block breaks everything it touches into pieces, several at a time
