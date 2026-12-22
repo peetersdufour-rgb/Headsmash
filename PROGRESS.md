@@ -3,6 +3,44 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
+## Where things stand (22 December 2026: build 2026-12-22a, the destruction lab)
+
+- **The owner's verdict on 2026-12-21b:** buildings broke into about 4 large pieces, trees into small coloured circles, cars
+  squashed. Wanted instead (their Roblox Head Smash as the reference): whole objects bursting into dozens or hundreds of
+  substantial 3D pieces of their own colours, thrown forcefully outward and upward, tumbling, bouncing and scattering wide,
+  no squash, no slow collapse, no circles, not hidden behind dust or flashes. Visual targets near the player: props 10-20,
+  trees 25-50, cars 30-60, small houses 50-100, medium buildings 80-150, large 150-250, skyscrapers and landmarks 200-400.
+  They asked for a test demonstration with sliders and four examples (tree, car, small house, large building) to approve
+  **before** the system is applied across the game.
+- **Build 2026-12-22a on the test copy only: the destruction lab** at `test/?lab` (it does nothing on the live page). A quiet
+  Solo round on the Suburban City with no rivals, no clock and nothing recorded (no stats, missions, world bar or coins).
+  Buttons: Tree, Car, House, Big building, Skyscraper (each stands you, at the size that can just smash it, diagonally in
+  front of one, with the camera on it, and smashes it), Whole block (a giant walks through a block of houses). Sliders:
+  Pieces (x0.25-2), Launch (x0.5-2), Spread (x0.4-2), Lifetime (1-4 s); Again, Slow motion (x0.3), Reset town, Exit lab. You
+  can also walk and smash anything. **Normal play is unchanged in this build:** the new break-up runs only inside the lab
+  (`tests/dxtest.js`: the same 60 smashes give the same score, growth and world-bar counts as before; Solo, Classic and Battle
+  Royale break things the 2026-12-21b way).
+- **How the new break-up works.** The Suburban City models are assemblies of separate closed parts (a small house about 60,
+  a tree 51, a sedan 55, a coffee house 284, a downtown tower 867, the Solstice tower 1,792). `frBuild` (pure JavaScript, in
+  the page) welds each model's parts, then picks a piece size so the count lands on the target for its kind and size: parts
+  much bigger than that are cut into blocks along jittered planes (the cut faces are capped with a darker version of the
+  part's colour), tiny parts are merged with their neighbours, the rest stay whole. So a house becomes roof panels, wall
+  chunks, window frames, trim and its own props; a car its body blocks, wheels, glass and lights; a tree its foliage clumps,
+  branches and trunk pieces; a tower its glass panels, frame and roof. Cutting takes about 1-11 ms for small and medium
+  models and up to about 30 ms for the biggest towers (desktop); the lab cuts the models round its examples while it opens.
+- **Flight on the GPU.** One draw call per broken-up model (8 smashes of it at once); every piece's path is computed in the
+  vertex shader from its seed: it leaves from where it was within 80 ms of the blow (nearest first), flies outward from the
+  point of impact (biased away from the smasher) and upward, tumbles about a random axis, bounces twice and slides, rests,
+  then shrinks away over the last 0.35 s of its 1.9-2.9 s life (a tower's pieces get time to fall). Shadows follow the pieces.
+  How high and how far scales with the object's size (a tower's height counts only in part, small things still fly) and is
+  up to 1.5x harder when the smasher is much bigger than what it smashes. No dust curtain or coloured circles with it; the
+  flash is a third of its old size; a few small pieces from the debris pack add grit.
+- **Memory:** a broken-up model keeps its data on the GPU only (the page's copy is dropped once uploaded); at most 20 MB of
+  broken-up models are kept, the longest unused go first.
+- **Not done yet (waiting for the owner's approval of the look):** using it in every mode; cutting the whole map in a worker
+  in the background (so no smash ever waits for a cut); a simpler version far from the camera; the procedural worlds; then
+  removing the squash, chunks and sinking paths.
+
 ## Where things stand (21 December 2026, later: build 2026-12-21b)
 
 - **Destruction overhaul and the tutorial on the new city, build 2026-12-21b: on the test copy only.** The live game stays

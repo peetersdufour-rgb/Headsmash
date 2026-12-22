@@ -22,7 +22,8 @@ const k=Object.keys(got);
 ok(k.some(u=>/fx\/debris\.json/.test(u)&&got[u]===200)&&k.some(u=>/fx\/debris\.bin/.test(u)&&got[u]===200),'the debris pack loads: '+k.filter(u=>/debris/.test(u)).map(u=>u+' '+got[u]).join(', '));
 ok(k.some(u=>/audio\/sfx\.(json|mp3)\?v=a2/.test(u)&&got[u]===200),'the new sound file loads: '+k.filter(u=>/sfx/.test(u)).map(u=>u+' '+got[u]).join(', '));
 // a fresh visitor's first Play starts the tutorial, on the new city
-await p.click('#play',{force:true});   // the Play button pulses for a new player, so it is never 'stable'await p.waitForFunction(()=>{const c=document.getElementById('tutCard');return c&&!c.classList.contains('hide')},null,{timeout:60000}).catch(()=>{});
+// the Play button pulses for a new player, so it is never 'stable': tap it directly
+await p.click('#play',{force:true});await p.waitForFunction(()=>{const c=document.getElementById('tutCard');return c&&!c.classList.contains('hide')},null,{timeout:60000}).catch(()=>{});
 await p.waitForTimeout(3000);await p.screenshot({path:__dirname+'/shots/host3_tut.png'});
 const tut=await p.evaluate(()=>{const c=document.getElementById('tutCard');return {card:!!c&&!c.classList.contains('hide'),txt:c?c.textContent.slice(0,80):''}});
 ok(tut.card,'the first Play starts the tutorial ('+tut.txt+')');
