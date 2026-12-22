@@ -5121,6 +5121,11 @@ function fbBurst(o,ax,az,h){const t=o.ta;if(!t||!t.a||!SUB.kit)return false;cons
 // once a frame: the clock, the slots written this frame, and pools with nothing left flying are hidden
 function fbFlush(t){FBU.uT.value=t;for(const e of FB.L){if(e.hi>=0){const off=e.lo*4,cnt=(e.hi-e.lo+1)*4;for(const b of e.A){b.updateRange.offset=off;b.updateRange.count=cnt;b.needsUpdate=true}e.lo=e.cap;e.hi=-1}
   if(e.hw&&t>e.end){e.hw=0;e.i=0;e.g.instanceCount=0;e.m.visible=false}}}
+// draws one burst that is already over (its pieces have shrunk to nothing, far below the ground) for a second, so the burst's
+// shader and its shadow's are compiled now rather than on the first smash
+function fbWarm(e){if(FB.warm||!e||e.hw)return;FB.warm=true;const F=e.A.map(b=>b.array);
+  F[0][0]=0;F[0][1]=-500;F[0][2]=0;F[0][3]=0;F[1][0]=.001;F[1][1]=NOW-100;F[1][2]=.1;F[1][3]=1;F[2][0]=0;F[2][1]=-500;F[2][2]=0;F[2][3]=1;F[3][0]=0;F[3][1]=1;F[3][2]=1;F[3][3]=1;
+  e.hw=1;e.i=1%e.cap;e.lo=0;e.hi=0;e.end=NOW+1;e.m.visible=true;e.g.instanceCount=1}
 function fbClear(){for(const e of FB.L){e.hw=0;e.i=0;e.end=0;e.lo=e.cap;e.hi=-1;e.g.instanceCount=0;e.m.visible=false}}
 // how many pieces are flying now (for the lab's read-out)
 function fbLive(){let n=0;for(const e of FB.L)if(e.hw){const F=e.A[1].array;for(let i=0;i<e.hw;i++)if(NOW-F[i*4+1]<F[i*4+2]*1.2+.6)n+=e.n}return n}
@@ -8084,7 +8089,7 @@ function labStart(){initAudio();subEnsure('city',MODES.solo,labBegin,()=>toast('
 function labBegin(){if(LAB.on)return;paused=false;rsStop();MODE=MODES.solo;MATCH={mode:'solo',map:'city',lastMp:MATCH.lastMp};
   if(MAPK!=='city:solo'||!objs.length)buildWorld('city','solo');else resetWorld();
   clearHeads();player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout());const S=SUBM&&SUBM.spawns&&SUBM.spawns[0];if(S){player.x=S.position[0];player.z=S.position[2]}player.face=PI;
-  clearFx();abReset();try{makeAvatars()}catch(e){}PGT.on=false;SOLOB.on=false;LAB.on=true;FB.on=true;timeLeft=0;state='play';
+  clearFx();abReset();abWarmup();try{makeAvatars()}catch(e){}PGT.on=false;SOLOB.on=false;LAB.on=true;FB.on=true;timeLeft=0;state='play';
   for(const id of['start','end','hud','mini','abBar','dchest','lvup'])if($(id))$(id).classList.add('hide');cosCloseAll();
   CAMZ.h=null;CAMZ.zf=1;camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudReset();labUI();labQueue()}
 function labQueue(){const seen=new Set(),Q=[],add=a=>{if(a&&!seen.has(a)){seen.add(a);Q.push(a)}},C=[];
@@ -8114,14 +8119,18 @@ function labWalkSpot(o,r){const sw=r*1.45+1;for(let z=o.z+o.br+sw;z<o.z+o.br+sw+
 function labGo(k){const X=LABX[k];if(!X||!player||state!=='play')return;LAB.walk=0;keys.arrowup=false;LAB.k=k;const o=labPick(X[1]);if(!o){toast(X[0]+': not on this map');return}
   clearFx();const r=k==='block'?9.5:Math.min(RMAX,Math.max(o.need*1.12,o.need+.25));for(const q of objs)if(q===o||Math.hypot(q.x-o.x,q.z-o.z)<70)labRestore(q);
   labSize(r);const wk=k==='block',sp=wk?labWalkSpot(o,r):labSpot(o,r);player.x=sp[0];player.z=sp[1];player.face=Math.atan2(o.x-sp[0],o.z-sp[1]);player.vx=player.vz=0;player.slam=-1;player.q=[];player.hs=0;player.stun=0;
-  LAB.fx=wk?0:(o.x-sp[0])*.75;LAB.fz=wk?-r*1.5:(o.z-sp[1])*.75;labCam();LAB.o=o;LAB.info=null;FB.last=null;LAB.rt=0;LAB.t=.5;LAB.go=!wk;LAB.walk=wk?2.8:0;keys.arrowup=false;document.querySelectorAll('#lab .lbTop button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+  LAB.fx=wk?0:(o.x-sp[0])*.75;LAB.fz=wk?-r*1.5:(o.z-sp[1])*.75;labCam();
+  // the models this smash will break (the example, and what the blow and the giant's arrival crush round it and round you) are
+  // cut now, at the button, rather than at the blow
+  try{fbGeo(o.ta.a);if(!wk)for(const q of objs)if(q!==o&&q.alive&&q.ta&&q.ta.a&&q.need<=r*.75&&(Math.hypot(q.x-o.x,q.z-o.z)<r*1.6+q.br||Math.hypot(q.x-sp[0],q.z-sp[1])<r*1.6+q.br))fbGeo(q.ta.a)}catch(e){}
+  LAB.o=o;LAB.info=null;FB.last=null;LAB.rt=0;LAB.t=.5;LAB.go=!wk;LAB.walk=wk?2.8:0;keys.arrowup=false;document.querySelectorAll('#lab .lbTop button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
 function labStep(dt){LAB.t-=dt;if(LAB.go&&LAB.t<=0&&player&&player.slam<0){LAB.go=false;if(LAB.o&&LAB.o.alive)contact(LAB.o,player)}
   if(LAB.walk>0){LAB.walk-=dt;keys.arrowup=LAB.walk>0}
   // walking off: the camera comes back to you
   if(!LAB.go&&!LAB.walk&&player&&(joy.on||Math.hypot(player.vx,player.vz)>1.5)){const k=Math.exp(-dt*3);LAB.fx*=k;LAB.fz*=k}
   if(LAB.info&&!LAB.walk&&inputDir(LAB.v)[2]>0)LAB.info=null;
   // the models around the examples are broken up ahead of time, one a frame (the game will do this in the background)
-  if(LAB.pre.length){const a=LAB.pre.shift();try{fbGeo(a)}catch(e){}}
+  if(LAB.pre.length){const a=LAB.pre.shift();try{fbWarm(fbGeo(a))}catch(e){}}
   if((LAB.rt-=dt/Math.max(.05,LAB.ts))<=0){LAB.rt=.4;const wait=LAB.k&&LAB.k!=='block'&&LAB.o&&LAB.o.alive,L=LAB.k==='block'?FB.last:LAB.info||(wait?null:FB.last),e=$('lbInfo');if(e)e.textContent=(L&&L.name?L.name.split(' • ').pop()+': '+L.n+' pieces from '+L.parts+' parts':wait||LAB.walk>0?LABX[LAB.k][0]+'…':'Pick something to smash, or walk and smash anything')+'\n'+fbLive()+' pieces flying · '+Math.round(1/Math.max(.001,ftE))+' fps'}}
 function labUI(){if($('lab'))return;const d=document.createElement('div');d.id='lab';
   const sl=(id,n,lo,hi,st,v)=>`<label>${n}<input type="range" id="${id}" min="${lo}" max="${hi}" step="${st}" value="${v}"><output></output></label>`;
