@@ -3,6 +3,56 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
+## Where things stand (22 December 2026, later: build 2026-12-22b, released to the live game)
+
+- **The owner's approval:** a screenshot of the lab on their iPhone at the default settings (Pieces 1.00x, Launch 1.00x, Spread
+  1.00x, Lifetime 2.4 s) with "Could you publish to main game with these settings". Later: "You don't need to do anything for
+  any other maps beside suburban city. The other ones I will implement later" (the generated worlds had already been done and
+  tested by then, so they keep the bursts; nothing more was spent on them).
+- **Live now:** build 2026-12-22b at the game's address (`main`, merged from this branch) and on the test copy at `/test/` (the
+  same build, with the lab). It brings everything the test copy had since the last release (2026-12-13a): the new Suburban City
+  maps, the new Solo with timed rounds and world bars, the daily chest, the tutorial on the new city, the destruction overhaul's
+  sounds and impacts, and now the bursts. Restore point: 2026-12-13a, commit `323e021` on `main` (CHECKPOINT.md).
+- **Every smash in every mode now bursts the thing into its own pieces** with the lab's default settings: Solo, Classic, Battle
+  Royale, Private Parties and the tutorial, on the Suburban City (the kit models, cut along their own parts exactly as in the lab)
+  and in the generated worlds (Tropical, Frozen, Neon, Royal Rumble). People still go flat with their small bits (they have no
+  model to break). **Removed:** the squash for things, the section chunks (`chBreak` and its helpers) and the sinking collapse
+  (`dkSink`), about 170 lines. Scoring, growth, world bars, collisions and respawn times are untouched (`tests/dxtest.js`: the
+  same 60 smashes give the same score, growth and world-bar counts as before the overhaul; respawn times keep their ranges).
+- **Cut ahead, in a worker** (a thread of its own, made from the page's own cutting code, so the game never waits on it): four
+  times a second the look-ahead asks for the models of what the camera's player could break next (within 16 m plus 3.4 times
+  its size, nearest first) and of what the rivals in view could break, within two thirds of the memory budget and at most 60
+  models; what a head winds up to smash and what a magnet catches are asked for first. In the measured matches no smash ever
+  had to wait (`tests/gameperf.js`). If one does, the thing stands a few frames, unsquashed, until its pieces arrive (at most
+  0.45 s; pieces more than 0.5 s late are dropped). Where no worker can start, the cutting runs on the page, one model a frame.
+- **Memory:** at most 24 MB of cut models, on the GPU only (the page's copy is dropped once uploaded); the longest unused go
+  first, and a new world drops the old world's generated models.
+- **Far and many:** things out of sight just go; far off, only a model already cut bursts; past about 320,000 triangles of
+  pieces in flight (scaled down on lower graphics settings and when the device struggles), far-off or small things just go
+  while big ones near the camera always burst. One mesh per model draws all its bursts at once (up to 64), and a burst is drawn
+  only until its last piece is gone. The burst shader is compiled at the start of every match, with the others.
+- **The generated worlds:** a thing's model is its parts' geometry with their colours; a building's blocks are made floor by
+  floor with their window bands (glass darker and glossy), so towers break floor by floor into wall panels and windows. Pieces
+  measured (four of each kind per world): houses 83-100, shops 110-157, towers 208-264, skyscrapers and landmarks 199-369,
+  cars 35-47, trees 40-49, small things 9-20 (the owner's ranges: 50-100, 80-150, 150-250, 200-400, 30-60, 25-50, 10-20).
+- **The destruction lab** stays on the test copy only (`test/?lab`), as before.
+- **Tests before the release** (build 2026-12-22b on the local site, two lanes, about an hour): all pass. labtest (the lab, and
+  a Classic match bursting things), dxtest (score, growth and world bars as before; bursts in Solo, Classic and Battle Royale,
+  none squashed; respawn times), smoke, solotest, tuttest, brtest, abtest, pgtest, ptmatch, ptmatch2, ptoffline, ptui,
+  hometest, dctest, audtest, maptest, wbtest, cbtest, gztest, camtest, soloui, restest, migtest, settest, trtest, frtest,
+  celtest, cztest, pftest, tutlayout, and rbtest against 2026-12-13a (a save played here opens there with everything, and comes
+  back with nothing lost or paid twice). Two first-run misses, both in the tests: dxtest's Battle Royale check counted pieces of
+  things the bots broke after the building (it now looks at that building's own pieces); ptmatch missed a rival's red circle
+  on the guest's screen within 3 s under the two-lane load (positions identical; it passes run on its own).
+- **Performance** (`tests/gameperf.js`, phone size, Chromium with a software GPU): on the Suburban City the bursts cost about
+  what the old effects did, per frame of script: Solo 5.2-6.3 ms on average against 5.7-6.2 ms, Classic 7.5 against 7.0, Battle
+  Royale 7.8 against 7.6; no smash waited for its cut; at most 24 MB of cut models (PERFORMANCE.md).
+- **Memory in WebKit** (Safari's engine, an iPhone Pro Max screen, a giant smashing through town for three minutes): the page
+  peaked at 2,036 MB while the city loaded and stayed at 1,378-1,648 MB during 2,198 bursts, against 2,079 MB and 1,494-1,808 MB
+  for the previous build; no crashes in either (`tests/wkburst.sh`, PERFORMANCE.md).
+- **Not tested on a real iPhone.** The owner's lab screenshot is the only run on their phone; the numbers above come from
+  Chromium and WebKitGTK on a Linux machine with a software GPU.
+
 ## Where things stand (22 December 2026: build 2026-12-22a, the destruction lab)
 
 - **The owner's verdict on 2026-12-21b:** buildings broke into about 4 large pieces, trees into small coloured circles, cars

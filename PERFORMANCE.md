@@ -1,9 +1,56 @@
 # Performance: what costs what, what was fixed, and the budgets for new assets
 
-Newest first. The destruction overhaul (build 2026-12-21b) and the new Suburban City maps (2026-12-21a) were measured on
-21 December 2026; the performance pass further down is build 2026-12-17a, measured on 17 December 2026. The tools are
-`tests/perfprof.js`, `tests/shaderprobe.js`, `tests/giantstep.js`, `tests/audgiant.js` and `tests/wkff.sh` (how to run them:
+Newest first. The bursts in every mode (build 2026-12-22b) and the destruction lab (2026-12-22a) were measured on 22 December
+2026, the destruction overhaul (build 2026-12-21b) and the new Suburban City maps (2026-12-21a) on 21 December 2026; the performance pass further down is build 2026-12-17a, measured on 17 December 2026. The tools are
+`tests/gameperf.js`, `tests/perfprof.js`, `tests/shaderprobe.js`, `tests/giantstep.js`, `tests/audgiant.js` and `tests/wkff.sh` (how to run them:
 `tests/README.md`).
+
+
+## Bursts in every mode (build 2026-12-22b, 22 December 2026, released to the live game)
+
+Measured with `tests/gameperf.js`: real matches at phone size (390 x 844 at 1x), Chromium with SwiftShader (a software GPU), a
+virtual clock with real time between frames (so the cutting worker runs beside them as it would in play). Each scene: the
+match starts, a second of look-ahead, then a bot brain walks the player through town for 360 frames. Script time per frame
+(JavaScript and WebGL calls on the main thread; the drawing itself is not in it). The previous build, 2026-12-22a, is the same
+game with the old effects in play (squash, chunks, sinking); the walks are random, so what gets broken differs a little.
+
+| Scene (Suburban City) | 2026-12-22a: mean / 95% / worst | 2026-12-22b: mean / 95% / worst | Bursts (waited for their cut) | Most pieces in the air | Cut models kept |
+|---|---|---|---|---|---|
+| Solo, size 1.5 | 6.0 / 8.7 / 23.8 ms | 5.4 / 7.5 / 16.5 ms | 8 (0) | 84 | 41, 4.3 MB |
+| Solo, size 5 | 6.2 / 9.3 / 17.3 ms | 6.3 / 9.3 / 16.0 ms | 48 (0) | 972 | 75, 13.3 MB |
+| Solo, giant (size 11) | 5.7 / 8.0 / 33.5 ms | 5.2 / 6.8 / 25.3 ms | 80 (0) | 1,944 | 88, 16.2 MB |
+| Classic, size 4 | 7.0 / 9.8 / 34.0 ms | 7.5 / 10.4 / 41.8 ms | 39 (0) | 724 | 84, 18.9 MB |
+| Battle Royale, giant (size 9) | 7.6 / 11.0 / 50.3 ms | 7.8 / 11.7 / 40.9 ms | 101 (0) | 1,443 | 97, 23.8 MB |
+
+- **No smash waited for its cut** in any scene: the look-ahead had every model ready. Storing a model that arrives from the
+  worker takes 0.1 ms on average between frames (5.6 ms at most, once). The worst frames in both builds have no burst in them
+  (they come and go with the rest of the game: bots, combat, the camera).
+- **Two things trimmed after the first measurement**, which had cost 1-3 ms more per frame than the old effects (Classic 9.0 /
+  13.1 / 54.9 ms, Battle Royale 9.0 / 13.6 / 44.1 ms): things that break out of sight no longer burst (bots far away), and a
+  model's mesh is drawn only until its last piece is gone (about 3 s after its last burst instead of 6.5 s).
+- **The generated worlds** (first measurement, before the trimming): Neon at size 4 7.9 / 11.9 / 15.5 ms against 6.6 / 9.6 /
+  15.9 ms; Tropical with a giant 8.7 / 12.1 / 20.9 ms against 5.5 / 7.8 / 14.6 ms; 61 and 122 bursts, none waited. Their
+  buildings are models of their own (one per building), so they draw more meshes than the town's shared models.
+- **Cutting in the worker:** a model takes 1-12 ms for most things, 25-80 ms for the tallest towers and landmarks; it runs on
+  its own thread, so none of it lands in a frame.
+- `tests/dxtest.js` (stepped by hand, drawing every 4th step): a giant walking 6 s through the city makes 89-141 bursts in Solo,
+  Classic and Battle Royale, 0-2 of them waiting a moment for their cut, with at most 1,700-2,700 pieces in the air.
+
+### Memory in WebKit (Safari's engine)
+
+WebKitGTK at an iPhone Pro Max screen (447 x 918 at 3x, iPhone user agent, `tests/wkburst.sh` over `tests/wkmem.js`): a Solo
+match on the Suburban City where the player is made a giant (size 8, growing to 12) and the bot brain walks it through town for
+about three minutes, with extra game updates between frames (software WebKit draws about 2 frames a second here). The same run
+on the previous build for comparison:
+
+| Build | Loading peak (all processes) | Page process during the walk | Bursts | Crashes |
+|---|---|---|---|---|
+| 2026-12-22b (bursts everywhere) | 2,036 MB | 1,378-1,648 MB | 2,198 (8 waited a moment for their cut, 0 late) | 0 |
+| 2026-12-22a (old effects in play) | 2,079 MB | 1,494-1,808 MB | none | 0 |
+
+The cut models stayed at their 24 MB cap from the first minute (100-129 models); the 8 waits all came in the first seconds,
+when the player turned into a giant at once. The page used less memory with the bursts than with the old effects (whose chunk
+and sinking meshes it no longer makes).
 
 
 ## Destruction lab (build 2026-12-22a, 22 December 2026): the new break-up
