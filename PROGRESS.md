@@ -38,7 +38,10 @@ inside the game.
   towers of Suburban City, head tilted, grinning, blue sky. Everything in it is the game's own 3D models, photographed in layers
   (`tools/studio/cover.js`) and put together by `tools/app_icon.py`, which writes every size and `icon-maskable-512.png` for Android (it crops
   icons to a circle, so that one shows more scenery). The icons carry `?v=3` in their address: raise it with the next change, or phones
-  keep the old picture. A phone changes the picture on its home screen only when the app is removed and added again.
+  keep the old picture. An iPhone changes the picture on its home screen only when the app is removed and added again. **Careful:** a
+  home screen app on an iPhone keeps its saves apart from Safari, so removing it means starting over (the game has no way yet to move
+  progress between installs). Nobody should remove the live game just for the new cover. Android keeps the saves in Chrome and
+  renews the picture by itself after a while.
 - **Battle Royale's zone** now holds when the survivors still need the room and water in the next circle leaves nothing to take away.
   Before, it announced a shrink and stayed the same size (`brNext`; found by `tests/brtest.js`).
 - **iPhones before iOS 16.4** (no `DecompressionStream`) now download the small city file too (6 MB instead of 28 MB) and unpack it with the
@@ -50,8 +53,9 @@ inside the game.
   ptmatch2, ptoffline, frtest. Screens: fittest on 16 phone shapes. The hosted test copy: hostcheck2 (start sequence, Locker, Shop with
   its three wheels, no page errors, no missing files). Speed and memory: at the level of the live build or a little better
   (PERFORMANCE.md).
-- **Not tested on a real phone here.** Worth a look on an iPhone and an Android: the game added to the home screen (remove the old
-  one first, so the new cover and the new screen fit are picked up), a spin of each wheel, the Locker, a Solo round.
+- **Not tested on a real phone here.** Worth a look on an iPhone and an Android: the test copy added to the home screen (for
+  the new cover; the new screen fit comes with the page itself, also in an app that is already installed), a spin of each wheel, the
+  Locker, a Solo round.
 
 ## Before that (23 December 2026: builds 2026-12-23a and 23b, on the test copy only)
 
