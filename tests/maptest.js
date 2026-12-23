@@ -1,42 +1,44 @@
-// world map flow: open, islands drawn lazily, preview, select a world, locked world stays locked
+// Worlds page: one released world, the rest under a COMING SOON overlay that cannot be opened (whatever an older save had unlocked), islands
+// drawn lazily, previews; then the untouched worlds are released on the page only, to check that they still load and play
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});
 await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
-  localStorage.setItem('headsmash-save',JSON.stringify({coins:1000,owned:['robot','classic'],skin:'robot',fx:'classic',best:9000,map:'city',v:3,xp:3600,lvClaim:9,maps:['city','tropical'],wins:3,matches:12}))});
+  localStorage.setItem('headsmash-save',JSON.stringify({coins:1000,owned:['robot','classic'],skin:'robot',fx:'classic',best:9000,map:'tropical',v:4,tut:1,cbt:1,xp:3600,lvClaim:99,maps:['city','tropical'],mm:{tropical:3},bestW:{tropical:8800},wbar:{city:75000,tropical:21000},wins:3,matches:12}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
 await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
 const E=s=>p.evaluate(s=>__ev(s),s);let ok=0,bad=0;const chk=(n,c)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+n)};
-// tap through the welcome / level-up / new-map celebrations like a player would, until none is waiting
-for(let k=0;k<30;k++){const s=await E("({lv:!$('lvup').classList.contains('hide'),ul:!$('unlock').classList.contains('hide'),q:!!save.welcome||save.pend.length>0||save.pendMaps.length>0})");
+for(let k=0;k<30;k++){const s=await E("({lv:!$('lvup').classList.contains('hide'),ul:!$('unlock').classList.contains('hide'),q:!!save.welcome||save.pend.length>0||save.pendMaps.some(mapLive)})");
   if(s.lv)await E("$('luGo').click()");else if(s.ul)await E("$('ulLater').click()");else if(!s.q)break;await p.waitForTimeout(700)}
+chk('a save on an unreleased world comes back to Suburban City',await E("save.map==='city'&&save.maps.join()==='city,tropical'"));
 await E("$('mapsBtn').click()");await p.waitForTimeout(300);
-chk('maps sheet opens',await E("!$('maps').classList.contains('hide')"));
+chk('worlds page opens',await E("!$('maps').classList.contains('hide')"));
 chk('five islands',await E("document.querySelectorAll('#mapWorld .isle').length===5"));
 chk('current island first in queue',await E("!!ISLE.city||isleQ[0]!=='city'"));
 const t0=Date.now();await p.waitForFunction(()=>__ev("MAPORDER.every(m=>ISLE[m])"),null,{timeout:60000});console.log('islands drawn in',Date.now()-t0,'ms');
 chk('every island image shown',await E("[...document.querySelectorAll('#mapWorld .isle img')].every(i=>i.classList.contains('iok')&&i.src.startsWith('data:image/png'))"));
-chk('locked islands marked',await E("['frozen','neon','royal'].filter(m=>!pgMapOpen(m)).every(m=>document.querySelector(`.isle[data-m=${m}]`).classList.contains('lock'))"));
+chk('four worlds under COMING SOON, with a lock',await E("[...document.querySelectorAll('#mapWorld .isle.soon')].map(e=>e.dataset.m).sort().join()==='frozen,neon,royal,tropical'&&[...document.querySelectorAll('#mapWorld .isle.soon')].every(e=>/COMING SOON/.test(e.textContent)&&e.querySelector('.isl svg'))"));
+chk('Suburban City has none',await E("!document.querySelector('.isle[data-m=city]').classList.contains('soon')"));
+chk('stars already earned there are still shown',await E("document.querySelectorAll('.isle[data-m=tropical] .stars .ic').length===5"));
+chk('no progress towards them',await E("![...document.querySelectorAll('#mapWorld .isle.soon')].some(e=>/%/.test(e.textContent))"));
+chk('header: complete, next world coming soon',await E("/Suburban City/.test($('mapProg').textContent)&&/100%/.test($('mapProg').textContent)&&/World Complete — Next World Coming Soon/.test($('mapProg').textContent)"));
 chk('pin on current',await E("!!document.querySelector('.isle.cur[data-m=city] .ipin')"));
-// locked preview
-await p.tap('.isle[data-m=royal]');await p.waitForTimeout(450);
-chk('preview opens',await E("$('mapPrev').classList.contains('open')&&$('mpName').textContent==='Royal Kingdom'"));
-chk('locked select disabled',await E("$('mpGo').disabled"));
-await E("$('mpGo').click()");await p.waitForTimeout(700);chk('locked tap does nothing',await E("save.map==='city'&&MAPID==='city'"));
+for(const m of['tropical','royal']){await p.tap(`.isle[data-m=${m}]`);await p.waitForTimeout(450);
+  chk(m+': preview says it is coming',await E(`$('mapPrev').classList.contains('open')&&$('mpName').textContent===MAPS['${m}'].n&&/COMING SOON/.test($('mpCov').textContent)&&/future update/.test($('mpReq').textContent)`));
+  chk(m+': button disabled',await E("$('mpGo').disabled&&/Coming soon/.test($('mpGo').textContent)"));
+  if(m==='tropical')chk('and what was earned there is kept',await E("/progress is kept/i.test($('mpReq').textContent)&&/8,800/.test($('mpReq').textContent)"));
+  await E("$('mpGo').click();mpGoTest=0;0").catch(()=>{});await p.waitForTimeout(500);chk(m+': tapping it does nothing',await E("save.map==='city'&&MAPID==='city'"));
+  await E("mapPrevClose()");await p.waitForTimeout(350)}
+await p.tap('.isle[data-m=city]');await p.waitForTimeout(450);chk('Suburban City: Selected',await E("$('mpGo').disabled&&$('mpGo').textContent.includes('Selected')"));
 await p.tap('#mpX');await p.waitForTimeout(450);chk('close button',await E("!$('mapPrev').classList.contains('open')"));
-// open world
-await p.tap('.isle[data-m=tropical]');await p.waitForTimeout(450);
-chk('open select enabled',await E("!$('mpGo').disabled&&$('mpGo').textContent.includes('Select')"));
-await p.tap('#mpGo');await p.waitForTimeout(1600);
-chk('map chosen and saved',await E("save.map==='tropical'&&Object.keys(localStorage).some(k=>(localStorage.getItem(k)||'').includes('\"map\":\"tropical\"'))"));
-chk('world rebuilt',await E("MAPID==='tropical'"));
-chk('sheet closed after select',await E("$('maps').classList.contains('hide')"));
-// reopen: pin moves, scroll lands near it
-await E("$('mapsBtn').click()");await p.waitForTimeout(400);
-chk('pin moved',await E("!!document.querySelector('.isle.cur[data-m=tropical] .ipin')&&!document.querySelector('.isle[data-m=city] .ipin')"));
-await p.tap('.isle[data-m=tropical]');await p.waitForTimeout(450);chk('current shows Selected',await E("$('mpGo').disabled&&$('mpGo').textContent.includes('Selected')"));
-await p.tap('#mapPrevBg',{position:{x:200,y:60}});await p.waitForTimeout(450);chk('backdrop closes',await E("!$('mapPrev').classList.contains('open')"));
 await E("document.querySelector('[data-close=maps]').click()");await p.waitForTimeout(300);chk('back closes',await E("$('maps').classList.contains('hide')"));
-// a match on the chosen world still runs
-await E("MATCH={mode:'classic',map:save.map};startGame()");await p.waitForTimeout(1500);chk('match starts on tropical',await E("state==='play'&&MAPID==='tropical'"));
-console.log(ok,'pass',bad,'fail');console.log(errs.length?'ERRORS\n'+errs.join('\n'):'no page errors');await b.close()})();
+await E("playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000}).catch(()=>{});chk('PLAY SOLO: Suburban City',await E("state==='play'&&MAPID==='city'"));await E("leaveMatch()");await p.waitForTimeout(300);
+// released (on this page only): select it, play it, and every other world still loads and runs
+await E("PLAYABLE.push('tropical','frozen','neon','royal');pgWorldSync(save);save.pendMaps=[];$('mapsBtn').click()");await p.waitForTimeout(700);
+chk('released: the overlay is gone',await E("!document.querySelector('.isle[data-m=tropical]').classList.contains('soon')"));
+await p.tap('.isle[data-m=tropical]');await p.waitForTimeout(450);chk('and it can be selected',await E("!$('mpGo').disabled&&$('mpGo').textContent.includes('Select')"));await p.tap('#mpGo');await p.waitForTimeout(1600);
+chk('world chosen, saved and built',await E("save.map==='tropical'&&MAPID==='tropical'&&Object.keys(localStorage).some(k=>(localStorage.getItem(k)||'').includes('\"map\":\"tropical\"'))"));
+for(const m of['tropical','frozen','neon','royal'])for(const md of['solo','classic']){await E(`MATCH={mode:'${md}',map:'${m}',lastMp:''};startGame()`);await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000}).catch(()=>{});
+  const r=await E(`(()=>{paused=true;player.gp=400;for(let i=0;i<240;i++){T+=1/30;player.x+=Math.sin(i/9)*.6;update(1/30,T);updateCamera(1/30,T)}paused=false;return {m:MAPID,n:objs.length,sp:[...new Set(objs.map(o=>spOf(o.need)))].sort((a,b)=>a-b),pw:$('pwN').textContent}})()`);await p.waitForTimeout(250);
+  chk(`${m} (${md}) loads and runs: ${r.n} objects, Smash Power tiers ${r.sp.join(' ')}`,r.m===m&&r.n>100&&r.sp.length>=5&&r.sp.every(t=>t>=0&&t<=11));await E("leaveMatch()");await p.waitForTimeout(150)}
+console.log(ok,'pass',bad,'fail');console.log(errs.length?'ERRORS\n'+errs.join('\n'):'no page errors');console.log(bad||errs.length?'FAILED':'ALL PASS');await b.close()})();

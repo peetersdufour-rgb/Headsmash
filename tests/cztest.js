@@ -1,57 +1,51 @@
-// locker + shop: render every tab, open the detail view, and run a purchase end to end (screenshots in shots/cz_*.png)
+// The catalogue (41 characters, no smash effects), the Locker, buying a profile item, the reveal. The wheels have their own suite (whtest.js).
+// Usage: node cztest.js (test site on port 8765)
 const {chromium}=require('playwright');
-const W=+(process.env.W||390),H=+(process.env.H||844),DS=+(process.env.DS||1),TAG=process.env.TAG||'';
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:DS,hasTouch:true,isMobile:true});
-await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
-  localStorage.setItem('headsmash-save',JSON.stringify({v:3,coins:6000,xp:2000,tut:2,owned:['robot','classic','robot~gold','ninja','confetti'],skin:'robot',skv:{robot:'robot~gold'},fx:'classic',map:'city',mode:'classic',abil:['shield','jump'],emotes:['dance'],trails:['tr_neon']}))});
-const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e.stack||e).slice(0,500)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
-await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
-const E=s=>p.evaluate(s=>__ev(s),s);const shot=n=>p.screenshot({path:`shots/cz_${TAG}${n}.png`});
-const art=async(sel,t)=>{try{await p.waitForFunction(s=>!document.querySelector(s+' .cart:not(.on)'),sel,{timeout:t||90000})}catch(e){console.log('art timeout',sel,await E(`document.querySelectorAll('${sel} .cart:not(.on)').length+' left, queue '+CARTQ.length`))}};
-await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");
-await p.waitForTimeout(600);
-const res={};
-// ---- locker
-await p.click('.row4 [data-open="locker"]',{force:true});await p.waitForTimeout(400);
-for(const t of['char','skin','fx','trail','emote']){await p.click(`#lkTabs [data-tb="${t}"]`,{force:true});await p.waitForTimeout(450);await art('#lkBody');await p.waitForTimeout(300);await shot('lk_'+t);
-  res['lk_'+t]=await E(`document.querySelectorAll('#lkBody .cc').length`)}
-// detail of a character from the locker
-await p.click('#lkTabs [data-tb="char"]',{force:true});await p.waitForTimeout(400);
-await p.click('#lkBody .cc[data-i="robot"]',{force:true});await p.waitForTimeout(1500);await art('#idSk');await shot('det_robot');
-res.det=await E(`JSON.stringify({on:DET.on,stage:!!LOB.stage,id:LOB.id,hv:LOB.hv,draw:LOB.draw,name:$('idN').textContent,go:$('idGo').textContent,looks:$('idSk').children.length})`);
-// pick another look (locked one) and spin
-await E(`const b=[...$('idSk').children].find(x=>x.classList.contains('lkd'));if(b)b.click();0`);await p.waitForTimeout(1200);await shot('det_robot_look');
-res.det2=await E(`JSON.stringify({sel:DET.sel,id:LOB.id,hv:LOB.hv,go:$('idGo').textContent,st:$('idSt').textContent})`);
-const st=await p.$('#idStage');const bx=await st.boundingBox();await p.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await p.mouse.down();await p.mouse.move(bx.x+bx.width/2+120,bx.y+bx.height/2,{steps:6});await p.mouse.up();
-await p.waitForTimeout(500);res.yaw=await E(`LOB.stage.yaw.toFixed(2)`);await shot('det_spun');
-await p.click('#idNext',{force:true});await p.waitForTimeout(1500);res.next=await E(`DET.id+' '+$('idN').textContent`);await shot('det_next');
-await p.click('#idBack',{force:true});await p.waitForTimeout(500);
-// emote and trail and fx previews
-await p.click('#lkTabs [data-tb="emote"]',{force:true});await p.waitForTimeout(400);await p.click('#lkBody .cc[data-i="dance"]',{force:true});await p.waitForTimeout(1800);await shot('det_emote');
-res.emo=await E(`JSON.stringify({mode:LOB.stage&&LOB.stage.mode,emo:LOB.emo})`);await p.click('#idBack',{force:true});await p.waitForTimeout(400);
-await p.click('#lkTabs [data-tb="trail"]',{force:true});await p.waitForTimeout(400);await p.click('#lkBody .cc[data-i="tr_neon"]',{force:true});await p.waitForTimeout(2500);await shot('det_trail');
-res.trail=await E(`JSON.stringify({mode:LOB.stage&&LOB.stage.mode,live:STP.A?[...STP.A].filter((v,i)=>i%4===1&&v>0).length:-1})`);await p.click('#idBack',{force:true});await p.waitForTimeout(400);
-await p.click('#lkTabs [data-tb="fx"]',{force:true});await p.waitForTimeout(400);await p.click('#lkBody .cc[data-i="confetti"]',{force:true});try{await p.waitForFunction(()=>__ev("STP.A&&[...STP.A].filter((v,i)=>i%4===1&&v>0).length>20"),null,{timeout:15000})}catch(e){console.log('no fx particles')}await p.waitForTimeout(150);await shot('det_fx');
-res.fx=await E(`JSON.stringify({mode:LOB.stage&&LOB.stage.mode,live:STP.A?[...STP.A].filter((v,i)=>i%4===1&&v>0).length:-1})`);await p.click('#idBack',{force:true});await p.waitForTimeout(400);
-await p.click('#locker .gback',{force:true});await p.waitForTimeout(500);
-// ---- shop
-await p.click('.row4 [data-open="shop"]',{force:true});await p.waitForTimeout(400);
-for(const t of['feat','char','skin','fx','trail','emote','prof','bundle']){await p.click(`#shTabs [data-tb="${t}"]`,{force:true});await p.waitForTimeout(450);await art('#shBody');await p.waitForTimeout(300);await shot('sh_'+t);
-  res['sh_'+t]=await E(`document.querySelectorAll('#shBody .cc,#shBody .bdc,#shBody .shf').length`)}
-// buy: a character from the shop's character tab, through the confirmation dialog
-await p.click('#shTabs [data-tb="char"]',{force:true});await p.waitForTimeout(400);
-const c0=await E('save.coins');await p.click('#shBody .cc[data-i="pumpkin"] [data-buy]',{force:true});await p.waitForTimeout(700);await art('#buyDlg',20000);await shot('buy_dlg');
-res.dlg=await E(`JSON.stringify({open:!$('buyDlg').classList.contains('hide'),t:$('bdT').textContent,b0:$('bdB0').textContent,b1:$('bdB1').textContent,yes:$('bdYes').textContent})`);
-await p.click('#bdYes',{force:true});await E("$('bdYes').click();0");await p.waitForTimeout(1600);await art('#buyOk',20000);await shot('buy_ok');
-res.buy=await E(`JSON.stringify({coins:save.coins,owned:save.owned.includes('pumpkin'),buys:save.st.buys,spent:save.st.spent,cele:!$('buyOk').classList.contains('hide')})`);res.c0=c0;
-await p.click('#boEq',{force:true});await p.waitForTimeout(600);res.eq=await E('save.skin');
-// a bundle and a too-expensive item
-await p.click('#shTabs [data-tb="bundle"]',{force:true});await p.waitForTimeout(500);await art('#shBody');
-await p.click('#shBody .bdc[data-i="bd_cyber"]',{force:true});await p.waitForTimeout(700);await art('#buyDlg',20000);await shot('buy_bundle');
-res.bun=await E(`JSON.stringify({t:$('bdT').textContent,msg:$('bdMsg').textContent,yes:!$('bdYes').hidden,inc:$('bdInc').textContent.slice(0,200)})`);
-await p.click('#bdNo',{force:true});await p.waitForTimeout(300);
-// reload: purchases and equips persist
-await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&introGone'),null,{timeout:180000});
-res.after=await E(`JSON.stringify({coins:save.coins,skin:save.skin,owned:save.owned})`);
-console.log(JSON.stringify(res,null,1));console.log(errs.length?errs:'no errors');await b.close()})();
+let fails=0;const ok=(v,t)=>{if(!v)fails++;console.log((v?'ok   ':'FAIL ')+t)};
+const SV={v:6,coins:6000,xp:0,lvClaim:1,tut:2,owned:['robot','robot~gold','robot~frost','ninja','pumpkin~tiger','alien~cherry'],skin:'robot',skv:{robot:'robot~gold'},map:'city',mode:'classic',accs:['ac_hard','ac_crown'],emotes:['dance'],trails:['tr_neon'],nw:['char:ninja','acc:ac_hard']};
+const ctx=await b.newContext({viewport:{width:390,height:700},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+await ctx.addInitScript(s=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('hs-test-rv','1');localStorage.setItem('headsmash-reset','2');localStorage.setItem('headsmash-save',s)},JSON.stringify(SV));
+const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e.stack||e).slice(0,400)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
+const boot=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev("objs.length>0&&introGone&&state==='menu'"),null,{timeout:120000});await p.evaluate(()=>__ev("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');if(RV.on)rvClose();save.rv=[];save.pend=[];0"))};
+await boot();const E=s=>p.evaluate(s=>__ev(s),s),J=async s=>JSON.parse(await E(`JSON.stringify(${s})`)),w=ms=>p.waitForTimeout(ms),until=(c,t)=>p.waitForFunction(c=>__ev(c),c,{timeout:t||30000}).then(()=>true,()=>false);
+// ---- the catalogue: every skin is a character of its own
+let r=await J("(()=>{const ids=CHARS.map(c=>c.id),n=CHARS.map(c=>c.n);return {n:ids.length,ui:new Set(ids).size,un:new Set(n).size,bad:CHARS.filter(c=>!SK.some(k=>k.id===c.b)||!(c.r>=0&&c.r<6)||c.f&&!FIN[c.f]).map(c=>c.id),rar:[0,1,2,3,4,5].map(r=>CHARS.filter(c=>c.r===r).length),fx:['FX' in window,typeof FX,!!COSK.fx],names:RAR.map(r=>r.n)}})()").catch(e=>({err:String(e)}));
+ok(r.n===41&&r.ui===41&&r.un===41,'41 characters, each with its own id and its own name '+(r.err||''));ok(r.bad&&!r.bad.length&&r.rar.every(x=>x>0),'every one has a body, a look and a rarity: '+(r.rar||[]).join('/')+' from Common to Mythic');
+ok(r.rar&&r.rar[0]+r.rar[1]>r.rar[4]+r.rar[5]&&r.names.join()==='Common,Uncommon,Rare,Epic,Legendary,Mythic','six rarities, the top ones hold fewer characters');ok(r.fx&&r.fx[1]==='undefined'&&!r.fx[2],'smash effects are gone from the catalogue');
+r=await J("(()=>{const all=[...Object.values(LVR).flat(),...Object.values(WRW).flat(3).filter(x=>x&&x.t),...ACH.flatMap(a=>achRw(a)||[])],rw=x=>Array.isArray(x)?x:[x],L=Object.values(LVR).flatMap(rw);return {shop:[...new Set(SHOP.map(i=>i.t))],ch:L.filter(x=>x.t==='char').length,tk:L.filter(x=>x.t==='tk').length,fx:all.filter(x=>x&&(x.t==='fx'||x.t==='skin')).length,bad:L.filter(x=>x.id&&x.t!=='map'&&!cosItem(x.t,x.id)&&!['icon','title','frame','banner'].includes(x.t)).length}})()");
+ok(!r.shop.some(t=>['char','skin','fx','acc','trail','emote'].includes(t)),'nothing in the Shop sells a character or equipment directly (left for coins: '+r.shop.join(', ')+')');ok(r.ch>=15&&r.tk>=20&&!r.fx&&!r.bad,`levels guarantee ${r.ch} characters and ${r.tk} free spins, no effect is left in any reward`);
+r=await J("(()=>{const k=new Set();for(const o of[...SK,...CHARS,...Object.values(ACCS),...Object.values(TRAILS)])if(o&&typeof o==='object'&&!Array.isArray(o))for(const x in o)k.add(x);return [...k]})()");ok(!r.some(k=>/spd|speed|dmg|dam|grow|pow|atk|hp|mul|boost/i.test(k)),'characters and equipment hold no gameplay values (what they hold: '+r.join(', ')+')');
+// ---- the Locker shows only what is owned, has no prices, and puts things on
+ok(await E("document.querySelectorAll('#start .arrow,#locker .arrow').length===0"),'no arrows beside the character, neither at home nor in the Locker');
+await p.click('.dock [data-open="locker"]',{force:true});await w(500);
+ok(await E("!$('locker').classList.contains('hide')&&LOB.stage&&LOB.stage.set==='locker'"),'the Locker opens on the 3D stage');ok(await E("CARDS.st===2")||await until('CARDS.st===2'),'card pictures loaded from their file');
+const N={char:6,acc:2,trail:2,emote:2};   // a trail and an emote belong to every player from the start
+for(const t of['char','acc','trail','emote']){await E(`document.querySelector('#lkTabs [data-tb=${t}]').click()`);await w(150);
+  r=await J("{const L=[...document.querySelectorAll('#lkBody .lc')];return 0}".replace(/^.*$/,"(()=>{const L=[...document.querySelectorAll('#lkBody .lc')];return {n:L.length,bad:L.filter(e=>e.dataset.i&&!pgOwn({t:e.dataset.t,id:e.dataset.i})).length,price:/i-coin|Buy|\\bprice/.test($('lkBody').innerHTML),sel:L.filter(e=>e.classList.contains('eq')).length,col:$('lkCol').textContent.replace(/\\s+/g,''),chips:[...document.querySelectorAll('#lkRar button')].map(b=>[b.textContent.trim(),b.disabled])}})()"));
+  const tot={char:41,acc:14,trail:11,emote:13}[t],sum=r.chips.slice(1).reduce((a,c)=>a+ +c[0],0);
+  ok(r.n===N[t]+(t==='char'?0:1)&&!r.bad&&!r.price&&r.sel===1,`Locker ${t}: ${r.n} tiles, all owned, no prices, one worn`);ok(r.col.startsWith(N[t]+'/'+tot),`Locker ${t}: the counter says ${r.col}`);
+  ok(r.chips.length===7&&sum===N[t]&&r.chips.slice(1).every(c=>(c[0]==='0')===c[1]),`Locker ${t}: rarity filter ${r.chips.map(c=>c[0]).join(' ')}, empty ones off`)}
+await E("document.querySelector('#lkTabs [data-tb=char]').click()");await w(100);
+r=await J("(()=>{const o={};for(const b of document.querySelectorAll('#lkRar button:not([disabled]):not(.all)')){b.click();const c=[...document.querySelectorAll('#lkBody .lc')];o[b.className]=[c.length,+$('lkRar').querySelector('.on').textContent,c.every(e=>rarOf('char',e.dataset.i)===+document.querySelector('#lkRar .on').className.match(/r(\\d)/)[1])]}document.querySelector('#lkRar .all').click();o.all=document.querySelectorAll('#lkBody .lc').length;return o})()");
+ok(r.all===6&&Object.entries(r).every(([k,v])=>k==='all'||v[0]===v[1]&&v[2]),'a rarity button shows just that rarity, All shows everything: '+JSON.stringify(r).slice(0,150));
+await E("document.querySelector('#lkBody .lc[data-i=ninja]').click()");await w(200);ok(await E("save.skin==='ninja'&&curChar()==='ninja'&&LOB.stage.id==='ninja'"),'choosing a character puts it on and shows it at once');
+await E("document.querySelector('#lkBody .lc[data-i=\"pumpkin~tiger\"]').click()");await w(150);ok(await E("curChar()==='pumpkin~tiger'&&JSON.parse(localStorage.getItem(saveKey())).skin===save.skin&&$('lkPl').textContent.includes(chOf('pumpkin~tiger').n)"),'a character can be worn without owning any other of its kind, is saved and named on the plate');
+await E("document.querySelector('#lkBody .lc[data-i=\"robot~frost\"]').click()");await w(100);ok(await E("curChar()==='robot~frost'&&document.querySelectorAll('#lkBody .lc.eq').length===1"),'two characters with the same body are two separate choices, one is worn');
+for(const [t,id,f] of[['acc','ac_crown','acc'],['trail','tr_neon','trail'],['emote','dance','emote']]){await E(`document.querySelector('#lkTabs [data-tb=${t}]').click()`);await w(80);await E(`document.querySelector('#lkBody .lc[data-i="${id}"]').click()`);await w(80);const on=await E(`save.${f}==='${id}'&&JSON.parse(localStorage.getItem(saveKey())).${f}==='${id}'`);await E("document.querySelector('#lkBody .lc:not([data-i]),#lkBody .lc[data-i=\"\"]').click()");await w(80);ok(on&&await E(`!save.${f}`),`${t}: put on, saved and taken off again`)}
+await E("lockerClose()");await w(300);ok(await E("!LOB.stage&&$('locker').classList.contains('hide')&&!(save.nw||[]).length"),'closing the Locker ends the stage and clears the New marks');
+// ---- a profile item is bought at its fixed price, with a question first
+await E('meOpen()');await w(300);ok(await E("!$('meBody').querySelector('[data-k=emote]')"),'emotes are chosen in the Locker only');
+const it=await J("(()=>{const e=document.querySelector('#meBody [data-k=frame] .psl');return {id:e.dataset.v,p:shopP('frame',e.dataset.v),t:e.textContent}})()");ok(it.p>0&&it.t.replace(/\D/g,'').endsWith(String(it.p)),`a frame shows its price (${it.p})`);
+const c0=await E('save.coins');await E(`document.querySelector('#meBody [data-k=frame] [data-v="${it.id}"]').click()`);await w(150);ok(await E("!$('buyDlg').classList.contains('hide')&&$('bdB0').textContent===fmt(save.coins)&&$('bdB1').textContent===fmt(save.coins-"+it.p+")"),'buying asks first and shows the balance before and after');
+await E("$('bdNo').click()");ok(await E(`save.coins===${c0}&&!pgOwn({t:'frame',id:'${it.id}'})`),'Cancel buys nothing');
+await E(`document.querySelector('#meBody [data-k=frame] [data-v="${it.id}"]').click();$('bdYes').click();$('bdYes').click()`);await w(100);ok(await E(`save.coins===${c0-it.p}&&pgOwn({t:'frame',id:'${it.id}'})&&RV.on&&JSON.parse(localStorage.getItem(saveKey())).frames.includes('${it.id}')`),`buying takes ${it.p} coins once, is saved and opens the reveal`);
+ok(await until("RV.st===1&&LOB.stage.set==='reveal'"),'the reveal shows the model');await E("$('rvEq').click()");ok(await E(`save.frame==='${it.id}'`),'Equip in the reveal puts it on');await E("$('rvGo').click()");await w(300);ok(await E("!RV.on&&!$('me').classList.contains('hide')&&!LOB.stage"),'Continue returns to the profile');
+await E("save.coins=10;document.querySelector('#meBody [data-k=frame] .psl').click()");await w(150);ok(await E("$('bdYes').hidden&&/more coins/.test($('bdMsg').textContent)&&!/\\$|€|real money|USD/i.test($('buyDlg').textContent)"),'too few coins: it says how many are missing and offers nothing to buy');await E("$('bdNo').click();sheet('me',false)");
+// ---- several rewards at once, skip to the end, and what was waiting is not lost by a reload
+await E("save.rv=[];pgGive({t:'char',id:'alien'},'Test');pgGive({t:'acc',id:'ac_duck'},'Test');pgGive({t:'trail',id:'tr_comet'},'Test');persist();0");r=await J('[save.rv.length,save.owned.includes("alien"),save.accs.includes("ac_duck"),save.trails.includes("tr_comet")]');ok(r[0]===3&&r[1]&&r[2]&&r[3],'three rewards are the player\'s at once and wait to be shown');
+await p.reload();await p.waitForFunction(()=>window.__ev&&__ev("objs.length>0&&introGone&&state==='menu'"),null,{timeout:120000});ok(await until("RV.on&&RV.q.length===3",20000),'after a reload the three are shown');ok(/1 of 3/.test(await E("$('rvC').textContent"))&&await E("!$('rvAll').hidden"),'counted, with a way to skip to the end');
+await E("$('rvAll').click()");await w(400);ok(await E("!RV.on&&!save.rv.length&&!JSON.parse(localStorage.getItem(saveKey())).rv.length&&save.owned.filter(x=>x==='alien').length===1&&!app.classList.contains('rv')"),'skipping ends the reveal; nothing is shown or paid twice');
+await E("lockerOpen()");await w(400);ok(await E("getComputedStyle(document.querySelector('#locker .lkp')).visibility==='visible'&&LOB.stage.set==='locker'"),'the Locker opens normally afterwards');
+await E("sheet('locker',false);cosCloseAll();0");ok(await E("!LOB.stage&&!SETS.on&&Object.keys(SETS.tex).length===0"),'a match start frees the stage and its room');
+ok(!errs.length,'no page errors'+(errs.length?': '+errs[0]:''));console.log(fails?fails+' FAILED':'ALL PASS');await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',String(e.stack||e).slice(0,600));process.exit(1)});

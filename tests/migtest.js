@@ -1,4 +1,5 @@
-// Version 4 save migration (World Points from the worlds already open, nothing re-paid, nothing invented), the four Stats tabs and the
+// Save migration from version 3 to 6 (World Points from the worlds already open, nothing re-paid, nothing invented; every skin its own
+// character, smash effects paid back, tickets for the levels already reached), the four Stats tabs and the
 // mode labels on missions and achievements. Optional screenshots of the Stats tabs: SHOTS=<folder>.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -19,10 +20,13 @@ const old={v:3,coins:1234,xp:L18,lvClaim:LV,tut:1,tutR:1,owned:['robot','classic
     mp:{city:25,tropical:10,frozen:5},abu:{magnet:20},rc:{objs:400,sq:4,atk:6,elim:3},br:{n:4,pl:30,t3:1,best:2,sv:600,svx:250}}};
 p=await page(old);let E=p.E;
 const S=await E('JSON.parse(JSON.stringify(save))');
-ok(S.v===4,'old save upgraded to version 4 (got '+S.v+')');
+ok(S.v===6&&!('dc' in S)&&!('fx' in S),'old save upgraded to version 6 (got '+S.v+'), nothing left of the daily chest and the smash effects');
 ok(S.xp===old.xp&&S.lvClaim===old.lvClaim&&S.pend.length===0,'XP and level kept, no level reward paid again (level '+LV+')');
-ok(S.coins===old.coins,'coins kept ('+S.coins+')');
-ok(old.owned.every(x=>S.owned.includes(x))&&S.skin==='ninja'&&S.fx==='confetti','characters, looks and effects kept, still equipped');
+const fxp=await E('FXPAID.confetti');ok(fxp>0&&S.coins===old.coins+750+fxp,'coins kept, plus the two coin rewards of the full Suburban City bar and what the smash effect cost, '+fxp+' ('+S.coins+')');
+ok(S.rv.some(x=>x.t==='coins'&&x.n===fxp&&/paid back/.test(x.src)),'the refund is shown among the rewards');
+const tkL=JSON.parse(await E(`JSON.stringify(['s','e'].map(k=>LVR.slice(2,${LV}+1).flat().filter(r=>r.t==='tk'&&r.k===k).length))`));ok(tkL[0]>0&&S.tk.s===tkL[0]&&S.tk.e===tkL[1],'free spins for the levels already reached: '+S.tk.s+' Skin Wheel, '+S.tk.e+' Equipment Wheel');
+ok(S.accs.includes('ac_cone')&&S.owned.includes('robot~brick')&&S.accs.includes('ac_party')&&S.rv.length>4&&S.rv.length<20,'cosmetics added to earlier levels and to the world bar are given, once ('+S.rv.length+' to reveal)');
+ok(old.owned.filter(x=>x!=='classic'&&x!=='confetti').every(x=>S.owned.includes(x))&&S.skin==='ninja'&&S.owned.every(x=>!/^(classic|confetti)$/.test(x)),'every character kept, still equipped ('+S.owned.length+' now)');
 ok(JSON.stringify(S.abil)==='["magnet","double"]','equipped abilities kept');
 ok(JSON.stringify(S.achD.slice().sort())===JSON.stringify(old.achD.slice().sort()),'achievements kept, none paid twice ('+S.achD.length+')');
 ok(S.maps.join()==='city,tropical,frozen'&&S.pendMaps.length===0,'unlocked worlds kept, no unlock celebration for worlds already open');
@@ -30,25 +34,24 @@ ok(S.wp===wpF,'World Points start at the threshold of the furthest open world ('
 ok(Object.keys(S.bestW||{}).length===0&&S.st.so.m===0,'no invented Solo scores or Solo matches');
 ok(S.st.objs===5000&&S.st.md.classic===30&&S.st.wm.royale===2&&S.bestM.classic===15000&&S.matches===40&&S.wins===9,'statistics and best scores kept');
 ok(S.cbt===1&&S.tut===1,'a finished tutorial counts for both lessons (tut '+S.tut+', cbt '+S.cbt+')');
-const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===4&&raw.wp===wpF,'the upgraded save is written to storage');
+const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===6&&raw.wp===wpF,'the upgraded save is written to storage');
 await p.load();const S2=await E('JSON.parse(JSON.stringify(save))');
-ok(S2.wp===S.wp&&S2.coins===S.coins&&S2.xp===S.xp&&S2.achD.length===S.achD.length&&S2.pend.length===0&&S2.pendMaps.length===0,'reloading changes nothing (the upgrade runs once)');
-ok((await E("$('wjWp').textContent"))==='0%'&&(await E("$('wjWn').textContent"))==='Frozen Village'&&/Neon Metropolis/.test(await E("$('wjNx').textContent")),'home: World Journey at Frozen Village 0% (its World Points were exactly its total) and Neon Metropolis next');
+ok(S2.tk.s===S.tk.s&&S2.tk.e===S.tk.e&&S2.wp===S.wp&&S2.coins===S.coins&&S2.xp===S.xp&&S2.achD.length===S.achD.length&&S2.rv.length===S.rv.length&&S2.pend.length===0&&S2.pendMaps.length===0,'reloading changes nothing (the upgrade runs once)');
+ok((await E("$('wjWp').textContent"))==='Complete'&&(await E("$('wjWn').textContent"))==='Suburban City'&&parseFloat(await E("$('wjBar').style.width"))===100&&(await E('save.map'))==='city','home: Suburban City complete, its bar full');
 
 // ---- Stats tabs
 const tabs=async()=>E("[...document.querySelectorAll('#stats .stabs button')].map(b=>b.textContent+(b.classList.contains('on')?'*':''))");
 await E("$('statsBtn').click()");await p.waitForTimeout(400);
 ok((await tabs()).join()==='Solo*,Classic,Battle Royale,Overall','Stats opens with four tabs, Solo first');
 let t=await E("$('statGrid').innerText");
-ok(/Frozen Village\s*0%/.test(t)&&/Fill it to open Neon Metropolis/.test(t)&&/375K\s*Solo points/.test(t),'Solo tab: the world bar, the next world and the Solo points kept');
-ok((await E("document.querySelectorAll('#statGrid .swr').length"))===5&&(await E("document.querySelectorAll('#statGrid .swr.lk').length"))===2,'Solo tab: all five worlds, two still locked');
-ok(/Fill the Frozen Village bar \(0%\)/.test(t)&&/No Solo score yet/.test(t)&&/3 \/ 25 stars/.test(t),'Solo tab: locked worlds show their price, no invented high scores, star count');
+ok(/Suburban City\s*100%/.test(t)&&/World Complete — Next World Coming Soon/.test(t)&&/375K\s*Solo points/.test(t),'Solo tab: the full world bar, the next world coming soon and the Solo points kept');
+ok(!/Frozen|Neon|Royal|Fill the/.test(t)&&/No Solo score yet/.test(t)&&/\d \/ 5 stars/.test(t),'Solo tab: no progress toward unfinished worlds, no invented high scores, star count');
 if(SH)await p.screenshot({path:SH+'/st_solo.png'});
 await E("document.querySelector('#stats [data-st=cl]').click()");await p.waitForTimeout(200);t=await E("$('statGrid').innerText");
 ok(/30\s*Matches/.test(t)&&/7\s*Wins/.test(t)&&/23%\s*Win rate/.test(t)&&/15,000/.test(t),'Classic tab: matches, wins, win rate, best score');
 // a Classic match records its world's best score, and pays no World Points
-await E("PGT.on=true;LASTR=pgMatchEnd({rank:2,n:16,score:7777,mode:'classic',map:'neon',char:'ninja',atk:1,atkT:2,dg:0,elim:0});renderStats()");
-t=await E("$('statGrid').innerText");ok(/Neon Metropolis\s*Best 7,777/.test(t)&&(await E('save.wp'))===wpF,'a Classic match records the best score for its world and pays no World Points');
+await E("PGT.on=true;LASTR=pgMatchEnd({rank:2,n:16,score:7777,mode:'classic',map:'city',char:'ninja',atk:1,atkT:2,dg:0,elim:0});renderStats()");
+t=await E("$('statGrid').innerText");ok(/15,000/.test(t)&&(await E('save.bestW.city|0'))>=0&&(await E('save.wp'))===wpF,'a Classic match keeps the best score and pays no World Points');
 if(SH)await p.screenshot({path:SH+'/st_classic.png'});
 await E("document.querySelector('#stats [data-st=br]').click()");await p.waitForTimeout(200);t=await E("$('statGrid').innerText");
 ok(/10\s*Matches/.test(t)&&/2\s*Wins/.test(t)&&/2nd\s*Best finish/.test(t)&&/7\.5\s*Average finish/.test(t)&&/4m 10s\s*Longest/.test(t),'Battle Royale tab: matches, wins, placements, survival');
@@ -78,7 +81,7 @@ ok(p.errs.length===0,'no page errors '+p.errs.join(' | '));await p.ctx.close();
 // ---- a live-game player with every world open, and one who only ever played Multiplayer
 p=await page(Object.assign({},old,{maps:['city','tropical','frozen','neon','royal'],achD:old.achD}));E=p.E;
 ok((await E('save.wp'))===wpR&&(await E('save.pendMaps.length'))===0,'every world open: '+(await E('save.wp'))+' WP, nothing to celebrate again');
-ok(/Every world open/.test(await E("$('wjNx').textContent")),'home: Every world open!');await p.ctx.close();
+ok((await E("$('wjWn').textContent"))==='Suburban City'&&(await E('save.maps.length'))===5,'home: Suburban City, all five unlocks kept in the save');await p.ctx.close();
 p=await page({v:3,coins:50,xp:900,lvClaim:3,tut:1,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city'],matches:25,wins:3,best:12000,bestM:{classic:12000},
   st:{md:{classic:25},wm:{classic:3}}},{width:375,height:548});E=p.E;
 ok((await E('save.wp'))===0&&(await E('save.maps.join()'))==='city','25 old Multiplayer matches give no World Points');

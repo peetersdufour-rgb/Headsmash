@@ -17,7 +17,7 @@ let p=await page(Object.assign({v:4,tut:1,cbt:1,map:'tropical',maps:['city','tro
 await E("playSolo()");await p.waitForTimeout(400);
 const s1=await E("({mode:MODE.id,solo:!!MODE.solo,map:MAPID,mm:MATCH.map,n:heads.length,st:state,cls:$('abBar').className,cbVis:!!$('cbAtk').offsetParent,abVis:!!$('ab0').offsetParent})");
 ok(s1.mode==='solo'&&s1.solo&&s1.st==='play','PLAY SOLO starts a Solo match ('+s1.mode+')');
-ok(s1.map==='tropical'&&s1.mm==='tropical','Solo plays the chosen world ('+s1.map+')');
+ok(s1.map==='city'&&s1.mm==='city','a save that had chosen Tropical Paradise plays Suburban City while that world is being rebuilt ('+s1.map+')');
 ok(s1.n===12,'Solo has a fixed field of 11 rivals, whatever the Rivals setting (7 here): '+(s1.n-1));
 ok(!s1.cbVis&&s1.abVis&&/solo/.test(s1.cls),'no Attack or Dodge buttons in Solo; the two ability buttons stay');
 await E(`paused=true;window.STEP=(n,dt)=>{dt=dt||1/60;for(let i=0;i<n;i++){T+=dt;update(dt,T)}};
@@ -50,14 +50,16 @@ await E("paused=false;leaveMatch&&leaveMatch()");await p.waitForTimeout(300);ok(
 
 // ---- 2. Multiplayer: random world, the Solo world untouched, combat on
 const seen=new Set();
-for(let k=0;k<8;k++){await E("playMP('classic')");await p.waitForTimeout(250);const m=await E("({mode:MODE.id,map:MAPID,sm:save.map,cb:!!$('cbAtk').offsetParent,n:heads.length,last:MATCH.lastMp})");
+const go=async s=>{await E(s);await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(200)};   // a layout that is not loaded yet starts the match a moment later
+for(let k=0;k<4;k++){await go("playMP('classic')");const m=await E("({mode:MODE.id,map:MAPID,sm:save.map,cb:!!$('cbAtk').offsetParent,n:heads.length,last:MATCH.lastMp})");
   seen.add(m.map);if(k===0){ok(m.mode==='classic'&&m.cb,'Multiplayer Classic has Attack and Dodge');ok(m.n===8,'Classic uses the Rivals setting (7): '+(m.n-1))}
-  if(m.sm!=='tropical'){ok(false,'the Solo world changed to '+m.sm);break}await E("leaveMatch()");await p.waitForTimeout(150)}
-ok(seen.size>=3,'Multiplayer worlds are random ('+[...seen].join(', ')+'), and the Solo world stayed Tropical Paradise');
+  if(m.sm!=='city'){ok(false,'the Solo world changed to '+m.sm);break}await E("leaveMatch()");await p.waitForTimeout(150)}
+ok(seen.size===1&&seen.has('city'),'Multiplayer only uses released worlds ('+[...seen].join(', ')+')');
+await E("PLAYABLE.push('tropical','frozen','neon','royal')");seen.clear();for(let k=0;k<10;k++)seen.add(await E("rndWorld()"));ok(seen.size>=3,'and picks at random again once more worlds are released ('+[...seen].join(', ')+')');await E("PLAYABLE.length=1");
 ok(await E("!save.maps.includes('royal')"),'playing a world in Multiplayer does not open it for Solo');
-await E("playMP('royale')");await p.waitForTimeout(300);ok(await E("MODE.id==='royale'&&Z.on&&heads.length===16"),'Battle Royale starts from Multiplayer (16 competitors)');await E("briEnd&&briEnd();leaveMatch()");
+await go("playMP('royale')");ok(await E("MODE.id==='royale'&&Z.on&&heads.length===16"),'Battle Royale starts from Multiplayer (16 competitors)');await E("briEnd&&briEnd();leaveMatch()");
 // a party can never be Solo
-ok(await E("ptCfg({mode:'solo',map:'royal'}).mode==='classic'&&ptCfg({mode:'royale',map:'royal'}).map==='royal'"),'a party cannot be set to Solo; the host may pick any world');
+ok(await E("ptCfg({mode:'solo',map:'city'}).mode==='classic'&&ptCfg({mode:'royale',map:'royal'}).map==='city'"),'a party cannot be set to Solo, nor to a world that is not released');
 ok(p.errs.length===0,'no page errors ('+p.errs.slice(0,3).join(' | ')+')');await p.context().close();
 
 // ---- 3. the lessons
@@ -85,7 +87,7 @@ await p.context().close();
 
 // ---- 4. the version 4 migration of an old save
 p=await page(Object.assign({v:3,tut:1,tutR:1,map:'city'},base));t=await p.E("({v:save.v,cbt:save.cbt,r:save.cbtR})");
-ok(t.v===4&&t.cbt===1&&t.r===1,'an old save that finished the tutorial has had the combat lesson (and its reward): no lesson, nothing paid twice');await p.context().close();
+ok(t.v===6&&t.cbt===1&&t.r===1,'an old save that finished the tutorial has had the combat lesson (and its reward): no lesson, nothing paid twice');await p.context().close();
 p=await page(Object.assign({v:3,tut:2,map:'city'},base));t=await p.E("({cbt:save.cbt,r:save.cbtR})");ok(t.cbt===2&&!t.r,'an old save that skipped the tutorial is not asked again');await p.context().close();
 p=await page(Object.assign({v:4,tut:1,cbt:0,map:'city'},base));t=await p.E("({cbt:save.cbt})");ok(t.cbt===0,'the migration runs once: a new player who only did the basics still gets the combat lesson after a reload');await p.context().close();
 

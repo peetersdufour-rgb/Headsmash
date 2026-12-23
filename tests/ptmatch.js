@@ -32,7 +32,8 @@ try{
   ok(await H.E("player.skin==='robot'&&heads[0]===player")&&await G.E("player.skin==='ninja'&&player.hi===1"),'each player controls their own character');
   ok(await H.E(`(()=>{const h=heads.find(h=>h.net==='${gp}');return !!h&&h.skin==='ninja'&&!h.bot})()`),'host runs the guest as a remote player, not a bot');
   // rivals, party friends included, use the light character; your own is the full one, its shadow cast by the light one
-  const figOk=e=>`(()=>{const lo=(h)=>h.c.fig&&h.c.torso.children.some(m=>m.userData.figPart&&m.geometry===figVar(h.skin+'~lo',h.hue|0).geo.torso);
+  const figOk=e=>`(()=>{const hu=c=>{const f=lkFin(c|0),k=FINK_()[f];return k&&FINH[k]!=null?FINH[k]:f};   // a look's colour, taken from its code as makeFig does
+    const lo=(h)=>h.c.fig&&h.c.torso.children.some(m=>m.userData.figPart&&m.geometry===figVar(h.skin+'~lo',hu(h.hue)).geo.torso);
     const fr=heads.find(h=>h!==player&&!h.bot),sh=player.c.torso.children.find(m=>m.userData.shLo),fp=player.c.torso.children.find(m=>m.userData.figPart);
     return !!fr&&lo(fr)&&!lo(player)&&!!sh&&sh.castShadow&&sh.layers.mask===2&&!fp.castShadow&&heads.filter(h=>h.bot).every(lo)})()`;
   ok(await H.E(figOk())&&await G.E(figOk()),'the friend is drawn with the light character on both screens; each player has the full one, with a light shadow copy');
@@ -91,7 +92,10 @@ try{
   // ... but is not held: it runs on its own screen and in the host's match
   const gq=`JSON.stringify((h=>[h.x,h.z,h.vul])(heads.find(h=>h.net==='${gp}')))`;
   const gm0=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm0=JSON.parse(await H.E(gq));
-  await G.E("joy.on=true;joy.dx=40;joy.dy=0;0");await sleep(450);
+  // (towards the most open side, for half a second and twelve frames at least: a wall next to the guest or a slow machine is not what this checks)
+  await G.E(`(()=>{let b=[40,0],q=-1;for(let k=0;k<16;k++){const a=k/16*TAU,dx=Math.cos(a),dz=Math.sin(a);let f=0;for(let d=1;d<=9;d++){const x=player.x+dx*d,z=player.z+dz*d;if(Math.abs(x)>B-3||Math.abs(z)>B-3||!subLand(x,z)||objs.some(o=>o.alive&&Math.hypot(o.x-x,o.z-z)<Math.max(o.hx||0,o.hz||0,.5)+player.rs))break;f=d}if(f>q){q=f;b=[dx*40,dz*40]}}
+    joy.on=true;joy.dx=b[0];joy.dy=b[1];window.__fr=0;const F=()=>{window.__fr++;requestAnimationFrame(F)};if(!window.__frOn){window.__frOn=1;requestAnimationFrame(F)}return 0})()`);
+  await sleep(500);{const t0=Date.now();while(Date.now()-t0<4000&&(await G.E('window.__fr'))<12)await sleep(60)}
   const gm1=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm1=JSON.parse(await H.E(gq));await G.E("joy.on=false;joy.dx=joy.dy=0;0");
   const gd=Math.hypot(gm1[0]-gm0[0],gm1[1]-gm0[1]),hd=Math.hypot(hm1[0]-hm0[0],hm1[1]-hm0[1]);
   ok(gm0[2]>0&&gd>1&&hd>.8,'a dazed guest still runs: moved '+gd.toFixed(1)+' on their screen and '+hd.toFixed(1)+' in the host\'s match (dazed there too: '+(hm0[2]>0)+')');

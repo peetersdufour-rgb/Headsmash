@@ -10,9 +10,9 @@ const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.wa
   await p.evaluate(()=>{const i=document.getElementById('intro');if(i)i.remove()});await p.waitForTimeout(300)};
 const E=s=>p.evaluate(s=>__ev(s),s);
 await load();
-// 1. save repair and version 4
+// 1. save repair and version 6
 const S=await E('JSON.parse(JSON.stringify(save))');
-ok(S.v===4,'save is now version 4 (got '+S.v+')');
+ok(S.v===6,'save is now version 6 (got '+S.v+')');
 ok(S.coins===0,'coins never below zero (got '+S.coins+')');
 ok(S.owned.filter(x=>x==='pumpkin').length===1&&S.titles.filter(x=>x==='rookie').length===1,'duplicate items removed');
 ok(S.icons.includes('pc_robot')&&S.icons.includes('pc_pumpkin'),'each owned character brings its portrait icon');
@@ -20,7 +20,7 @@ ok(!('cm' in S)&&!('cmC' in S),'character mastery data removed');
 ok(S.xp===0&&(await E('pgLv()'))===1&&S.lvClaim===1,'level 1, no XP');
 ok(Array.isArray(S.trails)&&Array.isArray(S.frames)&&Array.isArray(S.banners)&&S.trail===''&&S.st.atk===0&&S.st.dg===0&&S.st.wm,'new cosmetic lists, combat and per-mode win stats exist');
 ok(JSON.stringify(S.abil)==='["magnet","double"]','equipped abilities kept');
-const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===4,'the repaired save is written to storage');
+const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===6,'the repaired save is written to storage');
 // 1b. what a match pays (16 players): rank 1, 8, 16
 const pay=await E("[pgPay(PRG.xp,{rank:1,n:16,score:12000},MODES.classic),pgPay(PRG.xp,{rank:8,n:16,score:8000},MODES.classic),pgPay(PRG.xp,{rank:16,n:16,score:0},MODES.classic),pgPay(PRG.coins,{rank:1,n:16,score:40000},MODES.classic)].map(p=>pgSum(p))");
 ok(pay[0]===50+30+30+25,'winner, 12,000 points: 50 match + 30 points + 30 place + 25 victory = 135 XP (got '+pay[0]+')');
@@ -35,9 +35,10 @@ ok(S2.coins===S.coins&&S2.xp===S.xp&&S2.owned.length===S.owned.length&&S2.lvClai
 const c0=S2.coins;await E('pgAddXP(LVT[16]-save.xp+5);persist()');const S3=await E('JSON.parse(JSON.stringify(save))');
 ok((await E('pgLv()'))===16&&S3.lvClaim===16,'big XP gain: level 16, every level in between paid');
 ok(S3.pend.map(x=>x.L).join()==='2,3,4,5,6,7,8,9,10,11,12,13,14,15,16','levels 2..16 queued for the celebration');
-ok(S3.owned.includes('pumpkin~toxic'),'level 10 "rare character" already owned (Pumpkin Jack) becomes its exclusive look');
-const coinsExp=1000+LVc(11)+0+LVc(13)+0+LVc(15)+LVc(16);function LVc(L){return 0}
-ok(S3.titles.includes('street')&&S3.icons.includes('star')&&S3.owned.includes('pixel'),'title, icon and effect rewards granted');
+{const g=S3.rv.find(x=>/^Level 10 /.test(x.src));const q=await E(`(()=>{const g=${JSON.stringify(g||{})};return g.id?[rarOf('char',g.id),rarOf('char','pumpkin')]:null})()`);ok(g&&g.t==='char'&&g.id!=='pumpkin'&&S3.owned.includes(g.id)&&q&&q[0]===q[1]&&/already had/.test(g.src),'level 10 (Pumpkin Jack, already owned) gives another character of the same rarity: '+(g&&g.id))}
+ok(S3.titles.includes('street')&&S3.icons.includes('star')&&S3.accs.includes('ac_party')&&S3.emotes.includes('dance')&&S3.owned.includes('robot~frost')&&S3.owned.includes('robot~mint'),'character, accessory, emote, title and icon rewards granted');
+ok(S3.tk.s===2&&S3.tk.e===2,'and free spins: '+S3.tk.s+' Skin Wheel, '+S3.tk.e+' Equipment Wheel');
+ok(new Set(S3.owned).size===S3.owned.length&&(await E('S0=>0,CHARS.filter(c=>Object.values(LVR).flat().some(r=>r.t==="char"&&r.id===c.id)).length'))>=15,'at least 15 of the characters are guaranteed level rewards');
 ok(S3.pendMaps.length===0&&S3.maps.join()==='city','levels never open worlds: still only Suburban City at level 16 ('+S3.maps.join()+')');
 await E('pgAddXP(LVT[25]-save.xp);persist()');ok((await E('!save.maps.includes("neon")&&save.pendMaps.length===0')),'level 25 opens no world either');
 await load();ok((await E('save.lvClaim'))===25&&(await E('save.maps.join()'))==='city'&&(await E('save.wp'))===0,'after a reload: level 25, nothing re-granted, no World Points from levels');
@@ -63,7 +64,7 @@ ok(R.ach.includes('win1')||(await E('save.achD.includes("win1")')),'first victor
 await load();ok((await E('save.matches'))===post.m&&(await E('save.xp'))===post.xp,'reload after a match changes nothing');
 // 4b. a Solo match: the score becomes World Points, and Solo earns the world stars
 await E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(400);const w0=await E('save.wp');
-await E('for(const h of heads)h.score=h.bot?100:9000;player.score=9000;PGT.bld=Math.max(PGT.bld|0,PRG.mm.bld);timeLeft=0.01');await p.waitForTimeout(1500);
+await E('for(const h of heads)h.score=h.bot?100:9000;player.score=9000;PGT.bld=Math.max(PGT.bld|0,mmBld("city"));timeLeft=0.01');await p.waitForTimeout(1500);
 const R2=await E('JSON.parse(JSON.stringify(LASTR))'),w1=await E('save.wp');
 ok(R2&&R2.solo&&R2.mm&&R2.mm.m==='city'&&R2.mm.s1>=1,'a Solo round on Suburban City with 80 buildings knocked down earns that world star ('+(R2&&R2.mm&&R2.mm.s1)+')');
 ok(w1===w0+9000,'the Solo score becomes World Points (+'+(w1-w0)+')');
@@ -78,6 +79,8 @@ const cl=await E('const q=save.mis.d.list[0];q.p=q.g;const c=save.coins,x=save.x
 ok(cl[0]===cl[2]&&cl[1]>0&&cl[3]===null,'claiming pays coins and XP once; a second claim pays nothing');
 const ro=await E('const q=save.mis.d.list[1];q.p=q.g;save.mis.d.key-=1;const c=save.coins;pgMisRoll();[save.coins-c,save.mis.d.key===pgDay()]');
 ok(ro[0]>0&&ro[1],'a finished mission left unclaimed is paid when the day changes (nothing lost)');
+const mr=await E(`(()=>{const W=save.mis.w;W.list[0]={k:'maps',a:null,g:3,p:1,c:0,rw:[321,123],seen:['city']};pgMisRoll();const q=W.list[0];return [q.k,q.g,q.p,q.rw.join(),new Set(W.list.map(x=>x.k)).size===W.list.length]})()`);
+ok(mr[0]!=='maps'&&mr[1]>0&&mr[2]===0&&mr[3]==='321,123'&&mr[4],`a mission that needs more worlds than can be played becomes another one with the same reward (${mr[0]} ${mr[1]})`);
 // 6. modes
 await E("MATCH={mode:'giant',map:save.map};startGame()");await p.waitForTimeout(300);
 // giants crumble the odd tiny thing they spawn on straight away, so a few points may already have come in

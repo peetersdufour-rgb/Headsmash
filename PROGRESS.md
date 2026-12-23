@@ -3,7 +3,94 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (22 December 2026, later: build 2026-12-22b, released to the live game)
+## Where things stand (23 December 2026, later: build 2026-12-23c, released to the live game)
+
+The owner's third round after testing 23b on their iPhone: a calmer home screen, a new collection, three wheels, a new Locker, and a
+screen that fits every phone. **Live now:** the owner approved the release ("Push to main"), so the game's address and the test copy both
+serve 2026-12-23c; the way back is `d5449ef` (CHECKPOINT.md). Still parked: new icons inside the game.
+
+- **Home screen:** gone are the tiles for Achievements, Events and Rewards and the arrows beside the character. Rewards open from the
+  level bar, achievements are a tab in Missions, characters are changed in the Locker (the name under the character opens it). The
+  world's progress sits inside PLAY SOLO. One row at the bottom: Shop, Locker, Missions, Worlds, Stats. 14 buttons instead of 24.
+  Events pages and their code are still there (`evOpen`), without a button.
+- **41 characters, each its own** (`CHARS`): the four bodies and their 37 looks are independent characters with a name, a rarity and
+  a place in the collection; each look got modelled extras of its own (`OUTF`: hats, capes, horns and so on). In the save they keep
+  their old ids (`robot~frost`), so nobody loses anything. Everything stays cosmetic.
+- **Smash effects are gone** as something to own or equip (the bursts themselves stay). Bought ones were paid back in full; levels
+  that used to give one give something else (`pgMigrate6`, save version 6).
+- **Three wheels in the Shop** (flat, drawn, inspired by the owner's reference in layout only): the **Daily Wheel** (characters,
+  equipment, coins and XP; three free spins a day), the **Skin Wheel** (characters only, 2,000 coins) and the **Equipment Wheel**
+  (accessories, trails, emotes; 1,000 coins). Coins are only ever earned by playing; there is no real money anywhere. An active player
+  earns about 1,100 coins a day. Free spins for the two coin wheels come from levels (25 of them) and from finishing all weekly missions.
+- **Fair wheels:** 40 places of the same size, the prize is drawn first (the browser's cryptographic random numbers), saved before
+  anything moves, and the wheel turns to that place. The chances shown are counted from what stands on the wheel: a new player's Skin
+  Wheel has Common 37.5%, Uncommon 27.5%, Rare 17.5%, Epic 10%, Legendary 5%, Mythic 2.5%. **No duplicates:** what the player owns is
+  not on the wheel; once everything is owned the wheel is switched off and takes no coins. `tests/whtest.js`.
+- **A spin fills the screen**, then goes back; a tap skips it.
+- **Guaranteed characters:** 15 from levels, one from Suburban City's bar (100%). A level that would give something already owned gives
+  another item of the same rarity.
+- **Locker:** every owned character in a grid, rarity filters with counts, a counter (13 / 41), the live 3D preview; accessories,
+  trails and emotes in their own tabs. Frames, banners, icons and titles are chosen and bought on the profile page.
+- **Every phone size:** all sizes are in `rem`, set from the real size of the page (`fitScreen`, 1 rem = 16 units of a 390 wide
+  layout), no `dvh`/`cqw` units and no `inset` (older iPhones dropped whole rules because of them), no `screen.height` (on Androids it
+  includes the system's bars; that broke the home screen app). `tests/fittest.js` walks through every screen on 16 phone shapes.
+- **New app cover**, without the name (the owner's wish, after the picture of their Roblox game): the robot as a giant leaning over the
+  towers of Suburban City, head tilted, grinning, blue sky. Everything in it is the game's own 3D models, photographed in layers
+  (`tools/studio/cover.js`) and put together by `tools/app_icon.py`, which writes every size and `icon-maskable-512.png` for Android (it crops
+  icons to a circle, so that one shows more scenery). The icons carry `?v=3` in their address: raise it with the next change, or phones
+  keep the old picture. An iPhone changes the picture on its home screen only when the app is removed and added again. **Careful:** a
+  home screen app on an iPhone keeps its saves apart from Safari, so removing it means starting over (the game has no way yet to move
+  progress between installs). Nobody should remove the live game just for the new cover. Android keeps the saves in Chrome and
+  renews the picture by itself after a while.
+- **Battle Royale's zone** now holds when the survivors still need the room and water in the next circle leaves nothing to take away.
+  Before, it announced a shrink and stayed the same size (`brNext`; found by `tests/brtest.js`).
+- **iPhones before iOS 16.4** (no `DecompressionStream`) now download the small city file too (6 MB instead of 28 MB) and unpack it with the
+  page's own reader in a worker (`gunz`).
+- **Card pictures** (`assets/ui/cards.bin`, 128 of them) were photographed again with a contour; `tools/studio/`.
+- **Tests on this build** (local site, two to four at a time): all pass. Start and menus: introtest, homelay, hometest, settest, whtest,
+  cztest, pgtest, gztest. Saves: migtest, rbtest (back to 2026-12-22b and forward again), pftest. Play: smoke, solotest, soloui, wbtest,
+  restest, maptest, tuttest, tutlayout, cbtest, abtest, trtest, camtest, celtest, brtest, dxtest, labtest, audtest. Parties: ptui, ptmatch,
+  ptmatch2, ptoffline, frtest. Screens: fittest on 16 phone shapes. The hosted test copy: hostcheck2 (start sequence, Locker, Shop with
+  its three wheels, no page errors, no missing files). Speed and memory: at the level of the live build or a little better
+  (PERFORMANCE.md).
+- **Not tested on a real phone here.** Worth a look on an iPhone and an Android: the test copy added to the home screen (for
+  the new cover; the new screen fit comes with the page itself, also in an app that is already installed), a spin of each wheel, the
+  Locker, a Solo round.
+
+## Before that (23 December 2026: builds 2026-12-23a and 23b, only ever on the test copy)
+
+The interface, progression, rewards and character update from the owner's document of 22 December. It is on the test copy
+(`/test/`); it went live with 2026-12-23c. Parked by the owner:
+new icons ("don't worry about the icons right now"; not all of them should be 3D).
+
+- **Only Suburban City can be played.** The other worlds stay in the page and in the saves (`mapLive`), show "Coming soon" in the
+  Worlds menu and are left out of Solo, Classic, Battle Royale and parties. World Points and unlocks already earned are kept. At
+  100% the game says "World Complete / Next World Coming Soon"; rounds go on paying XP and coins.
+- **Solo rounds are three minutes** (was five); Suburban City's World Points were set again from measured three-minute rounds.
+- **Smash Power** replaces the object names in the top left: score, tier number, bar, one icon. Tiers come from the same growth
+  thresholds as before, so nothing about growing or smashing changed. A new tier makes the panel glow and the number jump, with a
+  short sound; the big messages in the middle of the screen are gone.
+- **World Progress** is a long thin bar under the HUD: world, percent, bar, next world.
+- **Locker**: only what the player owns, on a live 3D stage (turn the character with a finger), by category, no prices.
+  **Shop**: the wheel, featured characters, skins, effects, trails, emotes, accessories, with pictures of the real 3D models
+  (`assets/ui/cards.bin`, made by `tools/studio/`). Six rarities (Common to Mythic) in the same colours everywhere. Everything is
+  cosmetic. No real money anywhere.
+- **Daily Reward Wheel**: a modelled 3D wheel, three free spins a day, no way to get more. The prize is drawn first with the
+  browser's cryptographic random numbers, every place has the same chance (1 in 12), saved before the wheel turns, and the wheel
+  then turns to that place. No duplicates: a prize the player gets elsewhere is swapped for another one, and coins stand in when
+  nothing is left. Odds are listed under the wheel.
+- **Rewards that need no luck**: Suburban City at 25/50/75/100%, play on several event days, achievements, levels.
+- **The Daily Chest is gone** (screens, button, claim logic). What was claimed stays. Save version 5 (`pgMigrate5`).
+- **New start**: the Giggler Games logo (`brand/`, made for reuse in other games), then a flight down the avenue of the real
+  city; the 3D Head Smash logo lands, the road cracks, the towers burst with the game's own effects, and the logo flies to its
+  place in the lobby. 4 s in all, a tap skips it, only when the game is opened. Phones keep a page silent until the first touch,
+  so its sounds are often not heard there.
+- **The lobby's camera** now glides over the avenue; before, it circled so close to the towers that the background was often a
+  blurred wall.
+- A daily or weekly mission from before that asks for several worlds becomes another mission with the same reward.
+- Tests: see `tests/README.md`; new are `introtest.js`, `cztest.js` (rewritten), `homelay.js`. **Not tested: a real iPhone.**
+
+## Before that (22 December 2026, later: build 2026-12-22b, released to the live game)
 
 - **The owner's approval:** a screenshot of the lab on their iPhone at the default settings (Pieces 1.00x, Launch 1.00x, Spread
   1.00x, Lifetime 2.4 s) with "Could you publish to main game with these settings". Later: "You don't need to do anything for
