@@ -4,6 +4,7 @@
      node tools/studio/studio.js icons i-coin,i-gear out/ --n 16      a quick look at some
      node tools/studio/studio.js items all out/          card pictures: characters, accessories, trails, emotes ... (items.js)
      node tools/studio/studio.js rooms locker,shop out/ --size 1280 --n 48     the rooms behind the 3D stage (rooms.js; finish with room.py)
+     node tools/studio/studio.js cover all out/ --size 1024 --n 64 --lanes 2     the app icon's layers (cover.js; finish with tools/app_icon.py)
    Options: --size 144 (final pixels), --n 72 (light positions), --lanes 3, --base http://localhost:8765/index.html
    The page must be served with the test hook (tests/sync.sh). Not part of the game. */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
@@ -91,5 +92,7 @@ ST.tweak=tweak;ST.S=S;ST.cam=cam;ST.env=env;window.__ST=ST;return true})()`;
   if(kind==='icons'){const code='(()=>{'+src('icons.js')+'\nwindow.__IC=IC;window.__ICV=ICV;return Object.keys(IC)})()';
     await run(ids=>which==='all'?ids:which.split(','),{setup:code,shot:([id,n])=>{window.__a=[id,n];return __ev('(()=>{const [id,n]=__a,V=__ICV[id]||[],g=__ST.model(q=>__IC[id](q));__ST.aim(g,V[0]==null?.3:V[0],V[1]==null?.18:V[1],V[2]);return __ST.shoot(g,n)})()')},file:id=>id})}
   else if(kind==='rooms')await run(()=>which==='all'?['locker','shop']:which.split(','),{setup:'window.__RM=(()=>{'+src('rooms.js')+'\nreturn {SETC,RM,RL,FL}})();0',shot:([id,n])=>{window.__a=[id,n];return __ev('__ST.room(__a[0],__RW,__a[1])')},file:id=>'room_'+id});
+  else if(kind==='cover'){const code='(()=>{'+src('icons.js')+'\nconst ST=window.__ST;'+src('items.js')+'\n'+src('cover.js')+'\nwindow.__CV=CV;window.__FIGS=()=>FULL.every(k=>FIGC[k]);return Object.keys(CV.L).filter(k=>k!=="short")})()';
+    await run(ids=>which==='all'?ids:which.split(','),{setup:code,shot:async([id,n])=>{window.__a=[id,n];for(let i=0;i<900&&!__ev('__FIGS()');i++)await new Promise(r=>setTimeout(r,100));await __ev('subKit()');return __ev('__CV.snap(__a[0],__a[1],__RW)')},file:id=>'cover_'+id})}
   else{const code='(()=>{'+src('icons.js')+'\nconst ST=window.__ST;'+src('items.js')+'\nwindow.__IT=IT;return IT.list()})()';await run(ids=>which==='all'?ids:ids.filter(i=>which.split(',').some(w=>i===w||i.startsWith(w+':'))),{setup:code,shot:([id,n])=>{window.__a=[id,n];return __ev('__IT.shot(__a[0],__a[1])')},file:id=>id.replace(/:/g,'__')})}
   await b.close()})();

@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Head Smash">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
+<link rel="icon" type="image/png" href="icon-192.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
 <script>/* the city's files start loading before anything else (picked up by subGet; v is SUBV) */window.PRE={v:'2.1.0b'};try{for(const f of['kit.bin.gz','kit.json','solo.json'])(PRE[f]=fetch('assets/suburban/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
@@ -6480,7 +6480,9 @@ function brNext(){const S=BR.st[Z.st],n=brLeft(),late=Z.T>BR.late[0]?Math.max(.5
     if(Math.hypot(x-Z.cx,z-Z.cz)>room(nr)||Math.abs(x)>lim||Math.abs(z)>lim)continue;const sc=Math.random()-(ocWater(x,z)?2:0);if(sc>bs){bs=sc;best=[x,z]}}
   if(!best)best=[Z.cx,Z.cz];
   // water and the world's edge are no room: widen the circle by what it lacks (pulling its centre in so it still fits)
-  if(nr>1){const lw=brLand(best[0],best[1],nr);if(lw<.98){nr=Math.min(Z.r,nr/Math.sqrt(Math.max(.3,lw)));const d=Math.hypot(best[0]-Z.cx,best[1]-Z.cz),mx=room(nr);if(d>mx){const k=mx/d;best=[Z.cx+(best[0]-Z.cx)*k,Z.cz+(best[1]-Z.cz)*k]}}}
+  if(nr>1){const lw=brLand(best[0],best[1],nr);if(lw<.98){nr=Math.min(Z.r,nr/Math.sqrt(Math.max(.3,lw)));const d=Math.hypot(best[0]-Z.cx,best[1]-Z.cz),mx=room(nr);if(d>mx){const k=mx/d;best=[Z.cx+(best[0]-Z.cx)*k,Z.cz+(best[1]-Z.cz)*k]}}
+    // the survivors need the room and water leaves nothing to take away: a hold too, not a shrink that goes nowhere
+    if(nr>=Z.r-Math.max(3,Z.r*.04)&&brRoom()>B*S.f){Z.hold=true;Z.nx=Z.cx;Z.nz=Z.cz;Z.nr=Z.r;Z.t=BR.hold;return}}
   Z.nx=best[0];Z.nz=best[1];Z.nr=nr;const pl=Z.ar-B*S.f;Z.sd=S.s*clamp((Z.ar-nr)/Math.max(1,pl),.4,1)}
 function brTighten(){const n=brLeft();if(n>=Z.pn)return;Z.pn=n;const nr=brPlan();if(nr>=Z.nr*BR.drop)return;
   let best=null;for(let k=0;k<24&&!best;k++){const a=rnd(0,TAU),d=k<20?Math.sqrt(Math.random())*(Z.nr-nr)*.8:0,x=Z.nx+Math.cos(a)*d,z=Z.nz+Math.sin(a)*d;if(k>=20||brLand(x,z,nr)>.75)best=[x,z]}
