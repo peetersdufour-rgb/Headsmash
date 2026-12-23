@@ -206,9 +206,35 @@ def relevel(name, P):
     if name.startswith('Road'):
         lo = P[:, 1].min()
         if lo > .05: P[:, 1] += .060 - lo
-    elif name == 'Rosettes':
-        lo, hi = P[:, 1].min(), P[:, 1].max(); P[:, 1] = .084 + (P[:, 1] - lo) * (.034 / (hi - lo))
     return P
+def discs(m):
+    """the separate pieces of a layer: their vertices, middle and radius"""
+    T = m['I'].reshape(-1, 3); par = np.arange(len(m['P']))
+    def f(x):
+        while par[x] != x: par[x] = par[par[x]]; x = par[x]
+        return x
+    for a, b, c in T: par[f(b)] = f(a); par[f(c)] = f(a)
+    g = {}
+    for v in range(len(par)): g.setdefault(f(v), []).append(v)
+    out = []
+    for v in g.values():
+        a, b = m['P'][v].min(0), m['P'][v].max(0); c = (a + b) / 2; out.append((np.array(v), c[0], c[2], float((b - a)[[0, 2]].max() / 2), float(a[1])))
+    return out
+def rosettes(m):
+    """the star plazas are discs on discs, one to three millimetres apart: too close for a phone's depth buffer from high up. The layers of plazas
+    that touch each other get even steps of four and a half millimetres, in the same order"""
+    D = discs(m); g = list(range(len(D)))
+    def f(i):
+        while g[i] != i: g[i] = g[g[i]]; i = g[i]
+        return i
+    for i in range(len(D)):
+        for j in range(i):
+            if math.hypot(D[i][1] - D[j][1], D[i][2] - D[j][2]) < D[i][3] + D[j][3]: g[f(i)] = f(j)
+    top = 0
+    for r in {f(i) for i in range(len(D))}:
+        me = [d for i, d in enumerate(D) if f(i) == r]; lv = sorted({round(d[4], 4) for d in me}); top = max(top, len(lv))
+        for v, _, _, _, y in me: m['P'][v, 1] += .084 + .0045 * lv.index(round(y, 4)) - y
+    print('  star plazas:', len(D), 'discs, at most', top, 'layers on one another, highest point %.3f m' % m['P'][:, 1].max())
 # how each layer is cut up for drawing (only the squares in view are drawn): the side of a square, and the step of its x and z
 def gclass(n):
     if n.startswith(('Road', 'Fondant', 'Lemon', 'Rosettes', 'Sugar dust')): return 'top', 96, 256
@@ -219,7 +245,9 @@ def ground(key, L):
     G = Enc(); recs = []; B = {}
     for t in L['terrain']:
         for m in read_glb(os.path.join(SRC, t['file'])):
-            cl = gclass(m['name']); m['P'] = relevel(m['name'], m['P'].copy()); B.setdefault(cl, []).append(m)
+            cl = gclass(m['name']); m['P'] = relevel(m['name'], m['P'].copy())
+            if m['name'] == 'Rosettes': rosettes(m)
+            B.setdefault(cl, []).append(m)
     for (cl, side, qs), ms in B.items():
         m = merge(ms); T = m['I'].reshape(-1, 3); ctr = m['P'][T].mean(1)
         lo, hi = m['P'].min(0), m['P'].max(0); mid = np.round((lo + hi) / 2)
@@ -266,16 +294,7 @@ def plazas(L):
     """the round plazas: middle and radius, from the discs they are made of"""
     ms = [m for t in L['terrain'] for m in read_glb(os.path.join(SRC, t['file'])) if m['name'] == 'Rosettes']; out = []
     for m in ms:
-        P = m['P'][:, [0, 2]]; T = m['I'].reshape(-1, 3); par = np.arange(len(P))
-        def f(x):
-            while par[x] != x: par[x] = par[par[x]]; x = par[x]
-            return x
-        for a, b, c in T: par[f(b)] = f(a); par[f(c)] = f(a)
-        g = {}
-        for v in range(len(P)): g.setdefault(f(v), []).append(v)
-        d = []
-        for v in g.values():
-            a, b = P[v].min(0), P[v].max(0); d.append((float((b - a).max() / 2), *((a + b) / 2)))
+        d = [(r, x, z) for _, x, z, r, _ in discs(m)]
         for r, x, z in sorted(d, reverse=True):
             if not any(math.hypot(x - o[0], z - o[1]) < o[2] for o in out): out.append([round(float(x), 2), round(float(z), 2), round(r, 2)])
     return out

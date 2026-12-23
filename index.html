@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* the city's files start loading before anything else (picked up by subGet; v is SUBV) */window.PRE={v:'2.1.0b'};try{for(const f of['kit.bin.gz','kit.json','solo.json'])(PRE[f]=fetch('assets/suburban/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
+<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'];if(localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world')==='candy'){PRE.d='candy';PRE.v='1.1.0';F.push('solo.bin.gz')}for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
@@ -2132,7 +2132,7 @@ const TP={};function tp(key,fn){if(TP[key])return TP[key];LOWP=true;let t;try{t=
 /* ---- instance sets ---- */
 const ISET=new Map();let ISL=[],TSN=0;
 function iset(key,geo,mt,o){let s=ISET.get(key);if(!s){s=Object.assign({key,geo,geo0:geo,mat:mt,refs:0,im:null,n:0,cast:false,col:false,sty:false},o||{});ISET.set(key,s)}return s}
-function tset(t,cast){if(!t.set)t.set=iset('t'+(++TSN),t.parts[0].geo,CM.n);if(cast)t.set.cast=true;return t.set}
+function tset(t,cast){if(!t.set)t.set=iset('t'+(++TSN),t.parts[0].geo,t.mat||CM.n);if(cast)t.set.cast=true;return t.set}
 function mkPart(s,lm,col,sty){s.refs++;return{s,lm:lm||null,wm:new Float32Array(16),col:col||null,sty:sty||null}}
 const M16=()=>new Float32Array(16);
 function lmat(x,y,z,ry,sx,sy,sz){const m=M16(),c=Math.cos(ry||0),s=Math.sin(ry||0);sy=sy==null?sx:sy;sz=sz==null?sx:sz;
@@ -2156,16 +2156,29 @@ function rmeInject(sh){sh.vertexShader='attribute vec3 rme;\nvarying vec3 vRme;\
   sh.fragmentShader='varying vec3 vRme;\nvarying float vWY;\n'+sh.fragmentShader.replace('#include <aomap_fragment>',HAO).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nif(vRme.x>.001)roughnessFactor=vRme.x;')
     .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=vRme.y;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vRme.z*.9;')}
 CM.n.onBeforeCompile=rmeInject;CM.n.customProgramCacheKey=()=>'rme2';
+// Candy Kingdom's paint: a vertex names one of at most 128 materials in a table (linear colour; roughness, metal and glow packed in one
+// number), so it takes 12 bytes instead of 18. One table for the models (p) and one for the ground (pg). A graphics chip with too little
+// room for the table gets the same colours vertex by vertex (see subGeo)
+const PALOK=renderer.capabilities.maxVertexUniforms>=220;
+function palMat(){const u={value:new Float32Array(512)},m=VCM(.74,0);m.userData.pal=u;m.customProgramCacheKey=()=>'pal1';
+  m.onBeforeCompile=sh=>{rmeInject(sh);sh.uniforms.uPal=u;sh.vertexShader=sh.vertexShader.replace('attribute vec3 rme;','attribute float pm;\nuniform vec4 uPal[128];').replace('#include <color_vertex>','vec4 pq=uPal[int(pm+.5)];vColor=pq.rgb;')
+    .replace('vRme=rme;','{float w=pq.w,g=floor(w/65536.);w-=g*65536.;float q=floor(w/256.);vRme=vec3(w-q*256.,q,g)/255.;}')};return m}
+CM.p=PALOK?palMat():CM.n;CM.pg=PALOK?palMat():CM.n;
+// the paint is a little calmer than authored (the ground more so): the game's colour grade is stronger than the one it was made for, and heads
+// and rivals should stand out from the sweets. Done to the table itself, so the pieces of a broken model match it
+function palCalm(T,k){for(const c of T){const l=c[0]*.2126+c[1]*.7152+c[2]*.0722;for(let i=0;i<3;i++)c[i]=l+(c[i]-l)*k}}
+function palSet(m,T){if(!PALOK)return;const A=m.userData.pal.value;A.fill(0);T.forEach((c,i)=>{A[i*4]=c[0];A[i*4+1]=c[1];A[i*4+2]=c[2];A[i*4+3]=Math.round(c[3]*255)+Math.round(c[4]*255)*256+Math.round(c[5]*255)*65536})}
 // faded twin material: same shading, per-instance alpha
 function alphaInject(sh){sh.vertexShader='attribute float ialpha;\nvarying float vIA;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvIA=ialpha;');
   sh.fragmentShader='varying float vIA;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=vIA;')}
 function fadeMat(m){if(m.userData.fade)return m.userData.fade;const f=m.clone(),base=m.onBeforeCompile;if(m.extensions)f.extensions=m.extensions;f.transparent=true;f.depthWrite=false;f.onBeforeCompile=(sh,r)=>{if(base)base.call(m,sh,r);alphaInject(sh)};
-  f.customProgramCacheKey=()=>'fade_'+(m===bMat?'b':m===FWMAT?'w':'n');return m.userData.fade=f}
+  f.customProgramCacheKey=()=>'fade_'+(m===bMat?'b':m===FWMAT?'w':m.userData.pal?'p':'n');return m.userData.fade=f}
 /* ---- static objects bucketed by grid cell for coarse culling ---- */
 let CL=[];
 function cellsBuild(){const M=new Map();CL=[];for(const o of DECO.length?objs.concat(DECO):objs){if(o.path||o.walk||o.drive||o.drive2)continue;const k=gk(Math.floor(o.x/CELL),Math.floor(o.z/CELL));let c=M.get(k);
   if(!c){c={x:(Math.floor(o.x/CELL)+.5)*CELL,z:(Math.floor(o.z/CELL)+.5)*CELL,list:[],mh:0,mb:0,mc:0};M.set(k,c);CL.push(c)}c.list.push(o);c.mh=Math.max(c.mh,o.h);c.mb=Math.max(c.mb,o.br);c.mc=Math.max(c.mc,o.cd)}}
-function fimOf(s){if(s.fim)return s.fim;const cap=96,geo=s.geo0.clone();geo.setAttribute('ialpha',new THREE.InstancedBufferAttribute(new Float32Array(cap),1));if(s.sty)geo.setAttribute('bsty',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4));
+// the faded twin of a set reads the model's own buffers (sh: they are handed back before the twin is disposed of, see worldClear)
+function fimOf(s){if(s.fim)return s.fim;const cap=96,geo=new THREE.BufferGeometry();geo.setIndex(s.geo0.index);geo.userData.sh=Object.keys(s.geo0.attributes);for(const k of geo.userData.sh)geo.setAttribute(k,s.geo0.attributes[k]);geo.setAttribute('ialpha',new THREE.InstancedBufferAttribute(new Float32Array(cap),1));if(s.sty)geo.setAttribute('bsty',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4));
   const im=new THREE.InstancedMesh(geo,fadeMat(s.mat),cap);im.frustumCulled=false;im.count=0;im.renderOrder=3;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(s.col)im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);
   s.fim=im;s.fma=im.instanceMatrix.array;s.fca=s.col?im.instanceColor.array:null;s.fsa=s.sty?geo.attributes.bsty.array:null;s.faa=geo.attributes.ialpha.array;world.add(im);bGeo.push(geo);return im}
 const FRU=new THREE.Frustum(),PSM=new THREE.Matrix4(),PLA=new Float32Array(24),FOREST=[],PLOD2=24*24;let LODK=1,FARD=400;
@@ -3276,13 +3289,17 @@ function banner(x,z){const c=pick(['#d9333f','#2f63d8','#7a3fd0','#e8b923']);ret
 function umbrella(x,z){const c=pick(['#ff4f8b','#2f63d8','#ffd23f','#25b866','#ff8a1e']);return put(tp('umb2'+c,()=>{const g=grp();P(g,G.cylL,'#f4f1ea',0,1.3,0,.05,2.6,.05);for(let i=0;i<8;i++)P(g,CW(i),i%2?'#ffffff':c,0,2.5,0,1.6,.55,1.6);return g}),x,z,1,1,2.8,1.4,{ex:{cat:'small'}})}
 
 /* ================= maps ================= */
-/* ================= maps: five themes on the planned city layout ================= */
+/* ================= the worlds: their light and sky. The first two have towns of their own (see PACKS); the others are themes on the planned city layout ================= */
 const C3=h=>{const c=new THREE.Color(h);return[c.r*255|0,c.g*255|0,c.b*255|0]};
 const MAPS={
   city:{n:'Suburban City',req:0,time:120,city:true,ic:'i-m-city',T:{skyTop:'#3d8ef0',skyHor:'#bfe3ff',sun:'#ffe4bd',sunI:2.25,hemiS:'#cfe6ff',hemiG:'#4f7a3a',hemiI:.42,envI:.5,expo:.95,bloom:.2,
     DC:['#b5ae9f','#bdb3a2','#4fb83a','#48b23c','#8fc24e','#9a968c'],farm:[['#e2c45a','#c9a940'],['#5cb83a','#4aa52e'],['#a77a46','#8e663a'],['#9bd255','#86bf43']],walk:'#c8c0b0',bed:'#3a4153',water:'#18aec4',bank:'#e3cf96',
     tree:'oak',down:['#e2c9a0','#9fb8d9','#6f9ccf','#d9785a','#a8bdd6','#f0c674','#5f86bf','#d9a46a','#c96a4a'],shop:['#ff9e80','#ffd166','#7fd1c8','#c3a6ff','#ffb3c7','#8fd3ff','#f2a65a','#a7e3a1','#e8705a'],
     apt:['#f2d4b8','#c4634a','#e8c06a','#9cc3e6','#f5e1c0','#d9785a','#b8574a'],ind:['#a69888','#8c8f99','#b5a48c','#9c7f6a','#7c8794'],lit:.9,litCol:'#ffd890'}},
+  candy:{n:'Candy Kingdom',req:5000,time:120,city:true,ic:'i-m-candy',T:{skyTop:'#4aa6ff',skyHor:'#ffd6ec',sun:'#fff4e4',sunI:1.7,hemiS:'#ffe9f6',hemiG:'#8fc9a0',hemiI:.5,envI:.46,expo:.86,bloom:.2,
+    DC:['#ffd9b0','#ffe2c0','#8fe0a8','#84d89e','#ffd6e6','#f0c8a0'],farm:[['#ffb3cf','#ff9ec0'],['#a8e6b4','#96dba4'],['#ffe08a','#ffd166']],walk:'#fff0dc',bed:'#8a5236',water:'#8a4f33',bank:'#ffe3ef',
+    tree:'oak',down:['#ffb3cf','#9fe0ff','#ffe08a','#c9b0ff','#a8f0c8','#ff9a8a','#8a5236'],shop:['#ff8fb8','#ffd166','#7fe0d0','#c3a6ff','#ffb08a','#8fd3ff'],
+    apt:['#ffe0ee','#d9f5ff','#fff1c0','#e6d8ff','#ffd0b8'],ind:['#c98a5a','#e8b98a','#a86a48'],lit:.9,litCol:'#ffe6b0',candy:true}},
   tropical:{n:'Tropical Paradise',req:10000,time:120,city:true,ic:'i-m-tropical',T:{skyTop:'#1f9bf0',skyHor:'#aef0ff',sun:'#fff0c8',sunI:2.35,hemiS:'#c8f4ff',hemiG:'#4b9a46',hemiI:.42,envI:.5,expo:.95,bloom:.22,
     DC:['#d9c9a4','#dfcda4','#52c43c','#58c74a','#e8d39a','#c9b896'],farm:[['#7fcf4a','#6abf3c'],['#e8d39a','#d6be80'],['#58b84a','#47a63c']],walk:'#efe4cc',bed:'#3d4658',water:'#10c8c8',bank:'#f3df9e',
     tree:'palm',down:['#ffd6a5','#a0e7e5','#ffb3c1','#fdffb6','#9bf6ff','#ffc6ff','#caffbf','#f7c59f'],shop:['#ff7f6a','#ffd166','#4ecdc4','#ff9ff3','#feca57','#48dbfb','#ff9f43','#1dd1a1'],
@@ -3299,18 +3316,18 @@ const MAPS={
     DC:['#bfae90','#c4b292','#5cb83c','#52b440','#a6c050','#a49680'],farm:[['#e2c45a','#c9a940'],['#6bbf3a','#58a82e'],['#b08a50','#987440']],walk:'#cdbfa6',bed:'#4a4552',water:'#2ab0d0',bank:'#d9c592',
     tree:'oak',royal:true,down:['#d9cbb0','#c9b79c','#e6d8bc','#b8a48a','#d4c09c','#c2ad8e'],shop:['#d9a066','#c96a4a','#e8c06a','#8fb3d9','#b97a9a','#7fae6a'],
     apt:['#efe2c8','#d9c4a0','#e8d2a8','#c9b08a'],ind:['#a69888','#9c8a76'],lit:.92,litCol:'#ffd080',pitch:true}}};
-const MAPORDER=['city','tropical','frozen','neon','royal'];
+const MAPORDER=['city','candy','tropical','frozen','neon','royal'];
 // The worlds open for play. The others stay in the game exactly as they are (files, unlocks, points, stars) and show "Coming soon".
 // To release a world, add its id here: Solo, Multiplayer, events, parties, missions and the Worlds page all go by this list, and a world
 // whose bar was already filled (or that was already open) opens for that player on the next start.
-const PLAYABLE=['city'],mapLive=m=>!!MAPS[m]&&PLAYABLE.includes(m),liveMap=m=>mapLive(m)?m:PLAYABLE[0];
+const PLAYABLE=['city','candy'],mapLive=m=>!!MAPS[m]&&PLAYABLE.includes(m),liveMap=m=>mapLive(m)?m:PLAYABLE[0];
 const BU={lit:{value:.9},litCol:{value:new THREE.Color('#ffd890')}};
 let HEMI=HEMI0;
 function applyTheme(m){const T=MAPS[m].T;THEME=T;
   skyU.top.value.set(T.skyTop).convertSRGBToLinear();skyU.hor.value.set(T.skyHor).convertSRGBToLinear();skyU.bot.value.copy(skyU.hor.value).multiplyScalar(.8);
   scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value,.28);SKY.copy(scene.fog.color);
   sun.color.set(T.sun).convertSRGBToLinear();sun.intensity=T.sunI;HEMI.color.set(T.hemiS).convertSRGBToLinear();HEMI.groundColor.set(T.hemiG).convertSRGBToLinear();HEMI.intensity=T.hemiI;
-  for(const m2 of[CM.n,bMat,waterMat])m2.envMapIntensity=T.envI*(m2===waterMat?2.4:1);if(figMat)figMat.envMapIntensity=T.envI*1.1;
+  for(const m2 of[CM.n,CM.p,CM.pg,bMat,waterMat]){m2.envMapIntensity=T.envI*(m2===waterMat?2.4:1);if(m2.userData.fade)m2.userData.fade.envMapIntensity=m2.envMapIntensity}if(figMat)figMat.envMapIntensity=T.envI*1.1;
   waterMat.color.set(T.water).convertSRGBToLinear();waterMat.roughness=T.waterR||.1;WU.uWA.value=T.snow?.12:1;
   BU.lit.value=T.lit;BU.litCol.value.set(T.litCol).convertSRGBToLinear();
   renderer.toneMappingExposure=T.expo*.92;
@@ -3440,26 +3457,48 @@ function groundFor(m,types){const M=MAPS[m],add=o=>{world.add(o);return o},dum=n
   const c=document.createElement('canvas');c.width=c.height=224;const x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k;x.fillStyle=m==='beach'?'#3fc1e8':'#6fbf55';x.fillRect(0,0,224,224);
   x.fillStyle=m==='beach'?'#f6e7c6':'#e6e0d2';x.fillRect(Q(-B),Q(-B),2*B*k,2*B*k);for(const t of types){x.fillStyle=MINIC[PADT[t.t]]||'#ccc';x.fillRect(Q(t.cx-14),Q(t.cz-14),28*k,28*k)}
   x.fillStyle=m==='beach'?'#b88a55':'#4b5163';for(const r of ROADS){x.fillRect(Q(-B),Q(r-4),2*B*k,8*k);x.fillRect(Q(r-4),Q(-B),8*k,2*B*k)}miniBase=c}
-// lay: the Suburban City layout for this kind of match (subKey); without one (or before it has loaded) the city is the procedural town
-function buildWorld(m,lay){if(!MAPS[m])m='city';const nk=m==='city'&&lay&&subReady(lay)?lay:null;MAPID=m;MAPK=nk?'city:'+nk:m;applyTheme(m);scene.remove(world);for(const g of bGeo)g.dispose();for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}bGeo=[];objs=[];movers=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();fbWorld();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;DECO=[];SUBM=null;B=300;
+// nothing of the old world stays: on screen, in the grids, in the lists of things falling, fading and growing back
+function worldClear(){scene.remove(world);for(const g of bGeo){if(g.userData.sh){for(const k of g.userData.sh)g.deleteAttribute(k);g.index=null}g.dispose()}for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}
+  bGeo=[];objs=[];movers=[];moversV=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();CL=[];fbWorld();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;DECO=[];SUBM=null;MAPK=''}
+// lay: the layout for this kind of match (subKey) of a world that has a pack; without one (or before it has loaded) the city is the
+// procedural town, and that town also stands in for a world whose pack is not here
+function buildWorld(m,lay){if(!MAPS[m])m='city';let nk=lay&&subReady(lay,m)?lay:null;if(!nk&&PACKS[m]&&m!=='city'){m='city';nk=lay&&subReady(lay,m)?lay:null}applyTheme(m);worldClear();MAPID=m;MAPK=nk?m+':'+nk:m;B=300;
   if(nk)subBuild(nk);else{const blds=buildCity();cityGround(blds)}isetsBuild();mgBuild();cellsBuild();for(const o of movers)o.p0=[o.x,o.z,o.pt,o.dir,o.rot];spawnSurvey()}
+// the world for a match: built if another one is standing, else every object put back
+function worldUp(m,M){const k=subKey(M),w=subReady(k,m)?m+':'+k:m;if(MAPK!==w||!objs.length)buildWorld(m,k);else resetWorld()}
 // a new round on the same map: put every object back instead of rebuilding the city
 function resetWorld(){dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;for(const o of objs){if(o.mg)magHome(o);dkEnd(o);o.alive=true;o.gone=false;o.die=-1;o.pend=false;o.grow=-1;o.ax=o.ay=o.az=1;o.wob=0;o.fa=1;o.occT=0;o.dirty=true;
   if(o.p0){o.x=o.p0[0];o.z=o.p0[1];if(o.path){o.pt=o.p0[2];o.dir=o.p0[3];pathPos(o)}else o.rot=o.p0[4]}if(o.ped)pedReset(o)}mgBuild()}
 
-/* ================= Suburban City: the town built in Blender (assets/suburban, packed by tools/suburban_pack.py) =================
-   Each kind of match has its own layout: Solo plays Grand Estuary, Battle Royale Crown Basin and every other mode Sugar Pier. The
-   other worlds and the first-time lessons keep the procedural town. Models keep their authored paint (vertex colours with
-   roughness, metal and glow per vertex) and are drawn through the same per-template instance sets as everything else. */
-const SUBV='2.1.0b';
-const SUB={base:new URL('assets/suburban/',document.baseURI).href,kit:null,bin:null,kp:null,lay:{},lp:{},g:[],tp:{},err:''};
-let SUBM=null,DECO=[];   // SUBM: the layout of the world being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
+/* ================= the worlds built in Blender =================
+   Suburban City (assets/suburban, packed by tools/suburban_pack.py) and Candy Kingdom (assets/candy, packed by tools/candy_pack.py). Each
+   has a layout for Solo, one for Battle Royale and one for every other mode: Grand Estuary, Crown Basin and Sugar Pier in the city,
+   Sugartrail Valley, Crownwheel and Sherbet Sprint in the kingdom. The other worlds keep the procedural town. Models keep their authored
+   paint and are drawn through the same per-template instance sets as everything else. A pack is about 30 MB once unpacked, so only the
+   one on screen is kept: on the way to the other world its files are fetched first, then the old pack goes, then the new one is unpacked. */
+const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.1.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
+const subNew=m=>({m,v:PACKS[m][1],base:new URL('assets/'+PACKS[m][0]+'/',document.baseURI).href,kit:null,raw:null,bin:null,kp:null,op:null,lay:{},lp:{},g:[],tp:{},mat:CM.n,err:''});
+const SUBS={};for(const m in PACKS)SUBS[m]=subNew(m);
+let SUB=SUBS.city,subWant='city',SUBM=null,DECO=[];   // SUB: the pack in use; subWant: the world last asked for; SUBM: the layout being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
 const subKey=M=>M&&M.br?'royale':M&&M.solo?'solo':'classic';
-function subGet(f,bin){const u=SUB.base+f+'?v='+SUBV,P=window.PRE&&PRE.v===SUBV&&PRE[f];if(P)PRE[f]=null;return(P?P.catch(()=>fetch(u)):fetch(u)).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()})}
-// the kit comes gzipped (about 6.5 MB instead of 28 MB) and is unpacked by the browser (iOS 16.4 and later), else by gunz() in a worker, so
-// older phones do not have to download the big file; a server that already unpacked it is fine too (the bytes are checked for the gzip mark)
-function subBin(){return subGet('kit.bin.gz',1).then(b=>{const u=new Uint8Array(b,0,2);if(u[0]!==0x1f||u[1]!==0x8b)return b;
-    return typeof DecompressionStream==='function'?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():gunzW(b)}).catch(()=>subGet('kit.bin',1))}
+// a file of a pack: from the head start the page gave it, from the browser's store (its address names its version, so a stored copy is right), or from the server
+function subGet(S,f,bin){const u=S.base+f+'?v='+S.v,P=window.PRE&&PRE.d===PACKS[S.m][0]&&PRE.v===S.v&&PRE[f],go=()=>fetch(u,{cache:'force-cache'}).then(r=>r.ok?r:fetch(u,{cache:'reload'}));if(P)PRE[f]=null;
+  return(P?P.then(r=>r.ok?r:go(),go):go()).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()})}
+// the big files come gzipped and are unpacked by the browser (iOS 16.4 and later), else by gunz() in a worker, so older phones do not
+// have to download more; a server that already unpacked one is fine too (the bytes are checked for the gzip mark)
+const isGz=b=>{const u=new Uint8Array(b,0,2);return u[0]===0x1f&&u[1]===0x8b};
+function subGunz(b){return !isGz(b)?Promise.resolve(b):typeof DecompressionStream==='function'?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():gunzW(b)}
+// Candy Kingdom's files (fmt 2) hold each number as a difference from the one before it, in planes that zip well: unpacked in a worker (here
+// where none can start) into the bytes the graphics chip reads. G: vertices and indices of each model, s: where the four sections start
+function ckWork(b,G,s){const here=()=>subGunz(b).then(u=>ckUnpack(new Uint8Array(u),G,s));let w=null,url='';const end=()=>{if(url)URL.revokeObjectURL(url);if(w)w.terminate()};
+  return new Promise((ok,no)=>{url=URL.createObjectURL(new Blob([gunz+';'+ckUnpack+';onmessage=async e=>{const d=e.data;let b=d.b;try{const u=new Uint8Array(b,0,2);if(u[0]===31&&u[1]===139){let r=null;if(typeof DecompressionStream==="function")try{r=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}catch(x){}b=r||gunz(new Uint8Array(b))}const o=ckUnpack(new Uint8Array(b),d.G,d.s);postMessage(o,[o])}catch(x){postMessage(String(x))}}'],{type:'text/javascript'}));
+    w=new Worker(url);w.onmessage=e=>typeof e.data==='string'?no(Error(e.data)):ok(e.data);w.onerror=e=>{if(e&&e.preventDefault)e.preventDefault();no(Error('unpack'))};w.postMessage({b,G,s})}).then(o=>{end();return o},()=>{end();return here()})}
+// per vertex: place (3 x 16 bits of the model's cube), material number (16), normal (3 x 8, one spare); then the triangles (16 bits each)
+function ckUnpack(u,G,sec){let t=0;for(let g=0;g<G.length;g+=2)t+=G[g]*12+((G[g+1]*2+3)&~3);const o=new ArrayBuffer(t);let c=0,p=sec[0],q=sec[1],r=sec[2],w=sec[3];
+  for(let g=0;g<G.length;g+=2){const v=G[g],n=G[g+1],P=new Int16Array(o,c,v*4),N=new Int8Array(o,c+v*8,v*4),I=new Uint16Array(o,c+v*12,n);
+    for(let a=0;a<3;a++){let x=0;for(let k=0,lo=p,hi=p+v;k<v;k++){const z=u[lo++]|u[hi++]<<8;x+=z>>>1^-(z&1);P[k*4+a]=x}p+=2*v;let y=0;for(let k=0;k<v;k++){y=y+u[q++]<<24>>24;N[k*4+a]=y}}
+    for(let k=0;k<v;k++)P[k*4+3]=u[r++];
+    let h=0;for(let k=0,lo=w,hi=w+n;k<n;k++){const i=h-(u[lo++]|u[hi++]<<8);I[k]=i;if(i>=h)h=i+1}w+=2*n;c+=v*12+((n*2+3)&~3)}return o}
 function gunzW(b){return new Promise((ok,no)=>{let w;const url=URL.createObjectURL(new Blob([gunz+';onmessage=e=>{const o=gunz(new Uint8Array(e.data));postMessage(o,[o])}'],{type:'text/javascript'})),end=()=>{URL.revokeObjectURL(url);if(w)w.terminate()};
   try{w=new Worker(url);w.onmessage=e=>{end();ok(e.data)};w.onerror=()=>{end();no(Error('unpack'))};w.postMessage(b,[b])}catch(e){end();no(e)}})}
 // a plain gzip reader (RFC 1951 and 1952): the whole file in, an ArrayBuffer out
@@ -3479,10 +3518,23 @@ function gunz(u){let p=10;const f=u[3],n=u.length;if(f&4)p+=2+(u[p]|u[p+1]<<8);i
     for(;;){while(bn<15){bb|=u[p++]<<bn;bn+=8}let s=lt[bb&lm],b=s&15;if(!b)throw Error('gzip');bb>>>=b;bn-=b;s>>=4;if(s<256){o[q++]=s;continue}if(s===256)break;
       s-=257;let k=LB[s];if(LE[s])k+=bits(LE[s]);while(bn<15){bb|=u[p++]<<bn;bn+=8}s=dt[bb&dm];b=s&15;if(!b)throw Error('gzip');bb>>>=b;bn-=b;s>>=4;const d=DB[s]+(DE[s]?bits(DE[s]):0);for(k+=q;q<k;q++)o[q]=o[q-d]}
   }while(!last);if(q!==o.length)throw Error('gzip');return o.buffer}
-function subKit(){return SUB.kp||(SUB.kp=Promise.all([subGet('kit.json'),subBin()]).then(([j,b])=>{SUB.kit=j;SUB.bin=b}).catch(e=>{SUB.kp=null;SUB.err=String(e);throw e}))}
-function subLay(k){return SUB.lp[k]||(SUB.lp[k]=subGet(k+'.json').then(j=>{SUB.lay[k]=subPrep(j)}).catch(e=>{SUB.lp[k]=null;SUB.err=String(e);throw e}))}
-const subReady=k=>!!(SUB.kit&&SUB.lay[k]);
-function subLoad(k){return Promise.all([subKit(),subLay(k)])}
+// step 1: a layout's files as they come (a few MB). Nothing on screen is touched, so this can run ahead of time
+function subFetch(k,m){const S=SUBS[m];
+  if(!S.kp)S.kp=Promise.all([subGet(S,'kit.json'),subGet(S,'kit.bin.gz',1).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})]).then(([j,b])=>{if(j.fmt===2)ckKit(j);S.raw=b;S.kit=j}).catch(e=>{S.kp=null;S.err=String(e);throw e});
+  if(!S.lp[k])S.lp[k]=Promise.all([subGet(S,k+'.json'),m==='city'?null:subGet(S,k+'.bin.gz',1)]).then(([j,b])=>{const L=subPrep(j);L.raw=b;S.lay[k]=L}).catch(e=>{S.lp[k]=null;S.err=String(e);throw e});
+  return Promise.all([S.kp,S.lp[k]])}
+// the newer kit names a model's geometry by a short list: here it gets the older kit's words, and its place in the unpacked bytes (o)
+function ckKit(j){let o=0;const G=j.G=[];j.geoms=j.geoms.map(r=>{const q={v:r[0],i:r[1],c:[r[2],r[3],r[4]],s:r[5],o};G.push(r[0],r[1]);o+=r[0]*12+((r[1]*2+3)&~3);return q})}
+// step 2: unpacked and ready to build. When it is another world's turn, the one on screen goes first, with its pack
+function subOpen(k,m){const S=SUBS[m],L=S.lay[k];if(SUB!==S){const O=SUB;worldClear();SUB=S;subDrop(O)}
+  if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>{S.raw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;palCalm(S.kit.mats,.86);palCalm(S.kit.gmats,.78);palSet(CM.p,S.kit.mats);palSet(CM.pg,S.kit.gmats);dbLoad(m)}}).catch(e=>{S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
+  if(L.raw&&!L.op)L.op=ckWork(L.raw,L.gnd.flatMap(r=>[r[0],r[1]]),L.gsec).then(b=>{L.raw=null;L.gb=b}).catch(e=>{S.lay[k]=S.lp[k]=null;S.err=String(e);throw e});
+  return Promise.all([S.op,L.op])}
+// a pack goes: its models on the graphics chip, their instance sets and what was cut from them
+function subDrop(S){for(const id in S.tp)for(const q of[S.tp[id].n,S.tp[id].f])if(q&&q.set)ISET.delete(q.set.key);for(const g of S.g)if(g)g.dispose();fbPack(S.m);SUBS[S.m]=subNew(S.m)}
+const subReady=(k,m)=>{const S=SUBS[m||'city'];return !!S&&SUB===S&&!!S.bin&&!!S.lay[k]&&!S.lay[k].raw};
+// both steps. The world asked for last wins: a request for another one that is still on its way ends there and never comes back
+function subLoad(k,m){m=m||'city';subWant=m;const on=()=>subWant===m&&SUBS[m].kit&&SUBS[m].lay[k],off=()=>subWant===m?subLoad(k,m):new Promise(()=>{});return subFetch(k,m).then(()=>on()?subOpen(k,m).then(r=>on()?r:off()):off())}
 // a layout once loaded: its rows, the land (a 2 m grid inside the shoreline, one cell in from the water), street points for starts,
 // and the pavements pedestrians stroll along
 function subPrep(L){const S=L.shore,n=S.length;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of S){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
@@ -3492,65 +3544,96 @@ function subPrep(L){const S=L.shore,n=S.length;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9
   const e=new Uint8Array(W*H);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const q=j*W+i;e[q]=m[q]&m[q-1]&m[q+1]&m[q-W]&m[q+W]}
   L.land={x0,z0,R,W,H,m:e};L.B=Math.ceil(Math.max(-x0,x1,-z0,z1))+2;L.ext=[x0,x1,z0,z1];
   const rows=[],st=L.stride;for(let i=0;i<L.rows.length;i+=st){const r=L.rows;rows.push({id:L.ids[r[i]],x:r[i+1],y:r[i+2],z:r[i+3],yaw:r[i+4],k:r[i+5],role:r[i+6],key:r[i+7],dis:L.districts[r[i+8]]})}L.R=rows;
-  L.road=[];L.walk=[];const land=(x,z)=>subLandL(L,x,z);
+  L.road=[];L.walk=[];const land=(x,z)=>subLandL(L,x,z);if(L.roads){ckPrep(L,land);return L}
   for(const r of rows){if(r.role!==1||!/^hs_road_(01|03|04|18|20)$/.test(r.id)||!land(r.x,r.z))continue;L.road.push([r.x,r.z]);
     if(r.id==='hs_road_03'||r.id==='hs_road_04')continue;const ax=Math.abs(Math.cos(r.yaw))>.7,hl=r.id==='hs_road_18'?3.5:7.5;   // along x (yaw 0 or pi) or along z
     for(const sd of[-1,1]){const a=ax?[r.x-hl,r.x+hl,r.z+sd*5.9,r.z+sd*4.4]:[r.x+sd*4.4,r.x+sd*5.9,r.z-hl,r.z+hl];const b=[Math.min(a[0],a[1]),Math.max(a[0],a[1]),Math.min(a[2],a[3]),Math.max(a[2],a[3])];
       if(land((b[0]+b[1])/2,(b[2]+b[3])/2))L.walk.push(b)}}
   return L}
+// Candy Kingdom's streets are lines: a street point every nine and a half metres, and a spot beside it on both sides, and spots on the
+// star plazas, where people may stroll (L.side: x, z, half the room; the ones with something standing on them are skipped, see subBuild)
+function ckPrep(L,land){L.side=[];for(const r of L.roads){const P=r.p,n=P.length/2;let a=5;
+    for(let i=0;i<(r.c?n:n-1);i++){const j=(i+1)%n,x=P[i*2],z=P[i*2+1],dx=P[j*2]-x,dz=P[j*2+1]-z,l=Math.hypot(dx,dz);if(l<1e-3)continue;const c=dx/l,q=dz/l;
+      for(;a<l;a+=9.5){const u=x+c*a,v=z+q*a;if(!land(u,v))continue;L.road.push([u,v]);for(const e of[-1,1]){const w=(r.w+2)*e;L.side.push([u-q*w,v+c*w,1.5])}}a-=l}}
+  for(const p of L.plazas)if(p[2]>7&&land(p[0],p[1]))for(let i=0;i<6;i++){const a=i/6*TAU+.4;L.side.push([p[0]+Math.cos(a)*p[2]*.62,p[1]+Math.sin(a)*p[2]*.62,2])}}
 function subLandL(L,x,z){const d=L.land,i=Math.floor((x-d.x0)/d.R),j=Math.floor((z-d.z0)/d.R);return i>=0&&j>=0&&i<d.W&&j<d.H&&d.m[j*d.W+i]===1}
 const subLand=(x,z)=>!SUBM||subLandL(SUBM,x,z);
 // the nearest land along the line to the middle of the island (the middle of every layout is town)
 function subPull(x,z){if(!SUBM||subLandL(SUBM,x,z))return[x,z];for(let u=.04;u<=1;u+=.04){const a=x*(1-u),b=z*(1-u);if(subLandL(SUBM,a,b))return[a,b]}return[0,0]}
 // a model's geometry straight from the pack: the GPU reads the packed integers (positions in a unit cube; the model's centre and
 // scale go into its matrix). Kept for the session and shared by every world that uses the model.
-function subGeo(i){if(SUB.g[i])return SUB.g[i];const r=SUB.kit.geoms[i],b=SUB.bin,g=new THREE.BufferGeometry();
+function subGeo(i){if(SUB.g[i])return SUB.g[i];const r=SUB.kit.geoms[i],b=SUB.bin;if(SUB.kit.fmt===2)return SUB.g[i]=ckGeo(b,r.o,r.v,r.i,SUB.kit.mats);const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(new Int16Array(b,r.op,r.v*3),3,true));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,r.on,r.v*3),3,true));
   g.setAttribute('color',new THREE.BufferAttribute(new Uint16Array(b,r.oc,r.v*3),3,true));g.setAttribute('rme',new THREE.BufferAttribute(new Uint8Array(b,r.or,r.v*3),3,true));
   g.setIndex(new THREE.BufferAttribute(r.u32?new Uint32Array(b,r.oi,r.i):new Uint16Array(b,r.oi,r.i),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.75);g.userData.keep=true;return SUB.g[i]=g}
+// the same for Candy Kingdom: place and material number share one buffer, the normal has its own. T: the table, needed only where the
+// graphics chip has no room for it (then every vertex gets its colours after all)
+function ckGeo(b,o,v,n,T){const g=new THREE.BufferGeometry(),ib=new THREE.InterleavedBuffer(new Int16Array(b,o,v*4),4);g.setAttribute('position',new THREE.InterleavedBufferAttribute(ib,3,0,true));
+  g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,o+v*8,v*4),4,true));if(PALOK)g.setAttribute('pm',new THREE.InterleavedBufferAttribute(ib,1,3,false));
+  else{const [C,E]=ckPaint(ib.array,T);g.setAttribute('color',new THREE.BufferAttribute(C,3,true));g.setAttribute('rme',new THREE.BufferAttribute(E,3,true))}
+  g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,o+v*12,n),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.75);g.userData.keep=true;return g}
+function ckPaint(A,T){const n=A.length/4,C=new Uint16Array(n*3),E=new Uint8Array(n*3);for(let i=0;i<n;i++){const m=T[A[i*4+3]];for(let k=0;k<3;k++){C[i*3+k]=Math.round(m[k]*65535);E[i*3+k]=Math.round(m[k+3]*255)}}return [C,E]}
 // one template per model (and one for its lower-detail version), in the shape the instance sets expect
 function subTpl(id){if(SUB.tp[id])return SUB.tp[id];const a=SUB.kit.assets[id],r=SUB.kit.geoms[a.g],cols=(a.pal||[]).map(h=>'#'+h.toLowerCase());if(!cols.length)cols.push('#d9d4c7');cols.push('#e4e7ee');
-  const t={a,n:{parts:[{geo:subGeo(a.g)}],cols},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};return SUB.tp[id]=t}
+  const t={a,n:{parts:[{geo:subGeo(a.g)}],cols,mat:SUB.mat},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};return SUB.tp[id]=t}
 function subCat(a){const c=a.cat,d=a.db,h=a.c?a.c[2]:0;if(c==='Landmarks')return'lmk';if(c==='Vehicles'||d==='vehicle')return'car';
   if(d==='building'||(c==='Farm'&&h>=4&&d!=='vegetation'))return'bld';if(d==='stone')return'stone';if(c==='Vegetation'||d==='vegetation')return'tree';return'small'}
 function subObj(t,r){const a=t.a,c=a.c,k=r.k,hx=c[0]*k,hz=c[1]*k,h=c[2]*k,cast=h>1.2,near=mkPart(tset(t.n,cast),t.lm),ex={y:r.y,sk:r.key,dis:r.dis,cat:t.cat==='lmk'?'bld':t.cat,ta:t};
   if(t.cat==='bld'){ex.bld=true;ex.need=needB(hx*2,hz*2,h)}else if(t.cat==='lmk'){ex.bld=true;ex.lmk=true;ex.need=clamp(needB(hx*2,hz*2,h)*1.5,6,12)}
   if(a.sp)ex.need=spNeed(a.sp);   // a model in a pack can name its Smash Power tier instead
   if(t.f){const far=mkPart(tset(t.f,cast),t.lm);far.wm=near.wm;ex.lod=[far]}
-  return addObj([near],r.x,r.z,hx,hz,h,t.cols,null,ex,r.yaw,k,r.yaw)}
+  return addObj([near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,ex,r.yaw,k,r.yaw)}   // s: the size its smash counts as, where the pack names it
 // roads, bridges, quay walls and the scenery around the island: culled and given a lower detail like the rest, but never hit or eaten
 function subDeco(t,r){const d=t.a.dim,k=r.k,h=d[1]*k,road=r.role===1&&h<1,cast=!road&&h>3&&t.a.id!=='hs_nat_11',p=mkPart(tset(t.n,cast),t.lm);
   const o={x:r.x,y:r.y,z:r.z,rot:r.yaw,k,ax:1,ay:1,az:1,wob:0,fa:1,parts:[p],h:Math.max(.3,h),br:Math.hypot(d[0],d[2])*k/2,cd:road?260:t.a.sz==='small'?160:900,dirty:true,alive:false,gone:false,deco:true};
   if(t.f){const f=mkPart(tset(t.f,cast),t.lm);f.wm=p.wm;o.lod=[f]}DECO.push(o)}
 function subBuild(key){const L=SUB.lay[key],K=SUB.kit,rr=Math.random;SUBM=L;B=L.B;Math.random=srand(20261221);PRS=0x5ab1c1d;
   try{for(const r of L.R){const t=subTpl(r.id);if(r.role===0&&t.a.c)subObj(t,r);else subDeco(t,r)}
-    for(const T of K.terrain[key]){const r=K.geoms[T.g],m=new THREE.Mesh(subGeo(T.g),CM.n);m.position.set(r.c[0],r.c[1],r.c[2]);m.scale.setScalar(r.s);m.receiveShadow=true;m.frustumCulled=false;world.add(m)}
+    if(L.gnd)ckGround(L);else for(const T of K.terrain[key]){const r=K.geoms[T.g],m=new THREE.Mesh(subGeo(T.g),CM.n);m.position.set(r.c[0],r.c[1],r.c[2]);m.scale.setScalar(r.s);m.receiveShadow=true;m.frustumCulled=false;world.add(m)}
     // pedestrians stroll along the pavements (about one in three stretches has someone on it)
     for(const b of L.walk)if(Math.random()<.36)person((b[0]+b[1])/2,(b[2]+b[3])/2,b);
-    subMini(L)}finally{Math.random=rr}}
-// the minimap: water, the island, its blocks and its streets
-function subMini(L){const c=document.createElement('canvas');c.width=c.height=224;const x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k;
+    if(L.side)for(const [x,z,r] of L.side)if(Math.random()<.42&&subLandL(L,x,z)&&ckFree(x,z,r))person(x,z,[x-r,x+r,z-r,z+r]);
+    if(L.gnd)ckMini(L);else subMini(L)}finally{Math.random=rr}}
+// Candy Kingdom's ground: streets, plazas, lawns, the river and the hills around it, in pieces small enough to leave out when out of sight
+function ckGround(L){let o=0;for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1],SUB.kit.gmats),m=new THREE.Mesh(g,CM.pg),s=Math.max(r[5],r[6]);o+=r[0]*12+((r[1]*2+3)&~3);
+    m.position.set(r[2],r[3],r[4]);m.scale.set(r[5],r[6],r[5]);g.boundingSphere=new THREE.Sphere(new THREE.Vector3((r[7]-r[2])/r[5],(r[8]-r[3])/r[6],(r[9]-r[4])/r[5]),r[10]/s);
+    if(r[11]>1)g.boundingSphere.radius=1e4;m.receiveShadow=r[11]<2;m.matrixAutoUpdate=false;m.updateMatrix();bGeo.push(g);world.add(m)}}
+// room for someone to stroll: nothing standing within r of the spot
+function ckFree(x,z,r){let ok=true;gEach(x,z,r+1,o=>{if(!ok||o.h<.25)return;const dx=x-o.x,dz=z-o.z,u=Math.abs(dx*o.cc-dz*o.cs),v=Math.abs(dx*o.cs+dz*o.cc);if(u<o.hx+r+.3&&v<o.hz+r+.3)ok=false});return ok}
+// the minimaps: water, the island, its blocks and its streets
+const miniCv=()=>{const c=document.createElement('canvas');c.width=c.height=224;return c};
+function subMini(L){const c=miniCv(),x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k;
   x.fillStyle='#4fb6dc';x.fillRect(0,0,224,224);x.fillStyle='#7cc95e';x.beginPath();L.shore.forEach((p,i)=>i?x.lineTo(Q(p[0]),Q(p[1])):x.moveTo(Q(p[0]),Q(p[1])));x.closePath();x.fill();
   const BC={Skyline:'#c9d1e0',Exchange:'#c9d1e0','Market Street':'#f0d7c2',Galleria:'#f0d7c2','Civic Square':'#e8e2d2',Council:'#e8e2d2',School:'#e8e2d2',Orchard:'#a8d66e','Grain Market':'#e6d49a',Commons:'#9fd98a','Terrace Gardens':'#9fd98a',Stadium:'#b8e0a0'};
   for(const b of L.blocks){x.fillStyle=BC[b.type]||'#e6e0d2';x.fillRect(Q(b.center[0]-b.span[0]/2),Q(b.center[1]-b.span[1]/2),b.span[0]*k,b.span[1]*k)}
   x.fillStyle='#4b5163';for(const r of L.R){if(r.role!==1||!/^hs_road/.test(r.id))continue;const d=SUB.kit.assets[r.id].dim,ax=Math.abs(Math.cos(r.yaw))>.7,w=(ax?d[0]:d[2])*r.k,h=Math.min(8,(ax?d[2]:d[0])*r.k*.62);
     x.fillRect(Q(r.x-(ax?w:h)/2),Q(r.z-(ax?h:w)/2),(ax?w:h)*k,(ax?h:w)*k)}miniBase=c}
+function ckMini(L){const c=miniCv(),x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k,RC=['#8a5236','#f3c98f','#e2a057','#fff1cf'];x.lineJoin=x.lineCap='round';
+  x.fillStyle='#8a4f33';x.fillRect(0,0,224,224);x.beginPath();L.shore.forEach((p,i)=>i?x.lineTo(Q(p[0]),Q(p[1])):x.moveTo(Q(p[0]),Q(p[1])));x.closePath();x.strokeStyle='#ffe3ef';x.lineWidth=5;x.stroke();x.fillStyle='#a5e3b6';x.fill();
+  // the buildings as soft specks, so the districts show
+  for(const r of L.R){if(r.role)continue;const a=SUB.kit.assets[r.id];if(a.db!=='building'||!a.c)continue;x.fillStyle=(a.pal&&a.pal[0])||'#ffd0e0';const w=Math.max(1.6,a.c[0]*2*r.k*k);x.globalAlpha=.75;x.fillRect(Q(r.x)-w/2,Q(r.z)-w/2,w,w)}x.globalAlpha=1;
+  for(const r of L.roads){x.beginPath();for(let i=0;i<r.p.length;i+=2)i?x.lineTo(Q(r.p[i]),Q(r.p[i+1])):x.moveTo(Q(r.p[i]),Q(r.p[i+1]));if(r.c)x.closePath();x.strokeStyle='#ffffff';x.lineWidth=Math.max(3,r.w*2*k+1.4);x.stroke();x.strokeStyle=RC[r.s]||RC[1];x.lineWidth=Math.max(1.8,r.w*2*k-.2);x.stroke()}
+  for(const p of L.plazas){if(p[2]<5)continue;x.fillStyle='#ff9ec4';x.beginPath();x.arc(Q(p[0]),Q(p[1]),Math.max(2,p[2]*k),0,TAU);x.fill()}miniBase=c}
 // starts on the new layouts: Solo begins at the south-west corner the layout names, Battle Royale shares out its sixteen surveyed
 // starts, Classic uses its six for the first six heads; everyone else gets a fair street spot as usual
 function subStarts(){if(!SUBM||!player)return;const S=SUBM.spawns||[];
   if(MODE.solo&&S[0]){player.x=S[0].position[0];player.z=S[0].position[2];player.face=S[0].yaw||0;for(const h of heads)if(h!==player&&Math.hypot(h.x-player.x,h.z-player.z)<60){for(let n=0;n<40;n++){const p=pick(SUBM.road);if(Math.hypot(p[0]-player.x,p[1]-player.z)>=60){h.x=p[0];h.z=p[1];break}}}return}
   if(S.length>=heads.length||(!MODE.br&&S.length)){const sl=shuffle(S.slice());for(let i=0;i<Math.min(sl.length,heads.length);i++){heads[i].x=sl[i].position[0];heads[i].z=sl[i].position[2];heads[i].face=sl[i].yaw||0}}}
-// a match on the Suburban City waits for its layout: a short loading card the first time, then straight in (the packs stay loaded)
-// fail: what to do when the layout cannot be loaded (by default the match is played on the procedural town)
-function subEnsure(map,M,go,fail){if(map!=='city'||subReady(subKey(M))){go();return}const k=subKey(M),el=$('subLoad');el.classList.remove('hide');$('subLoadT').textContent='Loading Suburban City…';
-  subLoad(k).then(()=>{el.classList.add('hide');go()},e=>{if(fail){el.classList.add('hide');fail(e);return}$('subLoadT').textContent='Could not load the new Suburban City. Playing the classic town instead.';setTimeout(()=>{el.classList.add('hide');go()},1400)})}
-// the town behind the menus: the Suburban City shows its Solo layout once that has loaded (the sky alone until then, the procedural
-// town if it cannot load), so pressing PLAY SOLO afterwards starts at once
-function menuWorld(m){if(m!=='city'){buildWorld(m);return}if(subReady('solo')){buildWorld('city','solo');return}applyTheme('city');
-  subLoad('solo').then(()=>{if(INT.on)return;if(state==='menu'&&save.map==='city'&&MAPK!=='city:solo')try{buildWorld('city','solo');clearHeads()}catch(e){showErr(e,'map')}},
-    ()=>{if(state==='menu'&&save.map==='city'&&!objs.length)try{buildWorld('city');clearHeads()}catch(e){}})}
-// parties fetch the packs as soon as a room opens, so a Suburban City match starts at once for everyone
-function subPrefetch(){subKit().then(()=>Promise.all([subLay('classic'),subLay('royale')])).catch(()=>{})}
+// a match waits for its layout: a short loading card, then straight in (nothing to wait for when the world is the one on screen).
+// fail: what to do when it cannot be loaded (by default a match in the city is played on the procedural town)
+const SUBTX={city:'Rolling out the streets',candy:'Frosting the rooftops'};
+function subEnsure(map,M,go,fail){const k=subKey(M);if(!PACKS[map]||subReady(k,map)){subWant=map;go();return}const el=$('subLoad'),n=MAPS[map].n;$('subLoadT').textContent='Loading '+n+'…';$('subLoadS').textContent=SUBTX[map]||'';el.classList.remove('hide');
+  subLoad(k,map).then(()=>{el.classList.add('hide');go()},e=>{if(fail){el.classList.add('hide');fail(e);return}$('subLoadT').textContent='Could not load the new '+n+'. Playing the classic town instead.';$('subLoadS').textContent='';setTimeout(()=>{el.classList.add('hide');go()},1400)})}
+// the town behind the menus: the chosen world's Solo layout, once it has loaded (the sky alone on a fresh start, the world before it
+// after a change), so pressing PLAY SOLO afterwards starts at once. If a world cannot load, the city stands there; if that cannot either, the procedural town
+function menuWorld(m,up){up=up||(()=>{});if(!PACKS[m]){subWant='';buildWorld(m);up();return}if(subReady('solo',m)){subWant=m;if(MAPK!==m+':solo'||!objs.length)buildWorld(m,'solo');else resetWorld();up();return}if(!objs.length)applyTheme(m);
+  subLoad('solo',m).then(()=>{if(INT.on)return;if(state==='menu'&&save.map===m&&MAPK!==m+':solo')try{buildWorld(m,'solo');clearHeads()}catch(e){showErr(e,'map')}up()},
+    ()=>{up();if(state!=='menu'||save.map!==m||objs.length)return;if(m!=='city'&&!SUBS.city.err){menuCity();return}try{buildWorld('city');clearHeads()}catch(e){}})}
+// back home from a match: the world just played stays up when it is the chosen one, else the chosen one takes its place as soon as it is ready
+function homeWorld(){resetWorld();if(MAPID!==save.map)try{menuWorld(save.map)}catch(e){showErr(e,'map')}}
+function menuCity(){applyTheme('city');const up=()=>{if(state==='menu'&&!objs.length&&!INT.on)try{buildWorld('city','solo');clearHeads()}catch(e){}};subLoad('solo','city').then(up,up)}
+// the files of a match that is coming up are fetched ahead of time (a party's room, the Multiplayer screen, the world a bar is about to open), so it starts at once
+function subPrefetch(m,ks){if(!PACKS[m])return;for(const k of ks||['classic','royale'])subFetch(k,m).catch(()=>{})}
 /* ================= characters ================= */
 /* ===== Figurine sculpt system: SDF parts -> surface nets mesh, smooth normals, painted vertex colours, baked AO ===== */
 function FIGFACTORY(){
@@ -4919,7 +5002,7 @@ DBM.onBeforeCompile=sh=>{rmeInject(sh);sh.uniforms.uT=DBU.uT;sh.vertexShader=DBV
   .replace('#include <beginnormal_vertex>',DBMOVE).replace('#include <begin_vertex>\nvRme=rme;','vec3 transformed=dR*(position*dK)+dP;\nvRme=rme;vRme.z=max(vRme.z,dG);')};
 DBM.customProgramCacheKey=()=>'dbr1';
 // fb: pieces this frame may still throw; lv: about how many are flying (it decays as they expire); max: the most at once
-const DBR={p:{},L:[],ok:0,lv:0,lt:0,fb:260,fb0:260,max:1100};
+const DBR={p:{},L:[],ok:0,ck:0,lv:0,lt:0,fb:260,fb0:260,max:1100};
 // slots per shape (the pools are rings: when one is full its oldest piece makes way)
 const DBCAP={plank:120,branch:60,leafs:150,brick:220,masonry:150,sash:60,tyre:60,panel:120,glass:200,tile:160,bark:50,chip:130,fence:50,leaf:240,canopy:40,twig:100,plaster:120,cornice:80,fender:50,rotor:40,glass2:120,spring:40};
 // until the debris pack is in (or if it cannot load), the shapes are stood in for by blocks and shards in these colours
@@ -4944,9 +5027,9 @@ function dbDecode(r,b){const n=r.v,P=new Int16Array(b,r.op,n*3),N=new Int8Array(
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
   g.setAttribute('rme',new THREE.BufferAttribute(e,3));g.setIndex(new THREE.BufferAttribute(I.slice(),1));g.userData.rest=clamp(Math.min(...d)/m*.5,.06,.5);return g}
 LOWP=true;const DBG=RB(1,1,1,.12);LOWP=false;dbPool('cube',dbFall(DBG),520);dbPool('tet',dbFall(G.tet),320);
-function dbLoad(){if(DBR.ok)return;DBR.ok=1;const b=new URL('assets/fx/',document.baseURI).href,q='?v='+SUBV,get=(f,bin)=>fetch(b+f+q).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()});
-  Promise.all([get('debris.json'),get('debris.bin',1)]).then(([j,bin])=>{for(const k in j.fx){const f=j.fx[k];if(DBCAP[k]&&!DBR.p[k])dbPool(k,dbDecode(j.geoms[f.g],bin),DBCAP[k])}DBR.ok=2})
-    .catch(e=>{DBR.ok=-1;console.warn('debris pack:',e)})}
+function dbLoad(m){const ck=m==='candy',K=ck?'ck':'ok';if(DBR[K])return;DBR[K]=1;const b=new URL(ck?'assets/candy/fx.':'assets/fx/debris.',document.baseURI).href,q='?v='+(ck?PACKS.candy[1]:SUBV),get=(f,bin)=>fetch(b+f+q).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()});
+  Promise.all([get('json'),get('bin',1)]).then(([j,bin])=>{for(const k in j.fx){const f=j.fx[k];if(DBCAP[k]&&!DBR.p[k])dbPool(k,dbDecode(j.geoms[f.g],bin),DBCAP[k])}DBR[K]=2})
+    .catch(e=>{DBR[K]=-1;console.warn('debris pack:',e)})}
 // one piece: its shape, where it starts, how it is thrown, its size (longest side, metres), how long it lives, a colour (linear) and how
 // much of it replaces the piece's own paint, glow, the ground it lands on, how bouncy it is, and whether it floats down like a leaf
 function dbp(sh,x,y,z,vx,vy,vz,k,L,col,ta,gl,fy,e,leaf){let p=DBR.p[sh];if(!p){p=DBR.p[DBF[sh]||'cube'];if(!col||ta<1){col=lin(DBDC[sh]||DBDC.cube);ta=1}}
@@ -4967,7 +5050,7 @@ const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 
 /* ---- the colours of a Suburban City model, for the dust and bits of its smash ---- */
 // the average colour of each section, from its vertices (once per model)
-function subPC(t){if(t.pc)return t.pc;const a=t.a,geo=subGeo(a.g),C=geo.attributes.color.array,I=geo.index.array,pr=a.pr||[[0,I.length,0,0,0,0,0,0,0]];
+function subPC(t){if(t.pc)return t.pc;const a=t.a,geo=subGeo(a.g),ck=SUB.kit.fmt===2,C=ck?ckPaint(geo.attributes.position.data.array,SUB.kit.mats)[0]:geo.attributes.color.array,I=geo.index.array,pr=a.pr||[[0,I.length,0,0,0,0,0,0,0]];
   return t.pc=pr.map(p=>{let r=0,g=0,b=0,n=0;const st=Math.max(1,Math.floor(p[1]/600))*3;for(let i=p[0];i<p[0]+p[1];i+=st){const v=I[i]*3;r+=C[v];g+=C[v+1];b+=C[v+2];n++}
     n=Math.max(1,n)*65535;return {k:p[8],c:p[1],s:p[0],col:new THREE.Color(r/n,g/n,b/n)}})}
 const satOf=c=>{const mx=Math.max(c.r,c.g,c.b);return mx>1e-4?(mx-Math.min(c.r,c.g,c.b))/mx:0};
@@ -5184,7 +5267,7 @@ const fbTgt=(V,r)=>Math.max(4,Math.round(clamp(12*Math.pow(V,.36),r[0],r[1])*FB.
 function fbTarget(a){const d=a.dim;return fbTgt(d[0]*d[1]*d[2],fbRange(a))}
 // the model a thing breaks along (null: none, as for people): its key in the store, about how many pieces, where its geometry is
 function fbModelA(a){const c=a.fbm;if(c&&c.cnt===FB.cnt)return c;const tg=fbTarget(a),R=fbRange(a),r=SUB.kit.geoms[a.g];
-  return a.fbm={key:a.g+':'+tg,tg,lo:Math.max(4,R[0]*FB.cnt),hi:R[1]*FB.cnt,sd:pgHash('fb'+a.g),a,est:r.v*80+r.i*3,cnt:FB.cnt,name:a.n}}
+  return a.fbm={key:(SUB.m==='city'?'':SUB.m+'/')+a.g+':'+tg,tg,lo:Math.max(4,R[0]*FB.cnt),hi:R[1]*FB.cnt,sd:pgHash('fb'+a.g),a,est:r.v*80+r.i*3,cnt:FB.cnt,name:a.n}}
 function fbModel(o){const c=o.fbm;if(c!==undefined&&(!c||c.cnt===FB.cnt))return c;let m=null;const t=o.ta;
   if(t&&t.a){if(!SUB.kit)return null;m=fbModelA(t.a)}
   else if(!o.deco&&dxKind(o)!=='ppl'&&o.parts&&o.parts.some(p=>p.s.key==='BOX'||p.s.mat===CM.n)){const p0=o.parts[0],one=o.parts.length===1&&p0.s.mat===CM.n,
@@ -5194,6 +5277,8 @@ function fbModel(o){const c=o.fbm;if(c!==undefined&&(!c||c.cnt===FB.cnt))return 
   return o.fbm=m}
 // what the worker is sent: the model's geometry (copies), where it sits, how many pieces
 function fbJob(m){if(m.a){const r=SUB.kit.geoms[m.a.g],s=subGeo(m.a.g),A=s.attributes;
+    if(SUB.kit.fmt===2){const v=r.v,Q=A.position.data.array,M=A.normal.array,P=new Int16Array(v*3),N=new Int8Array(v*3),[C,E]=ckPaint(Q,SUB.kit.mats);
+      for(let i=0;i<v;i++)for(let k=0;k<3;k++){P[i*3+k]=Q[i*4+k];N[i*3+k]=M[i*4+k]}return {key:m.key,P,N,C,E,I:s.index.array.slice(),o:r.c.slice(),s:r.s,tg:m.tg,lo:m.lo,hi:m.hi,sd:m.sd}}
     return {key:m.key,P:A.position.array.slice(),N:A.normal.array.slice(),C:A.color.array.slice(),E:A.rme.array.slice(),I:s.index.array.slice(),o:r.c.slice(),s:r.s,tg:m.tg,lo:m.lo,hi:m.hi,sd:m.sd}}
   const d=fbSrcProc(m.o);if(!d)return null;m.tg=d.tg=fbTgt(d.V,m.R);d.key=m.key;d.lo=m.lo;d.hi=m.hi;d.sd=m.sd;return d}
 // cut and pack (in the worker, or here without one): the same cut every time for a model (its own seed); a cut that lands outside
@@ -5226,9 +5311,9 @@ function fbPump(){const W=fbWk();
   FB.st.main++;if(!d){fbBad(j);return}d.ms=performance.now()-t0;fbDone(d)}
 function fbBad(j){FB.J.delete(j.key);j.m.bad=1;FB.st.bad++;for(const w of j.w)fbOff(w.o)}
 // a cut back: its model is stored, and the bursts waiting for it are thrown (from where they would be by now, at most a moment late)
-function fbDone(d){const j=FB.J.get(d.key);if(j)FB.J.delete(d.key);if(d.err||!d.pos){if(j)fbBad(j);fbPump();return}
-  const t0=performance.now(),e=fbMake(j?j.m:{key:d.key},d),mk=performance.now()-t0;FB.st.cut++;FB.st.ms+=d.ms||0;FB.st.mk+=mk;if(mk>FB.st.mkx)FB.st.mkx=mk;
-  if(j)for(const w of j.w){const late=NOW-w.t0;if(late<.5&&state==='play'){fbLaunch(e,w.o,w.ax,w.az,w.S,NOW-Math.min(late,.05));FB.st.wait++}else FB.st.late++;fbOff(w.o)}
+function fbDone(d){const j=FB.J.get(d.key);if(!j){fbPump();return}FB.J.delete(d.key);if(d.err||!d.pos){fbBad(j);fbPump();return}   // no job: its world has gone in the meantime
+  const t0=performance.now(),e=fbMake(j.m,d),mk=performance.now()-t0;FB.st.cut++;FB.st.ms+=d.ms||0;FB.st.mk+=mk;if(mk>FB.st.mkx)FB.st.mkx=mk;
+  for(const w of j.w){const late=NOW-w.t0;if(late<.5&&state==='play'){fbLaunch(e,w.o,w.ax,w.az,w.S,NOW-Math.min(late,.05));FB.st.wait++}else FB.st.late++;fbOff(w.o)}
   fbPump()}
 // a thing standing while its pieces are cut goes when they fly (or when it has waited long enough)
 function fbOff(o){if(o&&o.dk==='fbw'){o.dk='ch';o.ax=o.ay=o.az=.001;o.dirty=true}}
@@ -5247,7 +5332,9 @@ function fbGeoM(m){let e=FB.G.get(m.key);if(e){e.lu=NOW;return e}const t0=perfor
 function fbFree(){this.array=null}
 function fbTrim(){while(FB.bytes>FB.max){let b=null;for(const e of FB.L)if(!e.hw&&(!b||e.lu<b.lu))b=e;if(!b)return;fbDrop(b)}}
 function fbDrop(b){FB.L.splice(FB.L.indexOf(b),1);FB.G.delete(b.key);FB.bytes-=b.bytes;scene.remove(b.m);b.g.dispose()}
-// a new world: the cut models of the old one's generated things go (the town's models are kept: every world that has them uses them)
+// a pack goes: the models cut from it, and the cuts still wanted
+function fbPack(m){const mine=k=>m==='city'?/^\d/.test(k):k.startsWith(m+'/');for(const e of FB.L.slice())if(mine(e.key))fbDrop(e);for(const k of[...FB.J.keys()])if(mine(k))FB.J.delete(k);FB.Q=FB.Q.filter(j=>!mine(j.key))}
+// a new world: the cut models of the old one's generated things go (a pack's models are kept while the pack is: all its layouts use them)
 function fbWorld(){for(const e of FB.L.slice())if(e.key[0]==='o')fbDrop(e);for(const [k,j] of FB.J)if(k[0]==='o'&&!j.run)FB.J.delete(k);FB.Q=FB.Q.filter(j=>j.key[0]!=='o')}
 // a thing thrown apart: 3 its pieces fly now, 2 they fly once its model is cut (a few frames; it stands till then), 0 not here
 // (people; far off with no model cut yet; out of sight)
@@ -5689,7 +5776,8 @@ $('sfxBtn').addEventListener('click',()=>{save.sfx=save.sfx===false;persist();au
 $('musBtn').addEventListener('click',()=>{save.mus=save.mus===false;persist();audUI();if(save.mus!==false)initAudio()});
 for(const [id,k] of [['musVol','musV'],['sfxVol','sfxV']]){const el=$(id),set=()=>{save[k]=clamp((+el.value||0)/100,0,1);audUI()};
   el.addEventListener('input',set);el.addEventListener('change',()=>{set();persist();if(k==='sfxV')sfx('coin')})}
-function persist(){try{localStorage.setItem(saveKey(),JSON.stringify(save))}catch(e){}}
+// headsmash-world: the world chosen for Solo, for the page's head start on the next visit
+function persist(){try{localStorage.setItem(saveKey(),JSON.stringify(save));if(persist.w!==save.map)localStorage.setItem('headsmash-world',persist.w=save.map)}catch(e){}}
 
 /* ================= game logic ================= */
 let state='menu',timeLeft=120,earned=0,paused=false,pauseDraw=0;
@@ -6604,7 +6692,8 @@ function updateCamera(dt,T){const P=camHead(),io=BRI.on&&state==='play'&&P===pla
     const av=!!SUBM&&MAPID==='city',a=T*.05+lobA,b=a+(-.02)*T+.7-lobA,R=31+Math.sin(T*.07)*1.5;if(av)tmp.set(Math.sin(a*.8)*3.6,16.5+Math.cos(a)*5,99+Math.cos(a)*14);else tmp.set(Math.sin(b)*R,15.5+Math.sin(T*.11)*.8,Math.cos(b)*R);
     const k=camPos.distanceToSquared(tmp)>900?1:Math.min(1,dt*1.6);camPos.lerp(tmp,k);if(av)tmp.set(Math.sin(a*.8)*-2.4,8.6+Math.cos(a)*.7,12);else tmp.set(Math.sin(b-.75)*-20,9,Math.cos(b-.75)*-20);camLook.lerp(tmp,k);
     scene.fog.near=230;scene.fog.far=620;setShadow((camPos.x+camLook.x)/2,(camPos.z+camLook.z)/2,90)}
-  const cD=camPos.distanceTo(camLook);shake=Math.max(0,shake-dt*3*Math.max(1,cD/40));punch=Math.max(0,punch-dt*25);camera.fov=55+punch+fovB;PU.uS.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));camera.far=scene.fog.far+40;camera.updateProjectionMatrix();sky.scale.setScalar(camera.far*.9/950);applyLOD(P&&state!=='menu'?P.rs:12);
+  // the near limit moves out with the camera: the depth buffer then keeps street paint and plazas apart from high up as well
+  const cD=camPos.distanceTo(camLook);shake=Math.max(0,shake-dt*3*Math.max(1,cD/40));punch=Math.max(0,punch-dt*25);camera.fov=55+punch+fovB;PU.uS.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));camera.far=scene.fog.far+40;camera.near=P&&state!=='menu'?clamp(cD*.045,.5,6):.5;camera.updateProjectionMatrix();sky.scale.setScalar(camera.far*.9/950);applyLOD(P&&state!=='menu'?P.rs:12);
   camera.position.copy(camPos);if(shake>0){const w=T*39;camera.position.x+=(Math.sin(w)*.62+Math.sin(w*1.71+1.3)*.38)*shake*.7;camera.position.y+=(Math.sin(w*1.29+2.1)*.62+Math.sin(w*2.23+.4)*.38)*shake*.5}camera.lookAt(camLook);
   if(io)setShadowView(Math.min(420,camPos.distanceTo(camLook)*1.25),12);else if(P&&state!=='menu')setShadowView((70+P.rs*14)*CAMZ.zf,6+P.rs*2.5)}
 let ovW=1,ovH=1;function project(x,y,z){tmp.set(x,y,z).project(camera);return tmp.z>1?null:[(tmp.x*.5+.5)*ovW,(-tmp.y*.5+.5)*ovH]}
@@ -7731,8 +7820,9 @@ function mapPrevClose(){$('mapPrev').classList.remove('open');$('mapPrevBg').cla
 $('mapWorld').addEventListener('click',e=>{const b=e.target.closest('.isle');if(!b)return;initAudio();tick();mapPrevOpen(b.dataset.m)});
 $('mapPrevBg').addEventListener('click',mapPrevClose);$('mpX').addEventListener('click',mapPrevClose);
 $('mpGo').addEventListener('click',()=>{const m=MP;if(!m||!pgMapOpen(m)||m===save.map)return;save.map=m;persist();menuUI();mapPrevClose();renderMaps();sfx('equip');buzz([15,30]);
-  // the world is rebuilt while the map page is still up, then the lobby shows the new map
-  setTimeout(()=>{try{if(MAPID!==m){menuWorld(m);clearHeads()}}catch(err){showErr(err,'map')}setTimeout(()=>sheet('maps',false),120)},420)});
+  // the world is loaded and built while the map page is still up (for up to three seconds), then the lobby shows the new map
+  let shut=false;const go=()=>{if(shut)return;shut=true;setTimeout(()=>{if(save.map===m)sheet('maps',false)},120)};
+  setTimeout(()=>{setTimeout(go,3000);try{if(MAPID!==m)menuWorld(m,()=>{clearHeads();go()});else go()}catch(err){showErr(err,'map');go()}},420)});
 
 $('mapsBtn').addEventListener('click',()=>{renderMaps();sheet('maps',true)});$('statsBtn').addEventListener('click',()=>{cardsLoad();renderStats();sheet('stats',true)});$('gearBtn').addEventListener('click',()=>sheet('settings',true));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>sheet(b.dataset.close,false)));
@@ -8108,7 +8198,7 @@ function playSolo(){if(!save.tut){tutStart('solo');return}MATCH={mode:'solo',map
 // Multiplayer against AI rivals (Classic, Battle Royale, an event mode): a random world each match. The first time, the combat lesson comes
 // first (or, for someone who never had the basics either, the whole lesson)
 function playMP(mode){if(!MODES[mode]||MODES[mode].solo)mode='classic';if(!save.cbt){tutStart(save.tut?'combat':'full',mode);return}const map=rndWorld();MATCH={mode,map,lastMp:map};subEnsure(map,MODES[mode],startGame)}
-function startGame(){initAudio();if(!MAPS[MATCH.map])MATCH.map='city';const MM=MATCH.map;BOOT.mark('match '+MATCH.mode+' '+MM);paused=false;MODE=modeCfg();rsStop();$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');{const LK=MM==='city'?subKey(MODE):null,WK=LK&&subReady(LK)?'city:'+LK:MM;if(MAPK!==WK||!objs.length)buildWorld(MM,LK);else resetWorld()}spawnHeads(true);denBuild();try{makeAvatars()}catch(e){}clearFx();abReset();abHudSetup();abWarmup();
+function startGame(){initAudio();if(!MAPS[MATCH.map])MATCH.map='city';const MM=MATCH.map;BOOT.mark('match '+MATCH.mode+' '+MM);paused=false;MODE=modeCfg();rsStop();$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');worldUp(MM,MODE);spawnHeads(true);denBuild();try{makeAvatars()}catch(e){}clearFx();abReset();abHudSetup();abWarmup();
   timeLeft=MODE.solo?soloSec(MM):MAPS[MM].time;$('abBar').classList.toggle('solo',!!MODE.solo);state='play';$('start').classList.add('hide');$('end').classList.add('hide');cosCloseAll();$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('abBar').classList.remove('hide');
   CAMZ.h=null;CAMZ.zf=1;camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0;hudReset();pgMatchStart();sbStart();brStart();
   // regular Multiplayer matches are against the computer for now, and say so (Battle Royale's intro card says it too)
@@ -8135,7 +8225,7 @@ function celShow(e){removeEventListener('pointerdown',celShow,true);clearTimeout
   if(e){const sw=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',sw,{capture:true,once:true});setTimeout(()=>removeEventListener('click',sw,true),700)}
   $('end').classList.remove('hide');rsPlay()}
 $('play').addEventListener('click',()=>playSolo());$('again').addEventListener('click',()=>{if(NET.code)ptBackToRoom();else if(MATCH.mode==='solo')playSolo();else playMP(MATCH.mode)});
-$('home').addEventListener('click',()=>{if(NET.code){ptLeave();ptLeaveLocal()}ptEndUI2();rsStop();abReset();SPEC=null;state='menu';$('end').classList.add('hide');$('start').classList.remove('hide');resetWorld();clearHeads();heroUI();menuUI();
+$('home').addEventListener('click',()=>{if(NET.code){ptLeave();ptLeaveLocal()}ptEndUI2();rsStop();abReset();SPEC=null;state='menu';$('end').classList.add('hide');$('start').classList.remove('hide');homeWorld();clearHeads();heroUI();menuUI();
   if(LASTR&&LASTR.r.rank===1&&save.emote)setTimeout(()=>{if(state==='menu'&&!coverOpen())lobbyEmote(save.emote,true)},450);pgCelebrateSoon()});
 /* ================= tutorial: the first press of Play teaches the game by playing it (about 60-90 seconds) ================= */
 // The lesson is played on the Suburban City's Solo layout, in the little plaza where every Solo round starts: hydrants, cones, bins,
@@ -8157,7 +8247,7 @@ const me0=h=>h===player;
 // the lesson waits for the Suburban City (a short loading card the first time; the lobby has usually loaded it already)
 function tutStart(kind,next){initAudio();subEnsure('city',MODES.solo,()=>{if(state==='menu'||state==='end'||state==='tdone')tutBegin(kind,next)})}
 function tutBegin(kind,next){kind=TSEQ[kind]?kind:'solo';initAudio();paused=false;rsStop();MODE=kind==='solo'?MODES.solo:MODES.classic;MATCH={mode:MODE.id,map:'city',lastMp:MATCH.lastMp};$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');
-  if(subReady('solo')){if(MAPK!=='city:solo'||!objs.length)buildWorld('city','solo');else resetWorld()}else if(MAPK!=='city'||!objs.length)buildWorld('city');else resetWorld();
+  worldUp('city',MODES.solo);
   {const sp=TUTC.spot[MAPK==='city:solo'?'sub':'old'];TUTC.x=sp[0];TUTC.z=sp[1];TUTC.goal=[sp[2],sp[3]]}
   clearHeads();player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout());player.x=TUTC.x;player.z=TUTC.z;player.face=PI;player.prot=0;
   clearFx();abReset();abHudSetup();abWarmup();try{makeAvatars()}catch(e){}
@@ -8330,7 +8420,7 @@ function tutDoneShow(first){const K=TUT.kind,cb=K==='combat',M=MODES[TUT.next]||
   if(first){const t0=performance.now(),el=$('tdN'),f=()=>{const u=Math.min(1,(performance.now()-t0-500)/900);if(u>=0)el.textContent='+'+Math.round(amt*(1-Math.pow(1-u,3)));if(u<1&&TUT.on)requestAnimationFrame(f);else if(u>=1)sfx('coins')};requestAnimationFrame(f)}
   setTimeout(()=>$('tdPlay').focus(),60)}
 function tutLobby(){rsStop();abReset();SPEC=null;state='menu';$('hud').classList.add('hide');$('abBar').classList.add('hide');$('mini').classList.add('hide');$('end').classList.add('hide');$('start').classList.remove('hide');
-  resetWorld();clearHeads();heroUI();menuUI();coinsUI();pgCelebrateSoon()}
+  homeWorld();clearHeads();heroUI();menuUI();coinsUI();pgCelebrateSoon()}
 $('tdPlay').addEventListener('click',()=>{tick();const K=TUT.kind,nx=TUT.next;tutOff();if(K==='solo')playSolo();else playMP(nx)});
 $('tdHome').addEventListener('click',()=>{tick();tutOff();tutLobby()});
 // skipping goes straight into the selected mode, and Play starts normal matches from then on
@@ -8590,7 +8680,7 @@ const LABX={tree:['Tree',['hs_veg_02','hs_veg_01']],car:['Car',['hs_veh_03','hs_
   big:['Big building',['hs_com_17','hs_com_01','hs_dt_03']],sky:['Skyscraper',['hs_dt_02','hs_dt_05','hs_dt_13']],block:['Whole block',['hs_res_05','hs_res_01']]};
 function labStart(){initAudio();subEnsure('city',MODES.solo,labBegin,()=>toast('The Suburban City did not load'))}
 function labBegin(){if(LAB.on)return;paused=false;rsStop();MODE=MODES.solo;MATCH={mode:'solo',map:'city',lastMp:MATCH.lastMp};
-  if(MAPK!=='city:solo'||!objs.length)buildWorld('city','solo');else resetWorld();
+  worldUp('city',MODES.solo);
   clearHeads();player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout());const S=SUBM&&SUBM.spawns&&SUBM.spawns[0];if(S){player.x=S.position[0];player.z=S.position[2]}player.face=PI;
   clearFx();abReset();abWarmup();try{makeAvatars()}catch(e){}PGT.on=false;SOLOB.on=false;LAB.on=true;timeLeft=0;state='play';
   for(const id of['start','end','hud','mini','abBar','lvup'])if($(id))$(id).classList.add('hide');cosCloseAll();
@@ -8927,7 +9017,7 @@ function ptHostStart(){if(NET.role!=='host'||NET.M||state!=='menu')return;const 
   subEnsure(liveMap(NET.cfg.map),MODES[hm],()=>setTimeout(()=>{try{netHostSetup()}catch(e){showErr(e,'party start');netTeardown();ptRoomOpen()}},60),()=>{netLoad(false);ptMsg('p-wifi','The town could not load','Check the connection and start the match again.',[['OK','white']])})}
 function netHostSetup(){if(NET.role!=='host'||NET.M||state!=='menu')return netLoad(false);
   const mode=ptModeOk(NET.cfg.mode)?NET.cfg.mode:'classic',map=liveMap(NET.cfg.map);initAudio();MODE=MODES[mode];MATCH={mode,map,party:true,lastMp:MATCH.lastMp};
-  {const LK=map==='city'?subKey(MODE):null,WK=LK&&subReady(LK)?'city:'+LK:map;if(MAPK!==WK||!objs.length)buildWorld(map,LK);else resetWorld()}netIndex();
+  worldUp(map,MODE);netIndex();
   // the field: the host, the friends in the order they joined, then bots up to sixteen
   const mem=NET.mem.slice().sort((a,b)=>(b.pid===NET.you)-(a.pid===NET.you)),ro=[];
   for(const m of mem){const self=m.pid===NET.you,me=self?ptMe():m.me;ro.push({n:ptName(me.name),s:self?save.skin:me.skin,u:self?skinLook()|0:me.hue,tr:me.trail||'',ab:self?abLoadout():me.ab,pid:m.pid})}
@@ -9014,7 +9104,7 @@ function ptGuestStart(d){if(NET.role!=='guest')return;
   const M=MODES[d.mode];netLoad('Loading the match…',MAPS[d.map].n+' · '+(M.pn||M.n));subEnsure(d.map,M,()=>setTimeout(()=>{try{netGuestSetup(d,me)}catch(e){showErr(e,'party load');netTeardown();ptLeave();ptLeaveLocal();ptMsg('p-wifi','The match could not load','Head Smash had a problem loading this match. Join the party again to play.',[['OK','white']])}},60),
     ()=>{netLoad(false);netTeardown();ptLeave();ptLeaveLocal();ptMsg('p-wifi','The town could not load','Your connection did not bring in the Suburban City. Join the party again to play.',[['OK','white']])})}
 function netGuestSetup(d,me){if(NET.role!=='guest'||!NET.code||NET.M)return;initAudio();MODE=ptModeOk(d.mode)?MODES[d.mode]:MODES.classic;MATCH={mode:MODE.id,map:d.map,party:true,lastMp:MATCH.lastMp};
-  {const LK=d.map==='city'?subKey(MODE):null,WK=LK&&subReady(LK)?'city:'+LK:d.map;if(MAPK!==WK||!objs.length)buildWorld(d.map,LK);else resetWorld()}netIndex();
+  worldUp(d.map,MODE);netIndex();
   const sp=d.sp.map(p=>Array.isArray(p)?[ptNum(p[0],-B*100,B*100,0),ptNum(p[1],-B*100,B*100,0),ptNum(p[2],-700,700,0)]:[0,0,0]);
   netSpawn(netRoster(d.ro),sp,me);for(const h of heads)if(h!==player)h.pup=true;
   const M=NET.M={host:false,me,sb:[],evq:[],pred:new Map(),hist:[],seqT:new Map(),seq:0,actSeq:0,acts:[],inT:0,C:{x:0,z:0},dly:.12,jit:0,rt:0,rtOk:false,st:0,
@@ -9204,7 +9294,7 @@ function netQuit(){netTeardownQuiet();ptLeave();ptLeaveLocal()}
 function netTeardownQuiet(){NET.M=null;NET.g=NET.h=NET.w=false;netPzOff();$('ptCd').classList.add('hide');netLoad(false);document.body.classList.remove('inparty')}
 /* ---- results after a party match ---- */
 function ptEndUI(){const p=!!NET.code;$('again').textContent=p?'Back to Party':'Play again';$('home').lastChild.textContent=p?'Leave Party':'Return to Lobby';if(p)ptSend({t:'me',me:Object.assign(ptMe(),{busy:1})})}
-function ptResultsOff(){rsStop();abReset();SPEC=null;state='menu';$('end').classList.add('hide');$('start').classList.remove('hide');resetWorld();clearHeads();heroUI();menuUI()}
+function ptResultsOff(){rsStop();abReset();SPEC=null;state='menu';$('end').classList.add('hide');$('start').classList.remove('hide');homeWorld();clearHeads();heroUI();menuUI()}
 function ptBackToRoom(){ptResultsOff();ptSend({t:'me',me:ptMe()});ptEndUI2();if(NET.code)ptRoomOpen();else partyOpen()}
 function ptEndUI2(){$('again').textContent='Play again';$('home').lastChild.textContent='Return to Lobby'}
 requestAnimationFrame(loop);setTimeout(dbLoad,900);
