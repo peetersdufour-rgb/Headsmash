@@ -3,6 +3,7 @@
      node tools/studio/studio.js icons all out/          every interface icon (icons.js)
      node tools/studio/studio.js icons i-coin,i-gear out/ --n 16      a quick look at some
      node tools/studio/studio.js items all out/          card pictures: characters, looks, accessories, trails, effects ... (items.js)
+     node tools/studio/studio.js rooms locker,shop out/ --size 1280 --n 48     the rooms behind the 3D stage (rooms.js; finish with room.py)
    Options: --size 144 (final pixels), --n 72 (light positions), --lanes 3, --base http://localhost:8765/index.html
    The page must be served with the test hook (tests/sync.sh). Not part of the game. */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
@@ -13,7 +14,7 @@ const src=f=>fs.readFileSync(path.join(__dirname,f),'utf8');
 
 // runs inside the page
 const STUDIO=`(()=>{
-renderer.shadowMap.type=THREE.BasicShadowMap;   // every pass has its own light position: the passes together make the soft shadow, and the shifts below smooth the edges
+window.__RW=${SIZE};renderer.shadowMap.type=THREE.BasicShadowMap;   // every pass has its own light position: the passes together make the soft shadow, and the shifts below smooth the edges
 const S=new THREE.Scene(),RES=${SIZE},SM=${+opt('shadow',768)},ST={};
 // what shiny surfaces mirror: a big softbox high on the left, a strip on the right, a bright horizon and a violet floor
 const env=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);for(const [a,b] of [[0,'#7f8fe0'],[.3,'#b9c8ff'],[.47,'#eef2ff'],[.53,'#a48fd6'],[.75,'#5b4a9e'],[1,'#3b2f74']])g.addColorStop(a,b);x.fillStyle=g;x.fillRect(0,0,512,256);
@@ -59,6 +60,25 @@ ST.shoot=(g,n,o)=>{o=o||{};S.add(g);const acc=new Float32Array(RES*RES*4),px=new
 ST.model=f=>{const g=new THREE.Group(),low=LOWP;LOWP=false;try{f(g)}finally{LOWP=low}const w=new THREE.Group(),p=collect(g,false).parts[0];if(p){const m=new THREE.Mesh(p.geo,ST.paint);m.castShadow=m.receiveShadow=true;w.add(m)}
   g.updateMatrixWorld(true);const fg=[];g.traverse(m=>{if(m.isMesh&&!(m.material.userData&&m.material.userData.lin))fg.push(m)});for(const m of fg){const q=new THREE.Mesh(m.geometry,ST.wear(m.material));q.matrixAutoUpdate=false;q.matrix.copy(m.matrixWorld);q.castShadow=!m.material.transparent;q.receiveShadow=true;w.add(q)}return w};
 const WM=new Map();ST.wear=mt=>{if(WM.has(mt))return WM.get(mt);let q;if(mt===accMat())q=ST.paint;else{q=mt.clone();if(mt.onBeforeCompile)q.onBeforeCompile=mt.onBeforeCompile;q.userData=Object.assign({},mt.userData,{fin:mt.uuid});if(q.isMeshStandardMaterial){q.envMapIntensity=mt.envMapIntensity*(mt.transparent?1:1.25);tweak(q,false)}}WM.set(mt,q);return q};
+
+/* ---- rooms: a large scene from the stage's own camera. Two shadowed lights per pass (a ceiling softbox and the open front as a dome), plus the room's own lamps ---- */
+ST.room=(id,W,n)=>{const {SETC,RM,RL}=window.__RM,H=Math.round(W*SETC.ty/SETC.tx),R=new THREE.Scene(),w=new THREE.Group(),g=new THREE.Group(),f=new THREE.Group(),low=LOWP;R.add(w);LOWP=false;try{RM[id](g,f)}finally{LOWP=low}
+  g.traverse(m=>{if(m.isMesh&&m.geometry.attributes.position.array.some(Number.isNaN))console.error('NaN in',m.geometry.type,m.material.userData.hex)});
+  const mt=tweak(new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.5,metalness:0,clearcoat:.3,clearcoatRoughness:.2,envMapIntensity:.8}),true);mt.customProgramCacheKey=()=>'studioRoom';
+  const mk=q=>{const m=new THREE.Mesh(collect(q,false).parts[0].geo,mt);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;w.add(m);return m},room=mk(g),floor=mk(f);console.log('room '+id+': '+(room.geometry.index.count/3|0)+' triangles');
+  const k=new THREE.DirectionalLight(0xfff2e2,1.15),d=new THREE.DirectionalLight(0xffffff,.95);for(const l of[k,d]){l.castShadow=true;l.shadow.mapSize.set(2048,2048);l.shadow.bias=-.0012;l.shadow.normalBias=.03;const c=l.shadow.camera;c.left=c.bottom=-8.5;c.right=c.top=8.5;c.near=1;c.far=40;l.target.position.set(0,1.4,-3);w.add(l);w.add(l.target)}
+  for(const [c,i,x,y,z,r] of RL[id]){const q=new THREE.PointLight(new THREE.Color(c).convertSRGBToLinear(),i,r,1.6);q.position.set(x,y,z);w.add(q)}
+  const c=new THREE.PerspectiveCamera(2*Math.atan(SETC.ty)*180/Math.PI,SETC.tx/SETC.ty,.5,60);c.position.set(0,SETC.y+SETC.D*Math.sin(SETC.p),SETC.D*Math.cos(SETC.p));c.lookAt(0,SETC.y,0);c.updateMatrixWorld(true);
+  const rt=new THREE.WebGLRenderTarget(W,H,{type:THREE.FloatType,format:THREE.RGBAFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});rt.texture.encoding=THREE.LinearEncoding;const px=new Float32Array(W*H*4);
+  renderer.toneMapping=THREE.NoToneMapping;renderer.shadowMap.autoUpdate=true;renderer.setScissorTest(false);renderer.setRenderTarget(rt);renderer.setClearColor(0,1);
+  const add=(acc,i)=>{c.setViewOffset(W,H,(hal(i+1,11)-.5)*1.3,(hal(i+1,13)-.5)*1.3,W,H);renderer.clear();renderer.render(R,c);renderer.readRenderTargetPixels(rt,0,0,W,H,px);for(let j=0;j<px.length;j++)acc[j]+=px[j]};
+  const lit=(m)=>{const acc=new Float32Array(W*H*4);for(let i=0;i<m;i++){const a=hal(i+1,2),b=hal(i+1,3),e=hal(i+1,5),q0=hal(i+1,7);k.position.set(-3.5+(a-.5)*7,9+(b-.5)*1.5,4+(e-.5)*5);
+    const z=.08+.92*q0,r=Math.sqrt(1-z*z),q=hal(i+1,17)*TAU;let x=Math.cos(q)*r,zz=Math.sin(q)*r;if(zz<-.25)zz=-zz;d.position.set(x*16,1.4+z*16,-3+zz*16);d.color.set(z>.55?'#e2e8ff':'#cdb8ff');add(acc,i)}for(let j=0;j<acc.length;j++)acc[j]/=m;return acc};
+  // three pictures under each other: the room, the same room mirrored in the floor (seen through it), and where the floor is
+  const A=lit(n);floor.visible=false;w.scale.y=-1;w.position.y=2*window.__RM.FL;const B=lit(Math.max(6,n>>2));w.scale.y=1;w.position.y=0;floor.visible=true;room.material=new THREE.MeshBasicMaterial({color:0});floor.material=new THREE.MeshBasicMaterial({color:0xffffff});const C=new Float32Array(W*H*4);for(let i=0;i<8;i++)add(C,i);for(let j=0;j<C.length;j++)C[j]/=8;
+  renderer.setRenderTarget(null);const cv2=document.createElement('canvas');cv2.width=W;cv2.height=H*3;const x=cv2.getContext('2d'),im=x.createImageData(W,H*3),D=im.data,e=u=>255*(u<=.0031308?u*12.92:1.055*Math.pow(u,1/2.4)-.055);
+  [A,B,C].forEach((acc,p)=>{for(let y=0;y<H;y++)for(let X=0;X<W;X++){const s=((H-1-y)*W+X)*4,t=((y+p*H)*W+X)*4;let r=acc[s],g2=acc[s+1],b=acc[s+2];const m=Math.max(r,g2,b),K=.6;if(p<2&&m>K){const m2=K+(1-K)*(1-Math.exp(-(m-K)/(1-K)*.8)),q=clamp((m-1.2)/2,0,1)*.6;r=r/m*m2;g2=g2/m*m2;b=b/m*m2;r+=(m2-r)*q;g2+=(m2-g2)*q;b+=(m2-b)*q}D[t]=e(r);D[t+1]=e(g2);D[t+2]=e(b);D[t+3]=255}});
+  x.putImageData(im,0,0);return cv2.toDataURL('image/png')};
 ST.tweak=tweak;ST.S=S;ST.cam=cam;ST.env=env;window.__ST=ST;return true})()`;
 
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
@@ -70,5 +90,6 @@ ST.tweak=tweak;ST.S=S;ST.cam=cam;ST.env=env;window.__ST=ST;return true})()`;
   const run=async(pick,body)=>{let k=0,jobs=null,ms=0;const t0=Date.now();await Promise.all([...Array(LANES)].map(async()=>{const p=await open(),ids=await p.evaluate(c=>__ev(c),body.setup);if(!jobs)jobs=pick(ids);while(k<jobs.length){const id=jobs[k++],t1=Date.now();try{const u=await p.evaluate(body.shot,[id,N]);fs.writeFileSync(path.join(out,body.file(id)+'.png'),Buffer.from(u.split(',')[1],'base64'))}catch(e){console.log('FAILED',id,String(e).slice(0,500))}ms+=Date.now()-t1}await p.close()}));console.log(jobs.length+' pictures in '+((Date.now()-t0)/1000).toFixed(1)+' s, '+(ms/jobs.length/1000).toFixed(2)+' s each')};
   if(kind==='icons'){const code='(()=>{'+src('icons.js')+'\nwindow.__IC=IC;window.__ICV=ICV;return Object.keys(IC)})()';
     await run(ids=>which==='all'?ids:which.split(','),{setup:code,shot:([id,n])=>{window.__a=[id,n];return __ev('(()=>{const [id,n]=__a,V=__ICV[id]||[],g=__ST.model(q=>__IC[id](q));__ST.aim(g,V[0]==null?.3:V[0],V[1]==null?.18:V[1],V[2]);return __ST.shoot(g,n)})()')},file:id=>id})}
+  else if(kind==='rooms')await run(()=>which==='all'?['locker','shop']:which.split(','),{setup:'window.__RM=(()=>{'+src('rooms.js')+'\nreturn {SETC,RM,RL,FL}})();0',shot:([id,n])=>{window.__a=[id,n];return __ev('__ST.room(__a[0],__RW,__a[1])')},file:id=>'room_'+id});
   else{const code='(()=>{'+src('icons.js')+'\nconst ST=window.__ST;'+src('items.js')+'\nwindow.__IT=IT;return IT.list()})()';await run(ids=>which==='all'?ids:ids.filter(i=>which.split(',').some(w=>i===w||i.startsWith(w+':'))),{setup:code,shot:([id,n])=>{window.__a=[id,n];return __ev('__IT.shot(__a[0],__a[1])')},file:id=>id.replace(/:/g,'__')})}
   await b.close()})();

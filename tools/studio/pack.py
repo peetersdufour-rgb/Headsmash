@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Packs the studio's pictures for the game.
+   python3 tools/studio/pack.py cards <dir of PNGs> assets/ui/cards --size 240 --big 360 --line 0 --q 84     (--big: characters and looks)
    python3 tools/studio/pack.py icons <dir of PNGs> assets/ui/icons --size 144 --line 1.7 --q 88
    Every picture gets a thin dark contour (percent of its size; it matches the outlined lettering and keeps small icons readable),
    is scaled down in linear light and saved as WebP. All of them go into one file: <out>.bin, with an index <out>.json {id: [offset, length]}."""
@@ -39,14 +40,14 @@ def finish(im, size, line, col=(24, 15, 72), shadow=0.0):
     return Image.fromarray((np.dstack([s, al2]) * 255 + .5).astype(np.uint8), 'RGBA')
 
 if __name__ == '__main__':
-    size, line, q = opt('size', 144), opt('line', 1.7), opt('q', 88)
+    size, line, q, big = opt('size', 144), opt('line', 1.7), opt('q', 88), opt('big', 0)
     kind, src, out = sys.argv[1:4]
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     blob, idx = b'', {}
     for f in sorted(glob.glob(src + '/*.png')):
         k = os.path.basename(f)[:-4]
         if k.startswith('sheet'): continue
-        im = finish(Image.open(f), size, line); b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6, alpha_quality=92, exact=False)
+        im = finish(Image.open(f), big if big and k.startswith(('char__', 'skin__')) else size, line); b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=6, alpha_quality=92, exact=False)
         idx[k.replace('__', ':')] = [len(blob), len(b.getvalue())]; blob += b.getvalue()
     open(out + '.bin', 'wb').write(blob); json.dump(idx, open(out + '.json', 'w'), separators=(',', ':'))
     print(len(idx), 'pictures', len(blob) // 1024, 'KB')

@@ -2,3 +2,6 @@
 tests/shots/
 # frames the destruction-lab recorder writes (labrec.js)
 tests/rec/
+
+# python caches
+__pycache__/
