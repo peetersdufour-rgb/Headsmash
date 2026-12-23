@@ -3,7 +3,40 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (22 December 2026, later: build 2026-12-22b, released to the live game)
+## Where things stand (23 December 2026: builds 2026-12-23a and later, on the test copy only)
+
+The interface, progression, rewards and character update from the owner's document of 22 December. It is on the test copy
+(`/test/`); **the live game stays at 2026-12-22b until the owner has tested on their iPhone and approved it.** Parked by the owner:
+new icons ("don't worry about the icons right now"; not all of them should be 3D).
+
+- **Only Suburban City can be played.** The other worlds stay in the page and in the saves (`mapLive`), show "Coming soon" in the
+  Worlds menu and are left out of Solo, Classic, Battle Royale and parties. World Points and unlocks already earned are kept. At
+  100% the game says "World Complete / Next World Coming Soon"; rounds go on paying XP and coins.
+- **Solo rounds are three minutes** (was five); Suburban City's World Points were set again from measured three-minute rounds.
+- **Smash Power** replaces the object names in the top left: score, tier number, bar, one icon. Tiers come from the same growth
+  thresholds as before, so nothing about growing or smashing changed. A new tier makes the panel glow and the number jump, with a
+  short sound; the big messages in the middle of the screen are gone.
+- **World Progress** is a long thin bar under the HUD: world, percent, bar, next world.
+- **Locker**: only what the player owns, on a live 3D stage (turn the character with a finger), by category, no prices.
+  **Shop**: the wheel, featured characters, skins, effects, trails, emotes, accessories, with pictures of the real 3D models
+  (`assets/ui/cards.bin`, made by `tools/studio/`). Six rarities (Common to Mythic) in the same colours everywhere. Everything is
+  cosmetic. No real money anywhere.
+- **Daily Reward Wheel**: a modelled 3D wheel, three free spins a day, no way to get more. The prize is drawn first with the
+  browser's cryptographic random numbers, every place has the same chance (1 in 12), saved before the wheel turns, and the wheel
+  then turns to that place. No duplicates: a prize the player gets elsewhere is swapped for another one, and coins stand in when
+  nothing is left. Odds are listed under the wheel.
+- **Rewards that need no luck**: Suburban City at 25/50/75/100%, play on several event days, achievements, levels.
+- **The Daily Chest is gone** (screens, button, claim logic). What was claimed stays. Save version 5 (`pgMigrate5`).
+- **New start**: the Giggler Games logo (`brand/`, made for reuse in other games), then a flight down the avenue of the real
+  city; the 3D Head Smash logo lands, the road cracks, the towers burst with the game's own effects, and the logo flies to its
+  place in the lobby. 4 s in all, a tap skips it, only when the game is opened. Phones keep a page silent until the first touch,
+  so its sounds are often not heard there.
+- **The lobby's camera** now glides over the avenue; before, it circled so close to the towers that the background was often a
+  blurred wall.
+- A daily or weekly mission from before that asks for several worlds becomes another mission with the same reward.
+- Tests: see `tests/README.md`; new are `introtest.js`, `cztest.js` (rewritten), `homelay.js`. **Not tested: a real iPhone.**
+
+## Before that (22 December 2026, later: build 2026-12-22b, released to the live game)
 
 - **The owner's approval:** a screenshot of the lab on their iPhone at the default settings (Pieces 1.00x, Launch 1.00x, Spread
   1.00x, Lifetime 2.4 s) with "Could you publish to main game with these settings". Later: "You don't need to do anything for

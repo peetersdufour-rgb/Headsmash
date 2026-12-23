@@ -78,6 +78,8 @@ const cl=await E('const q=save.mis.d.list[0];q.p=q.g;const c=save.coins,x=save.x
 ok(cl[0]===cl[2]&&cl[1]>0&&cl[3]===null,'claiming pays coins and XP once; a second claim pays nothing');
 const ro=await E('const q=save.mis.d.list[1];q.p=q.g;save.mis.d.key-=1;const c=save.coins;pgMisRoll();[save.coins-c,save.mis.d.key===pgDay()]');
 ok(ro[0]>0&&ro[1],'a finished mission left unclaimed is paid when the day changes (nothing lost)');
+const mr=await E(`(()=>{const W=save.mis.w;W.list[0]={k:'maps',a:null,g:3,p:1,c:0,rw:[321,123],seen:['city']};pgMisRoll();const q=W.list[0];return [q.k,q.g,q.p,q.rw.join(),new Set(W.list.map(x=>x.k)).size===W.list.length]})()`);
+ok(mr[0]!=='maps'&&mr[1]>0&&mr[2]===0&&mr[3]==='321,123'&&mr[4],`a mission that needs more worlds than can be played becomes another one with the same reward (${mr[0]} ${mr[1]})`);
 // 6. modes
 await E("MATCH={mode:'giant',map:save.map};startGame()");await p.waitForTimeout(300);
 // giants crumble the odd tiny thing they spawn on straight away, so a few points may already have come in

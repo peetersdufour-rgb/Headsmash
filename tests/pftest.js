@@ -47,7 +47,7 @@ const m2=await E('MAPORDER[1]');
 await E(`save.maps.includes('${m2}')||save.maps.push('${m2}');save.map='${m2}';persist();buildWorld('${m2}');clearHeads();menuUI()`);
 await openPicker();await p.click('#pfList .pfc[data-p="a"]');
 ok((await E('save.map'))==='city'&&(await E('MAPID'))==='city','Player 1 is back on their own map (world rebuilt)');
-await openPicker();await p.click(`#pfList .pfc[data-p="${sam}"]`);ok((await E('MAPID'))===m2,'Sam is back on '+m2);
+await openPicker();await p.click(`#pfList .pfc[data-p="${sam}"]`);ok((await E('MAPID'))==='city'&&await E(`save.maps.includes('${m2}')`),'Sam keeps '+m2+' unlocked, and plays Suburban City while that world is not finished');
 // 5. reload with two players: picker opens, last player selected
 await load();ok(await vis('prof'),'two players: "Who\'s playing?" opens at launch');
 ok(await p.evaluate(()=>document.querySelector('#pfList .pfc.cur').dataset.p)===sam,'the last player is marked as playing');

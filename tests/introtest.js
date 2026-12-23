@@ -1,4 +1,4 @@
-// the start: studio logo, flight, logo landing, lobby. Runs in real time on small pages; four parts side by side
+// the start: studio logo, flight, logo landing, lobby. Runs in real time on small pages: node introtest.js [parts, for example 1,3]
 const {chromium}=require('playwright');const fs=require('fs');let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const SAVE={v:5,coins:900,xp:700,lvClaim:3,tut:2,cbt:1,owned:['classic','robot'],skin:'robot',fx:'classic',map:'city',maps:['city']},sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const URL='http://localhost:8765/index.html';
@@ -33,5 +33,5 @@ async()=>{ // 3. less motion, a start that did not finish, and a broken studio l
 async()=>{ // 4. the city comes late (4 s after the page) or not at all
   let go;const gate=new Promise(r=>go=r),P=await open('late',{route:c=>c.route('**/kit.bin*',async r=>{await gate;await r.continue()})});await P.W("document.getElementById('intro')&&document.getElementById('intro').classList.contains('hold')",40000);ok(true,'the logo waits with loading dots while the city is on its way');go();await P.W('introGone',40000);const n=await P.E('__n');console.log('     late city: parts',n.ph.map(x=>x[1]).join(),'waited',(await P.E('INT.h')).toFixed(1),'s, burst',n.hit||0);await P.W("MAPK==='city:solo'",40000);await good(P,'late city');ok(!P.er.length,'no errors '+P.er);await P.c.close();
   const Q=await open('none',{route:c=>c.route('**/assets/suburban/**',r=>r.abort())});await Q.W('introGone',40000);await sleep(1200);ok(await Q.E("state==='menu'&&!document.getElementById('intro')&&getComputedStyle(document.getElementById('play')).opacity==='1'"),'without the city files the lobby still comes');await Q.c.close()}];
-const only=process.argv[2];await Promise.all(parts.map((f,i)=>only&&!only.split(',').includes(String(i+1))?0:f().catch(e=>ok(false,`part ${i+1} crashed: `+String(e.stack||e).slice(0,500)))));
+const only=process.argv[2];for(let i=0;i<parts.length;i++)if(!only||only.split(',').includes(String(i+1)))await parts[i]().catch(e=>ok(false,`part ${i+1} crashed: `+String(e.stack||e).slice(0,500)));
 console.log(fails?fails+' FAILED':'ALL PASS');await b.close();process.exit(fails?1:0)})();

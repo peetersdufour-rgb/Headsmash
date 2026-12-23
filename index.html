@@ -4713,7 +4713,9 @@ function pgMisGen(sc){const L=pgLv(),w=sc==='w',key=w?pgWeek():pgDay(),R=pgRng(p
     out.push({k:m.k,a,g:m.g(L,w),p:0,c:0,rw:[r10(C.rw[0]*k),r10(C.rw[1]*k)],seen:[]})}
   return {key,list:out,bonus:0}}
 // a new day or week brings new missions; whatever was finished but not collected is paid out first, so nothing is lost
-function pgMisRoll(){const M=save.mis;let ch=false;for(const sc of['d','w']){const key=sc==='w'?pgWeek():pgDay();if(M[sc]&&M[sc].key===key&&Array.isArray(M[sc].list))continue;
+function pgMisRoll(){const M=save.mis;let ch=false;for(const sc of['d','w']){const key=sc==='w'?pgWeek():pgDay();if(M[sc]&&M[sc].key===key&&Array.isArray(M[sc].list)){
+      // one from before that asks for more worlds than can be played now becomes another mission with the same reward
+      M[sc].list.forEach((q,i,A)=>{if(!q||q.k!=='maps'||q.c||q.p>=q.g||q.g<=MAPORDER.filter(pgMapOpen).length)return;const m=['objs','tree','bld','play'].map(k=>MIST.find(m=>m.k===k)).find(m=>!A.some(o=>o.k===m.k));if(m){A[i]={k:m.k,a:null,g:m.g(pgLv(),sc==='w'),p:0,c:0,rw:q.rw,seen:[]};ch=true}});continue}
     if(M[sc]&&Array.isArray(M[sc].list)){for(let i=0;i<M[sc].list.length;i++)pgMisClaim(sc,i,true);pgMisBonus(sc,true)}M[sc]=pgMisGen(sc);ch=true}
   if(ch){pgAchCheck();persist()}return ch}
 function pgMisApply(r){const M=save.mis,ch=[];for(const sc of['d','w'])if(M[sc]&&Array.isArray(M[sc].list))M[sc].list.forEach((q,i)=>{if(q.c||q.p>=q.g)return;const d=misDef(q),b=q.p;let v=0;
@@ -7257,7 +7259,7 @@ function misCard(sc,q,i){const ready=q.p>=q.g&&!q.c,A=q.k==='ab'&&ABIL[q.a],bg=A
     `<span class="mt">${mdTag(q.k)}<b>${esc(misText(q))}</b><span class="xbar${ready||q.c?' green':''}${q.p?'':' zero'}"><i style="width:${Math.min(1,q.p/q.g)*100}%"></i><em>${fmt(q.p)} / ${fmt(q.g)}</em></span></span>`+
     `<span class="mr">${q.c?ICO('i-check','ok'):ready?'<button class="gb green claim" data-claim="1">Claim</button>':`<span class="pchip co">${ICO('i-coin')}${q.rw[0]}</span><span class="pchip xp">${ICO('ic-xp')}${q.rw[1]}</span>`}</span></div>`}
 function misBonusCard(sc){const M=save.mis[sc],B=(sc==='w'?PRG.weekly:PRG.daily).bonus,n=M.list.filter(q=>q.c).length,all=M.list.length,ready=!M.bonus&&n===all;
-  return `<div class="ncard bonus${ready?' ready':''}" data-bonus="${sc}">${ICO('ic-chest','big')}<span class="mt"><b>${M.bonus?'Chest collected':'Bonus chest'}</b><small>${M.bonus?'Come back for new missions':'Collect all '+all+' to open it'}</small>`+
+  return `<div class="ncard bonus${ready?' ready':''}" data-bonus="${sc}">${ICO('ic-gift','big')}<span class="mt"><b>${M.bonus?'Bonus collected':'Bonus reward'}</b><small>${M.bonus?'Come back for new missions':'Collect all '+all+' to open it'}</small>`+
     `<span class="xbar gold${n?'':' zero'}"><i style="width:${n/all*100}%"></i><em>${n} / ${all}</em></span></span><span class="mr">${M.bonus?ICO('i-check','ok'):ready?'<button class="gb gold claim" data-claimb="1">Open</button>':`<span class="pchip co">${ICO('i-coin')}${B.coins}</span><span class="pchip xp">${ICO('ic-xp')}${B.xp}</span>`}</span></div>`}
 function achCard(a){const done=save.achD.includes(a.id),soon=achSoon(a),v=Math.min(a.g,a.v()),R=achRw(a);
   return `<div class="ncard ach${done?' done':''}"><span class="badge c${a.c}${done?'':' lock'}">${ICO(a.ic)}</span><span class="mt">${mdTag(a.id,1)}<b>${esc(a.n)}</b><small>${esc(a.d)}</small>`+

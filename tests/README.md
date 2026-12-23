@@ -46,13 +46,15 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | audloop.js | The music loops without a seam: in the notes of all four tracks no silent bar and no gap longer than a beat, also across the loop point; live, the lobby and Solo tracks jumped to just before their end keep every note on the same beat grid through the loop point, with no drop-out in the sound |
 | maptest.js | Every map builds and plays |
 | wbtest.js | Solo world bars: moving old World Points onto the bars, a round adds at most 60%, leaving keeps the bar, Classic never fills it, a full bar opens the next world mid-round (once), longer rounds per world, kept after a reload |
-| dctest.js | Daily chest: shown on the first visit of the day, fixed contents shown before opening, paid once, a missed day pauses the streak, day 7 cosmetic (an owned one becomes coins). On the test site the chest only appears for tests that set `hs-test-chest` (see sync.sh) |
+| introtest.js | The start: studio logo and flight together under 5 s and in order, towers burst when the logo lands, sounds once each, its models freed; a tap ends it without pressing what is underneath; silent when sound effects are off; no start with reduced motion, after a start that did not finish or after an automatic update; a fault inside, a late city or no city still lead to the lobby; the city stands complete again and it is not shown a second time. `node introtest.js 1,3` runs only those parts |
 | soloui.js | Screenshots of the Solo world card (start, round max, mid-round unlock banner), the results, and the home panel; env W and H for the screen size |
 | gztest.js | The map kit loads gzipped where the browser can unpack it, and plain where it cannot |
+| hostcheck2.js | The published page in a browser (address and a local three.js as arguments): the start plays to its end, Locker and Shop open, no page errors, no missing files |
 | hostcheck3.js | The hosted test copy on GitHub Pages (env URL, WANT for the build): it serves the expected build, the debris pack (`assets/fx/debris.json` and `.bin`) and the current sound file load with status 200, a fresh visitor's first Play starts the tutorial, no page errors. Needs `site/three.min.js` next to it (the CDN is not reachable here) |
 | pftest.js | Player profiles on one device |
 | settest.js | Settings switches and the options they control |
-| cztest.js | Locker and Shop tabs, previews, a purchase, bundles, equipping |
+| cztest.js | Locker, Shop, buying, rewards and wheel: owned things only and no prices in the Locker, categories, previews, equipping, looks per character; Shop sections, prices, buying once; the reward reveal and skipping; the wheel: three spins a day, the prize saved before the wheel turns, it stops on that prize, odds shown, no duplicates, spins used in another window count, a clock set back gives nothing |
+| homelay.js | The home screen's layout on four iPhone sizes: no scrolling, nothing overlapping, text big enough |
 | trtest.js | Movement trails in a real match |
 | frtest.js | Profile frames and banners |
 | celtest.js | Level-up and unlock celebrations |
