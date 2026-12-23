@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* the city's files start loading before anything else (picked up by subGet; v is SUBV) */window.PRE={v:'2.1.0b'};try{if(typeof DecompressionStream==='function')for(const f of['kit.bin.gz','kit.json','solo.json'])(PRE[f]=fetch('assets/suburban/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
+<script>/* the city's files start loading before anything else (picked up by subGet; v is SUBV) */window.PRE={v:'2.1.0b'};try{for(const f of['kit.bin.gz','kit.json','solo.json'])(PRE[f]=fetch('assets/suburban/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
@@ -382,13 +382,13 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #sc.bump{animation:scb .32s cubic-bezier(.3,1.7,.5,1)}@keyframes scb{0%{transform:scale(1)}35%{transform:scale(1.2);color:#ffe27a}100%{transform:scale(1)}}
 /* Smash Power: the same panel in every world (label, tier, bar to the next tier). A new tier only lights up this panel */
 #pw{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"l l" "i t";align-items:center;column-gap:.375rem;margin:.0625rem 0 .3125rem}
-.pwL{grid-area:l;display:flex;align-items:center;gap:.3125rem;font:900 clamp(.5rem,calc(var(--aw)*2.45),.625rem)/1.15 Nunito,sans-serif;letter-spacing:.0312rem;text-transform:uppercase;color:var(--hink);white-space:nowrap}
+.pwL{grid-area:l;display:flex;align-items:center;gap:.3125rem;font:900 clamp(min(8.4px,calc(var(--aw)*2.6)),calc(var(--aw)*2.45),.625rem)/1.15 Nunito,sans-serif;letter-spacing:.0312rem;text-transform:uppercase;color:var(--hink);white-space:nowrap}
 .pwL em{display:none;font:900 .5625rem/1 Nunito,sans-serif;letter-spacing:.0312rem;padding:.125rem .3125rem;border-radius:6.1875rem;background:linear-gradient(#ffe27a,#ffb01f);color:#4a2600}
 #scoreCard.max .pwL em{display:block}
 .pwI{grid-area:i;width:1.75rem;height:1.75rem;display:grid;place-items:center}.pwI .ic{font-size:1.8125rem;filter:drop-shadow(0 .125rem 0 #080b2a)}
 .pwT{grid-area:t;font:400 1.1875rem/1.1 'Lilita One',Nunito,sans-serif;letter-spacing:.0187rem;color:#fff;white-space:nowrap;text-shadow:0 .125rem 0 #080b2a}
 #pwN{display:inline-block;font-style:normal;min-width:.55em;transform-origin:50% 70%}
-#hud.solo #pw{grid-template-areas:"i l" "i t";column-gap:.375rem;row-gap:0;margin:.0625rem 0 .375rem}#hud.solo .pwL{font-size:clamp(.4375rem,calc(var(--aw)*2.2),.5938rem);letter-spacing:.0063rem}#hud.solo #scoreCard{padding-left:.5rem;padding-right:.5rem}#hud.solo .pwI{width:2rem;height:2rem}#hud.solo .pwI .ic{font-size:2.125rem}
+#hud.solo #pw{grid-template-areas:"i l" "i t";column-gap:.375rem;row-gap:0;margin:.0625rem 0 .375rem}#hud.solo .pwL{font-size:clamp(min(8.4px,calc(var(--aw)*2.6)),calc(var(--aw)*2.2),.5938rem);letter-spacing:.0063rem}#hud.solo #scoreCard{padding-left:.5rem;padding-right:.5rem}#hud.solo .pwI{width:2rem;height:2rem}#hud.solo .pwI .ic{font-size:2.125rem}
 .bar{position:relative;height:.6875rem;border-radius:6.1875rem;background:#0a0e2e99;box-shadow:inset 0 .0938rem .125rem #0007,0 .0625rem 0 #ffffff14;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6.1875rem;background:linear-gradient(90deg,#ff3f8e,#ff8a3d 55%,#ffd23f);box-shadow:inset 0 .125rem 0 #ffffff59,0 0 .625rem #ff8a3d80;transition:width .45s cubic-bezier(.2,.8,.2,1)}
 .bar i::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:repeating-linear-gradient(-55deg,#ffffff2e 0 .3125rem,#fff0 .3125rem .625rem);background-size:1.25rem 100%;animation:bars 1s linear infinite}
@@ -859,7 +859,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .cp{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.9);transition:opacity .3s,transform .35s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 .25rem .1875rem #0b0f2e59);-webkit-user-drag:none;pointer-events:none}.cp.on{opacity:1;transform:none}
 .cti{display:grid;place-items:center;width:100%;height:100%}.cti b{display:block;max-width:96%;padding:.5625rem .6875rem .625rem;border-radius:.6875rem;background:linear-gradient(#4a50d8,#2b2f9c);color:#fff;font:400 .9375rem/1.05 'Lilita One',Nunito,sans-serif;letter-spacing:.0187rem;text-align:center;
   box-shadow:inset 0 0 0 .1562rem #ffcf3a,inset 0 0 0 .25rem #1b1250,0 .1875rem 0 #1b1250;text-shadow:0 .125rem 0 #1b1250}
-.crr{display:inline-block;flex:none;font:900 .5938rem/1 Nunito,sans-serif;font-style:normal;letter-spacing:.05rem;text-transform:uppercase;color:#fff;padding:.25rem .5rem;border-radius:6.1875rem;background:var(--rc);box-shadow:inset 0 0 0 .0938rem #ffffff80,0 .0938rem 0 #1b125099;text-shadow:0 .0625rem 0 #0006;white-space:nowrap}
+.crr{display:inline-block;flex:none;font:900 max(.5938rem,8.4PX)/1 Nunito,sans-serif;font-style:normal;letter-spacing:.05rem;text-transform:uppercase;color:#fff;padding:.25rem .5rem;border-radius:6.1875rem;background:var(--rc);box-shadow:inset 0 0 0 .0938rem #ffffff80,0 .0938rem 0 #1b125099;text-shadow:0 .0625rem 0 #0006;white-space:nowrap}
 
 /* ---- the Locker: the character on its stage above a drawer with what the player owns ---- */
 #locker{background:none;padding-bottom:0;padding-top:0;overflow:hidden}
@@ -868,7 +868,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .lkh .gback,.shh .gback{position:relative;left:auto;top:auto;flex:none;width:3.125rem;height:3.125rem}
 .lkh h2,.shh h2{flex:1;margin:0;min-width:0;font:400 1.9375rem/1 'Lilita One',Nunito,sans-serif;letter-spacing:.0375rem;color:#fff;text-shadow:0 .25rem 0 #14206a,.125rem 0 0 #14206a,-.125rem 0 0 #14206a,0 -.125rem 0 #14206a,.125rem .1875rem 0 #14206a,-.125rem .1875rem 0 #14206a}
 .lkcol{flex:none;display:flex;align-items:center;gap:.25rem;height:2.625rem;padding:0 .9375rem 0 .375rem;border-radius:6.1875rem;background:#101b56a6;box-shadow:inset 0 0 0 .125rem #ffffff3d;color:#fff;font:400 1.375rem/1 'Lilita One',Nunito,sans-serif}.lkcol .ic{font-size:1.9375rem}.lkcol small{font:900 .875rem Nunito,sans-serif;color:#cfe0ff}
-#lkHint{top:auto;bottom:5.25rem}
+#lkHint{top:auto;bottom:6.125rem}
 .lkpl{position:absolute;left:50%;bottom:1rem;z-index:2;transform:translateX(-50%);max-width:calc(100% - 1.75rem);min-width:11rem;display:flex;flex-direction:column;align-items:center;gap:.375rem;padding:.5625rem 1.375rem .625rem;border-radius:1.25rem;pointer-events:none;
   background:linear-gradient(#2c3a9cf2,#18215ff2);box-shadow:inset 0 0 0 .1562rem var(--g1),0 0 0 .1875rem #0e1546,0 .375rem 0 .125rem #0e1546,0 .75rem 1.25rem #0b0f2e66;transition:box-shadow .3s}
 .lkpl b{max-width:100%;font:400 1.625rem/1 'Lilita One',Nunito,sans-serif;letter-spacing:.025rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 .125rem .125rem;text-shadow:0 .125rem 0 #0e1546}
@@ -887,14 +887,14 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .lc{position:relative;display:block;width:100%;height:0;padding:0 0 118%;border:0;margin:0;border-radius:1.1875rem;cursor:pointer;color:#fff;text-align:center;-webkit-tap-highlight-color:transparent;transition:transform .18s cubic-bezier(.3,1.6,.5,1);
   background:radial-gradient(circle at 50% 38%,#ffffff8c,#ffffff00 58%),linear-gradient(var(--g1),var(--g2));box-shadow:inset 0 0 0 .1562rem #ffffffc4,inset 0 -.5625rem 1rem #0b0f2e2e,0 .25rem 0 #101a58}
 .lc:active{transform:scale(.94)}.lcb{position:absolute;left:.1875rem;right:.1875rem;top:.1875rem;bottom:1.375rem;display:grid;place-items:center}.lcb .cp{position:absolute;left:0;top:0;width:100%;height:100%}.lcb .ic{font-size:2.5rem;opacity:.9}
-.lc>b{position:absolute;left:0;right:0;bottom:0;height:1.4375rem;padding:.25rem .25rem 0;border-radius:0 0 1.1875rem 1.1875rem;background:#101a58b3;font:900 .7188rem/1.15 Nunito,sans-serif;letter-spacing:-.0063rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc>b.l{font-size:.625rem;letter-spacing:-.0187rem;padding-top:.3125rem}
+.lc>b{position:absolute;left:0;right:0;bottom:0;height:1.4375rem;padding:.25rem .25rem 0;border-radius:0 0 1.1875rem 1.1875rem;background:#101a58b3;font:900 .7188rem/1.15 Nunito,sans-serif;letter-spacing:-.0063rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc>b.l{font-size:max(.625rem,8.4PX);letter-spacing:-.0187rem;padding-top:.3125rem}
 .lcg.ch .lc{border-radius:1.375rem;padding-bottom:122%}.lcg.ch .lcb{bottom:1.75rem}.lcg.ch .lc>b{height:1.875rem;padding-top:.4375rem;border-radius:0 0 1.375rem 1.375rem;font:400 .9375rem/1.1 'Lilita One',Nunito,sans-serif;letter-spacing:.0063rem}.lcg.ch .lc>b.l{font-size:.8125rem;padding-top:.5rem}
 .lc.none{background:linear-gradient(#5b7fe6,#3a58c4);box-shadow:inset 0 0 0 .125rem #ffffff5e,0 .25rem 0 #101a58}
 .lce{position:absolute;top:-.3125rem;right:-.3125rem;width:1.75rem;height:1.75rem;display:none;place-items:center;border-radius:50%;background:linear-gradient(#93f56f,#2ebc3c);box-shadow:inset 0 0 0 .125rem #fff,0 0 0 .125rem #0f5424,0 .1875rem 0 .0625rem #0f5424}.lce .ic{font-size:1.25rem}
 .lc.eq{box-shadow:inset 0 0 0 .125rem #fff,0 0 0 .1875rem #fff,0 0 0 .375rem #2ebc3c,0 .375rem 0 .3125rem #0f5424}.lc.eq .lce{display:grid}
-.lcn{position:absolute;top:-.25rem;left:-.1875rem;padding:.25rem .5rem;border-radius:6.1875rem;background:linear-gradient(#ff7d8f,#f0263f);box-shadow:inset 0 0 0 .0938rem #fff,0 .125rem 0 #7a0a1e;font:900 .5938rem/1 Nunito,sans-serif;font-style:normal;letter-spacing:.025rem;text-transform:uppercase}
+.lcn{position:absolute;top:-.25rem;left:-.1875rem;padding:.25rem .5rem;border-radius:6.1875rem;background:linear-gradient(#ff7d8f,#f0263f);box-shadow:inset 0 0 0 .0938rem #fff,0 .125rem 0 #7a0a1e;font:900 max(.5938rem,8.4PX)/1 Nunito,sans-serif;font-style:normal;letter-spacing:.025rem;text-transform:uppercase}
 .lcf{margin:1.25rem .75rem .125rem;text-align:center;font:800 .8125rem/1.4 Nunito,sans-serif;color:#d5e2ff}
-@media (min-aspect-ratio:390/620){#lkStage{flex-basis:46%;min-height:13.125rem}#lkHint{bottom:4.75rem}.lkpl{padding:.4375rem 1.125rem .5rem;gap:.25rem;bottom:.8125rem}.lkpl b{font-size:1.3125rem}.lkt button{height:3.25rem}}
+@media (min-aspect-ratio:390/620){#lkStage{flex-basis:46%;min-height:13.125rem}#lkHint{bottom:5.375rem}.lkpl{padding:.4375rem 1.125rem .5rem;gap:.25rem;bottom:.8125rem}.lkpl b{font-size:1.3125rem}.lkt button{height:3.25rem}}
 
 /* ---- the Shop: three big sections, each with its own wheel and colours ---- */
 #shop{padding:0;overflow:hidden;background:radial-gradient(130% 60% at 50% 0,#5a7dff,#3246cf 46%,#1e2590)}
@@ -1843,7 +1843,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
       <li><svg class="ic" aria-hidden="true"><use href="#p-bot"/></svg><b>Fill with Friends or Bots</b></li><li class="ar" aria-hidden="true"></li>
       <li><svg class="ic" aria-hidden="true"><use href="#p-flag"/></svg><b>Start &amp; Play!</b></li>
     </ol>
-    <p class="ptfoot">Up to 8 friends in one room. Bots fill the rest of the 16 places, and everyone keeps their own coins, XP and progress.</p>
+    <p class="ptfoot">Up to 8 friends in one room, and bots fill the other places.</p>
   </div>
 </div>
 
@@ -3456,10 +3456,29 @@ const SUB={base:new URL('assets/suburban/',document.baseURI).href,kit:null,bin:n
 let SUBM=null,DECO=[];   // SUBM: the layout of the world being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
 const subKey=M=>M&&M.br?'royale':M&&M.solo?'solo':'classic';
 function subGet(f,bin){const u=SUB.base+f+'?v='+SUBV,P=window.PRE&&PRE.v===SUBV&&PRE[f];if(P)PRE[f]=null;return(P?P.catch(()=>fetch(u)):fetch(u)).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()})}
-// the kit comes gzipped (about 6.5 MB instead of 28 MB) where the browser can unpack it (iOS 16.4 and later), else as it is;
-// a server that already unpacked it is fine too (the bytes are checked for the gzip mark)
-function subBin(){if(typeof DecompressionStream!=='function')return subGet('kit.bin',1);
-  return subGet('kit.bin.gz',1).then(b=>{const u=new Uint8Array(b,0,2);return u[0]===0x1f&&u[1]===0x8b?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}).catch(()=>subGet('kit.bin',1))}
+// the kit comes gzipped (about 6.5 MB instead of 28 MB) and is unpacked by the browser (iOS 16.4 and later), else by gunz() in a worker, so
+// older phones do not have to download the big file; a server that already unpacked it is fine too (the bytes are checked for the gzip mark)
+function subBin(){return subGet('kit.bin.gz',1).then(b=>{const u=new Uint8Array(b,0,2);if(u[0]!==0x1f||u[1]!==0x8b)return b;
+    return typeof DecompressionStream==='function'?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():gunzW(b)}).catch(()=>subGet('kit.bin',1))}
+function gunzW(b){return new Promise((ok,no)=>{let w;const url=URL.createObjectURL(new Blob([gunz+';onmessage=e=>{const o=gunz(new Uint8Array(e.data));postMessage(o,[o])}'],{type:'text/javascript'})),end=()=>{URL.revokeObjectURL(url);if(w)w.terminate()};
+  try{w=new Worker(url);w.onmessage=e=>{end();ok(e.data)};w.onerror=()=>{end();no(Error('unpack'))};w.postMessage(b,[b])}catch(e){end();no(e)}})}
+// a plain gzip reader (RFC 1951 and 1952): the whole file in, an ArrayBuffer out
+function gunz(u){let p=10;const f=u[3],n=u.length;if(f&4)p+=2+(u[p]|u[p+1]<<8);if(f&8)while(u[p++]);if(f&16)while(u[p++]);if(f&2)p+=2;
+  const o=new Uint8Array((u[n-4]|u[n-3]<<8|u[n-2]<<16|u[n-1]<<24)>>>0),LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
+    DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],OR=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+  let bb=0,bn=0,q=0,last=0;const bits=k=>{while(bn<k){bb|=u[p++]<<bn;bn+=8}const v=bb&(1<<k)-1;bb>>>=k;bn-=k;return v};
+  // a table for the next m bits: symbol<<4 | how many of the bits it uses
+  const tab=(l,a,k)=>{const c=new Uint16Array(17),x=new Uint16Array(17);let m=1;for(let i=0;i<k;i++){c[l[a+i]]++;m=Math.max(m,l[a+i])}c[0]=0;for(let i=1,s=0;i<=m;i++)x[i]=s=s+c[i-1]<<1;
+    const t=new Uint16Array(1<<m);for(let i=0;i<k;i++){const b=l[a+i];if(!b)continue;let s=x[b]++,r=0;for(let j=0;j<b;j++){r=r<<1|s&1;s>>=1}for(;r<t.length;r+=1<<b)t[r]=i<<4|b}return t};
+  const ln=new Uint8Array(320);let fl=null,fd=null;
+  do{last=bits(1);const ty=bits(2);if(!ty){p-=bn>>3;bb=bn=0;const k=u[p]|u[p+1]<<8;p+=4;o.set(u.subarray(p,p+k),q);q+=k;p+=k;continue}if(ty===3||p>n+8)throw Error('gzip');let lt,dt;
+    if(ty===1){if(!fl){fl=tab(ln.fill(8,0,144).fill(9,144,256).fill(7,256,280).fill(8,280,288),0,288);fd=tab(ln.fill(5,0,32),0,32)}lt=fl;dt=fd}
+    else{const a=bits(5)+257,b=bits(5)+1,c=bits(4)+4;ln.fill(0,0,19);for(let i=0;i<c;i++)ln[OR[i]]=bits(3);const t=tab(ln,0,19),m=t.length-1;for(let i=0;i<a+b;){while(bn<7){bb|=u[p++]<<bn;bn+=8}const s=t[bb&m];bb>>>=s&15;bn-=s&15;const y=s>>4;
+        if(y<16)ln[i++]=y;else{const v=y===16?ln[i-1]:0,r=y===16?3+bits(2):y===17?3+bits(3):11+bits(7);ln.fill(v,i,i+r);i+=r}}lt=tab(ln,0,a);dt=tab(ln,a,b)}
+    const lm=lt.length-1,dm=dt.length-1;
+    for(;;){while(bn<15){bb|=u[p++]<<bn;bn+=8}let s=lt[bb&lm],b=s&15;if(!b)throw Error('gzip');bb>>>=b;bn-=b;s>>=4;if(s<256){o[q++]=s;continue}if(s===256)break;
+      s-=257;let k=LB[s];if(LE[s])k+=bits(LE[s]);while(bn<15){bb|=u[p++]<<bn;bn+=8}s=dt[bb&dm];b=s&15;if(!b)throw Error('gzip');bb>>>=b;bn-=b;s>>=4;const d=DB[s]+(DE[s]?bits(DE[s]):0);for(k+=q;q<k;q++)o[q]=o[q-d]}
+  }while(!last);if(q!==o.length)throw Error('gzip');return o.buffer}
 function subKit(){return SUB.kp||(SUB.kp=Promise.all([subGet('kit.json'),subBin()]).then(([j,b])=>{SUB.kit=j;SUB.bin=b}).catch(e=>{SUB.kp=null;SUB.err=String(e);throw e}))}
 function subLay(k){return SUB.lp[k]||(SUB.lp[k]=subGet(k+'.json').then(j=>{SUB.lay[k]=subPrep(j)}).catch(e=>{SUB.lp[k]=null;SUB.err=String(e);throw e}))}
 const subReady=k=>!!(SUB.kit&&SUB.lay[k]);
@@ -4525,9 +4544,11 @@ const pgLv=()=>lvOf(save.xp||0);
    anything that no longer exists, coins never go below zero. (Progress from before version 3 was cleared once by the fresh start below.) ---- */
 const PG_LISTS=['owned','maps','titles','icons','emotes','trails','frames','banners','accs','achD','pend','pendMaps','rv','nw'];
 const COS_START=[['frames','fr_wood'],['banners','bn_sky'],['trails','tr_dust'],['accs','ac_hard'],['emotes','wave']];   // one plain item of each kind: everyone starts with them
+function isChar(id){return !!chOf(id)}
 function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(1,s.lvClaim|0);s.coins=Math.max(0,Math.floor(+s.coins||0));
   for(const k of PG_LISTS)if(!Array.isArray(s[k]))s[k]=[];
   for(const k of['owned','maps','titles','icons','emotes','trails','frames','banners','accs','achD','nw'])s[k]=[...new Set(s[k].filter(x=>typeof x==='string'))];
+  if((s.v|0)>=6){s.owned=s.owned.filter(isChar);delete s.fx}   // an older build adds its smash effect again
   if(!s.owned.includes('robot'))s.owned.unshift('robot');
   if(!s.maps.includes('city'))s.maps.unshift('city');if(!s.titles.includes('rookie'))s.titles.unshift('rookie');
   for(const k of SK)if(s.owned.includes(k.id)&&!s.icons.includes('pc_'+k.id))s.icons.push('pc_'+k.id);
@@ -4567,7 +4588,7 @@ function pgMigrate(){const s=save;pgDefaults(s);const fl=pgWpFloor(s),fix=pgWorl
 // version 6, once per save: every look is a character of its own and stays the player's; smash effects are gone, so bought ones are paid back in full.
 // Everybody gets what the levels they have already passed give now: characters and equipment they do not own yet, and the free spins
 const FXPAID={confetti:600,candy:700,goldfx:1200,neonfx:1500,lava:2000,shadow:2200};
-function pgMigrate6(s){let c=0;for(const k in FXPAID)if(s.owned.includes(k))c+=FXPAID[k];s.owned=s.owned.filter(id=>id.includes('~')?chOf(id):SK.some(k=>k.id===id));if(c){s.coins+=c;s.rv.push({t:'coins',n:c,src:'Smash effects paid back'})}delete s.fx;
+function pgMigrate6(s){let c=0;for(const k in FXPAID)if(s.owned.includes(k))c+=FXPAID[k];s.owned=s.owned.filter(isChar);if(c){s.coins+=c;s.rv.push({t:'coins',n:c,src:'Smash effects paid back'})}delete s.fx;
   s.rv=s.rv.filter(x=>x&&x.t!=='fx').map(x=>x.t==='skin'?Object.assign({},x,{t:'char'}):x);s.nw=s.nw.filter(k=>!k.startsWith('fx:')).map(k=>k.replace(/^skin:/,'char:'));
   for(let n=2;n<=s.lvClaim;n++)for(const r of LVR[n]||[])if(r.t==='tk')s.tk[r.k]+=r.n;else if(r.id&&r.t!=='map'&&(!pgOwn(r)||[8,55,80].includes(n)))pgGive(r,'Level '+n+' reward');   // 8, 55 and 80 used to give a smash effect
   const T=s.tk;if(T.s)s.rv.push({t:'tk',k:'s',n:T.s,src:'For the levels you have reached'});if(T.e)s.rv.push({t:'tk',k:'e',n:T.e,src:'For the levels you have reached'})}
@@ -6705,7 +6726,7 @@ function makeAvatars(){const todo=[];for(const k of SK)if(!AVT[k.id+'@0']&&FIGC[
   for(const [k,h] of todo){try{const ch=makeChar(k.id,true,h);ch.armR.rotation.x=-.25;ch.armL.rotation.x=.15;ch.headP.rotation.x=.08;ts.add(ch.g);ts.background=new THREE.Color(RAR[(chOf(k.id+(FINK_()[lkFin(h)]?'~'+FINK_()[lkFin(h)]:''))||k).r].bg).convertSRGBToLinear();renderer.render(ts,tc);
     x2.clearRect(0,0,px,px);x2.drawImage(cv,0,cv.height-px,px,px,0,0,px,px);try{AVT[k.id+'@'+h]=c2.toDataURL('image/png')}catch(e){}ts.remove(ch.g)}catch(e){showErr(e,'avatar '+k.id)}}
   renderer.setScissorTest(false);renderer.setViewport(0,0,app.clientWidth,app.clientHeight);renderer.toneMapping=tmS;renderer.toneMappingExposure=teS;pauseDraw=2}
-function coinsUI(){document.querySelectorAll('.cv').forEach(e=>e.textContent=save.coins.toLocaleString())}
+function coinsUI(){const n=save.coins;document.querySelectorAll('.cv').forEach(e=>e.textContent=n<1e5||e.parentElement.id!=='coinBtn'?n.toLocaleString():n<1e6?Math.floor(n/100)/10+'K':Math.floor(n/1e4)/100+'M')}
 // the balance counts down to its new value after a purchase
 function coinsRoll(a,b){const t0=performance.now(),els=[...document.querySelectorAll('.cv')];els.forEach(e=>e.closest('.czc,.pill')&&e.closest('.czc,.pill').classList.add('spend'));
   const st=now=>{const u=Math.min(1,(now-t0)/700),v=Math.round(a+(b-a)*(1-Math.pow(1-u,3)));for(const e of els)e.textContent=v.toLocaleString();if(u<1)requestAnimationFrame(st);else{coinsUI();els.forEach(e=>{const p=e.closest('.czc,.pill');if(p)p.classList.remove('spend')})}};requestAnimationFrame(st)}
@@ -8003,7 +8024,7 @@ const setCol=r=>{const R=RAR[r]||RAR[0];return R.lc||(R.lc=LC(R.gl))};
 // place the camera so that the platform and the character fill what the layout leaves free between the header and the panel; the room
 // picture follows the same numbers. .2046 and .0823: the figure's height and the platform's front as seen by this camera, in focal lengths
 const relTop=(a,el)=>a.offsetParent===el?a.offsetTop:a.offsetTop-el.offsetTop;
-function setFrame(ST,x,y,w,h){const S=SETS,c=S.cam,Q=SETL[ST.set]||SETL.locker,sp=Math.sin(SETC.p),cp=Math.cos(SETC.p),z=S.z,dx=ST.dx||0,hh=ST.item||z>1?1:1+Math.max(0,(LOB.H/(LOB.H0||2.5)-1.06)*.55),top=ST.hd?relTop(ST.hd,ST.el)+ST.hd.offsetHeight+4:Q.top,pb=ST.ft?h-relTop(ST.ft,ST.el)+6:Q.pb+(ST.ext||0),av=Math.max(90,h-top-pb);
+function setFrame(ST,x,y,w,h){const S=SETS,c=S.cam,Q=SETL[ST.set]||SETL.locker,sp=Math.sin(SETC.p),cp=Math.cos(SETC.p),z=S.z,dx=ST.dx||0,hh=ST.item||z>1?1:1+Math.max(0,ST.set==='reveal'?(LOB.H/(LOB.H0||2.5)-1)*1.25:(LOB.H/(LOB.H0||2.5)-1.06)*.55),top=ST.hd?relTop(ST.hd,ST.el)+ST.hd.offsetHeight+4:Q.top,pb=ST.ft?h-relTop(ST.ft,ST.el)+6:Q.pb+(ST.ext||0),av=Math.max(90,h-top-pb);
   const TT=.2046*hh,BT=.0823,f0=Math.min(av*.97/(TT+BT),w*(1-2*Math.abs(dx))*.985*SETC.D/3.42),f=f0*z,sl=av-f0*(TT+BT),n0=h-pb-BT*f0-sl*.42,nz=top+av*.6+.17*f,feet=n0+(nz-n0)*Math.min(1,(z-1)*2.6),t0=SETC.y*cp/(SETC.D+SETC.y*sp),cy=feet-t0*f;Object.assign(S,{x,y,w,h,f,cy,feet});
   c.position.set(0,SETC.y+SETC.D*sp,SETC.D*cp);c.lookAt(0,SETC.y,0);c.fov=2*Math.atan(h/2/f)*180/PI;c.aspect=w/h;c.setViewOffset(w,h,-dx*w,h/2-cy,w,h);
   S.uR.uM.value.set(w/f/2/SETC.tx,h/f/2/SETC.ty,.5-(.5+dx)*w/f/2/SETC.tx,.5+(cy-h)/f/2/SETC.ty);S.uV.uS.value=w/h;S.uV.uP.value.set(.5+dx,1-(feet-.1023*f)/h)}

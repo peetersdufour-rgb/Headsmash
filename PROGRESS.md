@@ -3,7 +3,39 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (23 December 2026: builds 2026-12-23a and later, on the test copy only)
+## Where things stand (23 December 2026, later: build 2026-12-23c, on the test copy only)
+
+The owner's third round after testing 23b on their iPhone: a calmer home screen, a new collection, three wheels, a new Locker, and a
+screen that fits every phone. **The live game stays at 2026-12-22b until the owner approves the test copy.** Still parked: new icons.
+
+- **Home screen:** gone are the tiles for Achievements, Events and Rewards and the arrows beside the character. Rewards open from the
+  level bar, achievements are a tab in Missions, characters are changed in the Locker (the name under the character opens it). The
+  world's progress sits inside PLAY SOLO. One row at the bottom: Shop, Locker, Missions, Worlds, Stats. 14 buttons instead of 24.
+  Events pages and their code are still there (`evOpen`), without a button.
+- **41 characters, each its own** (`CHARS`): the four bodies and their 37 looks are independent characters with a name, a rarity and
+  a place in the collection; each look got modelled extras of its own (`OUTF`: hats, capes, horns and so on). In the save they keep
+  their old ids (`robot~frost`), so nobody loses anything. Everything stays cosmetic.
+- **Smash effects are gone** as something to own or equip (the bursts themselves stay). Bought ones were paid back in full; levels
+  that used to give one give something else (`pgMigrate6`, save version 6).
+- **Three wheels in the Shop** (flat, drawn, inspired by the owner's reference in layout only): the **Daily Wheel** (characters,
+  equipment, coins and XP; three free spins a day), the **Skin Wheel** (characters only, 2,000 coins) and the **Equipment Wheel**
+  (accessories, trails, emotes; 1,000 coins). Coins are only ever earned by playing; there is no real money anywhere. An active player
+  earns about 1,100 coins a day. Free spins for the two coin wheels come from levels (25 of them) and from finishing all weekly missions.
+- **Fair wheels:** 40 places of the same size, the prize is drawn first (the browser's cryptographic random numbers), saved before
+  anything moves, and the wheel turns to that place. The chances shown are counted from what stands on the wheel: a new player's Skin
+  Wheel has Common 37.5%, Uncommon 27.5%, Rare 17.5%, Epic 10%, Legendary 5%, Mythic 2.5%. **No duplicates:** what the player owns is
+  not on the wheel; once everything is owned the wheel is switched off and takes no coins. `tests/whtest.js`.
+- **A spin fills the screen**, then goes back; a tap skips it.
+- **Guaranteed characters:** 15 from levels, one from Suburban City's bar (100%). A level that would give something already owned gives
+  another item of the same rarity.
+- **Locker:** every owned character in a grid, rarity filters with counts, a counter (13 / 41), the live 3D preview; accessories,
+  trails and emotes in their own tabs. Frames, banners, icons and titles are chosen and bought on the profile page.
+- **Every phone size:** all sizes are in `rem`, set from the real size of the page (`fitScreen`, 1 rem = 16 units of a 390 wide
+  layout), no `dvh`/`cqw` units and no `inset` (older iPhones dropped whole rules because of them), no `screen.height` (on Androids it
+  includes the system's bars; that broke the home screen app). `tests/fittest.js` walks through every screen on 16 phone shapes.
+- **Card pictures** (`assets/ui/cards.bin`, 128 of them) were photographed again with a contour; `tools/studio/`.
+
+## Before that (23 December 2026: builds 2026-12-23a and 23b, on the test copy only)
 
 The interface, progression, rewards and character update from the owner's document of 22 December. It is on the test copy
 (`/test/`); **the live game stays at 2026-12-22b until the owner has tested on their iPhone and approved it.** Parked by the owner:

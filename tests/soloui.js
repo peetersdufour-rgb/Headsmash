@@ -8,7 +8,7 @@ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+St
 const S=__dirname+'/shots/so_'+W+'_';const ev=x=>p.evaluate(x=>__ev(x),x);
 await p.goto('http://localhost:8765/index.html');
 await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});await p.waitForTimeout(1500);
-console.log('home',await ev("({wbar:save.wbar,wp:save.wp,maps:save.maps,front:wbFront(),wj:$('wjPanel').getAttribute('aria-label')})"));
+console.log('home',await ev("({wbar:save.wbar,wp:save.wp,maps:save.maps,front:wbFront(),wj:$('play').getAttribute('aria-label'),full:$('wjWp').textContent})"));
 await p.screenshot({path:S+'home.png'});
 let bad=0;const T=(c,m)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+m)};
 await ev('playSolo()');await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.waitForTimeout(2500);
@@ -30,5 +30,5 @@ await p.screenshot({path:S+'unlock.png'});
 await ev('timeLeft=0.05');await p.waitForFunction(()=>__ev("state==='end'"),null,{timeout:20000});await p.waitForFunction(()=>__ev("$('rsWbT')&&/World Complete/.test($('rsWbT').textContent)"),null,{timeout:25000}).catch(()=>{});await p.waitForTimeout(300);
 q=await ev("({rank:$('rank').textContent,of:$('of').textContent,row:document.querySelector('#rsWbT').textContent+' / '+document.querySelector('#rsWbX').textContent})");T(q.rank==='100%'&&q.of==='World Complete'&&/Next World Coming Soon/.test(q.row),'results: '+JSON.stringify(q));await p.screenshot({path:S+'res2.png'});
 await ev("$('home').click()");await p.waitForTimeout(3500);await p.screenshot({path:S+'home2.png'});
-q=await ev("({front:wbFront(),wj:$('wjPanel').getAttribute('aria-label')})");T(q.front==='city'&&/coming soon/i.test(q.wj),'home panel: '+q.wj);T(errs.length===0,'no page errors');console.log(bad?'FAILED '+bad:'ALL PASS');
+q=await ev("({front:wbFront(),wj:$('play').getAttribute('aria-label'),full:$('wjWp').textContent})");T(q.front==='city'&&q.full==='Complete'&&/Suburban City/.test(q.wj),'home, inside PLAY SOLO: '+q.wj+', '+q.full);T(errs.length===0,'no page errors');console.log(bad?'FAILED '+bad:'ALL PASS');
 console.log('errors',errs.slice(0,8));await b.close()})();

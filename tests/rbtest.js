@@ -1,13 +1,12 @@
-// Restore-point safety: a save upgraded and played in this build still opens in the previous live build (2026-12-11g, the
-// restore point in CHECKPOINT.md) with every bit of progress, a match played there is saved normally, and coming back to this
-// build afterwards keeps everything with nothing paid twice. A world the previous build opened by level stays open here, and World
-// Points rise to its total (the one-time upgrade's rule), so the World Journey points to a world that is still closed.
-// node rbtest.js   env OLD: the previous build served next to index.html (default live11g.html; make it with
-//   ./sync.sh <path to the 2026-12-11g index.html> and copy site/index.html to site/live11g.html, then sync this build again);
-//   OLDB: that build's number (default 2026-12-11g; for the restore point of the 2026-12-22b release: OLD=live13a.html OLDB=2026-12-13a)
+// Restore-point safety: a save upgraded and played in this build still opens in the previous live build (2026-12-22b, the restore point in
+// CHECKPOINT.md) with every bit of progress, a match played there is saved normally, and coming back to this build afterwards keeps
+// everything with nothing paid twice (levels, world bars, free spins, the refund for smash effects).
+// node rbtest.js   env OLD: the previous build served next to index.html (default live22b.html; make it with
+//   ./sync.sh <path to the 2026-12-22b index.html> and copy site/index.html to site/live22b.html, then sync this build again);
+//   OLDB: that build's number (default 2026-12-22b)
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};const OLD=process.env.OLD||'live11g.html',OLDB=process.env.OLDB||'2026-12-11g';
+let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};const OLD=process.env.OLD||'live22b.html',OLDB=process.env.OLDB||'2026-12-22b';
 // a level-35 player of the live game who opened three worlds by level
 const old={v:3,coins:1234,xp:24000,lvClaim:0,tut:1,tutR:1,owned:['robot','classic','ninja','ninja~gold','pumpkin','confetti'],skin:'ninja',fx:'confetti',map:'frozen',
   maps:['city','tropical','frozen'],titles:['rookie','street'],icons:['star','pc_robot','pc_ninja','pc_pumpkin'],abil:['magnet','double'],achD:['win1','m10','o1k'],matches:40,wins:9,
@@ -25,13 +24,13 @@ await load('index.html');ok((await E('BUILD'))!==OLDB,'this build opened ('+awai
 await E("save.lvClaim=lvInfo(save.xp).L;save.pend=[];persist();0");
 await E('playSolo()');await p.waitForTimeout(600);ok(await E("state==='play'&&MODE.id==='solo'"),'a Solo match runs in this build');
 await E('player.score+=9000;0');await finish();
-const A=await snap();const LVA=await E('lvInfo(save.xp).L');ok(A.v===4&&A.wp>375000&&A.st.so.m===1,'upgraded and paid World Points for one Solo match (wp '+A.wp+')');
+const A=await snap();const LVA=await E('lvInfo(save.xp).L');ok(A.v===6&&A.wp>375000&&A.st.so.m===1,'upgraded and paid World Points for one Solo match (wp '+A.wp+')');
 ok(!errs.length,'no errors in this build'+(errs.length?': '+errs.join(' | '):''));errs=[];
 // 2. the previous live build reads the same save
 await load(OLD);ok((await E('BUILD'))===OLDB,'the previous live build opened ('+await E('BUILD')+')');
 const B=await snap();
 ok(B.xp===A.xp&&B.coins===A.coins&&B.lvClaim===A.lvClaim,'XP, level and coins kept ('+B.xp+' XP, '+B.coins+' coins)');
-ok(A.owned.every(x=>B.owned.includes(x))&&B.skin===A.skin&&B.fx===A.fx&&JSON.stringify(B.abil)===JSON.stringify(A.abil),'characters, looks and abilities kept and still equipped');
+ok(A.owned.every(x=>B.owned.includes(x))&&B.skin===A.skin&&JSON.stringify(B.abil)===JSON.stringify(A.abil),'characters, looks and abilities kept and still equipped');
 ok(JSON.stringify(B.achD)===JSON.stringify(A.achD)&&A.maps.every(m=>B.maps.includes(m)),'achievements and open worlds kept');
 ok(B.wp===A.wp&&JSON.stringify(B.st.so)===JSON.stringify(A.st.so),'World Points and Solo stats are left in the save untouched');
 const lv=await E("$('lobLvNum')?$('lobLvNum').textContent:(document.querySelector('.lvnum,#lvNum')||{}).textContent");
@@ -39,16 +38,17 @@ ok(String(lv).trim()===String(LVA),'the previous build shows the same level in i
 await E("save.mode='classic';startGame()");await p.waitForTimeout(800);ok(await E("state==='play'"),'a Classic match starts in the previous build');
 await p.waitForTimeout(2000);await finish();
 const C=await snap();ok(C.xp>B.xp&&C.matches===B.matches+1,'the match there is paid and saved ('+(C.xp-B.xp)+' XP)');
-const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.wp===A.wp&&raw.v===4,'the previous build writes the save back with the World Points still in it');
+const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.wp===A.wp&&raw.v===6,'the previous build writes the save back with the World Points still in it');
 ok(!errs.length,'no errors in the previous build'+(errs.length?': '+errs.join(' | '):''));errs=[];
 // 3. back to this build
 await load('index.html');const D=await snap();const floor=await E(`Math.max(${C.wp},...${JSON.stringify(C.maps)}.map(m=>PRG.wp[m]||0))`);
 const lvOpen=C.maps.filter(m=>!A.maps.includes(m));
 console.log('     open worlds: this build '+A.maps.join(',')+' | previous build '+C.maps.join(',')+' | back here '+D.maps.join(',')+'; celebrations queued: previous build '+(C.pendMaps.join(',')||'none')+', back here '+(D.pendMaps.join(',')||'none'));
-ok(D.v===4&&D.xp===C.xp&&D.coins===C.coins&&D.matches===C.matches&&D.lvClaim===C.lvClaim&&D.pend.length===C.pend.length,'back in this build: XP, level, coins and matches as the previous build left them, no level reward paid again ('+D.xp+' XP)');
+ok(D.v===6&&D.xp===C.xp&&D.coins===C.coins&&D.matches===C.matches&&D.lvClaim===C.lvClaim&&D.pend.length===C.pend.length,'back in this build: XP, level, coins and matches as the previous build left them, no level reward paid again ('+D.xp+' XP)');
 ok(C.maps.every(m=>D.maps.includes(m))&&D.wp===floor,'every world open there stays open'+(lvOpen.length?', and World Points rise to the total of '+lvOpen.join(',')+' (opened by level there), the upgrade\'s rule: '+C.wp+' -> '+D.wp:' (World Points '+D.wp+')'));
 ok(await E("(()=>{const W=wpInfo();return !W.nx||!save.maps.includes(W.nx)})()"),'the World Journey points to a world that is still closed ('+(await E('wpInfo().nx'))+')');
 ok(JSON.stringify(D.pendMaps)===JSON.stringify(C.pendMaps),'no world celebration added (the one the previous build left queued plays once)');
+ok(JSON.stringify(D.tk)===JSON.stringify(A.tk)&&D.owned.filter(x=>x!=='classic').length===A.owned.length&&A.owned.every(x=>D.owned.includes(x))&&(await E("save.owned.every(x=>chOf(x))&&!('fx' in save)")),'the same characters and free spins as before the detour, nothing given or refunded twice ('+D.owned.length+' characters, '+JSON.stringify(D.tk)+')');
 ok(C.achD.every(x=>D.achD.includes(x))&&new Set(D.achD).size===D.achD.length,'every achievement kept, none listed twice ('+D.achD.length+')');
 ok(!errs.length,'no errors on the way back'+(errs.length?': '+errs.join(' | '):''));
 console.log(bad?bad+' FAILED':'ALL PASS');await b.close()})().catch(e=>{console.log('FAIL exception',String(e).split('\n')[0]);process.exit(1)});
