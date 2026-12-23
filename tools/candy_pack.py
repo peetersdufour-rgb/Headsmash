@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pack the Codex "Candy Kingdom" delivery into the compact files the game loads.
 
-usage: python3 -I tools/candy_pack.py <unzipped package dir> <out dir, e.g. assets/candy>
+usage: python3 -I tools/candy_pack.py <unzipped package dir> <out dir, e.g. assets/candy> [<unzipped "Candy Skyline" add-on dir>]
 
 Writes:
   kit.json, kit.bin.gz   every model the three layouts use (full detail and the lower-detail LOD1)
@@ -17,11 +17,15 @@ What is changed on the way, and why: models whose collision box sits off centre 
 (their placements move with them, so nothing moves in the world); the streets that run out from the middle, which the package stacks
 one millimetre apart, all lie on one level (they only meet under the plazas), and the plazas are a little flatter, so nothing
 flickers and the contact shadows of the characters stay on top. Everything else is the package's own.
+
+The add-on brings nine tall towers without places of their own. SKY below gives each one the lot of an existing tower building in its own
+district (the building it stands in for goes), so the streets, the starts and the number of things to smash stay as they are.
 """
 import gzip, json, math, os, re, struct, sys
 import numpy as np
 
 SRC, OUT = sys.argv[1], sys.argv[2]
+ADD = sys.argv[3] if len(sys.argv) > 3 else None
 os.makedirs(OUT, exist_ok=True)
 CT = {5126: np.float32, 5123: np.uint16, 5125: np.uint32, 5121: np.uint8}
 NC = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}
@@ -49,8 +53,10 @@ def read_glb(path):
                             I=acc(p['indices']).ravel().astype(np.int64)))
     return out
 
-# the materials: a linear colour (16 bits a channel) with roughness, metal and glow (8 bits each)
-MAT = {}
+# the materials: a linear colour (16 bits a channel) with roughness, metal and glow (8 bits each). The models, the ground and the loose
+# pieces have a table each (MAT is the one being filled); the shader's table has 128 places
+TABLES = {'kit': {}, 'ground': {}, 'fx': {}}
+MAT = TABLES['kit']
 def mats(C, R):
     k = np.concatenate([np.round(C.clip(0, 1).astype(np.float64) * 65535), np.round(R.clip(0, 1).astype(np.float64) * 255)], 1).astype(np.int64)
     u, inv = np.unique(k, axis=0, return_inverse=True)
@@ -98,15 +104,34 @@ def n8of(N): return np.round(N * 127).clip(-127, 127).astype(np.int64)
 
 man = json.load(open(os.path.join(SRC, 'asset-manifest.json')))
 A = {a['id']: a for a in man['assets']}
+for a in A.values(): a['root'] = SRC
+if ADD:
+    for a in json.load(open(os.path.join(ADD, 'tower-manifest.json')))['assets']:
+        assert a['id'] not in A, a['id']
+        a['root'] = ADD; A[a['id']] = a
 maps = json.load(open(os.path.join(SRC, 'maps.json')))
 MODES = {'solo': 'Solo', 'classic': 'Classic', 'royale': 'BattleRoyale'}
 ROLE = {'target': 0, 'bridge': 1, 'vista': 2}
+
+# the new towers: tower -> key of the placement whose lot it takes. Solo has all nine in a ring around the middle, the tallest beside the
+# central plaza; Classic and Battle Royale six each, so that every design is somewhere in Multiplayer. In Battle Royale none stands south
+# of the final circle, where the camera of a giant is
+SKY = {'solo': {'ck_sky_01': 1298, 'ck_sky_02': 1309, 'ck_sky_03': 1377, 'ck_sky_04': 1328, 'ck_sky_05': 1229, 'ck_sky_06': 1786, 'ck_sky_07': 1352, 'ck_sky_08': 1363, 'ck_sky_09': 1342},
+       'classic': {'ck_sky_01': 1055, 'ck_sky_02': 1060, 'ck_sky_03': 1082, 'ck_sky_05': 1014, 'ck_sky_06': 1084, 'ck_sky_09': 1069},
+       'royale': {'ck_sky_02': 1645, 'ck_sky_04': 1509, 'ck_sky_05': 1387, 'ck_sky_06': 1518, 'ck_sky_07': 1508, 'ck_sky_08': 1513}}
+def skyline(key, rows):
+    by = {r['key']: r for r in rows}
+    for sid, k in SKY[key].items():
+        r = by[k]; old = A[r['id']]; u, v = old['collision']['centerXZ']; s, a = r['scale'], r['yaw']; x, y, z = r['position']
+        assert old['category'] == 'Towers' and r['role'] == 'target' and A[sid]['collision']['centerXZ'] == [0, 0], (key, sid)
+        r.update(id=sid, position=[x + s * (math.cos(a) * u + math.sin(a) * v), y, z + s * (math.cos(a) * v - math.sin(a) * u)], scale=1)
 
 # ---------------------------------------------------------------- layouts
 layouts, used = {}, set()
 for key, mid in MODES.items():
     L = json.load(open(os.path.join(SRC, 'Maps', mid, 'placements.json'))); rows = []
     for c in L['chunks']: rows += json.load(open(os.path.join(SRC, c['file'])))
+    if ADD: skyline(key, rows)
     rows.sort(key=lambda r: r['key']); layouts[key] = (L, rows); used |= {r['id'] for r in rows}
 used = sorted(used)
 
@@ -155,7 +180,7 @@ def maincols(m):
 E = Enc(); geoms = []; kit = {}; SHIFT = {}; maxerr = 0
 for i in used:
     a = A[i]; cat, db = cats(a)
-    near = merge(read_glb(os.path.join(SRC, a['file']))); far = merge(read_glb(os.path.join(SRC, a['lod1']['file']))) if a.get('lod1') else None
+    near = merge(read_glb(os.path.join(a['root'], a['file']))); far = merge(read_glb(os.path.join(a['root'], a['lod1']['file']))) if a.get('lod1') else None
     ms = [near] + ([far] if far else [])
     c = a.get('collision'); u, v = (c['centerXZ'] if c else (0, 0)); SHIFT[i] = (u, v); sh = np.array([u, 0, v])
     lo = np.min([m['P'].min(0) for m in ms], 0); hi = np.max([m['P'].max(0) for m in ms], 0); ce = (lo + hi) / 2; hs = float((hi - lo).max() / 2) * 1.0001
@@ -175,6 +200,7 @@ kitsec = E.save('kit.bin.gz')
 print('models', len(used), 'geometries', len(geoms), 'max position error %.4f m' % maxerr)
 
 # ---------------------------------------------------------------- ground
+MAT = TABLES['ground']
 YQ = 4096   # heights in steps of 1/4096 m (the road layers lie millimetres apart)
 def relevel(name, P):
     if name.startswith('Road'):
@@ -260,22 +286,22 @@ for key, (L, rows) in layouts.items():
     for r in rows:
         x, y, z = r['position']; u, v = SHIFT[r['id']]; k, a = r['scale'], r['yaw']
         x += k * (math.cos(a) * u + math.sin(a) * v); z += k * (math.cos(a) * v - math.sin(a) * u)
-        if y > .08 and r['role'] == 'target': y = max(0., y)   # as placed
         flat += [ix[r['id']], round(x, 2), round(y, 3), round(z, 2), round(a, 4), round(k, 4), ROLE[r['role']], r['key'], dx[r.get('district', '')]]
     roads = [dict(w=round(r['halfWidth'], 2), s=SURF.index(r['surface']), c=int(r['closed']), p=[round(float(x), 1) for q in simplify(r['pointsXZ'], r['closed'], .12) for x in q]) for r in L['roads']]
     out = dict(name=re.sub(r'^\d+\s+\S+(?: Royale)?\s+•\s+', '', L['name']), mode=key, waterY=L['waterY'], spawns=[dict(position=[round(x, 2) for x in s['position']], yaw=round(s['yaw'], 4)) for s in L['spawns']],
                shore=[[round(p[0], 1), round(p[1], 1)] for p in L['shorelineXZ']], roads=roads, plazas=plazas(L), ids=ids, districts=dis, stride=9, rows=flat, gsec=sec, gnd=gnd)
     json.dump(out, open(os.path.join(OUT, key + '.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
     print(key, out['name'], len(rows), 'rows', len(gnd), 'ground pieces', os.path.getsize(os.path.join(OUT, key + '.json')), 'bytes;', len(out['plazas']), 'plazas,', sum(len(r['p']) // 2 for r in roads), 'road points')
-assert len(MAT) <= 128, len(MAT)   # the shader's table has 128 places
-json.dump(dict(version=man.get('version', 1), src='Candy Kingdom', fmt=2, mats=[[round(c / 65535, 6) for c in k[:3]] + [round(c / 255, 4) for c in k[3:]] for k in MAT], sec=kitsec, geoms=geoms, assets=kit),
+def table(T): return [[round(c / 65535, 6) for c in k[:3]] + [round(c / 255, 4) for c in k[3:]] for k in T]
+assert max(len(TABLES['kit']), len(TABLES['ground'])) <= 128, {k: len(v) for k, v in TABLES.items()}
+json.dump(dict(version=man.get('version', 1), src='Candy Kingdom', fmt=2, mats=table(TABLES['kit']), gmats=table(TABLES['ground']), sec=kitsec, geoms=geoms, assets=kit),
           open(os.path.join(OUT, 'kit.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
-print('materials', len(MAT), 'kit.json', os.path.getsize(os.path.join(OUT, 'kit.json')), 'bytes')
+print('materials', {k: len(v) for k, v in TABLES.items()}, 'kit.json', os.path.getsize(os.path.join(OUT, 'kit.json')), 'bytes')
 
 # ---------------------------------------------------------------- loose pieces, in the same small format as assets/fx (colours stored per vertex)
 FXN = {1: 'wafer', 2: 'choc', 3: 'shard', 4: 'jelly', 5: 'sponge', 6: 'floss', 7: 'hub', 8: 'mint', 9: 'sprinkle', 10: 'cherry', 11: 'macaron', 12: 'curl', 13: 'liquor', 14: 'cone',
        15: 'mleaf', 16: 'grape', 17: 'cocoa', 18: 'lolly', 19: 'cfender', 20: 'finial', 21: 'axle'}
-blob = bytearray(); fg = []; fx = {}; inv = list(MAT)
+MAT = TABLES['fx']; blob = bytearray(); fg = []; fx = {}
 def pad4():
     while len(blob) % 4: blob.append(0)
 for n, key in FXN.items():
