@@ -19,7 +19,7 @@ try{
   await tap('#lvPanel');ok(await vis(P,'lvr'),'Player Level panel opens the level rewards');await back();
   await tap('#misBtn');ok(await E("!$('mis').classList.contains('hide')&&misTab!=='a'"),'Missions opens the missions');
   await P.p.click('#mis [data-mt=a]');await sleep(300);ok(await E("!$('mis').classList.contains('hide')&&misTab==='a'&&document.querySelectorAll('#misBody .ach').length>30"),'with the achievements in a tab of the same page');await back();
-  ok(await E("!['achBtn','evBtn','rwBtn','skPrev','skNext','wjPanel','lvInf','wjInf'].some(i=>$(i))"),'no buttons for achievements, events and rewards, no arrows beside the character');
+  ok(await E("!['achBtn','evBtn','rwBtn','skPrev','skNext','wjPanel'].some(i=>$(i))&&!$('start').querySelector('#lvInf,#wjInf')"),'no buttons for achievements, events and rewards, no arrows beside the character');
   const ab=await E("JSON.stringify([$('lsl0').dataset.id,$('lsl1').dataset.id,abLoadout()])");const A=JSON.parse(ab);ok(A[0]===A[2][0]&&A[1]===A[2][1],'the two round buttons show the equipped abilities: '+A[0]+', '+A[1]);
   await tap('#lsl0');ok(await vis(P,'abil'),'ability button opens the abilities');await back();
   await tap('#heroName');ok(await vis(P,'locker')&&await E("LOB.stage&&LOB.stage.set==='locker'"),'the name opens the Locker');await back();

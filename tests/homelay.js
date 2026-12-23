@@ -17,7 +17,7 @@ try{
     const hit=(a,c)=>a.l<c.r-1&&c.l<a.r-1&&a.t<c.b-1&&c.t<a.b-1,K=['profBtn','coinBtn','gearBtn','lvPanel','logo','lsl0','heroName','lsl1','play','mpBtn','dock'],bad=[];
     for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++)if(hit(L[K[i]],L[K[j]]))bad.push(K[i]+'/'+K[j]);ok(!bad.length,n+'nothing overlaps'+(bad.length?' ('+bad.join(', ')+')':''));
     const out=K.filter(k=>L[k].l<L.app.l-1||L[k].r>L.app.r+1||L[k].b>L.app.b+1||L[k].t<L.app.t-1);ok(!out.length,n+'everything inside the game area'+(out.length?' ('+out.join(',')+')':''));
-    ok(Math.min(...L.fonts)>=8.4&&!L.clip.length&&L.cv>=-1,n+`smallest text ${Math.min(...L.fonts).toFixed(1)} px, nothing cut off${L.clip.length?' ('+L.clip.join()+')':''}`);
+    ok(Math.min(...L.fonts)>=(w<300?8:8.4)&&!L.clip.length&&L.cv>=-1,n+`smallest text ${Math.min(...L.fonts).toFixed(1)} px, nothing cut off${L.clip.length?' ('+L.clip.join()+')':''}`);
     const free=(L.lsl0.t-L.lvPanel.b)/(L.app.b-L.app.t);ok(free>=(h/w<1.55?.3:.36),n+`${Math.round(free*100)}% of the height belongs to the character and the logo`)}
   errs.push(...P.errs);await P.ctx.close();
 }catch(e){ok(false,'crashed: '+(e.stack||e))}

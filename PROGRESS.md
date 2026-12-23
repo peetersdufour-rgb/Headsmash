@@ -33,6 +33,10 @@ screen that fits every phone. **The live game stays at 2026-12-22b until the own
 - **Every phone size:** all sizes are in `rem`, set from the real size of the page (`fitScreen`, 1 rem = 16 units of a 390 wide
   layout), no `dvh`/`cqw` units and no `inset` (older iPhones dropped whole rules because of them), no `screen.height` (on Androids it
   includes the system's bars; that broke the home screen app). `tests/fittest.js` walks through every screen on 16 phone shapes.
+- **Android's home screen icon** has a version with a margin (`icon-maskable-512.png`, made by `tools/maskable_icon.py`): Android crops icons
+  to a circle, which cut off the ends of SMASH.
+- **iPhones before iOS 16.4** (no `DecompressionStream`) now download the small city file too (6 MB instead of 28 MB) and unpack it with the
+  page's own reader in a worker (`gunz`).
 - **Card pictures** (`assets/ui/cards.bin`, 128 of them) were photographed again with a contour; `tools/studio/`.
 
 ## Before that (23 December 2026: builds 2026-12-23a and 23b, on the test copy only)
