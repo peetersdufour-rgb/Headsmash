@@ -1,57 +1,50 @@
-// locker + shop: render every tab, open the detail view, and run a purchase end to end (screenshots in shots/cz_*.png)
+// Locker, Shop, close-up, buying, reveal and the daily wheel. Usage: node cztest.js (test site on port 8765)
 const {chromium}=require('playwright');
-const W=+(process.env.W||390),H=+(process.env.H||844),DS=+(process.env.DS||1),TAG=process.env.TAG||'';
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-const ctx=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:DS,hasTouch:true,isMobile:true});
-await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
-  localStorage.setItem('headsmash-save',JSON.stringify({v:3,coins:6000,xp:2000,tut:2,owned:['robot','classic','robot~gold','ninja','confetti'],skin:'robot',skv:{robot:'robot~gold'},fx:'classic',map:'city',mode:'classic',abil:['shield','jump'],emotes:['dance'],trails:['tr_neon']}))});
-const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e.stack||e).slice(0,500)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
-await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
-const E=s=>p.evaluate(s=>__ev(s),s);const shot=n=>p.screenshot({path:`shots/cz_${TAG}${n}.png`});
-const art=async(sel,t)=>{try{await p.waitForFunction(s=>!document.querySelector(s+' .cart:not(.on)'),sel,{timeout:t||90000})}catch(e){console.log('art timeout',sel,await E(`document.querySelectorAll('${sel} .cart:not(.on)').length+' left, queue '+CARTQ.length`))}};
-await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");
-await p.waitForTimeout(600);
-const res={};
-// ---- locker
-await p.click('.row4 [data-open="locker"]',{force:true});await p.waitForTimeout(400);
-for(const t of['char','skin','fx','trail','emote']){await p.click(`#lkTabs [data-tb="${t}"]`,{force:true});await p.waitForTimeout(450);await art('#lkBody');await p.waitForTimeout(300);await shot('lk_'+t);
-  res['lk_'+t]=await E(`document.querySelectorAll('#lkBody .cc').length`)}
-// detail of a character from the locker
-await p.click('#lkTabs [data-tb="char"]',{force:true});await p.waitForTimeout(400);
-await p.click('#lkBody .cc[data-i="robot"]',{force:true});await p.waitForTimeout(1500);await art('#idSk');await shot('det_robot');
-res.det=await E(`JSON.stringify({on:DET.on,stage:!!LOB.stage,id:LOB.id,hv:LOB.hv,draw:LOB.draw,name:$('idN').textContent,go:$('idGo').textContent,looks:$('idSk').children.length})`);
-// pick another look (locked one) and spin
-await E(`const b=[...$('idSk').children].find(x=>x.classList.contains('lkd'));if(b)b.click();0`);await p.waitForTimeout(1200);await shot('det_robot_look');
-res.det2=await E(`JSON.stringify({sel:DET.sel,id:LOB.id,hv:LOB.hv,go:$('idGo').textContent,st:$('idSt').textContent})`);
-const st=await p.$('#idStage');const bx=await st.boundingBox();await p.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await p.mouse.down();await p.mouse.move(bx.x+bx.width/2+120,bx.y+bx.height/2,{steps:6});await p.mouse.up();
-await p.waitForTimeout(500);res.yaw=await E(`LOB.stage.yaw.toFixed(2)`);await shot('det_spun');
-await p.click('#idNext',{force:true});await p.waitForTimeout(1500);res.next=await E(`DET.id+' '+$('idN').textContent`);await shot('det_next');
-await p.click('#idBack',{force:true});await p.waitForTimeout(500);
-// emote and trail and fx previews
-await p.click('#lkTabs [data-tb="emote"]',{force:true});await p.waitForTimeout(400);await p.click('#lkBody .cc[data-i="dance"]',{force:true});await p.waitForTimeout(1800);await shot('det_emote');
-res.emo=await E(`JSON.stringify({mode:LOB.stage&&LOB.stage.mode,emo:LOB.emo})`);await p.click('#idBack',{force:true});await p.waitForTimeout(400);
-await p.click('#lkTabs [data-tb="trail"]',{force:true});await p.waitForTimeout(400);await p.click('#lkBody .cc[data-i="tr_neon"]',{force:true});await p.waitForTimeout(2500);await shot('det_trail');
-res.trail=await E(`JSON.stringify({mode:LOB.stage&&LOB.stage.mode,live:STP.A?[...STP.A].filter((v,i)=>i%4===1&&v>0).length:-1})`);await p.click('#idBack',{force:true});await p.waitForTimeout(400);
-await p.click('#lkTabs [data-tb="fx"]',{force:true});await p.waitForTimeout(400);await p.click('#lkBody .cc[data-i="confetti"]',{force:true});try{await p.waitForFunction(()=>__ev("STP.A&&[...STP.A].filter((v,i)=>i%4===1&&v>0).length>20"),null,{timeout:15000})}catch(e){console.log('no fx particles')}await p.waitForTimeout(150);await shot('det_fx');
-res.fx=await E(`JSON.stringify({mode:LOB.stage&&LOB.stage.mode,live:STP.A?[...STP.A].filter((v,i)=>i%4===1&&v>0).length:-1})`);await p.click('#idBack',{force:true});await p.waitForTimeout(400);
-await p.click('#locker .gback',{force:true});await p.waitForTimeout(500);
-// ---- shop
-await p.click('.row4 [data-open="shop"]',{force:true});await p.waitForTimeout(400);
-for(const t of['feat','char','skin','fx','trail','emote','prof','bundle']){await p.click(`#shTabs [data-tb="${t}"]`,{force:true});await p.waitForTimeout(450);await art('#shBody');await p.waitForTimeout(300);await shot('sh_'+t);
-  res['sh_'+t]=await E(`document.querySelectorAll('#shBody .cc,#shBody .bdc,#shBody .shf').length`)}
-// buy: a character from the shop's character tab, through the confirmation dialog
-await p.click('#shTabs [data-tb="char"]',{force:true});await p.waitForTimeout(400);
-const c0=await E('save.coins');await p.click('#shBody .cc[data-i="pumpkin"] [data-buy]',{force:true});await p.waitForTimeout(700);await art('#buyDlg',20000);await shot('buy_dlg');
-res.dlg=await E(`JSON.stringify({open:!$('buyDlg').classList.contains('hide'),t:$('bdT').textContent,b0:$('bdB0').textContent,b1:$('bdB1').textContent,yes:$('bdYes').textContent})`);
-await p.click('#bdYes',{force:true});await E("$('bdYes').click();0");await p.waitForTimeout(1600);await art('#buyOk',20000);await shot('buy_ok');
-res.buy=await E(`JSON.stringify({coins:save.coins,owned:save.owned.includes('pumpkin'),buys:save.st.buys,spent:save.st.spent,cele:!$('buyOk').classList.contains('hide')})`);res.c0=c0;
-await p.click('#boEq',{force:true});await p.waitForTimeout(600);res.eq=await E('save.skin');
-// a bundle and a too-expensive item
-await p.click('#shTabs [data-tb="bundle"]',{force:true});await p.waitForTimeout(500);await art('#shBody');
-await p.click('#shBody .bdc[data-i="bd_cyber"]',{force:true});await p.waitForTimeout(700);await art('#buyDlg',20000);await shot('buy_bundle');
-res.bun=await E(`JSON.stringify({t:$('bdT').textContent,msg:$('bdMsg').textContent,yes:!$('bdYes').hidden,inc:$('bdInc').textContent.slice(0,200)})`);
-await p.click('#bdNo',{force:true});await p.waitForTimeout(300);
-// reload: purchases and equips persist
-await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&introGone'),null,{timeout:180000});
-res.after=await E(`JSON.stringify({coins:save.coins,skin:save.skin,owned:save.owned})`);
-console.log(JSON.stringify(res,null,1));console.log(errs.length?errs:'no errors');await b.close()})();
+let fails=0;const ok=(v,t)=>{if(!v)fails++;console.log((v?'ok   ':'FAIL ')+t)};
+const SV={v:5,coins:6000,xp:0,lvClaim:1,tut:2,owned:['robot','classic','robot~gold','ninja','confetti','pumpkin~tiger'],skin:'robot',skv:{robot:'robot~gold'},fx:'classic',map:'city',mode:'classic',emotes:['dance'],trails:['tr_neon'],nw:['char:ninja']};
+const ctx=await b.newContext({viewport:{width:390,height:700},deviceScaleFactor:1,hasTouch:true,isMobile:true});
+await ctx.addInitScript(s=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('hs-test-rv','1');localStorage.setItem('headsmash-reset','2');localStorage.setItem('headsmash-save',s)},JSON.stringify(SV));
+const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(String(e.stack||e).slice(0,400)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
+const boot=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev("objs.length>0&&introGone&&state==='menu'"),null,{timeout:120000});await p.evaluate(()=>__ev("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];if(RV.on)rvClose();0"))};
+await boot();const E=s=>p.evaluate(s=>__ev(s),s),w=ms=>p.waitForTimeout(ms),until=(c,t)=>p.waitForFunction(c=>__ev(c),c,{timeout:t||30000}).then(()=>true,()=>false);
+// ---- the Locker shows only what is owned, has no prices, and puts things on
+await p.click('.row4 [data-open="locker"]',{force:true});await w(500);
+ok(await E("!$('locker').classList.contains('hide')&&LOB.stage&&LOB.stage.set==='locker'"),'the Locker opens on the 3D stage');
+ok(await E("CARDS.st===2")||await until('CARDS.st===2'),'card pictures loaded from their file');
+for(const t of['char','skin','acc','trail','fx','emote']){await E(`document.querySelector('#lkTabs [data-tb=${t}]').click()`);await w(150);
+  const r=JSON.parse(await E(`JSON.stringify({n:document.querySelectorAll('#lkBody .lc').length,bad:[...document.querySelectorAll('#lkBody .lc')].filter(e=>e.dataset.i&&e.dataset.t!=='look'&&!pgOwn({t:e.dataset.t,id:e.dataset.i})).length,price:/i-coin|Buy|\\d,\\d{3}/.test($('lkBody').innerHTML),sel:document.querySelectorAll('#lkBody .lc.eq').length})`));
+  ok(r.n>0&&!r.bad&&!r.price&&r.sel===1,`Locker ${t}: ${r.n} owned items, none foreign, no prices, one worn`)}
+await E("document.querySelector('#lkTabs [data-tb=char]').click()");await w(100);await E("document.querySelector('#lkBody .lc[data-i=ninja]').click()");await w(200);
+ok(await E("save.skin==='ninja'&&LOB.stage.id==='ninja'"),'choosing a character equips it and shows it at once');
+await E("document.querySelector('#lkTabs [data-tb=skin]').click()");await w(100);ok(await E("!document.querySelector('#lkBody .lc[data-i=\"robot~gold\"]').classList.contains('eq')"),'only the worn look is marked');
+await E("document.querySelector('#lkBody .lc[data-i=\"robot~gold\"]').click()");await w(100);ok(await E("save.skin==='robot'&&lookOf('robot')==='robot~gold'"),'a skin can be put on for another owned character');
+await E("document.querySelector('#lkBody .lc[data-i=\"pumpkin~tiger\"]').click()");await w(100);ok(await E("save.skin==='robot'"),'a skin whose character is not owned stays off');
+await E("lockerClose()");await w(300);ok(await E("!LOB.stage&&$('locker').classList.contains('hide')&&!(save.nw||[]).includes('char:ninja')"),'closing the Locker ends the stage and clears the New marks');
+// ---- the Shop: every department, a purchase with its reveal
+await E("shopOpen('feat')");await w(500);ok(await E("LOB.stage&&LOB.stage.set==='shop'&&document.querySelectorAll('#shBody .pc').length===6&&!$('shHero').hidden"),'Featured: hero on the stage and six picks');
+for(const t of['char','skin','acc','fx','trail','emote','prof']){await E(`document.querySelector('#shTabs [data-tb=${t}]').click()`);await w(120);const r=JSON.parse(await E("JSON.stringify([document.querySelectorAll('#shBody .pc').length,[...document.querySelectorAll('#shBody .pc')].filter(e=>!e.querySelector('.crr')||!e.querySelector('.pcp,.pco,.pcq')).length])"));ok(r[0]>0&&!r[1],`Shop ${t}: ${r[0]} cards with rarity and price or state`)}
+await E("document.querySelector('#shTabs [data-tb=acc]').click()");await w(100);const it=JSON.parse(await E("JSON.stringify((()=>{const e=[...document.querySelectorAll('#shBody .pc:not(.own)')][0];return cosItem(e.dataset.t,e.dataset.i)})())"));
+await E(`document.querySelector('#shBody .pc[data-i="${it.id}"]').click()`);await w(300);ok(await E(`DET.on&&!$('idet').classList.contains('hide')&&$('idN').textContent===${JSON.stringify(it.n)}`),'the close-up opens');
+await E("$('idGo').click()");await w(150);ok(await E("!$('buyDlg').classList.contains('hide')"),'buying asks first');const c0=await E('save.coins');await E("$('bdNo').click()");ok(await E(`save.coins===${c0}&&!pgOwn({t:'acc',id:'${it.id}'})`),'Cancel buys nothing');
+await E("$('idGo').click();$('bdYes').click();$('bdYes').click()");await w(100);ok(await E(`save.coins===${c0-it.p}&&pgOwn({t:'acc',id:'${it.id}'})&&RV.on`),`buying takes ${it.p} coins once and opens the reveal`);
+ok(await E("JSON.parse(localStorage.getItem(saveKey())).accs.includes('"+it.id+"')"),'the purchase is saved');ok(await until('RV.st===1&&LOB.stage.set===\'reveal\''),'the reveal shows the model');
+await E("$('rvEq').click()");ok(await E(`save.acc==='${it.id}'`),'Equip in the reveal puts it on');await E("$('rvGo').click()");await w(300);ok(await E("!RV.on&&DET.on"),'Continue returns to the close-up');await E('detClose()');await w(200);
+// ---- the wheel
+await E("document.querySelector('#shTabs [data-tb=wheel]').click()");ok(await until("WHL.g&&WHL.pz.filter(Boolean).length>=8"),'the wheel is built with its prize models');
+let s=JSON.parse(await E("JSON.stringify({sl:save.wh.sl,left:whlLeft(),dup:new Set(save.wh.sl.filter(p=>p.id).map(p=>p.t+p.id)).size===save.wh.sl.filter(p=>p.id).length,own:save.wh.sl.filter(p=>p.id&&cosOwn(p.t,p.id)).length,txt:$('shBody').textContent})"));
+ok(s.sl.length===12&&s.left===3&&s.dup&&!s.own,'twelve prizes, three free spins, nothing owned and nothing twice');ok(/3\/3\s*Free Spins/.test(s.txt)&&/1 in 12 chance \(8\.3%\)/.test(s.txt)&&/No duplicates/.test(s.txt),'spins left, chances and the duplicate rule are on the page');
+const spin=async()=>{await E('whlSpin()');const r=JSON.parse(await E("JSON.stringify({win:WHL.win,res:WHL.res,end:WHL.end,n:save.wh.n,st:JSON.parse(localStorage.getItem(saveKey()))})"));await E('whlSpin();0');r.n2=await E('save.wh.n');await E('WHL.ph=2;WHL.pt=WHL.T;0');await until('WHL.ph===3');r.a=await E('WHL.a');r.off=await E("(()=>{let o=(WHL.a-WHL.win*WHA)%TAU;if(o>PI)o-=TAU;if(o<-PI)o+=TAU;return o})()");await E('WHL.pt=2;0');await until('RV.on');r.shown=JSON.parse(await E('JSON.stringify(RV.q[0])'));await E("rvHit();rvClose();0");await w(150);return r};
+for(let i=1;i<=3;i++){const sl=JSON.parse(await E('JSON.stringify(save.wh.sl)')),r=await spin(),P=sl[r.win],x=r.res;ok(P.t===x.t&&(P.id||'')===(x.id||'')&&(P.n||0)===(x.n||0)&&r.shown.t===x.t&&(r.shown.id||'')===(x.id||''),`spin ${i}: slice ${r.win}, award and reveal are the same prize (${x.t} ${x.id||x.n})`);
+  ok(r.off>=-.2041&&r.off<=.1481,`spin ${i}: stops inside that slice (${(r.off*57.3).toFixed(1)} degrees from its middle, slice is +-15)`);ok(r.st.wh.n===i&&(x.id?JSON.stringify(r.st).includes(x.id):true),`spin ${i}: saved before the wheel moves`);ok(r.n2===i,`spin ${i}: a second press during the spin does nothing`);
+  ok(await E(`!save.wh.sl.some(p=>p.id&&cosOwn(p.t,p.id))`),`spin ${i}: the won prize was replaced`)}
+ok(await E("whlLeft()===0&&$('whGo').disabled"),'no spins left: the button is off');const n0=await E('JSON.stringify([save.coins,save.xp,save.owned.length])');await E('whlSpin()');ok(await E('!WHL.spin')&&n0===await E('JSON.stringify([save.coins,save.xp,save.owned.length])'),'a fourth spin is refused');
+ok(await E("(()=>{const w=save.wh,d=w.d;w.d=d+1;const a=whlLeft();w.d=d-1;const b=whlLeft();w.d=d;return a===0&&b===3})()"),'a clock set back gives no spins; a new day gives three');
+const f=JSON.parse(await E("JSON.stringify((()=>{const c=Array(12).fill(0);for(let i=0;i<120000;i++)c[whRnd(12)]++;return c})())"));ok(f.every(x=>Math.abs(x-10000)<420),'every slice has the same chance over 120,000 draws ('+Math.min(...f)+' to '+Math.max(...f)+')');
+await E("(()=>{const o=JSON.parse(localStorage.getItem(saveKey()));o.wh.n=3;o.coins=7777;localStorage.setItem(saveKey(),JSON.stringify(o));save.wh.n=1;whlSpin()})()");ok(await E('!WHL.spin&&save.wh.n===3&&save.coins===7777'),'spins used in another window count here too');
+// an unfinished spin is not lost
+await E("save.wh.n=0;save.rv=[];persist();whlSpin();0");const left=JSON.parse(await E("JSON.stringify([save.rv.length,WHL.res])"));await p.reload();await p.waitForFunction(()=>window.__ev&&__ev("objs.length>0&&introGone&&state==='menu'"),null,{timeout:120000});ok(await E(`${left[0]}>=1&&(save.rv.length>=1||RV.on)&&save.wh.n===1`),'closing the game in the middle of a spin keeps the prize and shows it at the next start');
+await until('RV.on',20000);await E('if(RV.on)rvClose();0');await E("shopOpen('wheel')");await until('WHL.g');await E('shopClose()');await w(300);ok(await E("!WHL.g&&!LOB.stage&&SETS.g.visible!==undefined"),'leaving the Shop frees the wheel');
+// ---- a match frees everything the cosmetics screens use
+await E("shopOpen('feat')");await w(300);await E("sheet('shop',false);cosCloseAll();0");ok(await E("!LOB.stage&&!SETS.on&&Object.keys(SETS.tex).length===0&&!WHL.g"),'a match start frees the stage, its rooms and the wheel');
+ok(!errs.length,'no page errors'+(errs.length?': '+errs[0]:''));console.log(fails?fails+' FAILED':'ALL PASS');await b.close();process.exit(fails?1:0)})().catch(e=>{console.log('CRASH',String(e.stack||e).slice(0,600));process.exit(1)});

@@ -14,9 +14,9 @@ chk('fresh-start notice shows in the lobby',(await E('CEL'))==='f');
 await E("save.pend.length||save.pend.push({L:pgLv(),rw:[]})");const q=await E('save.pend.length+save.pendMaps.length');
 await E("$('luGo').click();$('mapsBtn').click()");await p.waitForTimeout(1500);
 chk('next celebration waits while the World Map is open',q>0&&!(await vis('lvup'))&&!(await vis('unlock'))&&(await vis('maps')));
-await E("document.querySelector('[data-close=maps]').click()");await p.waitForTimeout(2000);
+await E("document.querySelector('[data-close=maps]').click()");await p.waitForFunction(()=>__ev("!$('lvup').classList.contains('hide')||!$('unlock').classList.contains('hide')"),null,{timeout:15000}).catch(()=>{});
 chk('and shows once back in the lobby',(await vis('lvup'))||(await vis('unlock')));
 // dismissing with nothing else opened: the next one follows straight on (results / missions flow unchanged)
-await E("save.pendMaps.push(MAPORDER[1])");const wasLv=await vis('lvup');await E(wasLv?"$('luGo').click()":"$('ulLater').click()");await p.waitForTimeout(900);
+await E("PLAYABLE.push('tropical');save.maps.push('tropical');save.pendMaps.push('tropical')");const wasLv=await vis('lvup');await E(wasLv?"$('luGo').click()":"$('ulLater').click()");await p.waitForFunction(()=>__ev("!$('unlock').classList.contains('hide')"),null,{timeout:8000}).catch(()=>{});
 chk('the next one follows straight on when nothing else was opened',(await vis('lvup'))||(await vis('unlock')));
 console.log(bad?bad+' FAILED':'all passed',errs.slice(0,4).join(' | '));await b.close()})();

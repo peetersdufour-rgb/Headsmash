@@ -10,5 +10,8 @@ s=open(sys.argv[1]).read()
 s=s.replace('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','three.min.js')
 i=s.rfind('requestAnimationFrame(loop);')
 s=s[:i]+'window.__ev=s=>eval(s);'+s[i:]
+# rewards an old save catches up on would cover the lobby in suites that are about something else: on the test site they wait until a test asks
+assert s.count("if(s.rv.length){CEL='r';")==1
+s=s.replace("if(s.rv.length){CEL='r';","if(s.rv.length&&localStorage.getItem('hs-test-rv')==='1'){CEL='r';",1)
 open(sys.argv[2],'w').write(s)
 PY

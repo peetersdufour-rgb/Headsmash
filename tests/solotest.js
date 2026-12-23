@@ -87,7 +87,7 @@ await p.context().close();
 
 // ---- 4. the version 4 migration of an old save
 p=await page(Object.assign({v:3,tut:1,tutR:1,map:'city'},base));t=await p.E("({v:save.v,cbt:save.cbt,r:save.cbtR})");
-ok(t.v===4&&t.cbt===1&&t.r===1,'an old save that finished the tutorial has had the combat lesson (and its reward): no lesson, nothing paid twice');await p.context().close();
+ok(t.v===5&&t.cbt===1&&t.r===1,'an old save that finished the tutorial has had the combat lesson (and its reward): no lesson, nothing paid twice');await p.context().close();
 p=await page(Object.assign({v:3,tut:2,map:'city'},base));t=await p.E("({cbt:save.cbt,r:save.cbtR})");ok(t.cbt===2&&!t.r,'an old save that skipped the tutorial is not asked again');await p.context().close();
 p=await page(Object.assign({v:4,tut:1,cbt:0,map:'city'},base));t=await p.E("({cbt:save.cbt})");ok(t.cbt===0,'the migration runs once: a new player who only did the basics still gets the combat lesson after a reload');await p.context().close();
 

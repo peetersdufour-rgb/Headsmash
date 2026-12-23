@@ -12,7 +12,7 @@ const E=s=>p.evaluate(s=>__ev(s),s);
 await load();
 // 1. save repair and version 4
 const S=await E('JSON.parse(JSON.stringify(save))');
-ok(S.v===4,'save is now version 4 (got '+S.v+')');
+ok(S.v===5,'save is now version 5 (got '+S.v+')');
 ok(S.coins===0,'coins never below zero (got '+S.coins+')');
 ok(S.owned.filter(x=>x==='pumpkin').length===1&&S.titles.filter(x=>x==='rookie').length===1,'duplicate items removed');
 ok(S.icons.includes('pc_robot')&&S.icons.includes('pc_pumpkin'),'each owned character brings its portrait icon');
@@ -20,7 +20,7 @@ ok(!('cm' in S)&&!('cmC' in S),'character mastery data removed');
 ok(S.xp===0&&(await E('pgLv()'))===1&&S.lvClaim===1,'level 1, no XP');
 ok(Array.isArray(S.trails)&&Array.isArray(S.frames)&&Array.isArray(S.banners)&&S.trail===''&&S.st.atk===0&&S.st.dg===0&&S.st.wm,'new cosmetic lists, combat and per-mode win stats exist');
 ok(JSON.stringify(S.abil)==='["magnet","double"]','equipped abilities kept');
-const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===4,'the repaired save is written to storage');
+const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===5,'the repaired save is written to storage');
 // 1b. what a match pays (16 players): rank 1, 8, 16
 const pay=await E("[pgPay(PRG.xp,{rank:1,n:16,score:12000},MODES.classic),pgPay(PRG.xp,{rank:8,n:16,score:8000},MODES.classic),pgPay(PRG.xp,{rank:16,n:16,score:0},MODES.classic),pgPay(PRG.coins,{rank:1,n:16,score:40000},MODES.classic)].map(p=>pgSum(p))");
 ok(pay[0]===50+30+30+25,'winner, 12,000 points: 50 match + 30 points + 30 place + 25 victory = 135 XP (got '+pay[0]+')');
@@ -63,7 +63,7 @@ ok(R.ach.includes('win1')||(await E('save.achD.includes("win1")')),'first victor
 await load();ok((await E('save.matches'))===post.m&&(await E('save.xp'))===post.xp,'reload after a match changes nothing');
 // 4b. a Solo match: the score becomes World Points, and Solo earns the world stars
 await E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(400);const w0=await E('save.wp');
-await E('for(const h of heads)h.score=h.bot?100:9000;player.score=9000;PGT.bld=Math.max(PGT.bld|0,PRG.mm.bld);timeLeft=0.01');await p.waitForTimeout(1500);
+await E('for(const h of heads)h.score=h.bot?100:9000;player.score=9000;PGT.bld=Math.max(PGT.bld|0,mmBld("city"));timeLeft=0.01');await p.waitForTimeout(1500);
 const R2=await E('JSON.parse(JSON.stringify(LASTR))'),w1=await E('save.wp');
 ok(R2&&R2.solo&&R2.mm&&R2.mm.m==='city'&&R2.mm.s1>=1,'a Solo round on Suburban City with 80 buildings knocked down earns that world star ('+(R2&&R2.mm&&R2.mm.s1)+')');
 ok(w1===w0+9000,'the Solo score becomes World Points (+'+(w1-w0)+')');
