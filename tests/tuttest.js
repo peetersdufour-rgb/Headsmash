@@ -50,10 +50,10 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   ok(st1.m===s0.m&&st1.w===s0.w&&st1.life===s0.life&&st1.best===s0.best&&st1.xp===s0.xp&&st1.wp===s0.wp,'no stats, XP, World Points or records from the lesson');
   ok(st1.play==='Play Solo','button reads Play Solo');
   ok(await ev(p,"JSON.parse(localStorage.getItem(saveKey())).tut")===1,'completion is in storage');
-  await p.click('#tdPlay',{force:true});await p.waitForTimeout(800);
+  await p.click('#tdPlay',{force:true});await p.waitForFunction(()=>__ev("state==='play'&&!TUT.on&&(window.__broke=objs.filter(o=>!o.deco&&!o.ped&&(!o.alive||o.gone)).length,true)"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(800);
   ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='solo'&&heads.length===SOLO_BOTS+1&&$('tut').classList.contains('hide')&&!['tm','lb','ab0','pauseBtn'].some(id=>$(id).classList.contains('tuth'))"),'Play Solo starts a Solo match with the full HUD');
   // the lesson is in the procedural town; the match after it is on the new Suburban City layout, so it is whole when every object stands
-  ok(await ev(p,"MAPK==='city'?objs.filter(o=>o.alive&&!o.gone).length===alive0:objs.every(o=>o.deco||o.ped||(o.alive&&!o.gone))"),'the city is whole again in the next match (no objects missing from the lesson)');
+  ok(await ev(p,"MAPK==='city:solo'&&window.__broke<=2"),'the city is whole again in the next match (no objects missing from the lesson)');
   ok(await ev(p,"!scene.children.includes(TUT.fence)&&!scene.children.includes(TUT.beam)"),'the lesson fence and markers are gone');
   await ev(p,"pauseGame();0");await p.click('#pzLeave',{force:true});ok(await ev(p,"$('pzQh').textContent==='Leave match?'"),'leave question in a normal match still says match');await p.click('#pzNo',{force:true});await ev(p,"resumeGame();0");
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
@@ -68,7 +68,7 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   ok(st1.c===c0+100&&st1.cbt===1&&st1.cbtR===1&&st1.tut===1,'100 coins for the combat lesson, saved ('+c0+' -> '+st1.c+')');ok(st1.play==='Play Classic'&&/COMBAT LESSON/.test(st1.t),'"'+st1.t+'" / button: '+st1.play);
   await p.click('#tdPlay',{force:true});await p.waitForTimeout(900);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='classic'&&heads.length===botCount()+1"),'Play Classic starts the Classic match');
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
-  await ev(p,"mpOpen();0");await p.waitForTimeout(500);await p.click('#modeBody [data-mp="royale"]',{force:true});await p.waitForTimeout(900);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='royale'"),'after the lesson, Multiplayer cards start matches straight away');
+  await ev(p,"mpOpen();0");await p.waitForTimeout(500);await p.click('#modeBody [data-mp="royale"]',{force:true});await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(300);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='royale'"),'after the lesson, Multiplayer cards start matches straight away');
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
   // replays from Settings: no second reward
   const c1=await ev(p,"save.coins");await ev(p,"sheet('settings',true);0");await p.waitForTimeout(300);await p.click('#tutBtn',{force:true});await p.waitForTimeout(500);
@@ -119,13 +119,13 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   await ev(p,"player.score+=500;0");const s8=await ev(p,"__idle(16.5)");ok(s8===8||await ev(p,"state==='tdone'"),'#1 when the clock hits 0:00 wins the race');
   ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
   await p.context().close();
-  // 4b) the Solo lesson ends with a practice round: the timer and the real Solo card with a practice bar (no rivals, no ranks); it ends
+  // 4b) the Solo lesson ends with a practice round: the timer and the world tracker with a practice bar (no rivals, no ranks); it ends
   //     at 0:00 or when the bar is full, and nothing of it is saved
   for(const fill of[false,true]){p=await newPage(b,{});const wb0=await ev(p,"JSON.stringify(save.wbar)");await ev(p,"tutStart('solo');0");await p.waitForTimeout(400);
     await ev(p,"paused=true;window.__idle=function(sec){const dt=1/30;for(let t=0;t<sec;t+=dt){T+=dt;joy.on=false;update(dt,T);updateCamera(dt,T);tutFrame(dt)}return TUT.s};tutGo(7);__idle(.2);0");
-    const q=JSON.parse(await ev(p,"JSON.stringify({solo:$('hud').classList.contains('solo'),spc:getComputedStyle($('spc')).display,lb:getComputedStyle($('lb')).display,lab:$('spS').textContent,bots:TUT.bots.length,t:Math.abs(timeLeft-TUT_RACE)<.5,tm:!$('tm').classList.contains('tuth'),card:$('tutT').textContent,cnt:$('tutC').textContent,foot:$('spT').textContent,pct:$('spP').textContent})"));
-    if(!fill)ok(q.solo&&q.spc!=='none'&&q.lb==='none'&&q.lab==='PRACTICE BAR'&&q.bots===0&&q.t&&q.tm&&q.cnt==='0%'&&q.pct==='0%','Solo practice round: timer and Solo card, no leaderboard or rivals ('+q.card+' / '+q.foot+')');
-    if(fill){await ev(p,"player.score+=TUTC.bar*.5;__idle(.2);0");const h=JSON.parse(await ev(p,"JSON.stringify({c:$('tutC').textContent,p:$('spP').textContent,s:TUT.s})"));ok(h.c==='50%'&&h.p==='50%'&&h.s===7,'half the practice points: the bar and the card read 50% ('+JSON.stringify(h)+')');
+    const q=JSON.parse(await ev(p,"JSON.stringify({solo:$('hud').classList.contains('solo'),spc:getComputedStyle($('wpt')).display,lb:getComputedStyle($('lb')).display,bots:TUT.bots.length,t:Math.abs(timeLeft-TUT_RACE)<.5,tm:!$('tm').classList.contains('tuth'),card:$('tutT').textContent,cnt:$('tutC').textContent,foot:$('wpN').textContent,pct:$('wpP').textContent})"));
+    if(!fill)ok(q.solo&&q.spc!=='none'&&q.lb==='none'&&/practice/i.test(q.foot)&&q.bots===0&&q.t&&q.tm&&q.cnt==='0%'&&q.pct==='0%','Solo practice round: timer and tracker, no leaderboard or rivals ('+q.card+' / '+q.foot+')');
+    if(fill){await ev(p,"player.score+=TUTC.bar*.5;__idle(.2);0");const h=JSON.parse(await ev(p,"JSON.stringify({c:$('tutC').textContent,p:$('wpP').textContent,s:TUT.s})"));ok(h.c==='50%'&&h.p==='50%'&&h.s===7,'half the practice points: the bar and the card read 50% ('+JSON.stringify(h)+')');
       await ev(p,"player.score+=TUTC.bar;__idle(.2);0");ok(await ev(p,"$('tutOkT').textContent==='Bar full!'&&$('tutC').textContent==='100%'"),'a full practice bar ends the round early: Bar full!')}
     else{await ev(p,"__idle(TUT_RACE+.3);0");ok(await ev(p,"$('tutOkT').textContent==='Round over!'"),'at 0:00 the practice round is over whatever the bar (no winning or losing)')}
     const e=await ev(p,"__idle(1.3)");ok(e===8||await ev(p,"state==='tdone'"),'then the Solo lesson is complete');

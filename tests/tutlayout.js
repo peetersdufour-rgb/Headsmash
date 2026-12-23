@@ -30,16 +30,16 @@ const VP=[{n:'phone',w:390,h:844,t:1},{n:'small',w:360,h:640,t:1},{n:'shortdesk'
         ok(g.y>g.cb+18&&g.y<g.h-120,`${v.n} step 1: goal circle on screen below the card (goal y ${g.y}, card bottom ${g.cb}, player y ${g.py}, screen ${g.h})`)}
       ok(!r.bad.length&&!r.gl.length&&!r.off,`${v.n} ${v.w}x${v.h} step ${s}: card ${r.top}-${r.bot}${r.bad.length?' COVERS '+r.bad.join(', '):''}${r.gl.length?' GLOW '+r.gl.join(', '):''}${r.off?' OFF-SCREEN':''}`);
       if(SHOTS&&(s===1||s===4||s===7)){await ev("pauseDraw=2;0");await p.waitForTimeout(350);await p.screenshot({path:`shots/tl_${v.n}_${s}.png`})}}
-    // the Solo lesson's last step: the practice round shows the Solo card (world bar) where the leaderboard was
+    // the Solo lesson's last step: the practice round shows the world tracker under the HUD
     {await ev("tutOff();tutBegin('solo');paused=true;tutGo(7);__run(1.2)");await p.waitForTimeout(800);await ev("tutLayout();0");await p.waitForTimeout(600);
       const r=JSON.parse(await ev(`(()=>{const a=app.getBoundingClientRect(),c=$('tutCard').getBoundingClientRect(),bad=[];
-        for(const id of['scoreCard','pauseBtn','tm','spc','mini','ab0','ab1']){const e=$(id);if(e.classList.contains('tuth')||e.classList.contains('hide')||e.offsetParent===null&&id!=='mini')continue;const r=e.getBoundingClientRect();if(r.width<2)continue;
+        for(const id of['scoreCard','pauseBtn','tm','wpt','mini','ab0','ab1']){const e=$(id);if(e.classList.contains('tuth')||e.classList.contains('hide')||e.offsetParent===null&&id!=='mini')continue;const r=e.getBoundingClientRect();if(r.width<2)continue;
           const ix=Math.min(r.right,c.right)-Math.max(r.left,c.left),iy=Math.min(r.bottom,c.bottom)-Math.max(r.top,c.top);if(ix>1&&iy>1)bad.push(id+' '+Math.round(ix)+'x'+Math.round(iy))}
         const gl=[];for(let i=0;i<2;i++){const id=TUT.gl[i];if(!id)continue;const g=$('tutG'+i).getBoundingClientRect(),e=$(id).getBoundingClientRect();const cx=Math.abs((g.left+g.right)/2-(e.left+e.right)/2),cy=Math.abs((g.top+g.bottom)/2-(e.top+e.bottom)/2);
           if(cx>3||cy>3||g.width<e.width)gl.push(id+' off by '+Math.round(cx)+','+Math.round(cy))}
-        const sp=$('spc').getBoundingClientRect(),n=$('spN');
-        return JSON.stringify({bad,gl,top:Math.round(c.top),bot:Math.round(c.bottom),off:c.right>a.right+1||c.left<a.left-1,spc:sp.width>20&&sp.height>20,cut:n.scrollWidth>n.clientWidth+1})})()`));
-      ok(r.spc&&!r.bad.length&&!r.gl.length&&!r.off&&!r.cut,`${v.n} ${v.w}x${v.h} Solo practice round: card ${r.top}-${r.bot}${r.spc?'':' NO SOLO CARD'}${r.bad.length?' COVERS '+r.bad.join(', '):''}${r.gl.length?' GLOW '+r.gl.join(', '):''}${r.off?' OFF-SCREEN':''}${r.cut?' NAME CUT':''}`);
+        const sp=$('wpt').getBoundingClientRect(),n=$('wpN');
+        return JSON.stringify({bad,gl,top:Math.round(c.top),bot:Math.round(c.bottom),off:c.right>a.right+1||c.left<a.left-1,spc:sp.width>200&&sp.height>12,cut:n.scrollWidth>n.clientWidth+1})})()`));
+      ok(r.spc&&!r.bad.length&&!r.gl.length&&!r.off&&!r.cut,`${v.n} ${v.w}x${v.h} Solo practice round: card ${r.top}-${r.bot}${r.spc?'':' NO TRACKER'}${r.bad.length?' COVERS '+r.bad.join(', '):''}${r.gl.length?' GLOW '+r.gl.join(', '):''}${r.off?' OFF-SCREEN':''}${r.cut?' NAME CUT':''}`);
       if(SHOTS){await ev("pauseDraw=2;0");await p.waitForTimeout(350);await p.screenshot({path:`shots/tl_${v.n}_solo7.png`})}}
     ok(!errs.length,v.n+' no page errors '+(errs.length?errs.slice(0,2).join(' | '):''));
     await ctx.close()}

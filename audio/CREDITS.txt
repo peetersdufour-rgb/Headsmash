@@ -3,7 +3,7 @@ Head Smash audio
 
 All music and sound effects in this folder were made for Head Smash.
 
-Sound effects (sfx.mp3, jingles.mp3): synthesised for this game. Some jingles
+Sound effects (sfx.mp3, jingles.mp3, intro.mp3): synthesised for this game. Some jingles
 and a few effects are played on instruments from the FluidR3 soundfont (below).
 
 Music (lobby, solo, classic, royale): original compositions for this game. The
