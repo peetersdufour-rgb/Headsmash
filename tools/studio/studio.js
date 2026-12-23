@@ -83,7 +83,7 @@ ST.tweak=tweak;ST.S=S;ST.cam=cam;ST.env=env;window.__ST=ST;return true})()`;
 
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const open=async()=>{const p=await b.newPage({viewport:{width:420,height:420}});p.on('pageerror',e=>console.log('PAGE ERROR',String(e).slice(0,400)));p.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,600))});
-    await p.addInitScript(()=>{localStorage.clear();localStorage.setItem('headsmash-reset','2');localStorage.setItem('headsmash-save',JSON.stringify({v:4,tut:1,cbt:1,coins:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city']}))});
+    await p.addInitScript(()=>{localStorage.clear();localStorage.setItem('headsmash-reset','2');localStorage.setItem('headsmash-save',JSON.stringify({v:6,tut:1,cbt:1,coins:0,owned:['robot'],skin:'robot',map:'city',maps:['city']}))});
     await p.goto(BASE);await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&introGone&&figLoAll()'),null,{timeout:180000});
     await p.evaluate(()=>__ev('paused=true;pauseDraw=0;0'));   // the game stands still while the studio works
     await p.evaluate(s=>__ev(s),STUDIO);return p};
