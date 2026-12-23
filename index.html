@@ -611,6 +611,10 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <!-- map: city -->
 <symbol id="i-m-city" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><rect x="6" y="20" width="11" height="22" rx="1.5" fill="url(#gBlue)"/><rect x="18" y="8" width="13" height="34" rx="1.5" fill="url(#gSky)"/><rect x="32" y="16" width="10" height="26" rx="1.5" fill="url(#gOrange)"/></g>
 <path d="M21.5 13h6M21.5 19h6M21.5 25h6M21.5 31h6M9.5 26h4M9.5 32h4M35 22h3.5M35 28h3.5" stroke="#20184a" stroke-width="2.2" stroke-linecap="round" opacity=".55"/></symbol>
+<!-- map: candy -->
+<symbol id="i-m-candy" viewBox="0 0 48 48"><path d="M21.6 30v14.2" stroke="#20184a" stroke-width="6.4" stroke-linecap="round"/><path d="M21.6 30v14.2" stroke="url(#gWhite)" stroke-width="2.6" stroke-linecap="round"/><path d="M21.6 32v12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="21" cy="17.5" r="13.2" fill="url(#gWhite)"/><path d="M21 17.5Q28.47 14.16 33.94 20.12A13.2 13.2 0 0 1 30.89 26.24Q29.14 18.35 21 17.5zM21 17.5Q27.63 22.3 25.2 30.01A13.2 13.2 0 0 1 18.38 30.44Q24.34 24.97 21 17.5zM21 17.5Q20.15 25.64 12.26 27.39A13.2 13.2 0 0 1 8.49 21.7Q16.2 24.13 21 17.5zM21 17.5Q13.53 20.84 8.06 14.88A13.2 13.2 0 0 1 11.11 8.76Q12.86 16.65 21 17.5zM21 17.5Q14.37 12.7 16.8 4.99A13.2 13.2 0 0 1 23.62 4.56Q17.66 10.03 21 17.5zM21 17.5Q21.85 9.36 29.74 7.61A13.2 13.2 0 0 1 33.51 13.3Q25.8 10.87 21 17.5z" fill="#ff4f93"/><circle cx="21" cy="17.5" r="13.2" fill="none" stroke="#20184a" stroke-width="2.8"/><path d="M12.6 13.6a9.6 9.6 0 0 1 5.2-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
+<g stroke="#20184a" stroke-width="2.4" stroke-linejoin="round"><path d="M30.2 34.6l-5.4-3.4.6 7.4zM41 34.6l5-4 .2 8z" fill="url(#gGold)"/><circle cx="35.6" cy="34.8" r="6.2" fill="url(#gSky)"/></g><path d="M32.6 33.4a3.6 3.6 0 0 1 2.6-2.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" opacity=".9"/></symbol>
 <!-- map: tropical -->
 <symbol id="i-m-tropical" viewBox="0 0 48 48"><path d="M23 42c1-9 .5-16-3-23" fill="none" stroke="#20184a" stroke-width="7" stroke-linecap="round"/><path d="M23 42c1-9 .5-16-3-23" fill="none" stroke="#c8925a" stroke-width="3.6" stroke-linecap="round"/>
 <g stroke="#20184a" stroke-width="2.4" stroke-linejoin="round" fill="url(#gGreen)"><path d="M20 19C15 12 7 12 4 17c6-1.5 10 0 16 2z"/><path d="M20 19c4-7 12-9 17-5-6 .5-10 2-17 5z"/><path d="M20 19c-2-8 1-14 7-16-2 5-3 9-7 16z"/><path d="M20 19c6-2 13 0 16 6-5-2-10-3-16-6z"/></g>
@@ -1485,7 +1489,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
   transition:transform .34s cubic-bezier(.3,1.15,.5,1),visibility 0s .34s}
 #mapPrev.open{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.3,1.15,.5,1),visibility 0s}
 .mpcov{position:relative;height:12.25rem;display:grid;place-items:center;overflow:hidden;border-radius:1.75rem 1.75rem 0 0;background:radial-gradient(circle at 50% 35%,#d8f1ff,#6cb8ff 75%)}
-.mpcov.t-tropical{background:radial-gradient(circle at 50% 35%,#d4fbff,#3cc2e8 75%)}.mpcov.t-frozen{background:radial-gradient(circle at 50% 35%,#f2f9ff,#9cc6ee 75%)}
+.mpcov.t-candy{background:radial-gradient(circle at 50% 35%,#fff2f8,#ff9fc9 78%)}.mpcov.t-tropical{background:radial-gradient(circle at 50% 35%,#d4fbff,#3cc2e8 75%)}.mpcov.t-frozen{background:radial-gradient(circle at 50% 35%,#f2f9ff,#9cc6ee 75%)}
 .mpcov.t-neon{background:radial-gradient(circle at 50% 35%,#6a45c8,#1c1446 75%)}.mpcov.t-royal{background:radial-gradient(circle at 50% 35%,#e6f6ff,#7ab8ee 75%)}
 .mpcov img{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;height:104%;width:auto;max-width:none;animation:isfloat 4s ease-in-out infinite;filter:drop-shadow(0 .875rem .75rem #0b0f2e55)}
 .mpcov img.flat{width:100%;height:100%;object-fit:cover;animation:none;filter:none}
@@ -3336,7 +3340,7 @@ function applyTheme(m){const T=MAPS[m].T;THEME=T;
 /* small painted thumbnails for the map cards */
 const MTHUMB={};
 function mapThumb(m){if(MTHUMB[m])return MTHUMB[m];const W=360,H=234,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),T=MAPS[m].T,R=srand(hstr('thumb'+m)),OL='#1d2340';
-  x.lineJoin=x.lineCap='round';const night=!!T.neon,snow=!!T.snow,beach=!!T.beach,royal=!!T.royal;
+  x.lineJoin=x.lineCap='round';const night=!!T.neon,snow=!!T.snow,beach=!!T.beach,royal=!!T.royal,candy=!!T.candy;
   const lg=(y0,y1,a,b,c3)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);if(c3){g.addColorStop(.55,b);g.addColorStop(1,c3)}else g.addColorStop(1,b);return g};
   const sh=(h,a)=>shade(h,a);
   // sky
@@ -3350,14 +3354,21 @@ function mapThumb(m){if(MTHUMB[m])return MTHUMB[m];const W=360,H=234,cv=document
   if(beach){x.fillStyle=lg(118,150,'#4fd3e8','#1aa0c8');x.fillRect(0,118,W,34);x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2;for(let i=0;i<9;i++){const y=124+(i%3)*8,xx=R()*W;x.beginPath();x.moveTo(xx,y);x.quadraticCurveTo(xx+9,y-4,xx+18,y);x.stroke()}}
   else{x.fillStyle=night?'#2b1a5e':snow?'#e9f3ff':sh(T.DC[2],-.05);x.beginPath();x.moveTo(0,132);for(let i=0;i<=8;i++)x.quadraticCurveTo(i*45+22,112+R()*14,i*45+45,128+R()*8);x.lineTo(W,H);x.lineTo(0,H);x.fill()}
   // distant skyline
-  const sky2=night?'#2a2068':snow?'#c4d6ef':beach?'#9fd6e8':'#a9c6ea';for(let i=0;i<10;i++){const w=18+R()*16,h=24+R()*44,bx=8+i*36+R()*8;x.fillStyle=sky2;x.fillRect(bx,128-h,w,h);if(night){x.fillStyle='rgba(255,90,216,.55)';for(let yy=128-h+5;yy<124;yy+=7)x.fillRect(bx+3,yy,w-6,1.5)}}
+  const sky2=candy?'#f3b9dc':night?'#2a2068':snow?'#c4d6ef':beach?'#9fd6e8':'#a9c6ea';for(let i=0;i<10;i++){const w=18+R()*16,h=24+R()*44,bx=8+i*36+R()*8;x.fillStyle=sky2;x.fillRect(bx,128-h,w,h);if(night){x.fillStyle='rgba(255,90,216,.55)';for(let yy=128-h+5;yy<124;yy+=7)x.fillRect(bx+3,yy,w-6,1.5)}}
   // a building with outline, shaded side, windows and roof
   const bld=(bx,by,w,h,col,o)=>{o=o||{};x.fillStyle=col;x.strokeStyle=OL;x.lineWidth=2;x.beginPath();x.rect(bx,by-h,w,h);x.fill();x.fillStyle='rgba(20,24,60,.16)';x.fillRect(bx+w*.68,by-h,w*.32,h);
     const wc=o.wc||(night?'#ffd84f':'#d8f1ff'),lit=night?'#ff5ad8':'#fff3a8';for(let yy=by-h+6;yy<by-(o.door?14:6);yy+=o.fh||9)for(let xx=bx+4;xx<bx+w-5;xx+=o.ww||7){x.fillStyle=R()<(night?.45:.12)?(night&&R()<.5?'#3ff3ff':lit):wc;x.fillRect(xx,yy,o.ww?o.ww-3:4,o.fh?o.fh-4:5)}
     if(o.door){x.fillStyle='#7a4a26';x.fillRect(bx+w/2-4,by-12,8,12)}x.strokeRect(bx,by-h,w,h);
     if(o.roof==='gable'){x.fillStyle=o.rc;x.beginPath();x.moveTo(bx-5,by-h);x.lineTo(bx+w/2,by-h-w*.42);x.lineTo(bx+w+5,by-h);x.closePath();x.fill();x.stroke();if(snow){x.fillStyle='#fff';x.beginPath();x.moveTo(bx-3,by-h-1);x.lineTo(bx+w/2,by-h-w*.42+1);x.lineTo(bx+w+3,by-h-1);x.lineTo(bx+w*.75,by-h+3);x.lineTo(bx+w/2,by-h-w*.25);x.lineTo(bx+w*.25,by-h+3);x.closePath();x.fill()}}
     else{x.fillStyle=o.rc||sh(col,-.25);x.fillRect(bx-2,by-h-4,w+4,5);x.strokeRect(bx-2,by-h-4,w+4,5);if(snow){x.fillStyle='#fff';x.fillRect(bx-2,by-h-7,w+4,4)}if(night&&o.neon){x.strokeStyle=o.neon;x.shadowColor=o.neon;x.shadowBlur=8;x.lineWidth=2;x.strokeRect(bx+1,by-h+1,w-2,h-2);x.shadowBlur=0}}};
-  const tree=(tx,ty,s)=>{s=s||1;x.strokeStyle=OL;x.lineWidth=2;const kind=T.tree;
+  // Candy Kingdom: a swirl lollipop, a cupcake house (or a cake) with running icing, a cherry on top
+  const disc=(cx,cy,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill();x.stroke()};
+  const lolly=(tx,ty,s,c)=>{x.strokeStyle=OL;x.lineWidth=2;x.fillStyle='#fff';x.fillRect(tx-2*s,ty-24*s,4*s,24*s);x.strokeRect(tx-2*s,ty-24*s,4*s,24*s);disc(tx,ty-32*s,13*s,'#fff');x.fillStyle=c;for(let i=0;i<5;i++){const a=i/5*TAU,r=12*s,X=tx,Y=ty-32*s;x.beginPath();x.moveTo(X,Y);
+      x.quadraticCurveTo(X+Math.cos(a-.6)*r*.65,Y+Math.sin(a-.6)*r*.65,X+Math.cos(a)*r,Y+Math.sin(a)*r);x.arc(X,Y,r,a,a+TAU/10);x.quadraticCurveTo(X+Math.cos(a+TAU/10-.6)*r*.65,Y+Math.sin(a+TAU/10-.6)*r*.65,X,Y);x.fill()}x.beginPath();x.arc(tx,ty-32*s,13*s,0,TAU);x.stroke()};
+  const icing=(bx,y,w,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(bx-3,y-7);x.lineTo(bx+w+3,y-7);const n=Math.max(3,Math.round(w/9)),q=(w+6)/n;for(let i=0;i<n;i++){const r=bx+w+3-i*q;x.quadraticCurveTo(r-q*.1,y+(i%2?9:5),r-q*.5,y+(i%2?7:3));x.quadraticCurveTo(r-q*.9,y+(i%2?5:1),r-q,y-1)}x.closePath();x.fill();x.stroke()};
+  const cake=(bx,by,w,hs,cs,ic)=>{let y=by,W1=w;hs.forEach((h,i)=>{const X=bx+(w-W1)/2;x.fillStyle=cs[i%cs.length];x.strokeStyle=OL;x.lineWidth=2;x.fillRect(X,y-h,W1,h);x.fillStyle='rgba(20,24,60,.1)';x.fillRect(X+W1*.7,y-h,W1*.3,h);x.strokeRect(X,y-h,W1,h);if(!i){x.fillStyle='#7a4028';x.beginPath();x.arc(bx+w/2,by-9,5,PI,0);x.lineTo(bx+w/2+5,by);x.lineTo(bx+w/2-5,by);x.closePath();x.fill();x.stroke();
+        x.fillStyle='#bff0ff';for(const u of[.18,.72])x.fillRect(bx+w*u,by-h*.7,w*.13,6)}y-=h;icing(X,y+4,W1,ic);W1*=.72});disc(bx+w/2,y-7,4.6,'#ff3b5e')};
+  const tree=(tx,ty,s)=>{s=s||1;x.strokeStyle=OL;x.lineWidth=2;const kind=T.tree;if(candy){lolly(tx,ty,s,['#ff5fa2','#a875ff','#35c9d8','#ff8a3d'][Math.round(tx/40)%4]);return}
     if(kind==='palm'){x.strokeStyle=OL;x.lineWidth=7*s;x.beginPath();x.moveTo(tx,ty);x.quadraticCurveTo(tx+6*s,ty-20*s,tx+3*s,ty-38*s);x.stroke();x.strokeStyle='#c49a64';x.lineWidth=4*s;x.stroke();
       for(let i=0;i<6;i++){const a=i/6*TAU+.3;x.fillStyle=i%2?'#3fbf4e':'#2e9d42';x.beginPath();x.ellipse(tx+3*s+Math.cos(a)*11*s,ty-38*s+Math.sin(a)*4*s,13*s,3.6*s,a,0,TAU);x.fill();x.lineWidth=1.5;x.strokeStyle=OL;x.stroke()}return}
     if(kind==='snowpine'||kind==='pine'||(snow)){for(let i=0;i<3;i++){const w=(16-i*4)*s,y=ty-6*s-i*9*s;x.fillStyle='#2f7a52';x.beginPath();x.moveTo(tx-w,y);x.lineTo(tx,y-14*s);x.lineTo(tx+w,y);x.closePath();x.fill();x.stroke();if(snow){x.fillStyle='#fff';x.beginPath();x.moveTo(tx-w*.45,y-7*s);x.lineTo(tx,y-14*s);x.lineTo(tx+w*.45,y-7*s);x.closePath();x.fill()}}x.fillStyle='#7a4b2a';x.fillRect(tx-2*s,ty-6*s,4*s,6*s);return}
@@ -3365,7 +3376,13 @@ function mapThumb(m){if(MTHUMB[m])return MTHUMB[m];const W=360,H=234,cv=document
     for(const [dx,dy,r] of[[0,-22,11],[-8,-16,8.5],[8,-16,8.5],[-4,-28,7],[5,-27,7]]){x.fillStyle=dy<-24?sh(cc,.12):cc;x.beginPath();x.arc(tx+dx*s,ty+dy*s,r*s,0,TAU);x.fill();x.stroke()}x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.arc(tx-4*s,ty-28*s,3*s,0,TAU);x.fill()};
   // midground: theme landmark + buildings
   const G0=164;
-  if(royal){bld(36,G0,40,34,'#f1e6cf',{roof:'gable',rc:'#d9533f',door:1});bld(276,G0,44,30,'#f6efe0',{roof:'gable',rc:'#3d6fd6',door:1});
+  if(candy){cake(22,G0,50,[26,18],['#ffe0c2','#ffc4dd'],'#fff6fb');cake(84,G0,38,[24],['#bdf0e4'],'#ff9ec7');cake(268,G0,44,[22,16],['#ffd9ec','#d9c9ff'],'#8a5236');cake(318,G0,34,[26],['#fff0b8'],'#7fe0d0');
+    // the cake castle, and an ice cream tower
+    const tw=(tx,w,h,c,r)=>{x.fillStyle=c;x.fillRect(tx,G0-h,w,h);x.strokeRect(tx,G0-h,w,h);icing(tx,G0-h+5,w,'#fff');x.fillStyle=r;x.beginPath();x.moveTo(tx-4,G0-h-2);x.lineTo(tx+w/2,G0-h-w*1.25);x.lineTo(tx+w+4,G0-h-2);x.closePath();x.fill();x.stroke();disc(tx+w/2,G0-h-w*1.25,3.4,'#ffd23f');x.fillStyle='#7a4a9a';x.fillRect(tx+w/2-3,G0-h+20,6,10)};
+    x.strokeStyle=OL;x.lineWidth=2;tw(138,20,72,'#ffd0e4','#a875ff');tw(208,20,72,'#ffd0e4','#a875ff');x.fillStyle='#ffe9f3';x.fillRect(148,G0-50,70,50);x.strokeRect(148,G0-50,70,50);icing(148,G0-45,70,'#fff');tw(170,26,98,'#ffb9d8','#ff5fa2');
+    x.fillStyle='#7a4028';x.beginPath();x.moveTo(173,G0);x.lineTo(173,G0-14);x.arc(183,G0-14,10,PI,0);x.lineTo(193,G0);x.fill();x.stroke();
+    x.fillStyle='#f0b45c';x.beginPath();x.moveTo(236,G0-34);x.lineTo(262,G0-34);x.lineTo(256,G0);x.lineTo(242,G0);x.closePath();x.fill();x.stroke();disc(249,G0-42,14,'#ffb3cf');disc(249,G0-58,11.5,'#fff6e0');disc(249,G0-72,9,'#9be8d0');disc(249,G0-83,4,'#ff3b5e')}
+  else if(royal){bld(36,G0,40,34,'#f1e6cf',{roof:'gable',rc:'#d9533f',door:1});bld(276,G0,44,30,'#f6efe0',{roof:'gable',rc:'#3d6fd6',door:1});
     const st='#e7dcc4';x.fillStyle=st;x.strokeStyle=OL;x.lineWidth=2;x.fillRect(128,G0-58,104,58);x.strokeRect(128,G0-58,104,58);for(let i=0;i<7;i++){x.fillRect(128+i*15,G0-64,9,6);x.strokeRect(128+i*15,G0-64,9,6)}
     for(const tx of[112,232]){x.fillStyle=st;x.fillRect(tx,G0-84,24,84);x.strokeRect(tx,G0-84,24,84);x.fillStyle='#3d6fd6';x.beginPath();x.moveTo(tx-5,G0-84);x.lineTo(tx+12,G0-114);x.lineTo(tx+29,G0-84);x.closePath();x.fill();x.stroke();
       x.strokeStyle=OL;x.beginPath();x.moveTo(tx+12,G0-114);x.lineTo(tx+12,G0-128);x.stroke();x.fillStyle='#ff4f6b';x.beginPath();x.moveTo(tx+12,G0-128);x.lineTo(tx+24,G0-124);x.lineTo(tx+12,G0-120);x.fill();x.fillStyle='#5a3d28';x.fillRect(tx+8,G0-60,8,12)}
@@ -3380,7 +3397,7 @@ function mapThumb(m){if(MTHUMB[m])return MTHUMB[m];const W=360,H=234,cv=document
   const gc=night?'#2c3a4f':snow?'#f4f8ff':beach?'#f6dfa8':T.DC[2];x.fillStyle=lg(G0,H,gc,sh(gc,-.12));x.fillRect(0,G0,W,H-G0);
   if(!beach){const wy=196;x.fillStyle=snow?'#cfeefc':night?'#3a2a7a':T.water;x.strokeStyle=OL;x.lineWidth=2;x.beginPath();x.ellipse(70,wy,62,15,0,0,TAU);x.fill();x.stroke();
     x.strokeStyle=night?'rgba(255,90,216,.7)':'rgba(255,255,255,.6)';x.lineWidth=1.6;for(let i=0;i<4;i++){const xx=34+i*20,yy=wy-4+(i%2)*6;x.beginPath();x.moveTo(xx,yy);x.quadraticCurveTo(xx+4,yy-3,xx+8,yy);x.quadraticCurveTo(xx+12,yy+3,xx+16,yy);x.stroke()}}
-  x.fillStyle=night?'#1c2034':'#5b6175';x.fillRect(0,214,W,20);x.fillStyle=night?'#ffd84f':'#ffffff';for(let i=0;i<9;i++)x.fillRect(10+i*42,223,22,3);x.fillStyle=snow?'#ffffff':night?'#3a4266':sh(T.walk||'#d6d0c4',.08);x.fillRect(0,208,W,6);
+  x.fillStyle=candy?'#8a4a2e':night?'#1c2034':'#5b6175';x.fillRect(0,214,W,20);x.fillStyle=night?'#ffd84f':'#ffffff';for(let i=0;i<9;i++)x.fillRect(10+i*42,223,22,3);x.fillStyle=snow?'#ffffff':night?'#3a4266':sh(T.walk||'#d6d0c4',.08);x.fillRect(0,208,W,6);if(candy){x.fillStyle='#ff6fa8';for(let i=0;i<14;i++)x.fillRect(i*28,208,14,6)}
   for(const [tx,ty,s] of(beach?[[150,200,1.1],[330,206,1],[226,204,.9]]:[[16,206,1],[122,204,1.15],[246,204,1],[342,206,.95],[190,206,.8]]))tree(tx,ty,s);
   if(beach){x.fillStyle='#ff5a6a';x.beginPath();x.moveTo(84,196);x.quadraticCurveTo(100,178,116,196);x.closePath();x.fill();x.strokeStyle=OL;x.lineWidth=2;x.stroke();x.beginPath();x.moveTo(100,190);x.lineTo(100,208);x.stroke();
     x.fillStyle='#fff';x.beginPath();x.moveTo(300,140);x.lineTo(300,124);x.lineTo(312,138);x.closePath();x.fill();x.fillStyle='#ff8a3d';x.fillRect(292,140,26,5)}
@@ -3526,7 +3543,7 @@ function subFetch(k,m){const S=SUBS[m];
 // the newer kit names a model's geometry by a short list: here it gets the older kit's words, and its place in the unpacked bytes (o)
 function ckKit(j){let o=0;const G=j.G=[];j.geoms=j.geoms.map(r=>{const q={v:r[0],i:r[1],c:[r[2],r[3],r[4]],s:r[5],o};G.push(r[0],r[1]);o+=r[0]*12+((r[1]*2+3)&~3);return q})}
 // step 2: unpacked and ready to build. When it is another world's turn, the one on screen goes first, with its pack
-function subOpen(k,m){const S=SUBS[m],L=S.lay[k];if(SUB!==S){const O=SUB;worldClear();SUB=S;subDrop(O)}
+function subOpen(k,m){const S=SUBS[m],L=S.lay[k];if(SUB!==S){const O=SUB;worldClear();SUB=S;subDrop(O);audWorld()}
   if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>{S.raw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;palCalm(S.kit.mats,.86);palCalm(S.kit.gmats,.78);palSet(CM.p,S.kit.mats);palSet(CM.pg,S.kit.gmats);dbLoad(m)}}).catch(e=>{S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
   if(L.raw&&!L.op)L.op=ckWork(L.raw,L.gnd.flatMap(r=>[r[0],r[1]]),L.gsec).then(b=>{L.raw=null;L.gb=b}).catch(e=>{S.lay[k]=S.lp[k]=null;S.err=String(e);throw e});
   return Promise.all([S.op,L.op])}
@@ -4527,16 +4544,17 @@ const PRG={ // ---- all tuning in one place (the progression tests and simulatio
   // The totals come from simulated Solo matches (solosim.js, see PROGRESS.md): a typical player scores about 7,500 a match, so World 2 comes after
   // about 10 matches, World 3 after about 50, World 4 after about 115 and World 5 after about 225 (strong players about twice as fast).
   // A future world only needs a line here (and in MAPS)
-  wp:{city:0,tropical:75000,frozen:375000,neon:900000,royal:1650000},
+  wp:{city:0,candy:35000,tropical:75000,frozen:375000,neon:900000,royal:1650000},
   // Solo world bars: every round adds its score to the bar of the world it was played in, for good; a full bar opens the next world. One round adds
-  // at most cap of a bar, so a world always takes two rounds or more. Suburban City is set from simulated three-minute rounds (tests/solosim.js,
-  // PROGRESS.md): a new player scores about 9,000 a round (6 rounds), a typical one about 12,600 (4 rounds, 12 minutes), a strong one 26,000 and more
-  // (2 rounds). The other worlds keep their older numbers until each is released. The last world has no bar. wp above only moves older saves onto the bars
-  bar:{city:50000,tropical:140000,frozen:150000,neon:220000},cap:.6,
-  // what the bar of an older save was counted against (its own record, wbT, takes over from here): changing a bar keeps everyone's percentage
+  // at most cap of a bar, so a world always takes two rounds or more. They are set from simulated three-minute rounds (tests/solosim.js, PROGRESS.md).
+  // Since December 2026 every bar takes 30 percent less than it did. Suburban City: a new player scores about 9,000 a round (4 rounds), a typical one
+  // about 12,600 (3 rounds, 9 minutes), a strong one 26,000 and more (2 rounds). Candy Kingdom: see PROGRESS.md. The other worlds get their final
+  // numbers when each is released. The last world has no bar. wp above only moves older saves onto the bars
+  bar:{city:35000,candy:60000,tropical:98000,frozen:105000,neon:154000},cap:.6,
+  // what the bar of an older save was counted against (its own record, wbT, takes over from here): see pgBarScale
   barWas:{city:75000},
   // world stars. Suburban City: sized for three-minute rounds (simulated: a typical round is 61 buildings, 710 objects and 12,600 points)
-  mm:{plays:3,bld:{city:40},score:{city:10000,tropical:35000,frozen:38000,neon:42000,royal:60000},objs:{city:500,tropical:1000,frozen:1000,neon:1000,royal:1000}},  // map mastery stars
+  mm:{plays:3,bld:{city:40},score:{city:10000,candy:12000,tropical:35000,frozen:38000,neon:42000,royal:60000},objs:{city:500,candy:600,tropical:1000,frozen:1000,neon:1000,royal:1000}},  // map mastery stars
   daily:{n:3,rw:[60,30],bonus:{coins:100,xp:40}},weekly:{n:3,rw:[250,100],bonus:{coins:400,xp:150,tk:'s'}}};   // rw: [coins, XP] per mission; tk: a free spin (see LVR)
 
 /* ---- cosmetics added by this update (every existing character and effect stays as it was) ---- */
@@ -4570,13 +4588,13 @@ const skinLook=()=>lkMake(chHue(curChar()),save.acc);   // the player's characte
 const TITLES={rookie:'Rookie',street:'Street Smasher',crusher:'City Crusher',wrecker:'Wrecking Ball',demo:'Demolisher',titan:'Titan',master:'Smash Master',legend:'Legend',mythic:'Mythic',
   champ:'Champion',unstop:'Unstoppable',hof:'Hall of Famer',globe:'Globetrotter',giant:'Gentle Giant',dozer:'Bulldozer',cars:'Car Crusher',hunter:'Head Hunter',mpro:'Mission Pro',stars:'Star Collector',
   bonk:'Bonk Boss',untouch:'Untouchable',survivor:'Survivor',zonemaster:'Zone Master',elim:'Eliminator',t_robot:'Circuit Breaker',m_robot:'Robo Master',t_pumpkin:'Patch Smasher',m_pumpkin:'Pumpkin King',t_ninja:'Silent Smasher',m_ninja:'Ninja Grandmaster',t_alien:'Space Invader',m_alien:'Alien Overlord',
-  mm_city:'Mayor of Suburbia',mm_tropical:'Beach Boss',mm_frozen:'Ice Breaker',mm_neon:'Neon Knight',mm_royal:'Royal Ruler'};
+  mm_city:'Mayor of Suburbia',mm_candy:'Sweet Tooth',mm_tropical:'Beach Boss',mm_frozen:'Ice Breaker',mm_neon:'Neon Knight',mm_royal:'Royal Ruler'};
 // profile icons: an illustrated symbol, or a character portrait ('pc-<id>', drawn from the character thumbnails)
 const ICONS={star:['i-star','Star'],flame:['ic-flame','Flame'],gem:['ic-gem','Gem'],ghost:['ic-ghost','Ghost'],heart:['ic-heart','Heart'],rocket:['ic-rocket','Rocket'],paw:['ic-paw','Paw'],planet:['ic-planet','Planet'],
   crown:['i-crown','Crown'],trophy:['i-trophy','Trophy'],smash:['a-smash','Smash'],medal:['ic-medal','Medal'],
   pc_robot:['pc-robot','Robo-Bonk'],pc_pumpkin:['pc-pumpkin','Pumpkin Jack'],pc_ninja:['pc-ninja','Shadow Ninja'],pc_alien:['pc-alien','Zorp'],
   bolt:['ic-bolt','Lightning'],donut:['ic-donut','Donut'],bomb:['ic-bomb','Bomb'],ufo:['ic-ufo','UFO'],
-  mi_city:['i-m-city','Suburban City'],mi_tropical:['i-m-tropical','Tropical Paradise'],mi_frozen:['i-m-frozen','Frozen Village'],mi_neon:['i-m-neon','Neon Metropolis'],mi_royal:['i-m-royal','Royal Kingdom']};
+  mi_city:['i-m-city','Suburban City'],mi_candy:['i-m-candy','Candy Kingdom'],mi_tropical:['i-m-tropical','Tropical Paradise'],mi_frozen:['i-m-frozen','Frozen Village'],mi_neon:['i-m-neon','Neon Metropolis'],mi_royal:['i-m-royal','Royal Kingdom']};
 const ICOR={bolt:1,donut:1,bomb:3,ufo:3,crown:3,trophy:3,smash:3,medal:3},iconR=id=>ICOR[id]||(id.startsWith('mi_')?3:id.startsWith('pc_')?((SK.find(k=>'pc_'+k.id===id)||{r:0}).r):2);
 const TITR={rookie:0,street:1,crusher:1,wrecker:2,demo:2,titan:3,master:4,legend:4,mythic:5,hof:4,globe:4,stars:4,zonemaster:4,untouch:4},titleR=id=>TITR[id]!=null?TITR[id]:id.startsWith('m_')?3:id.startsWith('t_')?1:2;
 // emotes (the animations live with the lobby's EMO table); unlocked ones join the character's reactions and one plays after a win
@@ -4659,12 +4677,14 @@ function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(
 // every open world keeps its place on the World Journey: World Points are at least the total of the furthest open world. This is the
 // one-time upgrade's rule (pgMigrate4). It changes nothing for worlds this build opened (it opens them by World Points alone) and only
 // matters for a world an older build opened by level, e.g. after going back to the restore point in CHECKPOINT.md and forward again
-// moving a save onto the world bars, once: every world whose next world is open has a full bar; the furthest open world keeps the share of
-// the way to the next world its World Points had covered (never quite full, so the next world still opens by playing)
+// moving a save onto the world bars, once: every world with a later world open has a full bar (worlds that came later, like Candy Kingdom, are opened
+// by it); the furthest open world keeps the share of the way to the next world its World Points had covered (never quite full, so the next
+// world still opens by playing)
 function pgBarMigrate(s){const open=m=>(s.maps||[]).includes(m);for(let i=0;i<MAPORDER.length;i++){const m=MAPORDER[i],T=PRG.bar[m],nx=MAPORDER[i+1];if(!T||!open(m))continue;
-  if(nx&&open(nx)){s.wbar[m]=T;continue}const a=PRG.wp[m]||0,b=PRG.wp[nx];if(b>a)s.wbar[m]=Math.round(clamp(((+s.wp||0)-a)/(b-a),0,.95)*T)}}
-// each save remembers the totals its bars were counted against (wbT). When a world is rebalanced, its bar moves by share: 60% stays 60%, full stays full
-function pgBarScale(s){const W=s.wbT&&typeof s.wbT==='object'?s.wbT:PRG.barWas;for(const m in s.wbar){const T=PRG.bar[m],T0=+W[m]||PRG.barWas[m]||T,b=+s.wbar[m]||0;if(T&&T0>0&&T0!==T&&b>0)s.wbar[m]=b>=T0?T:Math.min(T-1,Math.round(b/T0*T))}}
+  if(MAPORDER.slice(i+1).some(open)){s.wbar[m]=T;continue}const a=PRG.wp[m]||0,b=PRG.wp[nx];if(b>a)s.wbar[m]=Math.round(clamp(((+s.wp||0)-a)/(b-a),0,.95)*T)}}
+// each save remembers the totals its bars were counted against (wbT). When a world is rebalanced nobody loses by it: a bar that takes less now keeps
+// its points (30,000 of 50,000 becomes 30,000 of 35,000), one that takes more keeps its share (60% stays 60%), and full stays full
+function pgBarScale(s){const W=s.wbT&&typeof s.wbT==='object'?s.wbT:PRG.barWas;for(const m in s.wbar){const T=PRG.bar[m],T0=+W[m]||PRG.barWas[m]||T,b=+s.wbar[m]||0;if(T&&T0>0&&T0!==T&&b>0)s.wbar[m]=b>=T0?T:T<T0?Math.min(T,Math.round(b)):Math.min(T-1,Math.round(b/T0*T))}}
 function pgWpFloor(s){const w=s.maps.reduce((a,m)=>Math.max(a,PRG.wp[m]||0),0);if(w>s.wp){s.wp=w;return true}return false}
 function pgMigrate4(s){if(s.tut&&!s.cbt)s.cbt=s.tut;if(s.tut===1&&s.tutR)s.cbtR=1;pgWpFloor(s)}
 function pgMigrate(){const s=save;pgDefaults(s);const fl=pgWpFloor(s),fix=pgWorldSync(s).length>0||fl;if((s.v|0)>=PG_VER)return fix;if((s.v|0)<4)pgMigrate4(s);pgMigrate6(s);s.v=PG_VER;return true}
@@ -4676,7 +4696,8 @@ function pgMigrate6(s){let c=0;for(const k in FXPAID)if(s.owned.includes(k))c+=F
   for(let n=2;n<=s.lvClaim;n++)for(const r of LVR[n]||[])if(r.t==='tk')s.tk[r.k]+=r.n;else if(r.id&&r.t!=='map'&&(!pgOwn(r)||[8,55,80].includes(n)))pgGive(r,'Level '+n+' reward');   // 8, 55 and 80 used to give a smash effect
   const T=s.tk;if(T.s)s.rv.push({t:'tk',k:'s',n:T.s,src:'For the levels you have reached'});if(T.e)s.rv.push({t:'tk',k:'e',n:T.e,src:'For the levels you have reached'})}
 // rewards along a world's bar: guaranteed, once each, also for bars filled before these rewards existed
-const WRW={city:[[.25,{t:'coins',n:250}],[.5,{t:'acc',id:'ac_cone'}],[.75,{t:'coins',n:500}],[1,{t:'char',id:'robot~brick'}]]};
+const WRW={city:[[.25,{t:'coins',n:250}],[.5,{t:'acc',id:'ac_cone'}],[.75,{t:'coins',n:500}],[1,{t:'char',id:'robot~brick'}]],
+  candy:[[.25,{t:'coins',n:400}],[.5,{t:'acc',id:'ac_prop'}],[.75,{t:'coins',n:800}],[1,{t:'char',id:'alien~candy'}]]};
 function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
 
 /* ---- granting: one place, so nothing can be given twice; each caller records its claim in the same save write ---- */
@@ -4819,7 +4840,7 @@ const ACH=[
   {id:'ab100',n:'Power Player',d:'Use abilities 100 times',ic:'a-double',c:1,g:100,v:()=>pgSt().ab,rw:{xp:100,coins:200,icon:'smash'}},
   {id:'t3_25',n:'Podium Regular',d:'Finish in the top three 25 times',ic:'i-trophy',c:1,g:25,v:()=>pgSt().t3,rw:{xp:150,coins:300,icon:'trophy',char:'alien~gold'}},
   {id:'star10',w:2,n:'World Explorer',d:'Earn 10 world stars',ic:'i-star',c:1,g:10,v:()=>pgStarsAll(),rw:{xp:150,coins:250}},
-  {id:'star25',w:MAPORDER.length,n:'Star Collector',d:'Earn every world star',ic:'i-star',c:3,g:25,v:()=>pgStarsAll(),rw:{xp:600,coins:1500,title:'stars'}}];
+  {id:'star25',w:MAPORDER.length,n:'Star Collector',d:'Earn every world star',ic:'i-star',c:3,g:MAPORDER.length*5,v:()=>pgStarsAll(),rw:{xp:600,coins:1500,title:'stars'}}];
 // achievements about several worlds (w: how many must be released) wait, without a progress bar, until those worlds are out
 const achSoon=a=>!!a.w&&!save.achD.includes(a.id)&&MAPORDER.filter(mapLive).length<a.w;
 const achRw=a=>{const o=[];if(a.rw.xp)o.push({t:'xp',n:a.rw.xp});if(a.rw.coins)o.push({t:'coins',n:a.rw.coins});for(const k of['title','icon','char','acc','emote','trail','frame','banner'])if(a.rw[k])o.push({t:k,id:a.rw[k]});return o};
@@ -5004,13 +5025,17 @@ DBM.customProgramCacheKey=()=>'dbr1';
 // fb: pieces this frame may still throw; lv: about how many are flying (it decays as they expire); max: the most at once
 const DBR={p:{},L:[],ok:0,ck:0,lv:0,lt:0,fb:260,fb0:260,max:1100};
 // slots per shape (the pools are rings: when one is full its oldest piece makes way)
-const DBCAP={plank:120,branch:60,leafs:150,brick:220,masonry:150,sash:60,tyre:60,panel:120,glass:200,tile:160,bark:50,chip:130,fence:50,leaf:240,canopy:40,twig:100,plaster:120,cornice:80,fender:50,rotor:40,glass2:120,spring:40};
+const DBCAP={plank:120,branch:60,leafs:150,brick:220,masonry:150,sash:60,tyre:60,panel:120,glass:200,tile:160,bark:50,chip:130,fence:50,leaf:240,canopy:40,twig:100,plaster:120,cornice:80,fender:50,rotor:40,glass2:120,spring:40,
+  wafer:150,choc:170,shard:220,jelly:150,sponge:200,floss:130,hub:60,mint:90,sprinkle:150,cherry:60,macaron:120,curl:70,liquor:70,cone:70,mleaf:90,grape:80,cocoa:50,lolly:60,cfender:50,finial:40,axle:40};
 // until the debris pack is in (or if it cannot load), the shapes are stood in for by blocks and shards in these colours
 // far from the camera every debris kind folds into six common shapes: fewer kinds of piece in flight, fewer draw calls when giants smash everywhere
-const DBFAR={branch:'plank',bark:'plank',fence:'plank',twig:'chip',spring:'chip',leafs:'leaf',masonry:'brick',cornice:'brick',plaster:'brick',tile:'brick',sash:'panel',tyre:'panel',fender:'panel',rotor:'panel',canopy:'panel',glass2:'glass'};
-const DBF={glass:'tet',glass2:'tet',leaf:'tet',leafs:'tet',chip:'tet',twig:'tet',spring:'tet',branch:'tet'};
+const DBFAR={branch:'plank',bark:'plank',fence:'plank',twig:'chip',spring:'chip',leafs:'leaf',masonry:'brick',cornice:'brick',plaster:'brick',tile:'brick',sash:'panel',tyre:'panel',fender:'panel',rotor:'panel',canopy:'panel',glass2:'glass',
+  mint:'shard',liquor:'shard',lolly:'shard',sprinkle:'shard',macaron:'sponge',cone:'sponge',finial:'sponge',cocoa:'choc',curl:'choc',axle:'choc',cfender:'choc',hub:'sponge',cherry:'jelly',grape:'jelly',mleaf:'floss'};
+const DBF={glass:'tet',glass2:'tet',leaf:'tet',leafs:'tet',chip:'tet',twig:'tet',spring:'tet',branch:'tet',shard:'tet',mleaf:'tet',sprinkle:'tet',curl:'tet'};
 const DBDC={plank:'#9d5a2a',branch:'#6b3a1c',leafs:'#4cb944',brick:'#c4553c',masonry:'#a7adb8',sash:'#f3e3c0',tyre:'#2a2d36',panel:'#ff7a1a',glass:'#9fd0f5',tile:'#c0473a',
-  bark:'#7a4b2a',chip:'#a0703e',fence:'#b07a45',leaf:'#3aa64a',canopy:'#3c9e5a',twig:'#5a3418',plaster:'#e9d8c2',cornice:'#c3c9d6',fender:'#3b4a7a',rotor:'#4a4f5c',glass2:'#5fd8ea',spring:'#5a606c',cube:'#d9d4c7',tet:'#d9d4c7'};
+  bark:'#7a4b2a',chip:'#a0703e',fence:'#b07a45',leaf:'#3aa64a',canopy:'#3c9e5a',twig:'#5a3418',plaster:'#e9d8c2',cornice:'#c3c9d6',fender:'#3b4a7a',rotor:'#4a4f5c',glass2:'#5fd8ea',spring:'#5a606c',
+  wafer:'#e8b36a',choc:'#7a4326',shard:'#ff8cc4',jelly:'#ff5f8f',sponge:'#f6d59a',floss:'#ffc0e2',hub:'#fff0f6',mint:'#9ff0d2',sprinkle:'#ffd23f',cherry:'#ff2f55',macaron:'#b6f0d8',curl:'#8a4a2e',liquor:'#3a2430',cone:'#f0b45c',mleaf:'#7fe0a0',
+  grape:'#a875ff',cocoa:'#6a3a20',lolly:'#ff4f93',cfender:'#ff6fa8',finial:'#ffe066',axle:'#8a5236',cube:'#d9d4c7',tet:'#d9d4c7'};
 function dbPool(name,geo,cap){const g=new THREE.InstancedBufferGeometry();g.setIndex(geo.index);for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);
   const A=[];for(const k of DBA){const a=new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,a);A.push(a)}
   g.instanceCount=0;const m=new THREE.Mesh(g,DBM);m.frustumCulled=false;m.receiveShadow=true;m.visible=false;scene.add(m);
@@ -5451,9 +5476,19 @@ const DXR={},DXK=[
   ['stone','conc','','masonry 3 1 w .2,brick 2 .8 w .2,cube 3 .8 w .25,tet 2 .7 w .25'],
   ['glass','glass','','glass 3 1 - .15,glass2 3 .9 - .15,tet 1 .5 w .2'],
   ['soft','soft','','cube 3 .8 w .3,tet 2 .8 a .3,panel 1 .8 w .3'],
-  ['prop','soft','','cube 4 .8 w .3,tet 3 .8 a .3,chip 1 .7 r .3,panel 1 .8 r .3']];
+  ['prop','soft','','cube 4 .8 w .3,tet 3 .8 a .3,chip 1 .7 r .3,panel 1 .8 r .3'],
+  // Candy Kingdom: by what a thing is made of. Wafers crumble, chocolate snaps, hard candy splinters, jelly bounces, cake and cotton candy fly soft
+  ['c_biscuit','biscuit','wafer macaron','wafer 4 1.1 w .28,macaron 3 .9 r .32,cone 1 1 - .3,sponge 2 .8 w .25,shard 2 .7 a .25,sprinkle 2 .55 p .3'],
+  ['c_chocolate','chocolate','choc wafer','choc 5 1 w .24,curl 1 1.1 w .2 l,cocoa 1 .8 - .3,wafer 1 1 - .28,shard 2 .7 a .25,cherry 1 .7 - .5,sprinkle 2 .55 p .3'],
+  ['c_sugar','sugar','shard lolly','shard 5 1.1 a .22,mint 2 .9 - .4,lolly 1 1.2 p .35,liquor 1 .9 - .35,sponge 2 .8 w .25,sprinkle 2 .55 p .3'],
+  ['c_gummy','gummy','jelly','jelly 5 1.1 w .62,grape 2 .9 p .6,shard 1 .7 a .25,sponge 1 .8 w .25,sprinkle 2 .55 p .35'],
+  ['c_cake','cake','sponge finial','sponge 5 1.1 w .2,macaron 1 .9 r .3,cherry 1 .8 - .5,sprinkle 3 .6 p .35,shard 1 .7 a .25,wafer 1 .9 - .28'],
+  ['c_floss','floss','floss','floss 5 1.2 f .06 l,mleaf 2 .9 f .1 l,curl 1 .9 k .15 l,sprinkle 2 .55 p .3'],
+  ['c_car','sugar','','hub 2 1.3 - .5,cfender 2 1.3 p .3,axle 1 1 - .35,shard 3 .9 p .25,wafer 1 1 a .28,sprinkle 2 .6 p .35']];
 for(const [k,d,big,s] of DXK){const w=s.split(',').map(e=>{const f=e.split(' ');return [f[0],+f[1],+f[2],f[3]==='-'?null:f[3],+f[4],f[5]==='l']});
   const R={d,w,tw:w.reduce((a,e)=>a+e[1],0),big:null};if(big){const b=big.split(' ').map(n=>{const e=w.find(e=>e[0]===n);return [n,1,1,e?e[3]:'w',e?e[4]:.2,false]});R.big={w:b,tw:b.length}}DXR[k]=R}
+// what a candy thing is made of (the pack says it for every model; '' for anything else)
+const ckMat=o=>{const a=o.ta&&o.ta.a;return a&&a.m?(a.db==='vehicle'?'c_car':'c_'+a.m):''};
 function dxPick(R){let r=Math.random()*R.tw;for(const e of R.w){r-=e[1];if(r<=0)return e}return R.w[0]}
 // the kind of thing: from the Suburban City's categories and debris tags, or from a procedural object's category
 function dxKind(o){if(o.dxk)return o.dxk;let k;const t=o.ta,s=o.s,h=o.h;
@@ -5465,7 +5500,8 @@ function dxKind(o){if(o.dxk)return o.dxk;let k;const t=o.ta,s=o.s,h=o.h;
   return o.dxk=k}
 // pieces by size, before the distance, crowd and quality shares: small things 5 to 7, cars about 8, houses about 20, towers 30 to 50
 const dxN=s=>(s<1.2?6:s<2.5?8.5:s<5?14:s<9?21:s<16?31:44)*rnd(.85,1.15);
-const DXDC={brick:lin('#e3c6a8'),conc:lin('#d9d3c7'),wood:lin('#d8c29a'),veg:lin('#bfe3a0'),glass:lin('#eef6ff'),metal:lin('#aab1bc'),soft:lin('#efe9df')},FLC=new THREE.Color(1.9,1.75,1.45),SMOK=lin('#8a919c');
+const DXDC={brick:lin('#e3c6a8'),conc:lin('#d9d3c7'),wood:lin('#d8c29a'),veg:lin('#bfe3a0'),glass:lin('#eef6ff'),metal:lin('#aab1bc'),soft:lin('#efe9df'),
+  biscuit:lin('#f2d9ae'),chocolate:lin('#c9a184'),sugar:lin('#ffe6f2'),gummy:lin('#ffdcec'),cake:lin('#fff1dc'),floss:lin('#ffd3ec')},SPRK=['#ff4f93','#ffd23f','#35c9d8','#a875ff','#ffffff','#6fdc8c'].map(h=>lin(h)),FLC=new THREE.Color(1.9,1.75,1.45),SMOK=lin('#8a919c');
 const DX={far:false};
 // the effect of one smash. batch: true for every smash (a head, a jump, a shockwave, a magnet), 'c' for a giant crumbling small things as it walks
 function dxSmash(o,h,batch,ax,az){
@@ -5477,7 +5513,7 @@ function dxSmash(o,h,batch,ax,az){
   if(tier>2)return;
   const q=dxQ(),s=o.s,fy=o.y0!=null?o.y0:o.y;
   if(K==='ppl'){if(tier<2)bits(o,['#ffe27a','#ffffff'],batch==='c'?2:7,4,6,.24,3,.7);dust(o.x,o.z,.4,.4,1,1.6,batch==='c'?2:4);return}
-  const R=DXR[K],cl=dxCols(o),P=camHead(),me=h===P,share=batch==='c'?(me&&s>=3?.55:.3):batch&&h.bn>6?.45:batch&&h.bn>2?.75:1;
+  const R=DXR[ckMat(o)]||DXR[K],cl=dxCols(o),P=camHead(),me=h===P,share=batch==='c'?(me&&s>=3?.55:.3):batch&&h.bn>6?.45:batch&&h.bn>2?.75:1;
   let n=tier===2?0:Math.round(dxN(Math.max(s,o.h*.25))*share*q*(tier?.5:1)*(mode===3?.45:1));n=Math.max(0,Math.min(n,DBR.fb,Math.round(DBR.max*q-DBR.lv)));DBR.fb-=n;
   DX.far=tier>0||h!==camHead();const zk=clamp(D/60,1,1.7);   // a zoomed-out giant camera sees bigger, faster pieces, so the breakup still reads on a phone
   if(n)dxPieces(o,R,cl,n,ax,az,fy,zk,Math.sqrt(zk));DX.far=false;
@@ -5497,7 +5533,10 @@ function dxDust(o,K,R,cl,tier,sh,q,fy,mode){const s=o.s,far=tier===2,dc=DXDC[R.d
   for(let i=0;i<nc;i++){const a=rnd(0,TAU),v=rnd(.4,1)*sp;pEmit(o.x+rnd(-1,1)*o.hx*.8,fy+rnd(.2,Math.max(.6,o.h*.8)),o.z+rnd(-1,1)*o.hz*.8,Math.cos(a)*v,rnd(.4,1)*up,Math.sin(a)*v,cs[i%cs.length],rnd(1.2,2.2),sz*rnd(.6,1.4),0)}
   const d=R.d;
   if(d==='veg'&&!fb3){const lc=[cl.f,lin(LEAF[1]),lin(LEAF[3])];for(let i=0;i<Math.round(clamp(10+s*5,10,50)*m);i++){const a=rnd(0,TAU),v=rnd(1,3.5);pEmit(o.x+rnd(-1,1)*o.hx,fy+rnd(.4,1)*o.h,o.z+rnd(-1,1)*o.hz,Math.cos(a)*v,rnd(2,5),Math.sin(a)*v,lc[i%3],rnd(1.6,2.4),.32*rnd(.7,1.3),2)}}
-  if(d==='glass'||K==='shop'||K==='tower'||K==='car'||(K==='house'&&!far)){const g=Math.round((d==='glass'||K==='shop'?16:K==='tower'?18:6)*m);for(let i=0;i<g;i++){const a=rnd(0,TAU),v=rnd(2,7);pEmit(o.x+rnd(-1,1)*o.hx,fy+rnd(.2,.9)*o.h,o.z+rnd(-1,1)*o.hz,Math.cos(a)*v,rnd(2,8),Math.sin(a)*v,GLS,rnd(.7,1.2),rnd(.2,.4),3)}}
+  if(o.ta&&o.ta.a&&o.ta.a.m){   // Candy Kingdom: sprinkles and a glint of sugar instead of glass, sparks and smoke
+    for(let i=0,n=Math.round(clamp(5+s*1.6,5,34)*m);i<n;i++){const a=rnd(0,TAU),v=rnd(2,5)*(1+s*.04);pEmit(o.x+rnd(-1,1)*o.hx*.8,fy+rnd(.3,.95)*o.h,o.z+rnd(-1,1)*o.hz*.8,Math.cos(a)*v,rnd(3,8)*(1+s*.03),Math.sin(a)*v,SPRK[i%6],rnd(1.1,1.9),(.16+Math.min(.3,s*.014))*rnd(.7,1.3),0)}
+    if(d==='sugar'||K==='tower'||K==='lmk')for(let i=0,n=Math.round((s>5?14:7)*m);i<n;i++){const a=rnd(0,TAU),v=rnd(2,7);pEmit(o.x+rnd(-1,1)*o.hx,fy+rnd(.2,.9)*o.h,o.z+rnd(-1,1)*o.hz,Math.cos(a)*v,rnd(2,8),Math.sin(a)*v,SPRK[4],rnd(.6,1.1),rnd(.2,.42),3)}}
+  else if(d==='glass'||K==='shop'||K==='tower'||K==='car'||(K==='house'&&!far)){const g=Math.round((d==='glass'||K==='shop'?16:K==='tower'?18:6)*m);for(let i=0;i<g;i++){const a=rnd(0,TAU),v=rnd(2,7);pEmit(o.x+rnd(-1,1)*o.hx,fy+rnd(.2,.9)*o.h,o.z+rnd(-1,1)*o.hz,Math.cos(a)*v,rnd(2,8),Math.sin(a)*v,GLS,rnd(.7,1.2),rnd(.2,.4),3)}}
   if(d==='metal'&&!far){for(let i=0;i<Math.round(10*m);i++){const a=rnd(0,TAU),v=rnd(5,10);pEmit(o.x,fy+o.h*.5,o.z,Math.cos(a)*v,rnd(3,8),Math.sin(a)*v,SPK,rnd(.35,.6),rnd(.15,.25),3)}
     for(let i=0;i<Math.round(3*m);i++)pEmit(o.x+rnd(-1,1)*o.hx*.5,fy+o.h*.6,o.z+rnd(-1,1)*o.hz*.5,rnd(-.5,.5),rnd(1.5,2.5),rnd(-.5,.5),SMOK,rnd(1.2,1.8),clamp(s*.7,1.2,4),1)}
   if((K==='tower'||K==='lmk'||o.h>16)&&!far&&!fb3){const n=Math.round(clamp(o.h/5,4,10)*q);for(let i=0;i<n;i++){const u=(i+rnd(0,1))/n,a=rnd(0,TAU),r=o.br*rnd(.95,1.2);
@@ -5555,7 +5594,7 @@ function initAudio(){const A=AUD;try{
     A.mb=ac.createGain();const hp=ac.createBiquadFilter(),hs=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=38;hs.type='highshelf';hs.frequency.value=2600;hs.gain.value=3;
     A.dk=ac.createGain();A.jd=ac.createGain();A.mb.connect(hp);hp.connect(hs);hs.connect(A.dk);A.dk.connect(A.jd);A.jd.connect(A.mst);
     A.sb=ac.createGain();A.sb.connect(A.mst);A.mb.gain.value=A.sb.gain.value=0;audVol();A.ok=true;
-    audLoad('sfx');audLoad('kit');audLoad('jingles');setInterval(musTick,50);setTimeout(()=>MUSIC.forEach(audRaw),8000)}
+    audLoad('sfx');audLoad('kit');audLoad('jingles');audWorld();setInterval(musTick,50);setTimeout(()=>MUSIC.forEach(audRaw),8000)}
   const ac=A.ac;if(ac.state!=='running'&&!document.hidden){const p=ac.resume();if(p&&p.catch)p.catch(()=>{});
     const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}   // older iPhones: a silent sound inside the touch
 }catch(e){}}
@@ -5569,6 +5608,8 @@ function audLoad(n){const A=AUD;if(!A.ac)return Promise.resolve(null);
   return A.ld[n]||(A.ld[n]=audRaw(n).then(r=>r?audDec(r.b.slice(0)).then(buf=>A.spr[n]={buf,c:r.L.clips,o:sprOff(buf,r.L.mark)}):null).then(x=>{if(!x)delete A.ld[n];return x},()=>{delete A.ld[n];A.err++;return null}))}
 function audDec(b){return new Promise((ok,no)=>{try{const p=AUD.ac.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
 function audDrop(n){delete AUD.spr[n];delete AUD.ld[n]}
+// a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens
+function audWorld(){if(SUB===SUBS.candy)audLoad('candy');else audDrop('candy')}
 // every sprite starts with a click at a known moment: where the decoder put it tells its start delay
 // (decoders differ: Chrome trims the MP3 encoder delay, WebKit leaves about 25 ms). Only the marker's own slot is searched, before the first clip
 function sprOff(buf,mark){const d=buf.getChannelData(0),n=Math.min(d.length,buf.sampleRate*(mark+.08)|0);let mi=0,mv=0;for(let i=0;i<n;i++){const v=d[i]<0?-d[i]:d[i];if(v>mv){mv=v;mi=i}}
@@ -5586,9 +5627,12 @@ const SFXD={pop:{v:.42,p:1,m:4,n:4,rr:.1},ppl:{v:.4,p:1,m:3,n:3,rr:.1},wood:{v:.
   cd:{v:.55,p:4,m:1},go:{v:.65,p:5,m:1},whistle:{v:.38,p:5,m:1},clock:{v:.5,p:3,m:1},zone:{v:.55,p:4,m:1},
   glass:{v:.5,p:2,m:3,n:3,rr:.08},glassh:{v:.6,p:3,m:2,rr:.05},veg:{v:.5,p:2,m:3,n:3,rr:.1},brick:{v:.6,p:3,m:2,n:2,rr:.07},conc:{v:.62,p:3,m:2,n:2,rr:.06},
   rubble:{v:.55,p:3,m:2,n:2,rr:.05},thud:{v:.5,p:3,m:3,n:2,rr:.06},woodh:{v:.6,p:3,m:2,rr:.06},
+  // Candy Kingdom's own (audio/candy.mp3, only there; b: the sound used until it has arrived)
+  crisp:{v:.6,p:2,m:3,n:3,rr:.08,f:'candy',b:'wood'},snap:{v:.6,p:2,m:3,n:3,rr:.07,f:'candy',b:'stone'},sugar:{v:.55,p:2,m:3,n:3,rr:.08,f:'candy',b:'glass'},sugarh:{v:.6,p:3,m:2,rr:.05,f:'candy',b:'glassh'},
+  squish:{v:.55,p:2,m:3,n:3,rr:.1,f:'candy',b:'pop'},fluff:{v:.55,p:2,m:3,n:3,rr:.08,f:'candy',b:'veg'},
   tier:{v:.42,p:3,m:1},wtick:{v:.4,p:2,m:4,n:3,rr:.05},wspin:{v:.55,p:3,m:1},wstop:{v:.6,p:3,m:1},revup:{v:.5,p:3,m:1}};   // Smash Power, the reward wheel and reveals
 const SFXL={};
-function sfx(k,o){const A=AUD,sp=A.spr.sfx;if(!sp||!audOn()||save.sfx===false)return null;o=o||{};const D=SFXD[k]||{v:.5,p:2,m:2};let key=k;
+function sfx(k,o){const A=AUD;let D=SFXD[k]||{v:.5,p:2,m:2};if(D.f&&!A.spr[D.f]){k=D.b;D=SFXD[k]}const sp=A.spr[D.f||'sfx'];if(!sp||!audOn()||save.sfx===false)return null;o=o||{};let key=k;
   if(D.n){let i=Math.random()*D.n|0;if(i===SFXL[k])i=(i+1)%D.n;SFXL[k]=i;key=k+i}
   const cl=sp.c[key];if(!cl)return null;const ac=A.ac,now=ac.currentTime,VO=A.vo,p=o.p||D.p;
   for(let i=VO.length-1;i>=0;i--)if(VO[i].end<=now)VO.splice(i,1);
@@ -5610,20 +5654,28 @@ function jingle(k){const A=AUD,sp=A.spr.jingles;if(!sp||!audOn()||save.sfx===fal
 // smash lands, the biggest thing plays its own sound, up to two other materials add a quieter accent (the glass of a car, the bricks and
 // windows of a house), and many things at once add a burst of pops or a rubble tail. Bigger things play lower and louder, and every sound
 // varies a little in pitch and volume. Rivals play their main sound (and one accent when close), quieter with distance
-const SMK=['ppl','prop','soft','bush','tree','wood','metal','glass','stone','car','house','shop','tower','lmk'],SMKI={},NSK=SMK.length,SMU=[];SMK.forEach((k,i)=>SMKI[k]=i);
+const SMK=['ppl','prop','soft','bush','tree','wood','metal','glass','stone','car','house','shop','tower','lmk','c_biscuit','c_chocolate','c_sugar','c_gummy','c_cake','c_floss','c_car'],SMKI={},NSK=SMK.length,SMU=[];SMK.forEach((k,i)=>SMKI[k]=i);
 const SMP={ppl:['ppl'],pop:['pop'],veg:['veg'],treeS:['veg','wood'],tree:['wood','veg'],wood:['wood'],woodh:['woodh','wood'],metal:['metal'],metalh:['metalh','glass'],
   glass:['glass','metal'],stone:['stone'],conc:['conc','stone'],car:['metal','glass'],carh:['metalh','glass'],house:['house','brick','glass'],househ:['househ','brick','glass'],
-  shop:['house','glass','brick'],shoph:['househ','glassh','brick'],tower:['sky','glassh','rubble'],lmk:['sky','rubble','conc']};
+  shop:['house','glass','brick'],shoph:['househ','glassh','brick'],tower:['sky','glassh','rubble'],lmk:['sky','rubble','conc'],
+  // candy: the material first; from house size on with the weight of a building under it
+  c_biscuit:['crisp'],c_biscuitM:['crisp','house'],c_biscuitL:['househ','crisp','sugarh'],c_biscuitX:['sky','crisp','rubble'],c_chocolate:['snap'],c_chocolateM:['snap','house'],c_chocolateL:['househ','snap','crisp'],c_chocolateX:['sky','snap','rubble'],
+  c_sugar:['sugar'],c_sugarM:['sugarh','house'],c_sugarL:['househ','sugarh','crisp'],c_sugarX:['sky','sugarh','rubble'],c_gummy:['squish'],c_gummyM:['squish','house'],c_gummyL:['househ','squish','fluff'],c_gummyX:['sky','squish','rubble'],
+  c_cake:['fluff'],c_cakeM:['fluff','house'],c_cakeL:['househ','fluff','crisp'],c_cakeX:['sky','fluff','rubble'],c_floss:['fluff'],c_flossM:['fluff','veg'],c_flossL:['house','fluff'],c_flossX:['sky','fluff'],
+  c_car:['crisp','sugar'],c_carM:['sugarh','crisp']};
 function smOf(k,s){const P=SMP;switch(k){case'ppl':return P.ppl;case'bush':return P.veg;case'tree':return s<1.2?P.treeS:P.tree;case'wood':return s>=2.5?P.woodh:P.wood;
   case'metal':return s>=3.4?P.metalh:P.metal;case'glass':return P.glass;case'stone':return s>=4?P.conc:P.stone;case'car':return s>=3.4?P.carh:P.car;
-  case'house':return s>=9?P.househ:P.house;case'shop':return s>=9?P.shoph:P.shop;case'tower':return P.tower;case'lmk':return P.lmk;default:return P.pop}}
+  case'house':return s>=9?P.househ:P.house;case'shop':return s>=9?P.shoph:P.shop;case'tower':return P.tower;case'lmk':return P.lmk;
+  default:return k[1]==='_'&&P[k+(k==='c_car'?s>=3.4?'M':'':s<5?'':s<9?'M':s<16?'L':'X')]||P.pop}}
 const SMR={pop:[1.15,.1,.85,1.3],ppl:[1.05,.05,.9,1.15],wood:[1.15,.07,.8,1.25],woodh:[1.05,.03,.85,1.1],veg:[1.15,.08,.85,1.25],metal:[1.12,.04,.92,1.15],
   metalh:[1.05,.03,.9,1.1],glass:[1.15,.03,.9,1.2],glassh:[1.05,.01,.88,1.1],stone:[1.1,.08,.8,1.2],conc:[1.05,.02,.85,1.1],brick:[1.12,.025,.88,1.15],
-  house:[1.15,.03,.9,1.15],househ:[1.15,.02,.92,1.1],sky:[1.12,.008,.85,1.05],rubble:[1.1,.01,.85,1.1],thud:[1.1,.02,.75,1.1]};
+  house:[1.15,.03,.9,1.15],househ:[1.15,.02,.92,1.1],sky:[1.12,.008,.85,1.05],rubble:[1.1,.01,.85,1.1],thud:[1.1,.02,.75,1.1],
+  crisp:[1.15,.05,.78,1.2],snap:[1.15,.05,.75,1.2],sugar:[1.15,.04,.85,1.2],sugarh:[1.08,.012,.85,1.1],squish:[1.2,.06,.62,1.25],fluff:[1.15,.05,.75,1.2]};
 const smR=(k,s)=>{const R=SMR[k]||SMR.pop;return clamp(R[0]-R[1]*s,R[2],R[3])};
-const smV=(k,s)=>k==='pop'||k==='ppl'||k==='veg'?clamp(.7+s*.2,.7,1.1):k==='glass'||k==='metal'||k==='wood'?clamp(.8+s*.05,.8,1.05):1;
+const smV=(k,s)=>k==='pop'||k==='ppl'||k==='veg'?clamp(.7+s*.2,.7,1.1):k==='glass'||k==='metal'||k==='wood'||SFXD[k]&&SFXD[k].f?clamp(.8+s*.05,.8,1.05):1;
 function smOne(k,s,v,at){sfx(k,{v:v*smV(k,s),r:smR(k,s),at:at||0})}
-function smAdd(h,o){const k=SMKI[dxKind(o)];if(k==null)return;const B=h.bk||(h.bk=new Float32Array(NSK));if(o.s>B[k])B[k]=o.s}
+const smKind=o=>ckMat(o)||dxKind(o);
+function smAdd(h,o){const k=SMKI[smKind(o)];if(k==null)return;const B=h.bk||(h.bk=new Float32Array(NSK));if(o.s>B[k])B[k]=o.s}
 function smMix(h,n,v,few){const B=h.bk;if(!B)return;let b=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(b<0||B[i]>B[b]))b=i;if(b<0||!audOn()){B.fill(0);return}
   const s=B[b],L=smOf(SMK[b],s),U=SMU;U.length=0;U.push(L[0]);B[b]=0;smOne(L[0],s,v,0);
   if(!few&&s>=5&&s<15)smOne('thud',s,v*.4,0);   // houses and shops: a heavier punch under the crash
@@ -5637,12 +5689,12 @@ function smMix(h,n,v,few){const B=h.bk;if(!B)return;let b=-1;for(let i=0;i<NSK;i
 let SMW=0,SMN=0,SMB=0;
 function smashSnd(o,v){if(!audOn()||!o)return;const now=AUD.ac.currentTime;v=v==null?1:v;if(now-SMW>.06){SMW=now;SMN=0;SMB=0}
   if(++SMN>3){if(!SMB){SMB=1;sfx('burst',{v:v*.8})}return}   // many at once: one burst of pops instead of a pile of sounds
-  const s=o.s||1;smOne(smOf(dxKind(o),s)[0],s,v,0)}
+  const s=o.s||1;smOne(smOf(smKind(o),s)[0],s,v,0)}
 // the soft crunch of a giant walking through small things: quiet, at most every .12 s, a little quieter while it keeps going; leaves
 // rustle and glass tinkles when that is mostly what was crushed
 let crT=0,crN=0;function crunch(n,h){const B=h&&h.bk;if(!audOn()){if(B)B.fill(0);return}const t=AUD.ac.currentTime;if(t-crT<.12){if(B)B.fill(0);return}
   crN=t-crT<.6?Math.min(6,crN+1):0;crT=t;let k=Math.random()<.5?'burst':'stone';
-  if(B){let b=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(b<0||B[i]>B[b]))b=i;const m=b<0?'':SMK[b];if(m==='bush'||m==='tree')k='veg';else if(m==='glass'||m==='car')k=Math.random()<.5?'glass':'burst';B.fill(0)}
+  if(B){let b=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(b<0||B[i]>B[b]))b=i;const m=b<0?'':SMK[b];if(m==='bush'||m==='tree')k='veg';else if(m==='glass'||m==='car')k=Math.random()<.5?'glass':'burst';else if(m[1]==='_')k=smOf(m,1)[0];B.fill(0)}
   sfx(k,{v:Math.min(.5,.22+n*.03)*(1-crN*.08)*(k==='veg'||k==='glass'?1.3:1),r:rnd(.78,.95)})}
 // a short tap on phones that can vibrate: stronger for bigger things, at most one every 80 ms. (iPhone browsers have no vibration)
 let hapT=0;function hap(s){const t=performance.now();if(t-hapT<80)return;hapT=t;buzz(s>=15?[26,30,30]:s>=8?22:s>=3?14:s>=1.2?9:6)}
@@ -7646,6 +7698,45 @@ const ISB=(()=>{const V3=THREE.Vector3,TA=Math.PI*2;let G=null,MAT={},GEOS=[];
     car(2.3,.33,0,'#ff4d4d');car(-2.8,.78,Math.PI,'#ffc93a');car(-.13,2.7,-Math.PI/2,'#4d8bff');car(-.57,-2.4,Math.PI/2,'#2ec46b');
     for(const [x,z,s] of[[4.0,-.2,.6],[-4.2,-.3,.65],[-.2,-4.3,.6],[3.0,-3.2,.55],[-3.6,-2.3,.6]])tree(x,z,s);
     return {top:new V3(-.3,4.4,-1.6)}},
+
+  candy(rnd){base('#9fe6b0','#ffcfe2','#8a5236','#4a2a1c',{ph:.9});const soft={flatShading:false,roughness:.42},glos={flatShading:false,roughness:.22};
+    // icing runs down over the rim: one band with long and short drips
+    {const N=216,V=[],I=[];for(let i=0;i<=N;i++){const a=i/N*TA,r=edge(a),w=Math.pow(.5+.5*Math.cos(a*24),1.6),h=.2+w*(.3+.24*Math.sin(a*5+1)+.16*Math.sin(a*11+2));
+        for(const [q,y] of[[.93,.045],[1.0,.03],[1.028,-.06],[1.034,-.2-h*.45],[1.022,-.2-h*.85],[.985,-.24-h]])V.push(Math.cos(a)*r*q,y,Math.sin(a)*r*q)}
+      for(let i=0;i<N;i++)for(let k=0;k<5;k++){const a=i*6+k,b=a+6;I.push(a,b,a+1,b,b+1,a+1)}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setIndex(I);g.computeVertexNormals();mesh(g,'#fff4fa',0,0,0,{m:soft})}
+    // chocolate streets with pink kerbs meet at a star plaza
+    const cc='#8a4a2e';for(const [x,z,r] of[[0,.75,0],[-.15,0,Math.PI/2]]){const g=grp(x,z,r);box(8.7,.05,1.0,cc,0,0,0,{p:g,ns:1});for(let t=-4.1;t<4.2;t+=.52)for(const q of[-.24,.24])box(.44,.03,.4,(Math.round(t*2)+(q>0))%2?'#a5603c':'#99532f',t,.05,q,{p:g,ns:1});
+      for(let t=-4.2;t<4.3;t+=.4)for(const q of[-.56,.56])box(.38,.1,.1,Math.round((t+4.2)/.4)%2?'#ffffff':'#ff6fa8',t,0,q,{p:g,ns:1})}
+    cyl(1.12,1.12,.09,'#fff0cf',-.15,.02,.75,0,30);cyl(.94,.94,.03,'#ff6fa8',-.15,.11,.75,{ns:1},30);{const q=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*TA+Math.PI/2,r=i%2?.36:.82;i?q.lineTo(Math.cos(a)*r,Math.sin(a)*r):q.moveTo(Math.cos(a)*r,Math.sin(a)*r)}mesh(new THREE.ShapeGeometry(q),'#ffe066',-.15,.15,.75,{rx:-Math.PI/2,ns:1})}
+    const drip=(p,r,y,c,x,z)=>{for(let i=0;i<Math.round(r*17);i++){const a=i/Math.round(r*17)*TA;mesh(new THREE.SphereGeometry(.105,8,6),c,(x||0)+Math.cos(a)*r,y-.02-(i%3)*.05,(z||0)+Math.sin(a)*r,{p,s:[1,1+(i%3)*.55,1],m:soft})}cyl(r+.06,r+.06,.1,c,x||0,y,z||0,{p,m:soft},24)};
+    const cherry=(p,x,y,z,r)=>ball(r,'#ff2f55',x,y,z,{p,m:glos},2);
+    // the cake castle at the back
+    {const g=grp(-.55,-2.55,.1);cyl(1.62,1.66,.95,'#fff0d8',0,0,0,{p:g},28);drip(g,1.62,.95,'#ff9ec7');cyl(1.12,1.16,.75,'#ffc4dd',0,1.05,0,{p:g},24);drip(g,1.12,1.8,'#ffffff');
+      for(const [a,h,c] of[[.75,1.75,'#a875ff'],[2.4,1.75,'#35c9d8'],[3.95,1.55,'#ff8a3d'],[5.5,1.55,'#a875ff']]){const x=Math.cos(a)*1.5,z=Math.sin(a)*1.5;cyl(.27,.3,h,'#fff8f2',x,0,z,{p:g},14);cyl(.31,.31,.1,'#ffb3d1',x,h,z,{p:g,m:soft},14);cone(.38,.82,c,x,h+.1,z,{p:g},14);ball(.07,'#ffd23f',x,h+.95,z,{p:g},1)}
+      cyl(.42,.46,1.0,'#ffb9d8',0,1.9,0,{p:g},18);cyl(.48,.48,.12,'#ffffff',0,2.9,0,{p:g,m:soft},18);cone(.58,.98,'#ff5fa2',0,3.02,0,{p:g},18);cherry(g,0,4.1,0,.15);
+      box(.55,.62,.08,'#7a4028',0,0,1.62,{p:g,ns:1});mesh(new THREE.CylinderGeometry(.275,.275,.08,18),'#7a4028',0,.62,1.62,{p:g,rx:Math.PI/2,ns:1});for(const x of[-.62,.62])box(.2,.3,.05,'#bff0ff',x,.4,1.5,{p:g,ry:x*.42,ns:1})}
+    // two towers: ice cream in a wafer cone, and a stack of macarons
+    {const g=grp(2.35,-2.25);mesh(new THREE.CylinderGeometry(.62,.36,1.5,14),'#f0b45c',0,.75,0,{p:g});for(let i=0;i<3;i++)cyl(.42+i*.09,.4+i*.09,.05,'#d99440',0,.3+i*.45,0,{p:g},14);ball(.68,'#ffb3cf',0,1.72,0,{p:g,m:soft},2);ball(.55,'#fff6e0',0,2.42,0,{p:g,m:soft},2);ball(.42,'#9be8d0',0,2.98,0,{p:g,m:soft},2);cherry(g,0,3.46,0,.13)}
+    {const g=grp(-3.35,-1.15);['#ffa9cc','#b6f0d8','#ffe08a','#cdb6ff','#ffb08a'].forEach((c,i)=>{const r=.55-i*.05,y=i*.46;for(const q of[0,.26])mesh(new THREE.SphereGeometry(r,16,10),c,0,y+.12+q,0,{p:g,s:[1,.26,1],m:soft});cyl(r*.9,r*.9,.1,'#fffaf0',0,y+.2,0,{p:g},16)})}
+    // cupcake houses
+    const cup=(x,z,k,w,f,ry)=>{const g=grp(x,z,ry||0);cyl(.46*k,.36*k,.52*k,w,0,0,0,{p:g},14);for(let i=0;i<3;i++)mesh(new THREE.SphereGeometry((.5-i*.13)*k,16,10),f,0,(.6+i*.24)*k,0,{p:g,s:[1,.55,1],m:soft});cherry(g,0,1.3*k,0,.11*k);box(.17*k,.28*k,.04,'#7a4028',0,0,.41*k,{p:g,ns:1})};
+    cup(1.55,2.2,1.05,'#35c9d8','#ffb3d1',.2);cup(2.85,1.95,.9,'#ffb020','#fff6e8',-.2);cup(2.2,3.35,.95,'#a875ff','#b6f0d8',0);cup(3.35,-.35,.85,'#ff6fa8','#ffe9a8',-.4);
+    // a wafer house with a doughnut on the roof
+    {const g=grp(-2.35,2.5,.25);box(1.15,.72,.95,'#f3c07a',0,0,0,{p:g});for(const x of[-.3,.3])box(.2,.22,.04,'#bff0ff',x,.3,.48,{p:g,ns:1});box(.2,.36,.04,'#7a4028',0,0,.48,{p:g,ns:1});box(1.3,.1,1.1,'#fff4fa',0,.72,0,{p:g,m:soft});mesh(new THREE.TorusGeometry(.34,.17,12,24),'#e2a060',0,1.12,0,{p:g,m:soft,rx:-.35});mesh(new THREE.TorusGeometry(.34,.175,12,24),'#ff7eb3',0,1.16,.03,{p:g,m:glos,rx:-.35,s:[1,1,.8]});
+      for(let i=0;i<9;i++){const a=i/9*TA;ball(.035,['#fff','#ffe066','#35c9d8'][i%3],Math.cos(a)*.34,1.14+Math.sin(a)*.32,.2,{p:g,ns:1},0)}}
+    // lollipops, candy canes, cotton candy trees, gumdrops
+    const lol=(x,z,k,c,ry)=>{const g=grp(x,z,ry||0);cyl(.045*k,.045*k,.95*k,'#ffffff',0,0,0,{p:g},8);mesh(new THREE.CylinderGeometry(.4*k,.4*k,.13*k,24),'#ffffff',0,1.2*k,0,{p:g,rx:Math.PI/2,m:glos});for(let r=1;r<4;r++)mesh(new THREE.TorusGeometry(.115*r*k,.036*k,6,22),c,0,1.2*k,.06*k,{p:g,m:glos,ns:1})};
+    lol(.95,1.75,.95,'#ff4f93',.3);lol(-1.35,1.9,.85,'#a875ff',-.2);lol(3.85,1.05,.8,'#ff8a3d',-.3);lol(-3.75,.9,.95,'#35b8d8',.35);lol(-.95,3.85,.85,'#ff4f93',0);
+    const cane=(x,z,k,ry)=>{const g=grp(x,z,ry);for(let i=0;i<6;i++)cyl(.06*k,.06*k,.16*k,i%2?'#ff3b5e':'#ffffff',0,i*.16*k,0,{p:g},8);for(let i=0;i<6;i++){const a=Math.PI-i/6*Math.PI-Math.PI/12;ball(.068*k,i%2?'#ff3b5e':'#ffffff',(.2+Math.cos(a)*.2)*k,(.98+Math.sin(a)*.2)*k,0,{p:g},1)}};
+    cane(.7,-1.0,1.15,.2);cane(-1.75,-.75,1.15,2.9);cane(1.35,3.95,1,.5);
+    const flo=(x,z,k,c,d)=>{cyl(.05*k,.07*k,.6*k,'#ffffff',x,0,z,0,6);ball(.42*k,c,x,.92*k,z,{m:soft},2);ball(.3*k,d,x+.26*k,.72*k,z+.12*k,{m:soft},2);ball(.28*k,d,x-.24*k,.78*k,z-.05*k,{m:soft},2)};
+    flo(4.15,-1.35,.95,'#ffb3dc','#ffcbe8');flo(-4.0,2.05,.85,'#cdb6ff','#e0d0ff');flo(1.35,-3.6,.9,'#a8e6ff','#c8f0ff');flo(-3.15,3.45,.8,'#ffb3dc','#ffcbe8');flo(3.35,-2.95,.75,'#cdb6ff','#e0d0ff');
+    for(let i=0;i<16;i++){const a=rnd()*TA,d=2.1+rnd()*2.1,x=Math.cos(a)*d,z=Math.sin(a)*d;if(Math.abs(z-.75)<.8||Math.abs(x+.15)<.8||z<-1)continue;ball(.12,['#ff5f7e','#ffd23f','#5fd6a0','#8f7bff','#ff9a3d'][i%5],x,.08,z,{s:[1,1.15,1],m:glos},2)}
+    // a chocolate pond, sweets on wheels
+    {const lk=new THREE.CylinderGeometry(.72,.74,.05,26);mesh(new THREE.CylinderGeometry(.86,.88,.05,26),'#fff0cf',-3.3,.02,2.55-.95,{s:[1,1,.8],ns:1});mesh(lk,'#6b3a24',-3.3,.05,1.6,{s:[1,1,.8],m:{roughness:.12,flatShading:false}});spark(-3.5,.12,1.6);spark(-3.05,.12,1.75)}
+    car(2.6,.52,0,'#ff6fa8');car(-2.6,.98,Math.PI,'#ffd23f');car(.07,3.1,-Math.PI/2,'#35c9d8');
+    return {top:new V3(-.4,4.4,-2.2)}},
 
   tropical(rnd){base('#12c4d4','#e3b062','#d99a55','#8a5a35',{ph:1.1,topM:shiny});
     // a sandy island in a turquoise lagoon, a white foam line where they meet
