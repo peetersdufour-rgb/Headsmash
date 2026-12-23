@@ -873,7 +873,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
   <div class="bottom">
     <button id="play" class="gb green"><span class="pisl" aria-hidden="true"><img id="playIsle" alt="" data-isle="city"></span><span class="pt"><b><svg class="pi" aria-hidden="true"><use href="#i-play"/></svg>PLAY SOLO</b><small>Smash • Fill the bar • Unlock Worlds</small></span></button>
     <button id="mpBtn" class="gb blue"><svg class="glb" aria-hidden="true"><use href="#i-globe"/></svg><span class="pt"><b>MULTIPLAYER</b><small>Choose Your Game Mode</small></span><svg class="crn" aria-hidden="true"><use href="#i-crown"/></svg></button>
-    <div class="row4"><button class="gb nav" data-open="shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>Shop</button><button class="gb nav" data-open="locker"><svg class="ic" aria-hidden="true"><use href="#i-chars"/></svg>Locker</button><button class="gb nav" id="mapsBtn"><svg class="ic" aria-hidden="true"><use href="#i-maps"/></svg>Worlds</button><button class="gb nav" id="statsBtn"><svg class="ic" aria-hidden="true"><use href="#i-stats"/></svg>Stats</button></div>
+    <div class="row4"><button class="gb nav" data-open="shop"><svg class="ic" aria-hidden="true"><use href="#i-shop"/></svg>Shop<i class="nvc" id="shFree" hidden></i></button><button class="gb nav" data-open="locker"><svg class="ic" aria-hidden="true"><use href="#i-chars"/></svg>Locker<i class="dot" hidden></i></button><button class="gb nav" id="mapsBtn"><svg class="ic" aria-hidden="true"><use href="#i-maps"/></svg>Worlds</button><button class="gb nav" id="statsBtn"><svg class="ic" aria-hidden="true"><use href="#i-stats"/></svg>Stats</button></div>
     <p class="best" id="best1" style="display:none"></p>
   </div>
 </div>
@@ -896,6 +896,8 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 /* ---- rarity: one palette for the Shop, the Locker and every reveal: gray, green, blue, purple, gold, red-pink (the same six as RAR) ---- */
 .r0{--g1:#cfd6ef;--g2:#8790ba;--rc:#6f79a6}.r1{--g1:#b2f58d;--g2:#2fae48;--rc:#1f8f3a}.r2{--g1:#8ccbff;--g2:#2d6fe6;--rc:#1f63d8}.r3{--g1:#d6a1ff;--g2:#7a33dd;--rc:#7d31dc}.r4{--g1:#ffe27e;--g2:#f39100;--rc:#dc7a00}.r5{--g1:#ff9fc6;--g2:#e4175a;--rc:#d61352}
 .rwi.r0,.rwi.r1,.rwi.r2,.rwi.r3,.rwi.r4,.rwi.r5{background:linear-gradient(var(--g1),var(--g2))}
+/* guaranteed rewards in a row (worlds, daily events) */
+.trkr{display:flex;gap:8px;margin:8px 0 12px}.trk{flex:1;min-width:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 4px;border-radius:15px;background:#0b0f2e4d;box-shadow:inset 0 0 0 1.5px #ffffff2e;text-align:center}.trk .rwi{width:48px;height:48px}.trk b{max-width:100%;font:400 12px/1.1 'Lilita One',Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trk small{display:flex;align-items:center;gap:2px;font:900 11px/1 Nunito,sans-serif;opacity:.9}.trk small .ic{font-size:14px}.trk.on{background:linear-gradient(#3fd37a,#169a4c)}.evh small{float:right;font:900 12px/1.5 Nunito,sans-serif;opacity:.85}
 /* ---- locker and shop sheets ---- */
 /* the 3D stage is drawn by the game's canvas behind the page: the page leaves a window for it. While a stage is open the lobby is hidden */
 #app.set>#start,#app.stg>#start,#app.stg>.sheet{visibility:hidden}#app.rv>:not(#c):not(#rvl){visibility:hidden}
@@ -972,7 +974,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #shop[data-tab="feat"] .shb,#shop[data-tab="wheel"] .shb{border-radius:26px 26px 0 0;background:linear-gradient(#8f43ea,#6326c0 30%,#4d1ba6);box-shadow:inset 0 4px 0 #dcb0ff,inset 0 0 0 2.5px #2a0b5e,0 -8px 24px #0b0f2e59}
 .shhero{position:absolute;left:14px;bottom:44px;z-index:2;width:47%;max-width:230px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;border:0;padding:0;background:none;color:#fff;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.shhero[hidden]{display:none}
 .shhero>b{font:400 31px/1 'Lilita One',Nunito,sans-serif;letter-spacing:.4px;text-shadow:0 3px 0 #2a0b5e,2px 0 0 #2a0b5e,-2px 0 0 #2a0b5e,0 -2px 0 #2a0b5e,2px 3px 0 #2a0b5e,-2px 3px 0 #2a0b5e}.shhero>span{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.shhero small{font:900 12.5px/1.15 Nunito,sans-serif;text-shadow:0 1px 0 #2a0b5e,0 0 6px #2a0b5e}.shhero .pcp,.shhero .pco,.shhero .pcq{height:46px;padding:0 18px 0 10px;font-size:23px;border-radius:16px;margin-top:3px}.shhero .pcp .ic{font-size:30px}.shhero .pcq{font-size:16px}
+.shhero small{font:900 12.5px/1.15 Nunito,sans-serif;text-shadow:0 1px 0 #2a0b5e,0 0 6px #2a0b5e}.shhero .pcp,.shhero .pco,.shhero .pcq{height:46px;padding:0 18px 0 10px;font-size:23px;border-radius:16px;margin-top:3px}.shhero .pcp .ic{font-size:30px}.shhero .pcq{flex-wrap:nowrap;font-size:15px;padding:0 13px 0 8px}
 .shtag{display:flex;align-items:center;gap:4px;padding:5px 12px 6px 7px;border-radius:99px;background:linear-gradient(#ff7aa8,#ff2e63);font:400 15px/1 'Lilita One',Nunito,sans-serif;letter-spacing:.6px;text-transform:uppercase;box-shadow:inset 0 0 0 2px #7a0a2e,inset 0 3px 0 #ffffff60,0 3px 0 #7a0a2e;text-shadow:0 2px 0 #7a0a2e}.shtag .ic{font-size:20px}
 .shs{display:flex;align-items:center;gap:7px;margin:20px 2px 11px;font-weight:400}.czin>.shs:first-child{margin-top:4px}.shs b{font:400 22px/1 'Lilita One',Nunito,sans-serif;letter-spacing:.4px;color:#fff;text-shadow:0 3px 0 #2a0b5e,1.5px 0 0 #2a0b5e,-1.5px 0 0 #2a0b5e,0 -1.5px 0 #2a0b5e}.shs .ic{font-size:30px;flex:none}.shs small{margin-left:auto;padding:6px 12px;border-radius:99px;background:#2a0b5e85;color:#f3dcff;font:900 12px/1 Nunito,sans-serif}
 .shs.ch{gap:9px}.shpt{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff,#dcc4ff);box-shadow:inset 0 0 0 2px #fff,0 0 0 2.5px #2a0b5e,0 3px 0 2px #2a0b5e}.shpt .cp{width:150%;height:150%;margin:2% 0 0 -25%;object-position:50% 0;filter:none}
@@ -985,7 +987,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .pcp,.pco,.pcq{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:37px;padding:0 14px 0 8px;border-radius:13px;font:400 18.5px/1 'Lilita One',Nunito,sans-serif;letter-spacing:.2px;white-space:nowrap}
 .pcp{background:linear-gradient(#ffeb7a,#ffb81c);color:#4a2600;box-shadow:inset 0 0 0 2px #7a4800,inset 0 4px 0 #ffffff9e,0 3px 0 #7a4800;text-shadow:0 1px 0 #fff4b8}.pcp .ic{font-size:24px;margin-left:-2px}.pcp.no{background:linear-gradient(#f5efdf,#d8ccab);color:#75653f;box-shadow:inset 0 0 0 2px #8f7d52,inset 0 4px 0 #fff9,0 3px 0 #8f7d52;text-shadow:none}
 .pco{color:#157a2b;background:#dcf8d9;box-shadow:inset 0 0 0 2px #7fd98a}.pco .ic{font-size:21px}.pcq{color:#5a4a8c;background:#e6dcfb;box-shadow:inset 0 0 0 2px #bba6ea;font-size:13.5px;padding:0 10px 0 6px}.pcq .ic{font-size:19px}
-.pc.own .pcw{filter:saturate(.75)}.pcg.c3 .pc{border-radius:19px;padding:5px 5px 8px;gap:4px}.pcg.c3 .pcw{border-radius:15px}.pcg.c3 .pcn{font-size:14px}.pcg.c3 .pcn.l{font-size:12.3px}.pcg.c3 .crr{font-size:8.3px;padding:3.5px 6px;letter-spacing:.5px}.pcg.c3 .pcp,.pcg.c3 .pco,.pcg.c3 .pcq{height:32px;font-size:15.5px;padding:0 9px 0 5px;border-radius:11px}.pcg.c3 .pcp .ic{font-size:20px}.pcg.c3 .pcq{font-size:11px;padding:0 6px 0 4px}.pcg.c3 .pco .ic,.pcg.c3 .pcq .ic{font-size:17px}
+.pc.own .pcw{filter:saturate(.75)}.pcg.c3 .pc{border-radius:19px;padding:5px 5px 8px;gap:4px}.pcg.c3 .pcw{border-radius:15px}.pcg.c3 .pcn{font-size:14px}.pcg.c3 .pcn.l{font-size:12.3px}.pcg.c3 .crr{font-size:8.3px;padding:3.5px 6px;letter-spacing:.5px}.pcg.c3 .pcp,.pcg.c3 .pco,.pcg.c3 .pcq{height:32px;font-size:15.5px;padding:0 9px 0 5px;border-radius:11px}.pcg.c3 .pcp .ic{font-size:20px}.pcg.c3 .pcq{font-size:10.5px;line-height:1.05;padding:0 5px 0 3px;max-width:100%;white-space:normal}.pcg.c3 .pco .ic,.pcg.c3 .pcq .ic{font-size:17px}
 .pcw .cti b{font-size:17px}.pcg.c3 .cti b{font-size:13px;padding:8px 8px 9px}
 .bdc{display:block;width:100%;border:0;margin:0 0 14px;padding:13px;border-radius:24px;cursor:pointer;color:#fff;text-align:left;-webkit-tap-highlight-color:transparent;background:repeating-conic-gradient(from 4deg at 80% 0,#ffffff14 0 8deg,#ffffff00 8deg 18deg),linear-gradient(150deg,var(--g1),var(--g2));box-shadow:inset 0 0 0 2.5px #ffffffc4,0 5px 0 #2a0b5e,0 10px 18px #1a054566;transition:transform .18s cubic-bezier(.3,1.6,.5,1)}.bdc:active{transform:scale(.98)}
 .bdh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.bdh b{font:400 24px/1 'Lilita One',Nunito,sans-serif;letter-spacing:.3px;text-shadow:0 3px 0 #1b1250,2px 0 0 #1b1250,-2px 0 0 #1b1250,0 -2px 0 #1b1250,2px 3px 0 #1b1250,-2px 3px 0 #1b1250}
@@ -997,12 +999,12 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #app.apS .shhero>b{font-size:25px}#app.apS .shhero .pcp{height:40px;font-size:20px}#app.apS .pcn{font-size:15px}#app.apS .pcn.l{font-size:13px}#app.apS .pcg.c3{gap:7px}
 
 /* ---- the Shop's close-up: the item on the stage, its looks, and one clear action ---- */
-#idet{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;padding:0 0 max(14px,env(safe-area-inset-bottom));transition:opacity .25s;background:linear-gradient(#2a0b5e9c,#2a0b5e00 20%,#2a0b5e00 58%,#2a0b5ed9 82%)}
+#idet{position:absolute;inset:0;z-index:45;display:flex;flex-direction:column;padding:0 0 max(14px,env(safe-area-inset-bottom));transition:opacity .25s;background:linear-gradient(#2a0b5e9c,#2a0b5e00 20%,#2a0b5e00 60%,#24094f 86%)}
 .idh{position:absolute;left:0;right:0;top:max(10px,env(safe-area-inset-top));z-index:3;display:flex;align-items:flex-start;gap:8px;padding:4px 12px;pointer-events:none}.idh>*{pointer-events:auto}.idh .gback{position:relative;left:auto;top:auto;flex:none;width:50px;height:50px}.idh .czc{margin-top:6px;cursor:default}
 .idt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px;pointer-events:none}
 #idN{margin:0;font:400 29px/1.05 'Lilita One',Nunito,sans-serif;letter-spacing:.4px;color:#fff;text-align:center;text-shadow:0 3px 0 #2a0b5e,2px 0 0 #2a0b5e,-2px 0 0 #2a0b5e,0 -2px 0 #2a0b5e,2px 3px 0 #2a0b5e,-2px 3px 0 #2a0b5e}
 .idk{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:5px;font:900 13px/1.2 Nunito,sans-serif;color:#fff;text-shadow:0 1px 0 #2a0b5e,0 0 6px #2a0b5e;text-align:center}
-#idStage{flex:1;min-height:180px}#idHint{top:auto;bottom:6px}
+#idStage{flex:1;min-height:180px}#idStage::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:64px;background:linear-gradient(#24094f00,#24094f);pointer-events:none}#idHint{top:auto;bottom:6px}
 .idsk{flex:none;display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:8px 16px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.idsk::-webkit-scrollbar{display:none}.idsk[hidden]{display:none}
 .idsk>:first-child{margin-left:auto}.idsk>:last-child{margin-right:auto}
 .ids{position:relative;flex:none;width:62px;height:72px;border:0;padding:3px;border-radius:16px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .2s cubic-bezier(.3,1.6,.5,1);background:radial-gradient(circle at 50% 36%,#ffffff70,#ffffff00 60%),linear-gradient(var(--g1),var(--g2));box-shadow:inset 0 0 0 2px #ffffffc0,0 3px 0 #2a0b5e}
@@ -1044,6 +1046,19 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #rvl.in .rvt,#rvl.in .rvb{opacity:1;transform:none;transition:opacity .3s,transform .45s cubic-bezier(.3,1.7,.5,1)}#rvl.in .rvb{transition-delay:.18s}
 @media (max-height:620px){#rvH{font-size:30px}#rvN{font-size:31px}.rvbt .gb{min-height:52px;font-size:21px}}
 @media (prefers-reduced-motion:reduce){.czin.sl,.bdbox.popin{animation:none}}
+
+/* ---- the daily wheel's page ---- */
+#shop[data-tab="wheel"] .shb{flex:none;height:clamp(196px,34dvh,330px);padding-top:13px}
+.whp{display:flex;flex-direction:column;align-items:center;gap:10px}.whc{display:flex;align-items:center;gap:8px;color:#fff}.whc b{font:400 27px/1 'Lilita One',Nunito,sans-serif;color:#ffe14a;letter-spacing:.5px}.whc span{font:400 21px/1 'Lilita One',Nunito,sans-serif;letter-spacing:.4px}
+.whc b,.whc span{text-shadow:0 3px 0 #2a0b5e,1.5px 0 0 #2a0b5e,-1.5px 0 0 #2a0b5e,0 -1.5px 0 #2a0b5e}.whc i{display:flex;gap:5px;margin-left:3px}.whc u{width:17px;height:17px;border-radius:50%;background:#2a0b5e;box-shadow:inset 0 0 0 2.5px #ffffff59}.whc u.on{background:radial-gradient(circle at 35% 28%,#fffbe0,#ffcf2e 45%,#f09a00);box-shadow:inset 0 0 0 2px #7a4800,0 0 9px #ffd23f}
+#whGo{max-width:330px;min-height:62px;text-transform:uppercase}#whGo.gold{color:#fff}#whGo.white{font-size:24px;text-shadow:none;text-transform:none;letter-spacing:.3px}#whGo[disabled]{cursor:default;font-size:20px;filter:saturate(.8);opacity:.92}
+.whl1{margin:-4px 4px 12px;font:800 13.5px/1.45 Nunito,sans-serif;color:#f1deff}.whl1 b{color:#ffe27a;font-weight:900}
+.whg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.whi{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:5px 5px 8px;border-radius:19px;color:#2b1460;text-align:center;background:linear-gradient(#ffffff,#efe4ff);box-shadow:inset 0 0 0 2px #fff,0 4px 0 #2a0b5e}
+.whi.cur{--g1:#5a62ea;--g2:#2a2f9c}.whi.cur.xp{--g1:#4fe0ec;--g2:#0c93a8}.whw{display:grid;place-items:center;width:100%;aspect-ratio:1.12;border-radius:15px;overflow:hidden;background:radial-gradient(circle at 50% 42%,#ffffff94,#ffffff00 58%),linear-gradient(var(--g1),var(--g2));box-shadow:inset 0 0 0 2.5px #ffffff8c}.whw .cp{width:92%;height:92%}.whw .cti b{font-size:13px;padding:8px}
+.whi b{max-width:100%;font:400 14.5px/1.05 'Lilita One',Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 1px 0}.whi b.l{font-size:12.3px}.whi .crr{font-size:8.3px;padding:3.5px 6px;letter-spacing:.5px}.whi small{margin-top:auto;font:900 11px/1 Nunito,sans-serif;color:#6a55a0}
+.whr{list-style:none;margin:18px 0 4px;padding:13px 14px;border-radius:18px;background:#2a0b5e70;display:flex;flex-direction:column;gap:11px}.whr li{display:flex;align-items:flex-start;gap:9px;font:800 13px/1.4 Nunito,sans-serif;color:#f1deff}.whr .ic{flex:none;font-size:22px;margin-top:-1px}
+@media (max-height:700px){#shop[data-tab="wheel"] .shb{height:176px;padding-top:9px}.whp{gap:7px}#whGo{min-height:54px;font-size:26px}.whc b{font-size:23px}.whc span{font-size:18px}}
+#app.apL .whg{grid-template-columns:repeat(4,minmax(0,1fr))}
 </style>
 <style>
 /* ================= progression screens: one family with the lobby (navy cards with a dark outline and a lip, gold accents) ================= */
@@ -1358,6 +1373,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #mpBtn.gb:active,#mpBtn.gb.pd{transform:translateY(5px) scale(.97);box-shadow:inset 0 0 0 2.5px var(--edge),inset 0 5px 0 1px #ffffff47,0 1px 0 var(--lip),0 1px 0 2.5px var(--edge),0 0 16px 3px #6fb4ff40}
 #start .row4{gap:clamp(6px,2.4cqw,10px)}
 #start .row4 .gb{min-height:clamp(48px,9.4dvh,80px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 1px 7px;font-size:clamp(11.5px,min(4.3cqw,2.3dvh),16px);border-radius:18px;letter-spacing:.2px}
+#start .row4 .gb{position:relative}.nvc{position:absolute;top:-5px;right:3px;padding:4px 7px;border-radius:99px;background:#fff;color:#5a2ab8;font:900 11px/1 Nunito,sans-serif;font-style:normal;letter-spacing:0;text-shadow:none;box-shadow:0 0 0 2px #24186e,0 2px 0 2px #24186e}.nvc[hidden]{display:none}
 #start .row4 .gb .ic{font-size:clamp(24px,min(10.6cqw,5.4dvh),44px);filter:drop-shadow(0 3px 0 #24186e)}
   #lvPanel .lrw small,#wjPanel .wnx small{font-size:9.5px}#wjPanel .wnx em{font-size:9.5px}#lvPanel .lxp{font-size:12px}#lvPanel .xbar,#wjPanel .xbar{height:12px}.inf{width:21px;height:21px;font-size:14px;top:5px;right:5px}}
 
@@ -1543,35 +1559,6 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #lvup{position:absolute;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 38%,#4b5bd0,#1d2340 72%);transition:opacity .3s;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom))}
 #lvup .rays{position:absolute;left:50%;top:30%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;width:calc(2*hypot(50vw,70vh) + 8px);height:calc(2*hypot(50vw,70vh) + 8px);margin:calc(-4px - hypot(50vw,70vh)) 0 0 calc(-4px - hypot(50vw,70vh));background:repeating-conic-gradient(#ffd23f2b 0 8deg,#0000 8deg 20deg);animation:ispin 20s linear infinite}
 #lvup canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-/* daily chest: the same stage as a level-up; today's chest, what is inside (shown before it opens) and the week's seven days */
-#dchest{position:absolute;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 34%,#3c8bd9,#1d2340 72%);transition:opacity .3s;padding:max(20px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
-#dchest .rays{position:absolute;left:50%;top:30%;width:calc(2*hypot(50vw,70vh) + 8px);height:calc(2*hypot(50vw,70vh) + 8px);margin:calc(-4px - hypot(50vw,70vh)) 0 0 calc(-4px - hypot(50vw,70vh));background:repeating-conic-gradient(#ffd23f26 0 7deg,#0000 7deg 16.36deg);animation:ispin 24s linear infinite}
-#dchest canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#dchest .lubox{gap:9px}#dcT{margin:0;font-size:clamp(38px,11vw,48px);color:#ffe27a;text-shadow:0 4px 0 #1b1250,2px 0 0 #1b1250,-2px 0 0 #1b1250,0 -2px 0 #1b1250}
-.dcsub{margin:-6px 0 0;font:900 15px Nunito,sans-serif;color:#dfe9ff}
-.dcart{position:relative;width:min(46vw,170px);aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
-.dcart>.ic{position:relative;width:100%;height:100%;filter:drop-shadow(0 8px 0 #0b0f2e66) drop-shadow(0 0 22px #ffd23f80);animation:dcbob 1.6s ease-in-out infinite}
-.dcg{position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,#fff6b0cc,#ffd23f55 40%,#ffd23f00 68%);animation:dcgl 1.6s ease-in-out infinite alternate}
-@keyframes dcbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-2deg)}}@keyframes dcgl{to{transform:scale(1.12);opacity:.75}}
-.dcart.shake>.ic{animation:dcsh .55s cubic-bezier(.36,.07,.19,.97) both}
-@keyframes dcsh{10%,90%{transform:translateX(-3px) rotate(-3deg)}20%,80%{transform:translateX(5px) rotate(4deg)}30%,50%,70%{transform:translateX(-8px) rotate(-6deg)}40%,60%{transform:translateX(8px) rotate(6deg)}}
-.dcart.open>.ic{animation:dcop .5s cubic-bezier(.3,1.6,.5,1) both}@keyframes dcop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-4deg)}100%{transform:scale(.82) translateY(10px);opacity:.55}}
-.dcart.open .dcg{animation:dcburst .7s ease-out both}@keyframes dcburst{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.2);opacity:0}}
-.dcin{width:100%;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
-.dcin .dci{display:flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:16px;background:linear-gradient(180deg,#2a3376,#1b2156);box-shadow:inset 0 0 0 1.5px #ffffff26,0 4px 0 #0b0f2e80;font:400 17px/1.1 'Lilita One',Nunito,sans-serif;letter-spacing:.3px;color:#fff;text-align:left}
-.dcin .dci small{display:block;font:900 11px Nunito,sans-serif;color:#c9d0ff;letter-spacing:0}
-.dcin .dci .rwi{width:38px;height:38px}
-.dcin.got .dci{animation:pgpop .5s cubic-bezier(.3,1.6,.5,1) both;background:linear-gradient(180deg,#3fd37a,#169a4c);box-shadow:inset 0 0 0 1.5px #ffffff4d,0 4px 0 #0a5a2b}
-.dcin.got .dci:nth-child(2){animation-delay:.12s}
-.dcwk{width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:4px}
-.dcd{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 1px 6px;border-radius:12px;background:#0b0f2e80;box-shadow:inset 0 0 0 1.5px #ffffff1f;font:900 10px Nunito,sans-serif;color:#aab3e6}
-.dcd .ic{font-size:clamp(20px,6.4vw,26px)}.dcd b{font:400 11px/1 'Lilita One',Nunito,sans-serif;color:#fff;letter-spacing:.2px;white-space:nowrap}
-.dcd.got{background:linear-gradient(180deg,#2f8a55,#1d5e3a)}.dcd.got .ic{opacity:.55}.dcd.got::after{content:'';position:absolute;right:-3px;top:-4px;width:16px;height:16px;border-radius:50%;background:#22c55e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.6L12 5.6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;box-shadow:0 0 0 1.5px #0b0f2e}
-.dcd.now{background:linear-gradient(180deg,#ffe27a,#ffb01f);color:#7a4300;box-shadow:inset 0 0 0 2px #7a4300,0 0 0 2px #ffe27a88,0 0 14px #ffd23f;transform:translateY(-3px)}.dcd.now b{color:#3b1f00}
-.dcd.big{background:linear-gradient(180deg,#7a4cff80,#3d1a8f80)}.dcd.big.now{background:linear-gradient(180deg,#ffe27a,#ffb01f)}
-.dcnote{margin:0;font:900 12.5px Nunito,sans-serif;color:#c9d0ff}
-#dcGo{max-width:320px;margin-top:4px}
-@media (max-height:640px){.dcart{width:min(34vw,120px)}#dcT{font-size:34px}.dcwk{margin-top:0}}
 .lubox{position:relative;width:100%;max-width:370px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:#fff}
 .lubox h2{margin:0;font:400 clamp(44px,13vw,60px)/.9 'Lilita One';letter-spacing:1px;color:var(--y);text-shadow:0 4px 0 #b86a00,0 8px 0 #1d2340,0 14px 24px #0008;transform:rotate(-3deg)}
 .lubox .lvb.lg{margin:6px 0 2px;animation:lubadge .8s cubic-bezier(.3,1.6,.5,1) both}
@@ -1980,7 +1967,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 @media (prefers-reduced-motion:reduce){.ptcd.tick b{animation:none}}
 </style>
 
-<div id="maps" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="mapsT"><div class="ph"><button class="gback press" data-close="maps" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="mapsT">Worlds</h2></div><div id="mapProg" class="ncard"></div><div id="mapScroll"><div id="mapWorld"></div></div><div id="mapPrevBg"></div><div id="mapPrev" role="dialog" aria-modal="true" aria-labelledby="mpName"><div class="mpcov" id="mpCov"><img id="mpImg" alt=""><span id="mpSoon"></span><button class="mpx" id="mpX" aria-label="Close"></button></div><div class="mpin"><h3 id="mpName" class="lil"></h3><div id="mpReq" class="mpreq"></div><div class="sect mpstar"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>World stars<small id="mpSt"></small></div><div id="mpObj"></div><button class="gb green big" id="mpGo">Select for Solo</button></div></div></div>
+<div id="maps" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="mapsT"><div class="ph"><button class="gback press" data-close="maps" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="mapsT">Worlds</h2></div><div id="mapProg" class="ncard"></div><div id="mapScroll"><div id="mapWorld"></div></div><div id="mapPrevBg"></div><div id="mapPrev" role="dialog" aria-modal="true" aria-labelledby="mpName"><div class="mpcov" id="mpCov"><img id="mpImg" alt=""><span id="mpSoon"></span><button class="mpx" id="mpX" aria-label="Close"></button></div><div class="mpin"><h3 id="mpName" class="lil"></h3><div id="mpReq" class="mpreq"></div><div id="mpRw"></div><div class="sect mpstar"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>World stars<small id="mpSt"></small></div><div id="mpObj"></div><button class="gb green big" id="mpGo">Select for Solo</button></div></div></div>
 <div id="stats" class="sheet hide hid2"><div class="ph"><button class="gback press" data-close="stats" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil">Stats</h2></div><div class="stabs sttabs" role="tablist"><button data-st="so" role="tab">Solo</button><button data-st="cl" role="tab">Classic</button><button data-st="br" role="tab">Battle Royale</button><button data-st="all" role="tab">Overall</button></div><div id="statGrid" class="sbody"></div></div>
 <div id="settings" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="setT"><div class="ph"><button class="gback press" data-close="settings" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="setT">Settings</h2></div><div class="sbody setb"><div class="sect"><svg class="ic" aria-hidden="true"><use href="#i-ctrl"/></svg>Gameplay</div><div class="setc"><div class="setr col"><span class="sic" style="--g1:#c3b5ff;--g2:#6b57e6"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span><span class="mt"><b>Rivals</b><small>Computer players in each match. Battle Royale always has 15.</small></span><div class="seg" id="segBots" role="radiogroup" aria-label="Rivals"><button role="radio" aria-checked="false" data-v="7">7</button><button role="radio" aria-checked="false" data-v="11">11</button><button role="radio" aria-checked="false" data-v="15">15</button><button role="radio" aria-checked="false" data-v="19">19</button></div></div><div class="setr"><span class="sic" style="--g1:#ffc2d6;--g2:#ff4f8b"><svg class="ic" aria-hidden="true"><use href="#ic-squash"/></svg></span><span class="mt"><b>Stun time</b><small>How long a squashed player stays flat</small></span><div class="stepr"><button id="stunDn" aria-label="Shorter stun">−</button><b id="stunV">5s</b><button id="stunUp" aria-label="Longer stun">+</button></div></div></div><div class="sect"><svg class="ic" aria-hidden="true"><use href="#st-gfx"/></svg>Graphics</div><div class="setc"><div class="setr col"><span class="sic" style="--g1:#bdeaff;--g2:#3a9be8"><svg class="ic" aria-hidden="true"><use href="#st-gfx"/></svg></span><span class="mt"><b>Quality</b><small>Auto stays as sharp as your device can run at a smooth 60 fps. Low saves battery.</small></span><div class="seg" id="segGfx" role="radiogroup" aria-label="Graphics quality"><button role="radio" aria-checked="false" data-v="auto">Auto</button><button role="radio" aria-checked="false" data-v="high">High</button><button role="radio" aria-checked="false" data-v="med">Medium</button><button role="radio" aria-checked="false" data-v="low">Low</button></div></div><div class="setr"><span class="sic" style="--g1:#c9f7b0;--g2:#3fbf55"><svg class="ic" aria-hidden="true"><use href="#st-fps"/></svg></span><span class="mt"><b>FPS meter</b><small>Frame rate and resolution while you play</small></span><button class="tgl" id="perfBtn" role="switch" aria-checked="false" aria-label="FPS meter"><i></i></button></div></div><div class="sect"><svg class="ic" aria-hidden="true"><use href="#st-sound"/></svg>Sound and feel</div><div class="setc"><div class="setr col"><span class="sic" style="--g1:#bfe4ff;--g2:#4f8dff"><svg class="ic" aria-hidden="true"><use href="#st-music"/></svg></span><span class="mt"><b>Music</b><small>Menus and matches</small></span><button class="tgl" id="musBtn" role="switch" aria-checked="false" aria-label="Music"><i></i></button><label class="vol"><span class="vn">Volume</span><input type="range" id="musVol" min="0" max="100" step="5" value="80" aria-label="Music volume"><b id="musVolV">80%</b></label></div><div class="setr col"><span class="sic" style="--g1:#ffe29a;--g2:#ff9a3c"><svg class="ic" aria-hidden="true"><use href="#st-sound"/></svg></span><span class="mt"><b>Sound effects</b><small>Smashes, rewards and buttons</small></span><button class="tgl" id="sfxBtn" role="switch" aria-checked="false" aria-label="Sound effects"><i></i></button><label class="vol"><span class="vn">Volume</span><input type="range" id="sfxVol" min="0" max="100" step="5" value="90" aria-label="Sound effects volume"><b id="sfxVolV">90%</b></label></div><div class="setr"><span class="sic" style="--g1:#e0c9ff;--g2:#9b5cff"><svg class="ic" aria-hidden="true"><use href="#st-vib"/></svg></span><span class="mt"><b>Vibration</b><small>Where your device supports it</small></span><button class="tgl" id="haptBtn" role="switch" aria-checked="false" aria-label="Vibration"><i></i></button></div></div><div class="sect"><svg class="ic" aria-hidden="true"><use href="#st-tut"/></svg>Help</div><div class="setc"><div class="setr"><span class="sic" style="--g1:#ffd6a8;--g2:#ff7a3c"><svg class="ic" aria-hidden="true"><use href="#st-tut"/></svg></span><span class="mt"><b>Tutorial</b><small>Smashing, growing and abilities, in a short practice run</small></span><button class="gb blue setgo" id="tutBtn">Replay</button></div><div class="setr"><span class="sic" style="--g1:#ffc2d6;--g2:#ff4f8b"><svg class="ic" aria-hidden="true"><use href="#c-atk"/></svg></span><span class="mt"><b>Combat lesson</b><small>Attack, Dodge and counters for Multiplayer</small></span><button class="gb blue setgo" id="cbtBtn">Replay</button></div></div></div></div>
 <div id="lvr" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="lvrT"><div class="ph"><button class="gback press" data-close="lvr" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="lvrT">Level Rewards</h2></div><div id="lvrBody" class="sbody"></div></div>
@@ -1995,11 +1982,6 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
   <p class="abnote">You take two abilities into every match. Pick them here before you play: they stay locked in until the match ends.</p></div></div>
 <div id="unlock" class="hide hid2"><div class="rays"></div><div class="conf"></div><div class="ulbox"><h2 class="lil ut">WORLD<br>UNLOCKED!</h2><div class="ulimg"><img id="ulImg" alt=""></div><div class="ulname lil" id="ulName"></div><p class="ulsub" id="ulSub"></p><button class="gb green big" id="ulGo">Play it in Solo</button><button class="sbtn gb white" id="ulLater">Later</button></div></div>
 <div id="lvup" class="hide hid2" role="dialog" aria-modal="true" aria-labelledby="luT"><div class="rays"></div><canvas id="luC"></canvas><div class="lubox"><h2 class="lil" id="luT">LEVEL UP!</h2><span class="lvb lg"><svg class="ic" aria-hidden="true"><use href="#ic-shield"/></svg><b id="luN">2</b></span><div class="from" id="luFrom"></div><span class="xbar"><i id="luBar"></i><em id="luXp"></em></span><p id="luP" hidden></p><div class="lurw" id="luRw"></div><button class="gb green big" id="luGo">Continue</button></div></div>
-<div id="dchest" class="hide hid2" role="dialog" aria-modal="true" aria-labelledby="dcT"><div class="rays"></div><canvas id="dcC"></canvas><div class="lubox">
-  <h2 class="lil" id="dcT">DAILY CHEST</h2><p class="dcsub" id="dcSub">Day 1 of 7 · free every day</p>
-  <button class="dcart" id="dcArt" aria-label="Open the chest"><i class="dcg" aria-hidden="true"></i><svg class="ic" aria-hidden="true"><use href="#ic-chest"/></svg></button>
-  <div class="dcin" id="dcIn" aria-live="polite"></div><div class="dcwk" id="dcWk" role="list" aria-label="This week's chests"></div>
-  <p class="dcnote" id="dcNote"></p><button class="gb gold big" id="dcGo">Open</button></div></div>
 <div id="tutDone" class="hide hid2" role="dialog" aria-modal="true" aria-labelledby="tdT"><div class="rays"></div><canvas id="tdCv"></canvas><div class="lubox"><div class="tdart" id="tdArt"></div><h2 class="lil" id="tdT">TUTORIAL<br>COMPLETE!</h2><p class="tdsub" id="tdSub">You can smash, grow, attack and dodge.<br>Time for a real match!</p>
   <div class="tdrw" id="tdRw"></div><button class="gb green big" id="tdPlay"><svg class="pi" aria-hidden="true"><use href="#i-play"/></svg><span id="tdPlayT">Play First Match</span></button><button class="gb white big" id="tdHome"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Return to Lobby</button></div></div>
 <div id="locker" class="sheet cos hide hid2" role="dialog" aria-modal="true" aria-labelledby="loT">
@@ -2081,7 +2063,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-22b';
+const BUILD='2026-12-23a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -4492,7 +4474,7 @@ const SKIN={
    Rules and data only: nothing in this block draws or touches the 3D world. Everything a player earns is kept in their
    save (versioned by save.v). A finished match reaches the rules through one call, pgMatchEnd(), which is the seam a
    server-side account could take over later without changing the screens. */
-const PG_VER=4,LV_MAX=100;
+const PG_VER=5,LV_MAX=100;
 const PRG={ // ---- all tuning in one place (the progression tests and simulations read these same numbers) ----
   // XP to go from level L to L+1 = a*L^e+b (180 and 280 for the first two, about 610 at level 10, 920 at 40, 1,210 at 99). A typical match pays about
   // 95 XP and missions and achievements add about 20 more, so (prgsim.js) a typical player reaches level 2 in 1-2 matches, 5 in about 10,
@@ -4649,7 +4631,7 @@ function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(
   for(const k of['mm','skv','bestM','bestW'])if(!s[k]||typeof s[k]!=='object')s[k]={};delete s.cm;delete s.cmC;
   s.wp=Math.max(0,Math.round(+s.wp||0));
   if(!s.wbar||typeof s.wbar!=='object'){s.wbar={};s.wbT=null;pgBarMigrate(s)}else pgBarScale(s);s.wbT=Object.assign({},PRG.bar);for(const m in s.wbar)s.wbar[m]=PRG.bar[m]?clamp(Math.round(+s.wbar[m]||0),0,PRG.bar[m]):0;
-  if(!s.dc||typeof s.dc!=='object')s.dc={d:-1,n:0};s.dc.d=Number.isFinite(+s.dc.d)?Math.floor(+s.dc.d):-1;s.dc.n=Math.max(0,Math.floor(+s.dc.n||0));
+  delete s.dc;if(!s.wh||typeof s.wh!=='object')s.wh={d:0,n:0,sl:null};if(!s.wrw||typeof s.wrw!=='object')s.wrw={};
   if(!MODES[s.mode])s.mode='classic';if(!s.mis||typeof s.mis!=='object')s.mis={};
   for(const k of['life','wins','matches','best','ev'])if(typeof s[k]!=='number')s[k]=0;if(![0,1,2].includes(s.tut))s.tut=0;s.tutR=s.tutR?1:0;
   if(![0,1,2].includes(s.cbt))s.cbt=0;s.cbtR=s.cbtR?1:0}
@@ -4667,7 +4649,12 @@ function pgBarMigrate(s){const open=m=>(s.maps||[]).includes(m);for(let i=0;i<MA
 function pgBarScale(s){const W=s.wbT&&typeof s.wbT==='object'?s.wbT:PRG.barWas;for(const m in s.wbar){const T=PRG.bar[m],T0=+W[m]||PRG.barWas[m]||T,b=+s.wbar[m]||0;if(T&&T0>0&&T0!==T&&b>0)s.wbar[m]=b>=T0?T:Math.min(T-1,Math.round(b/T0*T))}}
 function pgWpFloor(s){const w=s.maps.reduce((a,m)=>Math.max(a,PRG.wp[m]||0),0);if(w>s.wp){s.wp=w;return true}return false}
 function pgMigrate4(s){if(s.tut&&!s.cbt)s.cbt=s.tut;if(s.tut===1&&s.tutR)s.cbtR=1;pgWpFloor(s)}
-function pgMigrate(){const s=save;pgDefaults(s);const fl=pgWpFloor(s),fix=pgWorldSync(s).length>0||fl;if((s.v|0)>=PG_VER)return fix;if((s.v|0)<4)pgMigrate4(s);s.v=PG_VER;return true}
+function pgMigrate(){const s=save;pgDefaults(s);const fl=pgWpFloor(s),fix=pgWorldSync(s).length>0||fl;if((s.v|0)>=PG_VER)return fix;if((s.v|0)<4)pgMigrate4(s);if((s.v|0)<5)pgMigrate5(s);s.v=PG_VER;return true}
+// version 5: the daily chest is gone (what it gave stays); cosmetics that joined the level rewards since are given to everyone past their level
+function pgMigrate5(s){for(let n=2;n<=s.lvClaim;n++)for(const r of LVR[n]||[])if(r.id&&r.t!=='map'&&!pgOwn(r))pgGive(r,'Level '+n+' reward')}
+// rewards along a world's bar: guaranteed, once each, also for bars filled before these rewards existed
+const WRW={city:[[.25,{t:'coins',n:250}],[.5,{t:'acc',id:'ac_cone'}],[.75,{t:'coins',n:500}],[1,{t:'skin',id:'robot~brick'}]]};
+function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
 
 /* ---- granting: one place, so nothing can be given twice; each caller records its claim in the same save write ---- */
 function pgOwn(rw){const s=save;switch(rw.t){case'skin':case'fx':case'char':return s.owned.includes(rw.id);case'map':return s.maps.includes(rw.id);case'title':return s.titles.includes(rw.id);
@@ -4686,7 +4673,7 @@ function pgLevelSync(){const s=save,L=pgLv();let got=false;while(s.lvClaim<L){co
 // worlds open by the world bars: a full bar opens the next world, as soon as that world is released (also a self-repair when a save loads);
 // returns the new ones. A bar filled before the next world is out stays full in the save, so nothing is lost
 function pgWorldSync(s){s=s||save;const got=[];for(let i=1;i<MAPORDER.length;i++){const m=MAPORDER[i],pv=MAPORDER[i-1];
-  if(mapLive(m)&&PRG.bar[pv]&&(s.wbar[pv]|0)>=PRG.bar[pv]&&!s.maps.includes(m)){s.maps.push(m);s.pendMaps.push(m);got.push(m)}}return got}
+  if(mapLive(m)&&PRG.bar[pv]&&(s.wbar[pv]|0)>=PRG.bar[pv]&&!s.maps.includes(m)){s.maps.push(m);s.pendMaps.push(m);got.push(m)}}if(s===save&&Array.isArray(s.rv)&&s.wrw&&pgWorldRewards(s)&&!got.length)try{persist()}catch(e){}return got}
 // one world's bar: b points of T, p the share, nx the world it opens (null on the last world), soon: that world is not released yet
 function wbInfo(m,b){const T=PRG.bar[m]||0,i=MAPORDER.indexOf(m),nx=T?MAPORDER[i+1]||null:null;b=b==null?(save.wbar[m]|0):b;return {m,T,nx,soon:!!nx&&!mapLive(nx),b:Math.min(b,T),p:T?clamp(b/T,0,1):1,done:!T||b>=T}}
 // the world the journey is at: the first open world whose bar is not full (or the last world)
@@ -6818,11 +6805,11 @@ function heroUI(){abLobbyUI();if(LOBV&&save.owned.includes(LOBV))LOBV=null;const
 const COSK={char:'Character',look:'Original Look',skin:'Skin',acc:'Accessory',fx:'Smash Effect',trail:'Trail',emote:'Emote',icon:'Profile Icon',frame:'Frame',banner:'Banner',title:'Title',bundle:'Bundle'};
 // bundles hold exactly these items. The price covers only the ones the player does not own yet, at the stated saving. Nothing random.
 const BUNDLES=[
-  {id:'bd_neon',n:'Neon Nights',r:3,off:.2,items:[['skin','robot~neon'],['trail','tr_neon'],['frame','fr_neon'],['banner','bn_neon']]},
-  {id:'bd_jungle',n:'Jungle Patrol',r:1,off:.2,items:[['skin','robot~camo'],['emote','salute'],['icon','bomb'],['frame','fr_mint']]},
-  {id:'bd_tiger',n:'Wild Tiger',r:2,off:.2,items:[['char','pumpkin'],['skin','pumpkin~tiger'],['trail','tr_flame'],['fx','lava']]},
-  {id:'bd_arcade',n:'Arcade Party',r:3,off:.2,items:[['char','alien'],['skin','alien~pixel'],['fx','confetti'],['emote','shuffle']]},
-  {id:'bd_cyber',n:'Cyber Ninja',r:4,off:.2,items:[['char','ninja'],['skin','ninja~neon'],['trail','tr_bolt'],['emote','headspin']]}];
+  {id:'bd_neon',n:'Neon Nights',r:4,off:.2,items:[['skin','robot~neon'],['trail','tr_neon'],['frame','fr_neon'],['banner','bn_neon']]},
+  {id:'bd_jungle',n:'Jungle Patrol',r:2,off:.2,items:[['skin','robot~camo'],['emote','salute'],['icon','bomb'],['frame','fr_mint']]},
+  {id:'bd_tiger',n:'Wild Tiger',r:3,off:.2,items:[['char','pumpkin'],['skin','pumpkin~tiger'],['trail','tr_flame'],['fx','lava']]},
+  {id:'bd_arcade',n:'Arcade Party',r:4,off:.2,items:[['char','alien'],['skin','alien~pixel'],['fx','confetti'],['emote','shuffle']]},
+  {id:'bd_cyber',n:'Cyber Ninja',r:5,off:.2,items:[['char','ninja'],['skin','ninja~neon'],['trail','tr_bolt'],['emote','headspin']]}];
 const shopP=(t,id)=>{const s=SHOP.find(i=>i.t===t&&i.id===id);return s?s.p:0};
 function cosItem(t,id){switch(t){
   case'char':case'look':{const k=SK.find(s=>s.id===id);return k?{t,id,n:k.n,r:k.r,p:t==='char'?k.p:0}:null}
@@ -6926,12 +6913,12 @@ function lkShow(){const [t,id]=lkCur(),o=stageFor(t,id);o.el=$('lkStage');o.set=
 function lkMark(){$('lkBody').querySelectorAll('.lc').forEach(e=>{const on=cosEq(e.dataset.t,e.dataset.i);e.classList.toggle('eq',on);e.setAttribute('aria-pressed',on)})}
 // items seen in a tab lose their "New" mark when the player leaves it
 function lkSeen(){const t=LK.tab,n=(save.nw||[]).filter(k=>!k.startsWith(t+':'));if(n.length!==(save.nw||[]).length){save.nw=n;persist();nwDots()}}
-function nwDots(){const n=(save.nw||[]).filter(k=>LKK.includes(k.split(':')[0])).length;document.querySelectorAll('[data-open="locker"] .dot').forEach(e=>e.hidden=!n)}
+function nwDots(){const n=(save.nw||[]).filter(k=>LKK.includes(k.split(':')[0])).length;document.querySelectorAll('[data-open="locker"] .dot').forEach(e=>e.hidden=!n);const f=whlLeft(),c=$('shFree');c.hidden=!f;c.textContent=f+(f===1?' free spin':' free spins')}
 function lkFit(){const a=app.clientWidth;app.classList.toggle('apS',a<350);app.classList.toggle('apL',a>=540)}
 function lockerOpen(tab){LK.tab=LKK.includes(tab)?tab:'char';cardsLoad();lkFit();hintShow('lkHint');lkTabs();lkBody();lkPlate();lkShow();sheet('locker',true);initAudio()}
 function lockerClose(){lkSeen();sheet('locker',false);stageOff();heroUI()}
 document.querySelector('[data-close="locker"]').addEventListener('click',lockerClose);
-$('lkTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b||b.dataset.tb===LK.tab)return;const i0=LKK.indexOf(LK.tab),i1=LKK.indexOf(b.dataset.tb);lkSeen();LK.tab=b.dataset.tb;lkTabs();lkBody(i1>i0?26:-26);lkPlate();lkShow();tick();sfx('ui')});
+$('lkTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b||b.dataset.tb===LK.tab)return;const i0=LKK.indexOf(LK.tab),i1=LKK.indexOf(b.dataset.tb);lkSeen();LK.tab=b.dataset.tb;lkTabs();lkBody(i1>i0?26:-26);lkPlate();lkShow();tick()});
 function lkPick(t,id){const it=id?cosItem(t,id):null;if(t==='skin'&&!save.owned.includes(it.b)){toastPop('Unlock '+charName(it.b)+' to wear this look');return}
   const was=cosEq(t,id);if(!was&&!cosEquip(t,id))return;if(!was){sfx('equip');buzz(12)}lkMark();lkPlate();lkShow();if(LOB.stage.mode==='idle')lobbyEmote(was?pick(EMOS[save.skin]||['hop']):t==='acc'?'look':pick(['cheer','hop','spin']),false)}
 $('lkBody').addEventListener('click',e=>{const b=e.target.closest('.lc');if(!b)return;tick();lkPick(b.dataset.t,b.dataset.i)});
@@ -6945,7 +6932,7 @@ const SHT=[['wheel','Daily Wheel','ic-wheel'],['feat','Featured','i-star'],['cha
 const PROF_T=['icon','frame','banner','title'],SH={tab:'feat',hero:null},SHK=SHT.map(t=>t[0]);
 function shCard(t,id){const it=cosItem(t,id);if(!it)return '';const own=cosOwn(t,id),R=RAR[it.r],need=t==='skin'&&!save.owned.includes(it.b);
   return `<button class="pc r${it.r}${own?' own':''}" data-t="${t}" data-i="${id}" aria-label="${esc(it.n)}, ${R.n} ${COSK[t]}, ${own?'owned':fmt(it.p)+' coins'}"><span class="pcw">${cardPic(t,id)}</span><b class="pcn${it.n.length>13?' l':''}">${esc(it.n)}</b>${rarChip(it.r)}`+
-    `${own?`<span class="pco">${ICO('i-check')}Owned</span>`:need?`<span class="pcq">${ICO('i-lock')}Needs ${esc(charName(it.b))}</span>`:`<span class="pcp${save.coins<it.p?' no':''}" data-buy="1">${ICO('i-coin')}${fmt(it.p)}</span>`}</button>`}
+    `${own?`<span class="pco">${ICO('i-check')}Owned</span>`:need?`<span class="pcq">${ICO('i-lock')}<span>Needs ${esc(charName(it.b))}</span></span>`:`<span class="pcp${save.coins<it.p?' no':''}" data-buy="1">${ICO('i-coin')}${fmt(it.p)}</span>`}</button>`}
 const shGrid=(cls,L)=>`<div class="pcg ${cls}">${L.map(x=>shCard(...x)).join('')}</div>`,shNote=t=>`<p class="shn">${t}</p>`,shSec=(ic,t,s)=>`<h3 class="shs">${ICO(ic)}<b>${t}</b>${s?`<small>${s}</small>`:''}</h3>`;
 // what is not owned yet comes first, cheapest first
 const shSort=(t,ids)=>ids.map(id=>[t,id]).sort((a,b)=>cosOwn(...a)-cosOwn(...b)||cosItem(...a).p-cosItem(...b).p||rarOf(...a)-rarOf(...b));
@@ -6978,10 +6965,10 @@ function shStageUI(){const w=$('shop'),t=SH.tab,on=t==='wheel'||t==='feat',h=$('
   h.innerHTML=`<span class="shtag">${ICO('i-star')}Featured</span><b>${esc(it.n)}</b><span>${rarChip(it.r)}<small>${COSK[k]}${k==='skin'?' for '+esc(charName(it.b)):''}</small></span>${own?`<span class="pco">${ICO('i-check')}Owned</span>`:need?`<span class="pcq">${ICO('i-lock')}Needs ${esc(charName(it.b))}</span>`:`<span class="pcp${save.coins<it.p?' no':''}" data-buy="1">${ICO('i-coin')}${fmt(it.p)}</span>`}`;
   const o=stageFor(k,id);o.el=$('shStage');o.set='shop';o.ext=24;o.hd=$('shTabs');o.r=it.r;o.dx=.2;stageOn(o)}
 function shopOpen(tab){SH.tab=SHK.includes(tab)?tab:whlLeft()?'wheel':'feat';cardsLoad();lkFit();shTabs();app.classList.add('set');$('shBody').scrollTop=0;shBody(0);sheet('shop',true);coinsUI();initAudio();const T=$('shTabs');T.scrollLeft=0;rowTo(T,T.querySelector('.on'))}
-function shopClose(){sheet('shop',false);whlLeave();stageOff();heroUI();nwDots()}
+function shopClose(){if(WHL.spin){whlSkip();return}sheet('shop',false);whlLeave();stageOff();heroUI();nwDots();pgCelebrateSoon()}
 document.querySelector('[data-close="shop"]').addEventListener('click',shopClose);
 const rowTo=(row,el,smooth)=>{if(!row||!el)return;const x=el.offsetLeft-(row.clientWidth-el.offsetWidth)/2;try{row.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'})}catch(_){row.scrollLeft=Math.max(0,x)}};
-$('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b||b.dataset.tb===SH.tab||WHL.spin)return;const i0=SHK.indexOf(SH.tab),i1=SHK.indexOf(b.dataset.tb);if(SH.tab==='wheel')whlLeave();SH.tab=b.dataset.tb;shTabs();shBody(i1>i0?28:-28);tick();sfx('ui');rowTo($('shTabs'),$('shTabs').querySelector('.on'),true)});
+$('shTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b||b.dataset.tb===SH.tab||WHL.spin)return;const i0=SHK.indexOf(SH.tab),i1=SHK.indexOf(b.dataset.tb);if(SH.tab==='wheel')whlLeave();SH.tab=b.dataset.tb;shTabs();shBody(i1>i0?28:-28);tick();rowTo($('shTabs'),$('shTabs').querySelector('.on'),true)});
 function shTap(c,e){const t=c.dataset.t,id=c.dataset.i;if(!t)return;tick();if(t==='bundle'){if(cosOwn(t,id))toastPop('Already yours!');else buyAsk(t,id);return}
   if(e.target.closest('[data-buy]')&&!cosOwn(t,id)&&cosCanBuy(t,id).why!=='char'){buyAsk(t,id);return}const L=[...$('shBody').querySelectorAll('.pc[data-t]')].map(x=>[x.dataset.t,x.dataset.i]);if(SH.tab==='feat')L.unshift(SH.hero);detOpen(t,id,'shop',L,L.findIndex(x=>x[0]===t&&x[1]===id))}
 $('shBody').addEventListener('click',e=>{const c=e.target.closest('.pc,.bdc');if(c)shTap(c,e)});$('shHero').addEventListener('click',e=>shTap($('shHero'),e));
@@ -7058,12 +7045,114 @@ $('rvEq').addEventListener('click',()=>{const x=RV.q[RV.i];if(!cosEquip(x.t,x.id
 stageDrag($('rvl'),'');
 function cosCloseAll(){if(RV.on){RV.on=false;RV.done=null;RV.back=null;app.classList.remove('rv')}for(const id of['locker','shop','buyDlg','rvl','idet'])$(id).classList.add('hide');DET.on=false;whlLeave();app.classList.remove('stg');if(LOB.stage||app.classList.contains('set'))stageOff();if(SETS.g)setFree()}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>b.dataset.open==='shop'?shopOpen():lockerOpen()));
-/* ================= the daily wheel ================= */
-const WHD={up:.3,dn:.1,w:3.7},WHL={spin:false};
-const whlLeft=()=>3,whlPanel=()=>'<p class="shn">Wheel</p>';
-function whlStage(){const o=stageFor('look',save.skin);o.el=$('shStage');o.set='shop';o.ext=24;o.hd=$('shTabs');stageOn(o)}
-function whlLeave(){}function whlUpdate(){}function whlGrab(){return true}
-/* ---- end of the wheel ---- */
+/* ================= the daily wheel: three free spins a day on a real 3D wheel =================
+   Twelve slices of the same size, so every prize has the same chance: 1 in 12. The prize is drawn and saved before the wheel moves; the
+   wheel then turns to exactly that slice and stops at an evenly random place inside it (clear of the pegs, whatever lies next to it).
+   A prize the player owns is swapped for a new one, so nothing is ever won twice. Spins are free and cannot be bought. */
+const WHN=12,WHS=3,WHA=TAU/WHN,WHY=1.77,WHP=1.235,WHLIM=[-.204,.148];
+const WHD={up:.303,dn:.062,w:3.42};   // how much room it needs on the stage: above and below the platform's top (in focal lengths), and its width
+const WHL={g:null,spin:false,ph:0,a:0,f:0,fv:0,t:0,pt:0,k:1,pz:[],res:null,win:-1,sig:'',tk:0};
+// the twelve places: coins and XP on the odd ones, cosmetics on the even ones (kinds, lowest and highest rarity, coins once nothing is left)
+const WHK=[{k:['char','skin','acc','fx','trail','emote'],a:4,b:5,c:750,st:1},{t:'coins',n:100},{k:['emote'],a:0,b:2,c:200},{t:'xp',n:50},{k:['skin'],a:1,b:3,c:300},{t:'coins',n:250},
+  {k:['trail','fx'],a:0,b:2,c:200},{t:'xp',n:100},{k:['acc'],a:0,b:3,c:300},{t:'coins',n:150},{k:PROF_T,a:0,b:3,c:200},{t:'coins',n:500}];
+const whRnd=n=>{try{const b=new Uint32Array(1),m=Math.floor(4294967296/n)*n;do crypto.getRandomValues(b);while(b[0]>=m);return b[0]%n}catch(e){return Math.floor(Math.random()*n)}};
+const whOk=p=>!!p&&rvOk(p)&&(!p.id||!cosOwn(p.t,p.id)&&(p.t!=='skin'||save.owned.includes(varOf(p.id).b)));
+function whPick(K,used){const all=shopPool().map(([t,id])=>({t,id})).filter(p=>whOk(p)&&!used.has(p.t+':'+p.id)),mine=all.filter(p=>K.k.includes(p.t)),fit=mine.filter(p=>{const r=rarOf(p.t,p.id);return K.st&&p.t==='char'||r>=K.a&&r<=K.b});let L=fit.length?fit:mine.length?mine:all;
+  if(K.st){const c=fit.filter(p=>p.t==='char');if(c.length&&whRnd(2))L=c;else if(!fit.length&&L.length){const m=Math.max(...L.map(p=>rarOf(p.t,p.id)));L=L.filter(p=>rarOf(p.t,p.id)===m)}}return L.length?L[whRnd(L.length)]:{t:'coins',n:K.c}}
+// fills empty places and swaps prizes that have become the player's; true when something changed
+function whFill(w){let ch=false;if(!Array.isArray(w.sl)||w.sl.length!==WHN){w.sl=Array(WHN).fill(null);ch=true}const used=new Set(w.sl.filter(p=>p&&p.id).map(p=>p.t+':'+p.id));
+  WHK.forEach((K,i)=>{const p=w.sl[i];if(K.k?whOk(p):p&&p.t===K.t&&p.n===K.n)return;const q=K.k?whPick(K,used):{t:K.t,n:K.n};if(q.id)used.add(q.t+':'+q.id);w.sl[i]=q;ch=true});return ch}
+// today's wheel. d: the last day it was opened (a clock set back gives no new spins), n: spins used that day, sl: its prizes
+function whlDay(){const s=save,d=evDay();let w=s.wh;if(!w||typeof w!=='object')w=s.wh={d:0,n:0,sl:null};if(d>(w.d|0)){w.d=d;w.n=0;w.sl=null}if(whFill(w))persist();return w}
+const whlLeft=()=>{const w=save&&save.wh;return !w||evDay()>(w.d|0)?WHS:Math.max(0,WHS-(w.n|0))};
+
+/* ---- the page under the wheel ---- */
+function whlPanel(){const w=whlDay(),n=whlLeft();
+  return `<div class="whp"><div class="whc" id="whC" aria-live="polite"><b>${n}/${WHS}</b><span>Free Spins</span><i aria-hidden="true">${[0,1,2].map(i=>`<u class="${i<n?'on':''}"></u>`).join('')}</i></div>${whlBtn(n)}</div>`+
+    shSec('ic-wheel',"Today's prizes")+`<p class="whl1">All 12 slices are the same size: every prize has a <b>1 in 12 chance (8.3%)</b>.</p><div class="whg">${w.sl.map(p=>{const it=p.id?cosItem(p.t,p.id):null;
+      return `<div class="whi ${it?'r'+it.r:'cur '+p.t}"><span class="whw">${cardPic(p.t,p.id||'',p.n)}</span><b${it&&it.n.length>12?' class="l"':''}>${esc(it?it.n:rwName(p))}</b>${it?rarChip(it.r):''}<small>${it?COSK[p.t]+' · ':''}8.3%</small></div>`}).join('')}</div>`+
+    `<ul class="whr"><li>${ICO('i-clock')}<span>You get 3 free spins every day. Spins can't be bought.</span></li><li>${ICO('ic-swap')}<span>No duplicates: when a prize becomes yours, a new one takes its place. Once there is nothing left to collect, that slice gives coins.</span></li><li>${ICO('i-check')}<span>Your prize is saved the moment you press Spin, even if you close the game.</span></li></ul>`}
+const whlBtn=n=>WHL.spin?`<button class="gb white big" id="whGo">Skip</button>`:n?`<button class="gb gold big" id="whGo">Spin</button>`:`<button class="gb white big" id="whGo" disabled>No spins left today</button>`;
+$('shBody').addEventListener('click',e=>{if(!e.target.closest('#whGo'))return;if(WHL.spin)whlSkip();else whlSpin()});
+function whlStage(){whlDay();const p=LOB.stage;if(!p||p.set!=='wheel')stageOn({id:save.skin,hv:skinLook(),mode:'idle',el:$('shStage'),set:'wheel',hd:$('shTabs'),ext:24,r:4})}
+
+/* ---- the model ---- */
+const WHC={r:['#8d9bc9','#27b84a','#2a82ff','#9a48f5','#ffae17','#ff2b61'],coins:'#3b3fd8',xp:'#12c4d6'};
+const whCol=p=>p.id?WHC.r[rarOf(p.t,p.id)]:WHC[p.t];
+// one slice: a thick puffed wedge with bevelled edges, darker towards the hub. It points up; hw is half the gap a rib needs
+function whWedge(r0,r1,hw,d,b){const s=new THREE.Shape(),a1=WHA/2-hw/r1,a0=WHA/2-hw/r0,n=12;for(let i=0;i<=n;i++){const a=PI/2+a1-2*a1*i/n;s[i?'lineTo':'moveTo'](Math.cos(a)*r1,Math.sin(a)*r1)}for(let i=0;i<=4;i++){const a=PI/2-a0+2*a0*i/4;s.lineTo(Math.cos(a)*r0,Math.sin(a)*r0)}s.closePath();
+  const g=extG(s,d,b,4,4),P=g.attributes.position,c=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){const r=Math.hypot(P.getX(i),P.getY(i)),k=clamp((r-r0)/(r1-r0),0,1),v=(.8+.42*k)*(P.getZ(i)>d/2+b*.6?1:.8);c.fill(v,i*3,i*3+3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g}
+const whOne=o=>{const m=new THREE.Mesh(collect(o,false).parts[0].geo,accMat());m.castShadow=m.receiveShadow=true;return m};
+function whlBuild(){const W=WHL;if(W.g)return;setInit();const low=LOWP,g=W.g=new THREE.Group(),a=new THREE.Group(),c=sub(a,0,WHY,0);LOWP=false;
+  try{// the frame: a navy band between two gold lips, with 24 lamps, held by two buttresses on the platform
+    P(c,lat([[1.31,-.2],[1.66,-.2],[1.69,-.16],[1.69,.06],[1.65,.11],[1.6,.125],[1.4,.125],[1.36,.11],[1.32,.05],[1.31,-.02]],96),'#2b2796',0,0,0,1,1,1,{roughness:.25}).rotation.x=PI/2;
+    P(c,TR(1.355,.05,TAU,12,96),'#ffc22e',0,0,.12,1,1,1,GOLDM);P(c,TR(1.655,.05,TAU,12,96),'#ffc22e',0,0,.09,1,1,1,GOLDM);P(c,G.cyl,'#1c1a66',0,0,-.14,1.33,.1,1.33,{roughness:.5}).rotation.x=PI/2;
+    for(let i=0;i<24;i++){const q=(i+.5)/24*TAU;P(c,TR(.058,.016,TAU,6,16),'#ffc22e',Math.cos(q)*1.505,Math.sin(q)*1.505,.13,1,1,1,GOLDM);P(c,G.sphL,'#ffe9b0',Math.cos(q)*1.505,Math.sin(q)*1.505,.135,.052,.052,.045,{emissive:'#ffcf6b'})}
+    for(const s of[-1,1]){const arc=(r,q0,q1,n)=>[...Array(n+1)].map((_,i)=>{const q=(q0+(q1-q0)*i/n)*PI/180;return [Math.cos(q)*r*s,WHY+Math.sin(q)*r]}),pts=[...arc(1.68,-74,-24,14),[1.86*s,1.12,.05],[1.83*s,.86,.12],[1.56*s,.34,.2],[1.36*s,-.03,.03],[.42*s,-.03,.03]],k=shpRound((s<0?pts.slice().reverse():pts).map(p=>[p[0],p[1],p[2]||.02]));
+      P(a,extG(k,.34,.05,3),'#f4efff',0,0,-.02,1,1,1,{roughness:.22});const pin=arc(1.9,-46,-46,1)[0];P(a,extG(shpStar(5,.17,.08),.05,.025,3),'#ffb814',1.42*s,.52,.235,1,1,1,GOLDM).rotation.z=s*.3;P(a,G.sphL,'#ffc22e',1.8*s,1.06,.19,.07,.07,.05,GOLDM)}
+    W.st=whOne(a);g.add(W.st);
+    // the pointer: a glossy red drop on a gold pivot, flexing over the pegs
+    const p=new THREE.Group(),dr=(w,h,t)=>{const s=new THREE.Shape();s.moveTo(0,-h);s.bezierCurveTo(w*.35,-h*.62,w,-h*.36,w,0);s.absarc(0,0,w,0,PI,false);s.bezierCurveTo(-w,-h*.36,-w*.35,-h*.62,0,-h);return extG(s,t,.035,4,14)};
+    P(p,dr(.2,.42,.05),'#ffc22e',0,0,0,1,1,1,GOLDM);P(p,dr(.155,.335,.05),'#ff1f4b',0,0,.045,1,1,1,{roughness:.12});P(p,G.sphL,'#ffd75a',0,.0,.115,.085,.085,.06,GOLDM);W.ptr=whOne(p);W.ptr.position.set(0,WHY+1.5,.27);g.add(W.ptr);
+    // the parts of the wheel itself that never change: ribs, pegs, the inner lip and the hub
+    const d=new THREE.Group();for(let i=0;i<WHN;i++){const q=sub(d,0,0,0,0,0,-(i+.5)*WHA);P(q,RB(.045,.9,.1,.02),'#ffc22e',0,.8,.075,1,1,1,GOLDM);P(q,G.cyl,'#e9eefc',0,WHP,.15,.032,.17,.032,{metalness:.9,roughness:.18}).rotation.x=PI/2;P(q,G.sphL,'#ffffff',0,WHP,.24,.044,.044,.036,{metalness:.7,roughness:.12})}
+    P(d,TR(1.27,.035,TAU,10,96),'#ffc22e',0,0,.07,1,1,1,GOLDM);P(d,lat([[0,.02],[.4,.02],[.43,.05],[.43,.1],[.4,.14],[.355,.15],[.33,.13],[0,.13]],56),'#ffc22e',0,0,0,1,1,1,GOLDM).rotation.x=PI/2;
+    P(d,ACMID,'#ff2a5c',0,0,.12,.32,.32,.13,{roughness:.12});P(d,extG(shpStar(5,.2,.095),.05,.03,3),'#ffcf3f',0,0,.262,1,1,1,GOLDM);for(let i=0;i<10;i++){const q=i/10*TAU;P(d,G.sphL,'#fff3cf',Math.cos(q)*.378,Math.sin(q)*.378,.15,.022,.022,.018,{roughness:.1})}
+    W.d0=d;W.disc=new THREE.Group();W.disc.position.y=WHY;g.add(W.disc);W.hub=whOne(d);W.disc.add(W.hub);
+    // a glow behind each lamp, and the light that lies on the winning slice
+    const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);for(const [o,k] of[[0,'rgba(255,255,255,1)'],[.18,'rgba(255,248,220,.95)'],[.4,'rgba(255,205,110,.4)'],[1,'rgba(255,170,60,0)']])r.addColorStop(o,k);x.fillStyle=r;x.fillRect(0,0,64,64);W.ht=new THREE.CanvasTexture(cv);
+    W.halo=new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,.34),new THREE.MeshBasicMaterial({map:W.ht,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}),24);const m=new THREE.Matrix4(),w1=new THREE.Color(1,1,1);for(let i=0;i<24;i++){const q=(i+.5)/24*TAU;W.halo.setMatrixAt(i,m.makeTranslation(Math.cos(q)*1.505,WHY+Math.sin(q)*1.505,.19));W.halo.setColorAt(i,w1)}W.halo.frustumCulled=false;W.halo.renderOrder=4;g.add(W.halo);
+    W.hi=new THREE.Mesh(whWedge(.46,1.2,.05,.02,0),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));W.hi.position.z=.142;W.hi.renderOrder=3;W.hi.visible=false;W.disc.add(W.hi)}finally{LOWP=low}
+  g.rotation.x=-.07;SETS.g.add(g)}
+// the coloured slices and the amounts on them, made again when a prize changes
+function whlFace(w){const W=WHL,sig=w.sl.map(p=>whCol(p)+(p.n||'')).join();if(sig===W.sig)return;W.sig=sig;const low=LOWP,d=new THREE.Group();LOWP=false;try{const G1=whWedge(.4,1.265,.02,.05,.04);w.sl.forEach((p,i)=>{const q=sub(d,0,0,0,0,0,-i*WHA);q.position.z=.035;const m=P(q,G1,whCol(p),0,0,0,1,1,1,{roughness:.2});m.name='w'});
+    if(W.face){W.disc.remove(W.face);W.face.geometry.dispose()}W.face=whOne(d);W.disc.add(W.face);G1.dispose()}finally{LOWP=low}
+  const cur=[];w.sl.forEach((p,i)=>{if(!p.id)cur.push([i,p.n+(p.t==='xp'?' XP':'')])});if(!W.lbt){W.lbc=document.createElement('canvas');W.lbc.width=768;W.lbc.height=512;W.lbt=new THREE.CanvasTexture(W.lbc);W.lbt.anisotropy=4}
+  const draw=()=>{const x=W.lbc.getContext('2d');x.clearRect(0,0,768,512);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';cur.forEach(([i,s],k)=>{const cx=(k%3+.5)*256,cy=(Math.floor(k/3)+.5)*128;let f=s.length>4?82:104;x.font=`${f}px "Lilita One",Nunito,sans-serif`;x.strokeStyle='#150f45';x.lineWidth=20;x.strokeText(s,cx,cy+5);x.fillStyle='#fff';x.fillText(s,cx,cy)});W.lbt.needsUpdate=true};
+  if(document.fonts&&document.fonts.load)document.fonts.load('60px "Lilita One"').then(()=>{if(W.lbc)draw()},draw);else draw();
+  if(W.lb){W.disc.remove(W.lb);W.lb.geometry.dispose()}const n=cur.length,Pq=new Float32Array(n*12),U=new Float32Array(n*8),I=[];cur.forEach(([i],k)=>{const a=-i*WHA,ca=Math.cos(a),sa=Math.sin(a),cy=.665,hw=.19,hh=.095;[[-hw,-hh,0,0],[hw,-hh,1,0],[hw,hh,1,1],[-hw,hh,0,1]].forEach(([x,y,u,v],j)=>{const o=k*4+j;Pq.set([ca*x-sa*(y+cy),sa*x+ca*(y+cy),.135],o*3);U.set([(k%3+u)/3,1-(Math.floor(k/3)+1-v)/4],o*2)});I.push(k*4,k*4+1,k*4+2,k*4,k*4+2,k*4+3)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(Pq,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(I);W.lb=new THREE.Mesh(g,W.lbm||(W.lbm=new THREE.MeshBasicMaterial({map:W.lbt,transparent:true,depthWrite:false,toneMapped:false})));W.lb.renderOrder=2;W.lb.frustumCulled=false;W.disc.add(W.lb)}
+// the prize models stand on their slices, one more each frame; a figure waits for its sculpt
+function whlPrizes(w){const W=WHL;for(let i=0;i<WHN;i++){const p=w.sl[i],k=p.t+':'+(p.id||'')+':'+(p.n||''),o=W.pz[i];if(o&&o.k===k)continue;if(o){W.disc.remove(o.g);W.pz[i]=null;if(!W.trim)W.trim=1}
+    const cid=p.t==='char'?p.id:p.t==='skin'?varOf(p.id).b:p.t==='emote'?save.skin:'';if(cid&&!FIGC[cid+'~lo']&&!FIGC[cid]){figWant(cid+'~lo',true);continue}
+    const g=sub(W.disc,0,0,0,0,0,-i*WHA),h=sub(g,0,p.id?.845:.97,.1),io=itemObj(p.t,p.id,p.n),s=p.id?(cid?.245:.225):.18;h.add(io.g);io.g.position.z=s*.55/s*.2;io.g.traverse(m=>{if(m.isMesh){m.castShadow=!(m.material&&m.material.transparent);m.receiveShadow=true}});W.pz[i]={k,g,h,s,t:0};return}
+  if(W.trim){W.trim=0;rmTrim()}}
+
+/* ---- a spin ---- */
+// another window of the game may have used some of today's spins: its save is the newer one, so take that over first
+function whlSync(){try{const o=JSON.parse(localStorage.getItem(saveKey())||'null');if(o&&o.wh&&save.wh&&(o.wh.d|0)===(save.wh.d|0)&&(o.wh.n|0)>(save.wh.n|0)){save=o;pgMigrate();coinsUI();heroUI();shTabs();shBody();return true}}catch(e){}return false}
+function whlSpin(){const W=WHL;if(W.spin||W.ph||RV.on||!W.g||!LOB.stage||LOB.stage.set!=='wheel'||whlSync())return;const w=whlDay();if(!whlLeft()){shTabs();shBody();return}
+  const i=whRnd(WHN),p=w.sl[i],src='Daily Reward Wheel';W.c0=save.coins;w.n=(w.n|0)+1;const got=pgGive(p.id?{t:p.t,id:p.id}:{t:p.t,n:p.n},src);W.res=Object.assign({src},got);if(!got.id)save.rv.push({t:got.t,n:got.n,src});persist();   // the prize is the player's from here on
+  const off=WHLIM[0]+(WHLIM[1]-WHLIM[0])*whRnd(1e6)/1e6,rest=((W.a%WHA)+WHA*1.5)%WHA-WHA/2;W.a=((W.a%TAU)+TAU)%TAU;W.win=i;W.a0=W.a;W.pull=clamp(WHA/2-rest-.055,.05,.17);W.end=i*WHA+off;
+  const a1=W.a0+W.pull,rel=((a1-W.end)%TAU+TAU)%TAU;W.tot=rel+TAU*(rel<TAU*.6?3:2);W.T=W.tot*.88/(12*WHF.k);Object.assign(W,{spin:true,ph:1,pt:0,k:1,sn:null,lt:0});tick();initAudio();shTabs();whlUi();buzz(20)}
+function whlUi(){const n=whlLeft(),c=$('whC'),b=$('whGo');if(!c||!b)return;c.querySelector('b').textContent=n+'/'+WHS;c.querySelectorAll('u').forEach((u,i)=>u.classList.toggle('on',i<n));b.outerHTML=whlBtn(n)}
+function whlSkip(){const W=WHL;if(W.spin)W.k=W.ph===3?9:5}
+// how a spin runs: a quick start, then friction. F: the share of the way at each moment, k: its mean speed
+const WHF=(()=>{const n=360,F=new Float32Array(n+1);let s=0;for(let i=1;i<=n;i++){const u=(i-.5)/n,q=Math.min(1,u/.07);s+=q*q*(3-2*q)*Math.pow(1-u,1.75);F[i]=s}for(let i=1;i<=n;i++)F[i]/=s;return {F,n,k:s/n}})();
+const whAt=u=>{const x=clamp(u,0,1)*WHF.n,i=Math.min(WHF.n-1,Math.floor(x));return WHF.F[i]+(WHF.F[i+1]-WHF.F[i])*(x-i)};
+// the pointer: a peg coming from the left pushes its tip aside until it slips over, then it springs back
+function whFlex(dt,a0,a1){const W=WHL,n=Math.max(1,Math.ceil(dt/.003)),h=dt/n;for(let i=1;i<=n;i++){const a=a0+(a1-a0)*i/n,b=((a%WHA)+WHA)%WHA-WHA/2,on=b>-.107&&b<.049&&a1<=a0,c=on?Math.min(.6,Math.max(0,Math.atan2(WHP*Math.sin(-b)+.06,.265))):0;
+    W.fv+=(-W.f*4700-W.fv*26)*h;W.f+=W.fv*h;if(on&&W.f<c){W.f=c;W.fv=Math.max(W.fv,0)}}
+  const k0=Math.floor(a0/WHA-.5),k1=Math.floor(a1/WHA-.5);if(k0!==k1){const v=dt>0?Math.abs(a1-a0)/dt:0,now=performance.now();if(now-W.lt>(v>7?64:40)){W.lt=now;sfx('wtick',{v:clamp(1.1-v*.045,.5,1),r:clamp(.86+v*.032,.86,1.25)});if(v<5)buzz(6)}}}
+function whlUpdate(dt,ST){const W=WHL,S=SETS,L=LOB,w=save.wh;if(!w||!Array.isArray(w.sl))return;whlBuild();W.g.visible=true;W.t+=dt;if(!W.spin){whlFace(w);whlPrizes(w)}else if(W.pz.filter(Boolean).length<WHN)whlPrizes(W.sl||w);
+  S.sh.material.opacity=0;if(L.ch)L.ch.g.visible=false;L.root.position.set(0,0,0);L.root.rotation.x=0;L.root.scale.setScalar(1);L.root.visible=true;if(STP.m)STP.u.uPx.value=S.f*renderer.getPixelRatio();stpTick(dt);
+  const a0=W.a;if(W.spin){W.pt+=dt*W.k;if(W.ph===1){const u=Math.min(1,W.pt/.36);W.a=W.a0+W.pull*Math.sin(u*PI/2)*(u<1?u*.3+.7:1);if(u>=1){W.ph=2;W.pt=0;W.sn=sfx('wspin')}}
+      else if(W.ph===2){const u=W.pt/W.T;W.a=W.a0+W.pull-W.tot*whAt(u);if(u>=1){W.a=W.end;W.ph=3;W.pt=0;whlStop()}}
+      else if(W.ph===3&&W.pt>1.15)whlDone()}
+  if(W.ph!==3)whFlex(dt,a0,W.a);else whFlex(dt,W.a,W.a);W.disc.rotation.z=W.a;W.ptr.rotation.z=W.f;
+  // the lamps: a slow twinkle at rest, a chase while it turns, all together for the prize
+  const c=whlUpdate.c||(whlUpdate.c=new THREE.Color());for(let i=0;i<24;i++){const v=W.ph===3?.55+.45*Math.sin(W.t*16):W.ph===2?Math.pow(.5+.5*Math.sin(i/24*TAU*4+W.t*11),2):.34+.3*Math.sin(W.t*2.6+(i%2)*PI);W.halo.setColorAt(i,c.setScalar(Math.max(.05,v)))}W.halo.instanceColor.needsUpdate=true;
+  for(let i=0;i<WHN;i++){const o=W.pz[i];if(!o)continue;o.t=Math.min(1,o.t+dt/.34);const u=o.t,won=W.ph===3&&i===W.win?Math.min(1,W.pt/.32):0,e=won?1-Math.pow(1-won,3)+Math.sin(won*PI)*.25:0;o.h.scale.setScalar(Math.max(.01,o.s*(u<1?1-Math.pow(1-u,3)+Math.sin(u*PI)*.18:1)*(1+e*.55)));o.h.position.z=.1+e*.2;o.h.rotation.y=won?Math.sin(W.pt*7)*.35*won:W.ph===2?0:Math.sin(W.t*1.4+i*1.1)*.13}
+  W.hi.visible=W.ph===3;if(W.ph===3){W.hi.rotation.z=-W.win*WHA;W.hi.material.opacity=.2+.18*Math.sin(W.pt*13)}}
+function whlStop(){const W=WHL,x=W.res,r=rvRar(x),C=['#ffffff',RAR[r].gl,'#ffd23f'];sfx('wstop');buzz([20,30,30]);if(LOB.stage)LOB.stage.r=r;for(let i=0;i<34;i++){const q=rnd(0,TAU),sp=rnd(.6,2.2);stpEmit(Math.cos(q)*.1,WHY+.85+Math.sin(q)*.1,.5,Math.cos(q)*sp,Math.sin(q)*sp+.5,rnd(.1,.7),stCol(C[i%3]),rnd(.12,.26),rnd(.6,1.1),i%3?(i%2?5:6):7,1,rnd(0,TAU))}}
+function whlDone(){const W=WHL,x=W.res;Object.assign(W,{spin:false,ph:0,pt:0,k:1,res:null,win:-1});if(LOB.stage)LOB.stage.r=4;W.g.visible=false;if(!rvOpen([x],whlAfter))whlAfter()}
+function whlAfter(){const c0=WHL.c0;whlDay();shTabs();shBody();if(save.coins!==c0)coinsRoll(c0,save.coins);else coinsUI();try{menuUI()}catch(e){}}
+// a swipe on the wheel spins it too; a touch while it turns hurries it on
+function whlGrab(e){const W=WHL;if(W.spin){whlSkip();return true}const x=e.clientX,y=e.clientY,t=performance.now(),el=e.currentTarget,mv=q=>{if(Math.hypot(q.clientX-x,q.clientY-y)>44){end();if(performance.now()-t<700&&whlLeft())whlSpin()}},end=()=>{el.removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};
+  el.addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);return true}
+// leaving the page: a spin still turning is over at once (its prize is safe and is shown later), and everything only the wheel uses is freed
+function whlLeave(){const W=WHL;if(W.spin)Object.assign(W,{spin:false,ph:0,pt:0,k:1,res:null,win:-1,a:W.end});if(!W.g)return;SETS.g.remove(W.g);for(const m of[W.st,W.ptr,W.hub,W.face,W.lb,W.hi,W.halo])if(m)m.geometry.dispose();W.halo.material.dispose();W.halo.dispose();W.hi.material.dispose();W.ht.dispose();if(W.lbt)W.lbt.dispose();if(W.lbm)W.lbm.dispose();
+  Object.assign(W,{g:null,st:null,ptr:null,hub:null,face:null,lb:null,hi:null,halo:null,lbt:null,lbc:null,lbm:null,d0:null,disc:null,pz:[],sig:'',f:0,fv:0});rmTrim()}
 /* ---- end of the cosmetics screens ---- */
 
 /* ---- particles on the 3D stage: smash bursts for effect previews, sprites for trail previews ---- */
@@ -7122,6 +7211,7 @@ const RSRC=(()=>{const o={},add=(t,id,s)=>{const k=t+':'+id;if(!o[k])o[k]=s};
   for(const a of ACH)for(const r of achRw(a))if(r.id)add(r.t,r.id,'Achievement: '+a.n);
   for(const it of SHOP)add(it.t,it.id,'Item shop · '+it.p.toLocaleString()+' coins');
   for(const m of MAPORDER){const v=mapLive(m);add('title','mm_'+m,v?'3 stars on '+MAPS[m].n:'With a future world');add('icon','mi_'+m,v?'5 stars on '+MAPS[m].n:'With a future world')}
+  for(const m in WRW)for(const [p,r] of WRW[m])if(r.id)add(r.t,r.id,MAPS[m].n+' bar at '+Math.round(p*100)+'%');for(const [n,r] of [[3,{t:'acc',id:'ac_prop'}],[7,{t:'skin',id:'robot~nebula'}]])add(r.t,r.id,n+' daily events finished');
   for(const c in CHAR_ALT)for(let L=2;L<=LV_MAX;L++)if((LVR[L]||[]).some(r=>r.t==='char'&&r.id===c))add('skin',CHAR_ALT[c],'Level '+L+' reward if you already own '+((SK.find(s=>s.id===c)||{}).n||c));
   for(const k of['paw','planet','rocket','heart','ghost','gem','flame'])add('icon',k,'Weekly mission chest');return o})();
 // avatar: the chosen profile icon, else the initial; with the level badge
@@ -7166,7 +7256,7 @@ function playIsleUI(){const m=pgMapOpen(save.map)?save.map:'city',im=$('playIsle
 function hsInfo(k){if(k==='lv')ptMsg('ic-xp','Player Level','Every match earns XP, in Solo and in Multiplayer. Each new level pays a reward: coins, characters, skins, titles and more. Your level never decides which worlds are open.',[['Rewards','blue',lvrOpen],['Got it','green']]);
   else{const m=wbFront(),W=wbInfo(m);ptMsg('ic-wp','World Journey','Solo is a three-minute round with no winners or losers: just smash. Your score fills the bar of the world you play ('+MAPS[m].n+': '+pctB(W.p)+')'+(W.soon?(W.done?'. World Complete: the next world is coming soon, and you can keep playing here for XP and coins':'. The next world is coming soon, and a full bar will open it the day it arrives'):', and a full bar opens the next world'+(W.nx?', '+MAPS[W.nx].n:''))+'. One round adds at most '+Math.round(PRG.cap*100)+'% of a bar. The bar is kept for good, even if you leave a round early.',[['Worlds','blue',()=>{renderMaps();sheet('maps',true)}],['Got it','green']])}}
 function misDotUI(){const n=pgMisReady(),d=$('misDot');d.hidden=!n;$('misBtn').setAttribute('aria-label',n?'Missions, '+n+' ready to collect':'Missions');evDotUI()}
-function menuUI(){profUI();lvPanelUI();wjPanelUI();misDotUI();playIsleUI()}
+function menuUI(){profUI();lvPanelUI();wjPanelUI();misDotUI();playIsleUI();nwDots()}
 
 /* ---- level rewards ---- */
 function lvrRender(){const I=lvInfo(save.xp),L=I.L;let h=`<div class="ncard lvhead">${lvB(L,'lg')}<span class="lvt"><b>Level ${L}</b><span class="xbar"><i style="width:${I.p*100}%"></i></span><small>${I.max?'Maximum level reached':fmt(I.into)+' / '+fmt(I.need)+' XP to level '+(L+1)}</small></span></div>`;
@@ -7218,17 +7308,20 @@ const EVT={coins:150,xp:60,rot:['speed','giant','royale','wreck']};
 const evDay=o=>{const d=new Date(Date.now()+(o||0)*864e5);return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};   // local calendar day
 const evMode=d=>EVT.rot[(d%EVT.rot.length+EVT.rot.length)%EVT.rot.length];
 const evDone=()=>save.ev===evDay();
-function pgEvent(r){if(r.party||r.mode!==evMode(evDay())||evDone())return false;save.ev=evDay();return true}
+const EVR=[[3,{t:'acc',id:'ac_prop'}],[7,{t:'skin',id:'robot~nebula'}],[12,{t:'char',id:'pumpkin'}]];   // guaranteed after this many finished events (no streak: a missed day costs nothing)
+function pgEvent(r){if(r.party||r.mode!==evMode(evDay())||evDone())return false;const s=save;s.ev=evDay();s.evN=(s.evN|0)+1;for(const [n,rw] of EVR)if(s.evN===n){const src=n+' events finished',g=pgGive(rw,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}return true}
+// a row of guaranteed rewards: [reward, label, reached, collected]
+const trkRow=L=>`<div class="trkr">${L.map(([r,l,on])=>`<span class="trk${on?' on':''}">${rwTile(r)}<b>${esc(rwName(r))}</b><small>${on?ICO('i-check'):''}${l}</small></span>`).join('')}</div>`;
 function evDotUI(){const d=$('evDot');if(d)d.hidden=evDone()}
 function evRender(){const d=evDay(),m=evMode(d),M=MODES[m],done=evDone(),now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),left=Math.max(0,mid-now),h=Math.floor(left/36e5),mi=Math.floor(left%36e5/6e4);
   $('evBody').innerHTML=`<div class="evc m-${m}"><span class="evart" data-art="${m}"></span><span class="evtag">TODAY'S EVENT</span><b class="evn">${ICO(M.ic)}${esc(M.pn||M.n)}</b>
     <p>${done?'Bonus collected. A new event starts in '+h+'h '+mi+'m.':'Finish a '+esc(M.n)+' match today for a one-time bonus.'}</p>
     <span class="evrw"><span class="pchip">${ICO('i-coin')} +${EVT.coins}</span><span class="pchip">${ICO('ic-xp')} +${EVT.xp} XP</span>${done?'<span class="ptag g">COLLECTED</span>':`<span class="evt">${ICO('i-clock')}${h}h ${mi}m left</span>`}</span>
-    <button class="gb green evgo" data-ev="${m}">${ICO('i-play')}Play ${esc(M.pn||M.n)}</button></div><h3 class="evh">Coming up</h3>`+
+    <button class="gb green evgo" data-ev="${m}">${ICO('i-play')}Play ${esc(M.pn||M.n)}</button></div><h3 class="evh">Event rewards <small>${fmt(save.evN|0)} finished</small></h3>${trkRow(EVR.map(([n,r])=>[r,n+' events',(save.evN|0)>=n]))}<h3 class="evh">Coming up</h3>`+
     [1,2,3].map(o=>{const mm=evMode(evDay(o)),MM=MODES[mm],dt=new Date(Date.now()+o*864e5);return `<div class="ncard evrow"><span class="mi" style="background:linear-gradient(${MODEBG[mm]})">${ICO(MM.ic)}</span><span class="mt"><b>${esc(MM.n)}</b><small>${o===1?'Tomorrow':dt.toLocaleDateString(undefined,{weekday:'long'})}</small></span><span class="pchip">${ICO('i-coin')} +${EVT.coins}</span></div>`}).join('')+
     `<p class="mnote">Events are optional. Every player gets the same bonus, once per day, for finishing a match in the featured mode.</p>`;
-  gmArtFill($('evBody'))}
-function evOpen(){evRender();sheet('evs',true);$('evBody').scrollTop=0;setTimeout(()=>gmArtMake([evMode(evDay())]),90)}
+  gmArtFill($('evBody'));cardFill($('evBody'))}
+function evOpen(){cardsLoad();evRender();sheet('evs',true);$('evBody').scrollTop=0;setTimeout(()=>gmArtMake([evMode(evDay())]),90)}
 $('evBody').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;sheet('evs',false);playMP(b.dataset.ev)});
 
 /* ---- game modes screen: large illustrated cards; the art is the player's own character rendered in 3D for each mode ---- */
@@ -7470,36 +7563,11 @@ function luShow(title,L0,L1,rws,note){const u=$('lvup');cardsLoad();$('luT').tex
 function ulShow(m){const u=$('unlock'),im=$('ulImg');let src=ISLE[m];if(!src)try{src=isleMake(m)}catch(e){}im.src=src||mapThumb(m);im.classList.toggle('flat',!src);$('ulName').textContent=MAPS[m].n;$('ulSub').textContent=(i=>i>0?'You filled the '+MAPS[MAPORDER[i-1]].n+' bar!':'A new world to smash')(MAPORDER.indexOf(m));
   u.dataset.m=m;u.classList.remove('hide');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop');initAudio();jingle('unlock');buzz([30,40,60])}
 // shows the next queued celebration; true while one is up
-/* ---- daily chest: free once a day, with fixed contents that are shown before it opens. Seven days make a week; a missed day only
-   pauses the streak (the next chest is the next day's, never back to day 1). Day 7 adds a cosmetic, a different one each week
-   (one already owned is shown, and given, as 250 coins) ---- */
-const DCR=[[{t:'coins',n:150}],[{t:'xp',n:120}],[{t:'coins',n:250}],[{t:'xp',n:200}],[{t:'coins',n:400}],[{t:'coins',n:300},{t:'xp',n:200}],[{t:'coins',n:600},null]];
-const DC7=[{t:'trail',id:'tr_bubble'},{t:'frame',id:'fr_silver'},{t:'banner',id:'bn_snow'},{t:'trail',id:'tr_frost'},{t:'frame',id:'fr_mint'},{t:'banner',id:'bn_beach'}];
-const dcReady=()=>!!save&&save.dc&&save.dc.d!==pgDay();
-// the chest of streak position n (0-based, all weeks): what it holds for this player right now
-function dcItems(n){const w=Math.floor(n/7);return DCR[n%7].map(r=>r||DC7[w%DC7.length]).map(r=>pgResolve(r))}
-const dcName=r=>rwName(r)+({trail:' trail',frame:' frame',banner:' banner'}[r.t]||'');
-function dcTile(r){return r.t==='xp'?`<span class="rwi">${ICO('ic-xp')}</span>`:rwTile(r)}
-function dcShow(){const s=save,n=s.dc.n,day=n%7;$('dcSub').textContent='Day '+(day+1)+' of 7 · a missed day never resets it';
-  const it=dcItems(n);$('dcIn').className='dcin';$('dcIn').innerHTML=it.map(r=>`<span class="dci">${dcTile(r)}<span>${esc(dcName(r))}<small>${r.t==='coins'?'Coins':r.t==='xp'?'XP':'Day 7 bonus'}</small></span></span>`).join('');
-  const w0=n-day;$('dcWk').innerHTML=[0,1,2,3,4,5,6].map(i=>{const r=dcItems(w0+i)[0],ic=i===6?'ic-gift':r.t==='xp'?'ic-xp':'i-coin',st=i<day?' got':i===day?' now':'';
-    return `<span class="dcd${st}${i===6?' big':''}" role="listitem" aria-label="Day ${i+1}${i<day?', collected':i===day?', today':''}">Day ${i+1}${ICO(ic)}<b>${i===6?'Bonus':r.t==='xp'?fmt(r.n)+' XP':fmtK(r.n)+(DCR[i].length>1?'+XP':'')}</b></span>`}).join('');
-  const b7=dcItems(w0+6);$('dcNote').textContent='Day 7 bonus: '+b7.map(dcName).join(' + ');const a=$('dcArt');a.className='dcart';a.disabled=false;const g=$('dcGo');g.className='gb gold big';g.textContent='Open';g.dataset.k='open';
-  $('dchest').classList.remove('hide');try{jingle('unlock')}catch(e){}}
-function dcOpen(){const s=save;if(!dcReady()||$('dcGo').dataset.k!=='open')return;$('dcGo').dataset.k='busy';const a=$('dcArt');a.disabled=true;a.classList.add('shake');initAudio();tick();buzz([20,40,20]);
-  setTimeout(()=>{const n=s.dc.n,got=dcItems(n).map(pgGive);s.dc.n=n+1;s.dc.d=pgDay();pgLevelSync();persist();coinsUI();
-    a.classList.remove('shake');a.classList.add('open');$('dcIn').innerHTML=got.map(r=>`<span class="dci">${dcTile(r)}<span>${esc(dcName(r))}<small>Collected!</small></span></span>`).join('');$('dcIn').classList.add('got');
-    const t=$('dcWk').querySelector('.dcd.now');if(t){t.classList.remove('now');t.classList.add('got')}
-    $('dcNote').textContent=(n%7)===6?'Week complete! A new week starts tomorrow.':'Come back tomorrow for day '+((n%7)+2)+'.';
-    try{confetti($('dcC'),2600)}catch(e){}sfx('claim');buzz([15,30,15]);const g=$('dcGo');g.className='gb green big';g.textContent='Collect';g.dataset.k='done'},560)}
-$('dcArt').addEventListener('click',dcOpen);
-$('dcGo').addEventListener('click',()=>{const k=$('dcGo').dataset.k;if(k==='open')dcOpen();else if(k==='done'){$('dchest').classList.add('hide');menuUI();pgCelebrateNext()}});
-function pgCelebrate(){if(RV.on||!$('lvup').classList.contains('hide')||!$('unlock').classList.contains('hide')||!$('dchest').classList.contains('hide'))return true;const s=save;
+function pgCelebrate(){if(RV.on||!$('lvup').classList.contains('hide')||!$('unlock').classList.contains('hide'))return true;const s=save;
   if(s.fresh){CEL='f';luShow('A FRESH START!',1,1,[],'Head Smash has had a big update: new levels and rewards, Attack and Dodge, Battle Royale and a new shop. Every player starts again at level 1. Good luck!');return true}
   if(s.pend.length){const P=s.pend.slice(),rws=[].concat(...P.map(p=>p.rw)).filter(r=>r.t!=='map');CEL='l';luShow('LEVEL UP!',P[0].L-1,P[P.length-1].L,rws,'');return true}
   {const m=s.pendMaps.find(mapLive);if(m){CEL='m';ulShow(m);return true}}
   if(s.rv.length){CEL='r';if(rvOpen(s.rv.slice(),pgCelebrateNext))return true;s.rv=[]}
-  if(dcReady()){CEL='c';dcShow();return true}
   CEL=false;return false}
 function pgCelebrateSoon(n){n=n||0;if(n>120)return;if(introGone&&state==='menu'&&!coverOpen()&&!$('start').classList.contains('hide')){pgCelebrate();return}setTimeout(()=>pgCelebrateSoon(n+1),500)}
 // after one celebration the next waiting one follows on the same screen (lobby, results, missions). If the player has moved on in
@@ -7751,6 +7819,7 @@ function mapPrevOpen(m){const M=MAPS[m];if(!M)return;MP=m;const live=mapLive(m),
       (MI.T?`<span class="xbar wpb${MI.b?'':' zero'}"><i style="width:${MI.p*100}%"></i><em>${MI.nx?(MI.done?(MI.soon?'World Complete':esc(MAPS[MI.nx].n)+' open'):'World bar '+pctB(MI.p)):''}</em></span>`:'')+
       `<span class="mphs">${ICO('i-trophy')}<span>Your best Solo score here</span><b>${hs?fmt(hs):'–'}</b></span>`:
     `<span class="no">${ICO('i-lock')}<span>Fill the <b>${esc(MAPS[pv].n)}</b> bar in Solo to unlock</span></span><span class="xbar wpb${PI.b?'':' zero'}"><i style="width:${PI.p*100}%"></i><em>${esc(MAPS[pv].n)} ${pctB(PI.p)}</em></span>`;
+  $('mpRw').innerHTML=live&&WRW[m]?'<h3 class="evh">World rewards</h3>'+trkRow(WRW[m].map(([p,r])=>[r,Math.round(p*100)+'%',!!save.wrw[m+p]])):'';cardsLoad();cardFill($('mpRw'));
   $('mpSt').textContent=mmStars(m)+' / '+MMS.length;
   $('mpObj').innerHTML=MMS.map((o,i)=>{const got=bits>>i&1,R=MMR[i],rw=R.t==='coins'?`<span class="pchip co">${ICO('i-coin')}${fmt(R.n)}</span>`:R.t==='xp'?`<span class="pchip xp">${ICO('ic-xp')}${fmt(R.n)}</span>`:
       R.t==='title'?`<span class="pchip">${ICO('ic-title')}Title</span>`:`<span class="pchip">${ICO('ic-frame')}Icon</span>`;
@@ -7943,7 +8012,7 @@ function lobbyChar(){const L=LOB,ST=L.stage,id=ST?ST.id:LOBV||save.skin,hv=ST?ST
   const bb=new THREE.Box3().setFromObject(c.g),b0=new THREE.Box3(),b1=new THREE.Box3();c.g.traverse(m=>{if(m.isMesh&&m.userData.figPart&&m.geometry.boundingBox)b0.union(b1.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld))});
   L.H=Math.max(.5,bb.max.y-bb.min.y);L.H0=b0.isEmpty()?L.H:b0.max.y-b0.min.y-((ACTOP[id]||2)-2)*.9;L.y0=-bb.min.y;L.cy=(bb.min.y+bb.max.y)/2;L.root.add(c.g);L.ch=c;L.id=id;L.hv=hv;if(!swap){L.pop=0;L.emo=null;L.next=2.4;L.blink=1.5}}   // H0: feet to the top of the dome, without antennas, stems and hats
 function lobbyEmote(name,snd){if(!LOB.ch)return;const list=(EMOS[LOB.id]||['hop','wave','spin']).concat(save.emotes.filter(e=>EMO[e]));LOB.emo=EMO[name]?name:pick(list);LOB.ep=0;LOB.eo={hit:0,snd:!!snd}}
-function coverOpen(){for(const id of['locker','shop','buyDlg','rvl','idet','maps','stats','settings','unlock','abil','prof','pedit','lvr','mis','modes','me','lvup','dchest','evs','party','pjoin','proom','ptPick','ptMsg','ptLoad','subLoad'])if(!$(id).classList.contains('hide'))return true;return false}
+function coverOpen(){for(const id of['locker','shop','buyDlg','rvl','idet','maps','stats','settings','unlock','abil','prof','pedit','lvr','mis','modes','me','lvup','evs','party','pjoin','proom','ptPick','ptMsg','ptLoad','subLoad'])if(!$(id).classList.contains('hide'))return true;return false}
 // fit the pedestal and character into the #lobStage box of the layout, then animate
 function lobbyUpdate(dt){const L=LOB,ST=L.stage;if(ST&&ST.set){L.on=L.draw=true;L.cov=0;setUpdate(dt);return}if(SETS.on)setShow(false);L.on=state==='menu'&&(!!ST||!$('start').classList.contains('hide'));L.cov=L.on&&!ST&&coverOpen()?L.cov+dt:0;L.draw=L.on&&L.cov<.4;if(!L.draw)return;
   lobbyChar();const ar=app.getBoundingClientRect(),r=(ST?ST.el:$('lobStage')).getBoundingClientRect(),W=ar.width,H=ar.height;if(r.height<40||!W){L.draw=false;return}L.t+=dt;
@@ -8069,7 +8138,7 @@ function setUpdate(dt){const S=SETS,L=LOB,ST=L.stage;if(!S.on)setShow(true);L.t+
   S.rt.copy(setCol(ST.r|0));S.rc.lerp(S.rt,1-Math.exp(-dt*8));S.ring.material.color.copy(S.rc).multiplyScalar(1.15);S.glow.material.color.copy(S.rc);S.glow.material.opacity=.75+.18*Math.sin(S.t*2.3);S.uR.uC.value.copy(S.rc);
   const l=L.lt;l.rim.color.copy(l.rim.c0).lerp(S.rc,.5);l.rim2.color.copy(l.rim2.c0).lerp(S.rc,.6);
   S.turn.rotation.y=ST.yaw*.9;if(L.thud>0){L.thud=Math.max(0,L.thud-dt);S.ped.position.y=-Math.sin(L.thud/.3*PI)*.035}else S.ped.position.y=0;
-  if(ST.set==='wheel'){L.root.visible=false;S.ped.visible=false;setItem(null);whlUpdate(dt,ST);return}
+  if(ST.set==='wheel'){S.ped.visible=true;setItem(null);whlUpdate(dt,ST);return}if(WHL.g)WHL.g.visible=false;
   S.ped.visible=true;const show=ST.set!=='reveal'||rvTick(dt);if(S.itG)S.itG.visible=show;
   if(ST.item){if(L.ch)L.ch.g.visible=false;L.root.position.set(0,0,0);L.root.rotation.x=0;L.root.scale.setScalar(1);L.root.visible=true;if(STP.m)STP.u.uPx.value=S.f*renderer.getPixelRatio();stpTick(dt);setItem(ST.item);ST.yaw+=ST.vy*dt;ST.vy*=Math.exp(-dt*2.6);const o=S.item;if(o){S.ip=Math.min(1,S.ip+dt/.55);const u=S.ip,p=u<1?Math.min(1.16,1-Math.pow(1-u,3)+Math.sin(u*PI)*.18):1,y=1.24+Math.sin(S.t*1.9)*.05;
       S.itG.position.set(0,y,0);S.itG.scale.setScalar(Math.max(.01,p)*(ST.ik||1.04));S.itG.rotation.y=Math.sin(S.t*.9)*.42+ST.yaw+(1-u)*(1-u)*5;S.sh.scale.setScalar(.9);S.sh.material.opacity=show?.55*u:0}return}
@@ -8476,7 +8545,7 @@ function labBegin(){if(LAB.on)return;paused=false;rsStop();MODE=MODES.solo;MATCH
   if(MAPK!=='city:solo'||!objs.length)buildWorld('city','solo');else resetWorld();
   clearHeads();player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout());const S=SUBM&&SUBM.spawns&&SUBM.spawns[0];if(S){player.x=S.position[0];player.z=S.position[2]}player.face=PI;
   clearFx();abReset();abWarmup();try{makeAvatars()}catch(e){}PGT.on=false;SOLOB.on=false;LAB.on=true;timeLeft=0;state='play';
-  for(const id of['start','end','hud','mini','abBar','dchest','lvup'])if($(id))$(id).classList.add('hide');cosCloseAll();
+  for(const id of['start','end','hud','mini','abBar','lvup'])if($(id))$(id).classList.add('hide');cosCloseAll();
   CAMZ.h=null;CAMZ.zf=1;camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudReset();labUI();labQueue()}
 function labQueue(){const seen=new Set(),Q=[],add=a=>{if(a&&!seen.has(a)){seen.add(a);Q.push(a)}},C=[];
   for(const k in LABX){const o=labPick(LABX[k][1]);if(o){add(o.ta.a);C.push(o)}}if(player)C.push(player);
