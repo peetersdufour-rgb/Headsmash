@@ -4,7 +4,7 @@
 // that nothing is squashed, and that nothing throws; saves a screenshot with pieces in the air (shots/hostburst.png).
 // node hostburst.js   (needs site/three.min.js next to it, like hostcheck3.js)
 const {chromium}=require('playwright');const fs=require('fs');
-(async()=>{const URL=process.env.URL||'https://peetersdufour-rgb.github.io/Headsmash/',WANT=process.env.WANT||'2026-12-22b';let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
+(async()=>{const URL=process.env.URL||'https://peetersdufour-rgb.github.io/Headsmash/',WANT=process.env.WANT||'2026-12-23c';let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true});
 await ctx.route(/cdnjs\.cloudflare\.com\/.*three\.min\.js/,r=>r.fulfill({status:200,contentType:'application/javascript',body:fs.readFileSync(__dirname+'/site/three.min.js')}));

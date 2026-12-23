@@ -51,6 +51,7 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | soloui.js | Screenshots of the Solo world card (start, round max, mid-round unlock banner), the results, and the home panel; env W and H for the screen size |
 | gztest.js | The city's models load from the small gzip file on every phone: unpacked by the browser, or by the page's own reader where it has none (iPhones before iOS 16.4), and from the big file if the small one is missing; the same bytes in all three cases |
 | hostcheck2.js | The published page in a browser (address and a local three.js as arguments): the start plays to its end, Locker and Shop open, no page errors, no missing files |
+| hostsave.js | A player of the previous live build opens the hosted page: the save is upgraded with everything kept, smash effects are paid back, a second visit changes nothing. Arguments: the address and a local three.min.js |
 | hostcheck3.js | The hosted test copy on GitHub Pages (env URL, WANT for the build): it serves the expected build, the debris pack (`assets/fx/debris.json` and `.bin`) and the current sound file load with status 200, a fresh visitor's first Play starts the tutorial, no page errors. Needs `site/three.min.js` next to it (the CDN is not reachable here) |
 | pftest.js | Player profiles on one device |
 | settest.js | Settings switches and the options they control |

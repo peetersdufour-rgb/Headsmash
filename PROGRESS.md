@@ -53,6 +53,10 @@ serve 2026-12-23c; the way back is `d5449ef` (CHECKPOINT.md). Still parked: new 
   ptmatch2, ptoffline, frtest. Screens: fittest on 16 phone shapes. The hosted test copy: hostcheck2 (start sequence, Locker, Shop with
   its three wheels, no page errors, no missing files). Speed and memory: at the level of the live build or a little better
   (PERFORMANCE.md).
+- **Checked on the live site after the release:** all 36 files of the game are the tested ones, byte for byte; `hostcheck2.js` (start
+  sequence, Locker, Shop with its three wheels, no errors) and `hostsave.js` (a level 35 player of 2026-12-22b opens the live page:
+  level, coins, characters, records, achievements and World Points kept, the smash effect paid back once) pass, and so does
+  `hostburst.js` (a Solo match played from the live files: 35 bursts in 20 s, none late, no errors).
 - **Not tested on a real phone here.** Worth a look on an iPhone and an Android: the test copy added to the home screen (for
   the new cover; the new screen fit comes with the page itself, also in an app that is already installed), a spin of each wheel, the
   Locker, a Solo round.
