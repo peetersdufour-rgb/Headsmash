@@ -1,5 +1,6 @@
 /* The app icon's picture: a giant Robo-Bonk leaning over the towers of the Suburban City. Runs inside the game page after icons.js and
-   items.js (it uses their helpers). Layers, each a square picture: back (towers far away), hero, city (the front row, streets, water).
+   items.js (it uses their helpers). Layers, each a square picture: clouds, back (towers far away), hero, city (the front
+   rows, streets, water).
    The view is wider than the icon (WIDE times), so Android's version, which gets cropped to a circle, has scenery all around.
    tools/app_icon.py puts the layers together, paints the sky and writes the icon files. */
 const CV=(()=>{
@@ -38,6 +39,8 @@ const CV=(()=>{
   const TZ=110,TH=22,MID=36.6,TC=()=>{const c=new THREE.PerspectiveCamera(2*Math.atan(WIDE*50/TZ)*180/PI,1,1,900);c.position.set(0,TH,TZ);c.updateMatrixWorld(true);return c},SHIFT=-(MID-TH)/(50*WIDE);
   const TOWN={sun:0xffe9c8,key:2.1,dir:[.75,.78,.55],soft:.12,sky:'#bcd8ff',low:'#ffdcb4',dome:.95,sm:3072,size:105,at:[0,10,0],nb:.12,sat:1.2,ex:1.06,shift:SHIFT};
   const tree=(g,x,z,k)=>kit(g,['hs_veg_01','hs_veg_08','hs_veg_10','hs_veg_12','hs_veg_03','hs_veg_09'][Math.floor(rn()*6)],x,z,rr(0,6),(k||1)*rr(.85,1.15));
+  // the antenna, pushed in a little: the ball keeps its shape
+  const short=(m,d)=>{const g=m.geometry=m.geometry.clone(),p=g.attributes.position,k=p.normalized?32767:1;for(let i=0;i<p.count;i++){const x=p.getX(i)/k,y=p.getY(i)/k-1.02,z=p.getZ(i)/k;if(y<1.0||Math.hypot(x,z)>.3)continue;p.setY(i,(1.02+(y>1.26?y-d:1.0+(y-1.0)*(.26-d)/.26))*k)}p.needsUpdate=true};
   const L={
     // the front rows: towers, then smaller houses and shops, trees along the quay, water
     city(){const g=new THREE.Group();sd=5;
@@ -57,11 +60,9 @@ const CV=(()=>{
         puff(-.98,.1,-3,.52);puff(1.02,.02,-3.2,.6);puff(.78,.72,-4,.3);puff(-.72,.86,-4,.36);puff(-1.25,.55,-3.6,.3);puff(.16,-.12,-3.5,.62);puff(1.3,.42,-3.6,.3)});
       return {g,cam:C,size:9,sun:0xfff3dc,key:1.5,dir:[.75,.78,.55],soft:.5,sky:'#d6e6ff',low:'#b9d2ff',dome:1.25,sat:1,ex:1.0}},
     // the giant: the game's own robot, its body and arms made stronger for this close view
-    // the antenna, pushed in a little: the ball keeps its shape
-    short(m,d){const g=m.geometry=m.geometry.clone(),p=g.attributes.position,k=p.normalized?32767:1;for(let i=0;i<p.count;i++){const x=p.getX(i)/k,y=p.getY(i)/k-1.02,z=p.getZ(i)/k;if(y<1.0||Math.hypot(x,z)>.3)continue;p.setY(i,(1.02+(y>1.26?y-d:1.0+(y-1.0)*(.26-d)/.26))*k)}p.needsUpdate=true},
     hero(){const g=ST.model(q=>{const c=makeChar('robot',false,0),W=new THREE.Group();q.add(W);W.add(c.g);c.g.updateMatrixWorld(true);
         const put=(k,p,r,s)=>{const m=c[k];W.add(m);m.position.set(...at(...p));m.rotation.set(r[0],r[1],r[2],'YXZ');m.scale.setScalar(s);return m};
-        for(const m of c.headP.children)if(m.userData.figPart)L.short(m,.17);c.headP.add(screen());rims(c.headP);seams(c.torso);const h=put('headP',[0,0,0],CV.head,CV.size),o=new THREE.Vector3(0,1.02,0).applyEuler(h.rotation).multiplyScalar(CV.size);h.position.set(...at(CV.pos[0],CV.pos[1],.2)).sub(o);
+        for(const m of c.headP.children)if(m.userData.figPart)short(m,.17);c.headP.add(screen());rims(c.headP);seams(c.torso);const h=put('headP',[0,0,0],CV.head,CV.size),o=new THREE.Vector3(0,1.02,0).applyEuler(h.rotation).multiplyScalar(CV.size);h.position.set(...at(CV.pos[0],CV.pos[1],.2)).sub(o);
         for(const [k,p,r,s] of CV.body)put(k,p,r,s);for(const k of['legL','legR'])c[k].visible=false;c.legL.parent.remove(c.legL);c.legR.parent.remove(c.legR)});
       return {g,cam:C,size:5,sun:0xffeed2,key:1.95,dir:[.72,.8,.75],soft:.42,sky:'#c4dcff',low:'#ffd9b0',dome:.92,rim:[[0xffc36a,3.4,5,3.2,-4.5],[0x4fb4ff,2.6,-6,1,-4]],sat:1.36,ex:1.1,teal:1}}};
   // one picture: soft light from many passes, each with its own sun and sky position

@@ -92,10 +92,10 @@ try{
   // ... but is not held: it runs on its own screen and in the host's match
   const gq=`JSON.stringify((h=>[h.x,h.z,h.vul])(heads.find(h=>h.net==='${gp}')))`;
   const gm0=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm0=JSON.parse(await H.E(gq));
-  // (towards the most open side, for twelve frames: a wall next to the guest or a slow machine is not what this checks)
+  // (towards the most open side, for half a second and twelve frames at least: a wall next to the guest or a slow machine is not what this checks)
   await G.E(`(()=>{let b=[40,0],q=-1;for(let k=0;k<16;k++){const a=k/16*TAU,dx=Math.cos(a),dz=Math.sin(a);let f=0;for(let d=1;d<=9;d++){const x=player.x+dx*d,z=player.z+dz*d;if(Math.abs(x)>B-3||Math.abs(z)>B-3||!subLand(x,z)||objs.some(o=>o.alive&&Math.hypot(o.x-x,o.z-z)<Math.max(o.hx||0,o.hz||0,.5)+player.rs))break;f=d}if(f>q){q=f;b=[dx*40,dz*40]}}
     joy.on=true;joy.dx=b[0];joy.dy=b[1];window.__fr=0;const F=()=>{window.__fr++;requestAnimationFrame(F)};if(!window.__frOn){window.__frOn=1;requestAnimationFrame(F)}return 0})()`);
-  {const t0=Date.now();while(Date.now()-t0<4000&&(await G.E('window.__fr'))<12)await sleep(60)}
+  await sleep(500);{const t0=Date.now();while(Date.now()-t0<4000&&(await G.E('window.__fr'))<12)await sleep(60)}
   const gm1=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm1=JSON.parse(await H.E(gq));await G.E("joy.on=false;joy.dx=joy.dy=0;0");
   const gd=Math.hypot(gm1[0]-gm0[0],gm1[1]-gm0[1]),hd=Math.hypot(hm1[0]-hm0[0],hm1[1]-hm0[1]);
   ok(gm0[2]>0&&gd>1&&hd>.8,'a dazed guest still runs: moved '+gd.toFixed(1)+' on their screen and '+hd.toFixed(1)+' in the host\'s match (dazed there too: '+(hm0[2]>0)+')');

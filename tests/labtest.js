@@ -3,7 +3,7 @@
 // pieces within the owner's ranges, the original is hidden at once (no squash) and the pieces are gone after their lifetime; the
 // sliders change the next burst; normal play (the page without /test/) never uses the new break-up. The world runs on a virtual
 // clock (requestAnimationFrame pumped by hand at 60 steps a second), so a slow software GPU does not change the timing.
-// node labtest.js   env BASE (default the local test site, http://127.0.0.1:8765); the lab page is BASE/test/?lab, normal play BASE/index.html
+// node labtest.js   env PART=1|2 (only the lab, only normal play), BASE (default the local test site, http://127.0.0.1:8765); the lab page is BASE/test/?lab, normal play BASE/index.html
 const {chromium}=require('playwright');
 const BASE=process.env.BASE||'http://127.0.0.1:8765';
 const VCLOCK=`(()=>{const q=[];let vt=1000;window.__auto=true;window.__noAdapt=true;
@@ -20,6 +20,8 @@ async function page(url){const ctx=await b.newContext({viewport:{width:390,heigh
   // long waits draw only every tenth frame (a software GPU is slow); everything else runs every frame
   p.fast=async n=>{await p.E("if(!window.__rf){window.__rf=renderFrame;window.__fc=0;renderFrame=t=>{if(window.__fast&&++__fc%10)return;__rf(t)}}window.__fast=1");await p.step(n);await p.E('window.__fast=0')};return p}
 
+const PART=process.env.PART;   // PART=1 the lab, PART=2 normal play: two processes can run side by side
+if(PART!=='2'){
 // ---- 1. the lab
 const p=await page(BASE+'/test/?lab'),E=p.E;
 await p.waitForFunction(()=>window.__ev&&__ev('LAB.on')&&document.getElementById('lab'),null,{timeout:240000,polling:500});
@@ -71,12 +73,16 @@ ok(p.errs.length===0,'no page errors in the lab'+(p.errs.length?': '+p.errs.slic
 // Exit lab: back to the game without the lab
 await Promise.all([p.waitForNavigation({timeout:60000}),p.click('#lbExit')]);ok(!/lab/.test(p.url()),'Exit lab reloads the game without the lab ('+p.url().replace(BASE,'')+')');
 
+}
+if(PART!=='1'){
 // ---- 2. normal play: the lab itself stays out of it, the bursts are the game's own
 const q=await page(BASE+'/index.html?lab');await q.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:240000,polling:500});
 await q.evaluate(()=>{__auto=false});await q.step(120);
 ok(await q.E("!LAB.on&&!document.getElementById('lab')"),'?lab does nothing outside the test copy');
 await q.E("for(const id of['lvup','unlock'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];MATCH={mode:'classic',map:'city'};startGame();0");
-await q.step(60);for(let i=0;i<60;i++){await q.E("(()=>{let b=null,bd=1e9;for(const o of objs){if(!o.alive||o.need>player.rs)continue;const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<bd){bd=d;b=o}}if(b){player.x=b.x;player.z=b.z+b.br+player.rs*.5}})()");await q.step(8)}
+// put next to the nearest thing it can break, again and again (one that stays out of reach, behind a wall for instance, gets two tries); six bursts are enough
+await q.fast(60);for(let i=0;i<60;i++){await q.E("(()=>{const T=window.__tr||(window.__tr=new Map());let b=null,bd=1e9;for(const o of objs){if(!o.alive||o.need>player.rs||(T.get(o)|0)>=2)continue;const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<bd){bd=d;b=o}}if(b){T.set(b,(T.get(b)|0)+1);player.x=b.x;player.z=b.z+b.br+player.rs*.5}})()");await q.fast(8);if(i>=8&&await q.E('FB.nb>=6'))break}
 ok(await q.E("FB.nb>0&&FB.L.length>0&&player.score>0&&!objs.some(o=>o.dk==='sink')"),'a Classic match: things burst into their pieces as in the lab (score '+await q.E('player.score')+', '+await q.E('FB.nb')+' bursts)');
 ok(q.errs.length===0,'no page errors in normal play'+(q.errs.length?': '+q.errs.slice(0,3).join(' | '):''));
+}
 console.log(bad?`FAILED ${bad}`:'ALL PASS');await b.close();process.exit(bad?1:0)})();

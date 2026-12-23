@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Puts the app icon together: paints the sky, stacks the layers from tools/studio/cover.js on it, and writes every size the game needs.
-   node tools/studio/studio.js cover all <layers folder> --size 1400 --n 64 --lanes 2     (the game page served with the test hook)
+   node tools/studio/studio.js cover all <layers folder> --size 1332 --n 48 --lanes 2     (the game page served with the test hook)
    python3 tools/app_icon.py <layers folder> <out folder>          writes icon-1024/512/192/180.png and icon-maskable-512.png
 Needs Pillow and numpy. The layers show 1.3 times the icon's view; the icon is the middle, Android's version (cropped to a circle by
 the phone) shows more of the scenery."""

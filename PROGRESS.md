@@ -6,7 +6,8 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 ## Where things stand (23 December 2026, later: build 2026-12-23c, on the test copy only)
 
 The owner's third round after testing 23b on their iPhone: a calmer home screen, a new collection, three wheels, a new Locker, and a
-screen that fits every phone. **The live game stays at 2026-12-22b until the owner approves the test copy.** Still parked: new icons.
+screen that fits every phone. **The live game stays at 2026-12-22b until the owner approves the test copy.** Still parked: new icons
+inside the game.
 
 - **Home screen:** gone are the tiles for Achievements, Events and Rewards and the arrows beside the character. Rewards open from the
   level bar, achievements are a tab in Missions, characters are changed in the Locker (the name under the character opens it). The
@@ -33,8 +34,13 @@ screen that fits every phone. **The live game stays at 2026-12-22b until the own
 - **Every phone size:** all sizes are in `rem`, set from the real size of the page (`fitScreen`, 1 rem = 16 units of a 390 wide
   layout), no `dvh`/`cqw` units and no `inset` (older iPhones dropped whole rules because of them), no `screen.height` (on Androids it
   includes the system's bars; that broke the home screen app). `tests/fittest.js` walks through every screen on 16 phone shapes.
-- **Android's home screen icon** has a version with a margin (`icon-maskable-512.png`, made by `tools/maskable_icon.py`): Android crops icons
-  to a circle, which cut off the ends of SMASH.
+- **New app cover**, without the name (the owner's wish, after the picture of their Roblox game): the robot as a giant leaning over the
+  towers of Suburban City, head tilted, grinning, blue sky. Everything in it is the game's own 3D models, photographed in layers
+  (`tools/studio/cover.js`) and put together by `tools/app_icon.py`, which writes every size and `icon-maskable-512.png` for Android (it crops
+  icons to a circle, so that one shows more scenery). The icons carry `?v=3` in their address: raise it with the next change, or phones
+  keep the old picture. A phone changes the picture on its home screen only when the app is removed and added again.
+- **Battle Royale's zone** now holds when the survivors still need the room and water in the next circle leaves nothing to take away.
+  Before, it announced a shrink and stayed the same size (`brNext`; found by `tests/brtest.js`).
 - **iPhones before iOS 16.4** (no `DecompressionStream`) now download the small city file too (6 MB instead of 28 MB) and unpack it with the
   page's own reader in a worker (`gunz`).
 - **Card pictures** (`assets/ui/cards.bin`, 128 of them) were photographed again with a contour; `tools/studio/`.
