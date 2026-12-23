@@ -3300,7 +3300,7 @@ const MAPS={
     DC:['#b5ae9f','#bdb3a2','#4fb83a','#48b23c','#8fc24e','#9a968c'],farm:[['#e2c45a','#c9a940'],['#5cb83a','#4aa52e'],['#a77a46','#8e663a'],['#9bd255','#86bf43']],walk:'#c8c0b0',bed:'#3a4153',water:'#18aec4',bank:'#e3cf96',
     tree:'oak',down:['#e2c9a0','#9fb8d9','#6f9ccf','#d9785a','#a8bdd6','#f0c674','#5f86bf','#d9a46a','#c96a4a'],shop:['#ff9e80','#ffd166','#7fd1c8','#c3a6ff','#ffb3c7','#8fd3ff','#f2a65a','#a7e3a1','#e8705a'],
     apt:['#f2d4b8','#c4634a','#e8c06a','#9cc3e6','#f5e1c0','#d9785a','#b8574a'],ind:['#a69888','#8c8f99','#b5a48c','#9c7f6a','#7c8794'],lit:.9,litCol:'#ffd890'}},
-  candy:{n:'Candy Kingdom',req:5000,time:120,city:true,ic:'i-m-candy',T:{skyTop:'#4aa6ff',skyHor:'#ffd6ec',sun:'#fff4e4',sunI:1.7,hemiS:'#ffe9f6',hemiG:'#8fc9a0',hemiI:.5,envI:.46,expo:.86,bloom:.2,
+  candy:{n:'Candy Kingdom',req:5000,time:120,city:true,ic:'i-m-candy',T:{skyTop:'#36adff',skyHor:'#eef0ff',sun:'#fff4e4',sunI:1.7,hemiS:'#ffe9f6',hemiG:'#cdb4c8',hemiI:.5,envI:.46,expo:.86,bloom:.2,
     DC:['#ffd9b0','#ffe2c0','#8fe0a8','#84d89e','#ffd6e6','#f0c8a0'],farm:[['#ffb3cf','#ff9ec0'],['#a8e6b4','#96dba4'],['#ffe08a','#ffd166']],walk:'#fff0dc',bed:'#8a5236',water:'#8a4f33',bank:'#ffe3ef',
     tree:'oak',down:['#ffb3cf','#9fe0ff','#ffe08a','#c9b0ff','#a8f0c8','#ff9a8a','#8a5236'],shop:['#ff8fb8','#ffd166','#7fe0d0','#c3a6ff','#ffb08a','#8fd3ff'],
     apt:['#ffe0ee','#d9f5ff','#fff1c0','#e6d8ff','#ffd0b8'],ind:['#c98a5a','#e8b98a','#a86a48'],lit:.9,litCol:'#ffe6b0',candy:true}},
@@ -4547,14 +4547,15 @@ const PRG={ // ---- all tuning in one place (the progression tests and simulatio
   wp:{city:0,candy:35000,tropical:75000,frozen:375000,neon:900000,royal:1650000},
   // Solo world bars: every round adds its score to the bar of the world it was played in, for good; a full bar opens the next world. One round adds
   // at most cap of a bar, so a world always takes two rounds or more. They are set from simulated three-minute rounds (tests/solosim.js, PROGRESS.md).
-  // Since December 2026 every bar takes 30 percent less than it did. Suburban City: a new player scores about 9,000 a round (4 rounds), a typical one
-  // about 12,600 (3 rounds, 9 minutes), a strong one 26,000 and more (2 rounds). Candy Kingdom: see PROGRESS.md. The other worlds get their final
-  // numbers when each is released. The last world has no bar. wp above only moves older saves onto the bars
-  bar:{city:35000,candy:60000,tropical:98000,frozen:105000,neon:154000},cap:.6,
+  // Suburban City takes 30 percent less than it did (it was 50,000): a new player scores about 7,500 a round (5 rounds), a typical one about 16,000
+  // (3 rounds, 9 minutes), a strong one 40,000 (2 rounds). Candy Kingdom has more to break, and goes a little slower: about 13,000 (6 to 7 rounds),
+  // 21,500 (4 rounds) and 49,000 (2 rounds). The other worlds get their final numbers when each is released. The last world has no bar.
+  // wp above only moves older saves onto the bars
+  bar:{city:35000,candy:75000,tropical:140000,frozen:150000,neon:220000},cap:.6,
   // what the bar of an older save was counted against (its own record, wbT, takes over from here): see pgBarScale
   barWas:{city:75000},
-  // world stars. Suburban City: sized for three-minute rounds (simulated: a typical round is 61 buildings, 710 objects and 12,600 points)
-  mm:{plays:3,bld:{city:40},score:{city:10000,candy:12000,tropical:35000,frozen:38000,neon:42000,royal:60000},objs:{city:500,candy:600,tropical:1000,frozen:1000,neon:1000,royal:1000}},  // map mastery stars
+  // world stars, sized for three-minute rounds (simulated: a typical round is about 65 buildings and 680 objects in Suburban City, 95 and 960 in Candy Kingdom)
+  mm:{plays:3,bld:{city:40,candy:60},score:{city:10000,candy:16000,tropical:35000,frozen:38000,neon:42000,royal:60000},objs:{city:500,candy:700,tropical:1000,frozen:1000,neon:1000,royal:1000}},  // map mastery stars
   daily:{n:3,rw:[60,30],bonus:{coins:100,xp:40}},weekly:{n:3,rw:[250,100],bonus:{coins:400,xp:150,tk:'s'}}};   // rw: [coins, XP] per mission; tk: a free spin (see LVR)
 
 /* ---- cosmetics added by this update (every existing character and effect stays as it was) ---- */
@@ -4878,6 +4879,8 @@ const modeCfg=()=>MODES[MATCH.mode]||MODES.classic;
 const SOLO_BOTS=11,SOLO_SQ=1.05;
 // Solo rounds: no winner and no loser, just a clock. Three minutes in every world; a world can carry its own length here (seconds)
 const SOLO_SEC=180,SOLO_T={},soloSec=m=>SOLO_T[m]||SOLO_SEC;
+// the world of the next Multiplayer match
+let MPN='';function mpNext(){return MPN=MPN&&mapLive(MPN)&&MPN!==MATCH.lastMp?MPN:rndWorld()}
 function rndWorld(){const a=MAPORDER.filter(mapLive),l=a.filter(m=>m!==MATCH.lastMp);return l.length?pick(l):a[0]||'city'}
 
 /* ---- the end of a match: the one entry point that records and pays everything ---- */
@@ -6740,8 +6743,9 @@ function updateCamera(dt,T){const P=camHead(),io=BRI.on&&state==='play'&&P===pla
   if(io){briCam();const D=camPos.distanceTo(camLook);scene.fog.near=D+130;scene.fog.far=D+430;CAMZ.h=null}
   else if(P&&state!=='menu'){const r=P.rs,cz=state==='end'&&P.celZ&&!P.out,zf=cz?1:camZoom(P,dt),rl=cz?r:CAMZ.rc,ch=cz?1.3+r*3.4:(2.6+rl*8.2)*zf,cd=cz?3.4+r*4.6:(6.2+rl*6.6)*zf;tmp.set(P.x+LAB.fx,ch,P.z+cd+LAB.fz);camPos.lerp(tmp,Math.min(1,dt*(cz?2.6:4)));camLook.lerp(tmp.set(P.x+LAB.fx,cz?r*1.05+.2:rl*1.3+.4,cz?P.z:P.z+LAB.fz-1.2-rl-(TUT.on&&state==='play'?1.8:0)),Math.min(1,dt*(cz?3:6)));
     const D=Math.hypot(ch,cd);scene.fog.near=D+130;scene.fog.far=D+430}
-  else{// lobby: over the avenue of Suburban City a slow glide back and forth, open sky between the towers; in any other world a circle around the square
-    const av=!!SUBM&&MAPID==='city',a=T*.05+lobA,b=a+(-.02)*T+.7-lobA,R=31+Math.sin(T*.07)*1.5;if(av)tmp.set(Math.sin(a*.8)*3.6,16.5+Math.cos(a)*5,99+Math.cos(a)*14);else tmp.set(Math.sin(b)*R,15.5+Math.sin(T*.11)*.8,Math.cos(b)*R);
+  else{// lobby: over the avenue of Suburban City, or the chocolate boulevard of Candy Kingdom, a slow glide back and forth, open sky between the towers;
+    // in any other world a circle around the square
+    const av=!!SUBM,ck=MAPID==='candy',a=T*.05+lobA,b=a+(-.02)*T+.7-lobA,R=31+Math.sin(T*.07)*1.5;if(av&&ck)tmp.set(.4+Math.sin(a*.8)*2.4,14+Math.cos(a)*4,88+Math.cos(a)*11);else if(av)tmp.set(Math.sin(a*.8)*3.6,16.5+Math.cos(a)*5,99+Math.cos(a)*14);else tmp.set(Math.sin(b)*R,15.5+Math.sin(T*.11)*.8,Math.cos(b)*R);
     const k=camPos.distanceToSquared(tmp)>900?1:Math.min(1,dt*1.6);camPos.lerp(tmp,k);if(av)tmp.set(Math.sin(a*.8)*-2.4,8.6+Math.cos(a)*.7,12);else tmp.set(Math.sin(b-.75)*-20,9,Math.cos(b-.75)*-20);camLook.lerp(tmp,k);
     scene.fog.near=230;scene.fog.far=620;setShadow((camPos.x+camLook.x)/2,(camPos.z+camLook.z)/2,90)}
   // the near limit moves out with the camera: the depth buffer then keeps street paint and plazas apart from high up as well
@@ -7388,7 +7392,7 @@ function mpCard(id){const C=MPC[id];
     <span class="mtx"><span class="mmed">${ICO(C.ic)}</span><span class="mtt"><b class="gn">${esc(C.t)}</b><small>${esc(C.s)}</small></span></span>
     <span class="mplay">${ICO('i-play')}PLAY</span></button>`}
 function modesRender(){$('modeBody').innerHTML=['classic','royale','party'].map(mpCard).join('');gmArtFill($('modeBody'))}
-function mpOpen(){if(state!=='menu')return;modesRender();sheet('modes',true);$('modeBody').scrollTop=0;gmBgFill();setTimeout(()=>gmArtMake(['classic','royale','party']),90)}
+function mpOpen(){if(state!=='menu')return;subPrefetch(mpNext());modesRender();sheet('modes',true);$('modeBody').scrollTop=0;gmBgFill();setTimeout(()=>gmArtMake(['classic','royale','party']),90)}
 // 3D art: a snapshot of the city plus the player's character posed for each mode, rendered into an image with transparency
 const GMA={};let GMAk='',GMAc='',GMQ=null;
 function artImg(W,H,draw,opaque,raw){const ss=2,w=Math.round(W*ss),h=Math.round(H*ss),rt=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat});rt.texture.encoding=THREE.sRGBEncoding;
@@ -7441,13 +7445,13 @@ function gmChar(id){const P=GMPOSE[id],{ts}=thumbStudio(),bg=ts.background;ts.ba
   finally{ts.remove(c.g);ts.remove(rim);if(pr){ts.remove(pr);pr.traverse(m=>{if(m.isMesh){m.geometry.dispose();if(m.material!==CRATEM)m.material.dispose()}})}ts.background=bg;c.g.traverse(m=>{if(m.isMesh&&!m.geometry.userData.keep&&!c.fig)m.geometry.dispose()})}}
 function gmCity(){const a=app.clientWidth/Math.max(1,app.clientHeight),ex=renderer.toneMappingExposure;renderer.toneMappingExposure=ex*.85;
   try{const cam=new THREE.PerspectiveCamera(44,2.4,.5,1400);cam.position.copy(camera.position);cam.quaternion.copy(camera.quaternion);cam.updateMatrixWorld();GMA.city=artImg(320,134,()=>renderer.render(scene,cam),true);
-    const cb=camera.clone();cb.aspect=a;cb.updateProjectionMatrix();GMA.bg=artImg(150,Math.round(150/a),()=>renderer.render(scene,cb),true)}finally{renderer.toneMappingExposure=ex}GMAc=save.map}
+    const cb=camera.clone();cb.aspect=a;cb.updateProjectionMatrix();GMA.bg=artImg(150,Math.round(150/a),()=>renderer.render(scene,cb),true)}finally{renderer.toneMappingExposure=ex}GMAc=MAPID}
 const gmFriends=()=>{const l=['ninja','pumpkin','robot','cat'].filter(id=>id!==save.skin&&SK.some(k=>k.id===id));return [l[0],save.skin,l[1]]};
 function gmArtMake(ids){ids=Array.isArray(ids)?ids:['classic','royale','party'];const key=save.skin+'@'+skinLook(),open=()=>!$('modes').classList.contains('hide')||!$('evs').classList.contains('hide');
   const need=[save.skin,...(ids.includes('party')?gmFriends():[])].filter(id=>FIGLIB.has(id)&&!FIGC[id]);
   if(need.length){for(const id of need)figWant(id,true);setTimeout(()=>{if(open())gmArtMake(ids)},400);return}
   if(GMAk!==key){for(const k of Object.keys(GMA))if(k!=='city'&&k!=='bg')delete GMA[k];GMAk=key}
-  const q=[];if(GMAc!==save.map)q.push('city');for(const id of ids)if(!GMA[id])q.push(id);if(!q.length)return;
+  const q=[];if(GMAc!==MAPID&&objs.length)q.push('city');for(const id of ids)if(!GMA[id])q.push(id);if(!q.length)return;
   if(GMQ){for(const id of q)if(!GMQ.includes(id))GMQ.push(id);return}GMQ=q;
   const step=()=>{if(!GMQ||!GMQ.length){GMQ=null;return}const id=GMQ.shift();try{id==='city'?gmCity():id==='party'?gmParty():gmChar(id)}catch(e){showErr(e,'mode art '+id)}
     gmArtFill($('modeBody'));gmArtFill($('evBody'));if(id==='city')gmBgFill();setTimeout(step,24)};step()}
@@ -8285,10 +8289,12 @@ if(PWA){addEventListener('scroll',()=>window.scrollTo(0,0),{passive:true});setIn
 /* ================= flow ================= */
 function clearFx(){dbClear();fbClear();PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]=-1;pAll=true;for(const d of RG){d.l=0;d.m.visible=false}}
 // PLAY SOLO: the world chosen on the Worlds page (always an open one). The very first time, the basics lesson comes first
-function playSolo(){if(!save.tut){tutStart('solo');return}MATCH={mode:'solo',map:pgMapOpen(save.map)?save.map:'city',lastMp:MATCH.lastMp};subEnsure(MATCH.map,MODES.solo,startGame)}
+function playSolo(){if(!save.tut){tutStart('solo');return}const m=pgMapOpen(save.map)?save.map:'city';MATCH={mode:'solo',map:m,lastMp:MATCH.lastMp};
+  // a world that did not arrive: say so and stay on this screen (a round on the stand-in town must not count for its bar). The first world always starts
+  subEnsure(m,MODES.solo,startGame,m==='city'?null:()=>{if(!objs.length)homeWorld();ptMsg('p-wifi',MAPS[m].n+' did not load','Check your connection and try again, or pick Suburban City on the Worlds page.',[['OK','white']])})}
 // Multiplayer against AI rivals (Classic, Battle Royale, an event mode): a random world each match. The first time, the combat lesson comes
 // first (or, for someone who never had the basics either, the whole lesson)
-function playMP(mode){if(!MODES[mode]||MODES[mode].solo)mode='classic';if(!save.cbt){tutStart(save.tut?'combat':'full',mode);return}const map=rndWorld();MATCH={mode,map,lastMp:map};subEnsure(map,MODES[mode],startGame)}
+function playMP(mode){if(!MODES[mode]||MODES[mode].solo)mode='classic';if(!save.cbt){tutStart(save.tut?'combat':'full',mode);return}const map=mpNext();MATCH={mode,map,lastMp:map};subEnsure(map,MODES[mode],startGame)}
 function startGame(){initAudio();if(!MAPS[MATCH.map])MATCH.map='city';const MM=MATCH.map;BOOT.mark('match '+MATCH.mode+' '+MM);paused=false;MODE=modeCfg();rsStop();$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');worldUp(MM,MODE);spawnHeads(true);denBuild();try{makeAvatars()}catch(e){}clearFx();abReset();abHudSetup();abWarmup();
   timeLeft=MODE.solo?soloSec(MM):MAPS[MM].time;$('abBar').classList.toggle('solo',!!MODE.solo);state='play';$('start').classList.add('hide');$('end').classList.add('hide');cosCloseAll();$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('abBar').classList.remove('hide');
   CAMZ.h=null;CAMZ.zf=1;camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0;hudReset();pgMatchStart();sbStart();brStart();
@@ -8540,7 +8546,7 @@ function resumeGame(){if(NET.pz){netPzOff();return}if(!paused)return;paused=fals
 function leaveMatch(){if(LAB.on){labExit();return}if(state==='play')sbBank();SOLOB.on=false;if(NET.M)netQuit();if(TUT.on)tutOff();const was=state==='play';PGT.on=false;paused=false;$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');audDuck(false);if(!was)return;
   state='menu';joy.on=false;joy.dx=joy.dy=0;$('joy').style.display='none';for(const k in keys)keys[k]=false;
   $('hud').classList.add('hide');$('mini').classList.add('hide');$('abBar').classList.add('hide');$('dead').classList.add('hide');$('tm').classList.remove('hot');$('toast').classList.remove('on');toastT=0;
-  for(const q of pops)q.el.remove();pops.length=0;abReset();brStop();SPEC=null;clearHeads();resetWorld();clearFx();shake=punch=0;
+  for(const q of pops)q.el.remove();pops.length=0;abReset();brStop();SPEC=null;clearHeads();homeWorld();clearFx();shake=punch=0;
   $('end').classList.add('hide');$('start').classList.remove('hide');heroUI();menuUI();coinsUI()}
 $('pauseBtn').addEventListener('click',pauseGame);$('pzResume').addEventListener('click',resumeGame);
 $('pzLeave').addEventListener('click',()=>{const t=TUT.on,p=!!NET.M,ph=p&&NET.M.host;$('pzQh').textContent=p?(ph?'Close the party?':'Leave the party?'):t?'Leave tutorial?':'Leave match?';
@@ -8633,6 +8639,8 @@ const intro=$('intro'),introT0=performance.now();let introGone=false,introTap=fa
 const introUpd=(()=>{try{const u=sessionStorage.getItem('hs-upd');sessionStorage.removeItem('hs-upd');return !!u}catch(e){return false}})();   // the page has just replaced itself with a newer version: the start was shown a moment ago
 const INT={on:!BOOT.light&&!introUpd&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),ph:0,t:0,l:0,h:0,n:0,q:[],S:null,L:null,brk:[],cand:[],tri:0,cut:false,skip:false,ms:0};
 const INX={x:0,z:24,dive:1.3,flash:2.16,end:2.3};   // where the logo lands; when it lands, when the flash starts, when the lobby takes over
+// the start flies over the player's own world: in Candy Kingdom the logo lands on the star plaza in the middle
+const inWld=()=>PACKS[save.map]?save.map:'city',inRdy=()=>subReady('solo',inWld());
 const inEz=u=>{u=clamp(u,0,1);return u*u*(3-2*u)},inRing=(t,k,w)=>t<0?0:Math.exp(-k*t)*Math.cos(w*t);
 // the game's logo as a 3D object, standing on the ground (metres): white HEAD over golden SMASH, on a thick purple body, crown on the D
 function introLogo(){const g=new THREE.Group(),uG={value:-99},geos=[],mats=[],lets=[],C=c=>new THREE.Color(c).convertSRGBToLinear();
@@ -8650,14 +8658,14 @@ function introLogo(){const g=new THREE.Group(),uG={value:-99},geos=[],mats=[],le
   try{const A=accGeo('ac_crown').geo,c=new THREE.Mesh(A,accMat()),h=lets[8].o,p=new THREE.Group();c.position.y=-1.66;c.castShadow=true;p.add(c);p.scale.setScalar(.3);p.position.set(.3,1.02,-.06);p.rotation.set(.12,-.2,-.34);h.add(p)}catch(e){}
   return {g,lets,uG,w:w+.9,h:9.4,dispose(){scene.remove(g);for(const q of geos)q.dispose();for(const m of mats)m.dispose()}}}
 // the road it lands on: cracks running out from its foot (a light edge under a dark gap) and a rim of slabs tilted up around it
-function introRoad(){const g=new THREE.Group(),R=srand(7),q=(a,b)=>a+(b-a)*R(),C=c=>new THREE.Color(c).convertSRGBToLinear(),A=[[],[]];
+function introRoad(){const ck=inWld()==='candy',g=new THREE.Group(),R=srand(7),q=(a,b)=>a+(b-a)*R(),C=c=>new THREE.Color(c).convertSRGBToLinear(),A=[[],[]];
   const run=(x,z,a,len,w,sub)=>{const n=sub?4:7;let px=x,pz=z,pa=a;for(let i=0;i<n;i++){const na=a+q(-.45,.45),l=len/n*q(.75,1.25),nx=px+Math.cos(na)*l,nz=pz+Math.sin(na)*l,w0=w*(1-i/n),w1=w*(1-(i+1)/n),ox=-Math.sin(pa),oz=Math.cos(pa),mx=-Math.sin(na),mz=Math.cos(na);
       for(const[k,e,d]of[[0,.16,.1],[1,0,0]]){const s0=w0+e*(1-i/n),s1=w1+e*(1-(i+1)/n);A[k].push(px+ox*s0+d,pz+oz*s0+d,px-ox*s0+d,pz-oz*s0+d,nx+mx*s1+d,nz+mz*s1+d,nx-mx*s1+d,nz-mz*s1+d)}
       if(!sub&&i>0&&i<5&&R()<.62)run(nx,nz,na+(R()<.5?-1:1)*q(.6,1.1),len*q(.2,.4),w1*.75,1);px=nx;pz=nz;pa=na}};
   for(let i=0;i<9;i++){const x=(i-4)*1.4+q(-.3,.3);run(x,1.2,PI/2-x*.03+q(-.16,.16),q(12,17)+(i%2?0:9),q(.34,.6),0)}   // these run down the avenue, towards the viewer
   for(let i=0;i<10;i++){const a=PI-.35+(i+q(-.25,.25))/9*(PI+.7);run(Math.cos(a)*6.2,Math.sin(a)*1.5,a,q(7,13),q(.3,.5),0)}
-  const M=A.map((v,k)=>{const e=new THREE.BufferGeometry(),P=[],I=[];for(let i=0;i<v.length;i+=2)P.push(v[i],k?.27:.25,v[i+1]);for(let i=0;i<P.length/3;i+=4)I.push(i,i+2,i+1,i+1,i+2,i+3);e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setIndex(I);const m=new THREE.Mesh(e,new THREE.MeshBasicMaterial({color:C(k?'#1c2338':'#93a2c0'),side:THREE.DoubleSide}));m.frustumCulled=false;g.add(m);return m});
-  const n=24,sl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:C('#6f7f9d'),roughness:.85,flatShading:true}),n),S=[];sl.castShadow=sl.receiveShadow=true;sl.frustumCulled=false;g.add(sl);
+  const M=A.map((v,k)=>{const e=new THREE.BufferGeometry(),P=[],I=[];for(let i=0;i<v.length;i+=2)P.push(v[i],k?.27:.25,v[i+1]);for(let i=0;i<P.length/3;i+=4)I.push(i,i+2,i+1,i+1,i+2,i+3);e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setIndex(I);const m=new THREE.Mesh(e,new THREE.MeshBasicMaterial({color:C(ck?(k?'#3a1710':'#ffd9a6'):k?'#1c2338':'#93a2c0'),side:THREE.DoubleSide}));m.frustumCulled=false;g.add(m);return m});
+  const n=24,sl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:C(ck?'#8f4d30':'#6f7f9d'),roughness:ck?.5:.85,flatShading:true}),n),S=[];sl.castShadow=sl.receiveShadow=true;sl.frustumCulled=false;g.add(sl);
   for(let i=0;i<n;i++){const a=(i+q(-.2,.2))/n*TAU,k=i%2?1:1.22;S.push({x:Math.cos(a)*6.7*k,z:Math.sin(a)*2.5*k,a:Math.atan2(Math.cos(a)*.6,Math.sin(a)),t:q(.3,.75)*(i%2?1.15:.8),w:q(1.3,2.4),h:q(.5,.9),d:q(1,1.8),r:q(-.2,.2),y:q(.05,.3)})}
   const o=new THREE.Object3D();o.rotation.order='YXZ';g.position.set(INX.x,0,INX.z);g.scale.set(1.62,1.35,1.62);g.visible=false;scene.add(g);
   return {g,set(t){g.visible=t>0;if(t<=0)return;const u=Math.min(1,t/.13),k=1-(1-u)*(1-u);M[0].scale.set(k,1,k);M[1].scale.set(k,1,k);S.forEach((s,i)=>{const p=Math.min(1,t/.2),b=Math.sin(p*PI)*.55+p;o.position.set(s.x,(s.y+.75)*b-.6+Math.sin(p*PI)*.5,s.z);o.rotation.set(-s.t*b,s.a,s.r*b);o.scale.set(s.w,s.h,s.d);o.updateMatrix();sl.setMatrixAt(i,o.matrix)});sl.instanceMatrix.needsUpdate=true},
@@ -8666,7 +8674,9 @@ function introRoad(){const g=new THREE.Group(),R=srand(7),q=(a,b)=>a+(b-a)*R(),C
 function introPlay(k,off){const A=AUD,sp=A.spr.intro,c=sp&&sp.c[k];if(!c||!audOn()||save.sfx===false)return false;off=Math.max(0,off||0);if(off>=c.d)return false;const s=A.ac.createBufferSource();s.buffer=sp.buf;s.connect(A.sb);s.start(A.ac.currentTime,c.o+(sp.o||0)+off,c.d-off);INT.v=s;return true}
 function introDraw(sc,cam){renderer.setRenderTarget(null);renderer.shadowMap.needsUpdate=true;renderer.render(sc,cam)}
 // the models that will burst are cut as soon as the city's pack is here: the towers around the crossing first, then what stands in the street
-function introCut(){fbMats();const D=new Map();for(const r of SUB.lay.solo.R){const a=SUB.kit.assets[r.id];if(!a||/road/.test(r.id))continue;const d=Math.hypot(r.x-INX.x,r.z-INX.z);if(d>33||a.dim[1]<.5)continue;const w=d+(a.db==='building'?0:20);if(!D.has(r.id)||D.get(r.id)>w)D.set(r.id,w)}
+// Candy Kingdom's skyline towers fall too when the logo lands, from further away
+const inTall=(h,d)=>SUB.kit.fmt===2&&h>45&&d<66;
+function introCut(){INX.z=inWld()==='candy'?4:24;fbMats();const D=new Map();for(const r of SUB.lay.solo.R){const a=SUB.kit.assets[r.id];if(!a||/road/.test(r.id))continue;const d=Math.hypot(r.x-INX.x,r.z-INX.z);if(d>33&&!inTall(a.dim[1]*r.k,d)||a.dim[1]<.5)continue;const w=d+(a.db==='building'?0:20)-(inTall(a.dim[1]*r.k,d)?60:0);if(!D.has(r.id)||D.get(r.id)>w)D.set(r.id,w)}
   [...D].sort((a,b)=>a[1]-b[1]).slice(0,16).forEach(([id,w],i)=>{const m=fbModelA(SUB.kit.assets[id]);if(m&&!m.bad)fbWant(m,i*.01)});fbPump()}
 // things that are cut and ready go to the graphics chip (n of them) and onto the list for the blow
 function introWarm(n){const I=INT;for(let i=0;i<I.cand.length&&n>0;i++){const q=I.cand[i],e=FB.G.get(q.m.key);if(!e)continue;I.cand.splice(i--,1);if(I.tri+e.tri>2.4e5*dxQ())continue;I.tri+=e.tri;fbWarm(e);I.brk.push(q);n--}}
@@ -8675,9 +8685,9 @@ const inD=()=>(INT.L?INT.L.w:22)*1.1/(2*Math.tan(26*PI/180)*Math.min(camera.aspe
 // between the camera and the logo
 const inWay=o=>{const D=inD(),z=o.z-INX.z;return z>-4&&z<D+1&&Math.abs(o.x-INX.x)<2.6+9*Math.max(0,1-z/D)};
 // behind the dark picture: the city is built, the logo made, and everything the flight and the lobby will show is drawn once
-function introCity(){const I=INT,t0=performance.now();if(I.S){I.S.dispose();I.S=null}if(MAPK!=='city:solo'){buildWorld('city','solo');clearHeads()}
+function introCity(){const I=INT,t0=performance.now();if(I.S){I.S.dispose();I.S=null}const iw=inWld();INX.z=iw==='candy'?4:24;if(MAPK!==iw+':solo'){buildWorld(iw,'solo');clearHeads()}
   I.L=introLogo();I.L.g.position.set(INX.x,0,INX.z);scene.add(I.L.g);I.rd=introRoad();I.rd.set(1);I.brk=[];I.cand=[];I.tri=0;
-  for(const o of objs){if(!o.alive||o.deco)continue;const d=Math.hypot(o.x-INX.x,o.z-INX.z);if(d>42)continue;if(inWay(o)){o.alive=false;o.ax=o.ay=o.az=.001;o.dirty=true;continue}if(d>33)continue;const m=fbModel(o);if(m&&!m.bad)I.cand.push({o,m,d,t:Math.max(0,d-9)/150})}
+  for(const o of objs){if(!o.alive||o.deco)continue;const d=Math.hypot(o.x-INX.x,o.z-INX.z);const tl=inTall(o.h,d);if(d>42&&!tl)continue;if(!tl&&inWay(o)){o.alive=false;o.ax=o.ay=o.az=.001;o.dirty=true;continue}if(d>33&&!tl)continue;const m=fbModel(o);if(m&&!m.bad)I.cand.push({o,m,d,t:Math.max(0,d-9)/150})}
   I.cand.sort((a,b)=>a.d-b.d);fbPrime();introWarm(99);
   introCam(1.2);update(0,T);renderObjs();pFlush(T);dbFlush(T);fbFlush(T);introDraw(scene,camera);if(figLobbyOk())try{lobbyUpdate(0);if(LOB.on)lobbyRender()}catch(e){}I.L.g.visible=false;I.rd.set(0);I.ms=Math.round(performance.now()-t0);BOOT.mark('city '+I.ms+' ms')}
 // the flight: over the roofs, down to the street, faster and faster to the crossing; at the blow it is thrown back and shaken, then drifts in
@@ -8699,9 +8709,9 @@ function introFly(dt){const I=INT,L=I.L;I.t+=dt;const t=I.t,hit=t-INX.dive,gd=dt
 function introFrame(now){const I=INT;if(!I.on)return false;const dt=clamp((now-I.l)/1000,0,.1);I.l=now;
   try{const S=I.S;
     if(I.ph===0){I.S=gigglerLogo(THREE,{env:envTex});I.S.fit(camera.aspect);I.S.update(0);introDraw(I.S.scene,I.S.cam);intro.classList.add('run');I.ph=1;I.l=performance.now();BOOT.mark('studio');return true}
-    if(I.ph===1){I.t+=dt;if(!I.cut&&subReady('solo')){I.cut=true;introCut()}if(!I.sg&&I.t<.8)I.sg=introPlay('gig',I.t);
+    if(I.ph===1){I.t+=dt;if(!I.cut&&inRdy()){I.cut=true;introCut()}if(!I.sg&&I.t<.8)I.sg=introPlay('gig',I.t);
       // the city's pack is still on its way: the logo waits a little, blinking
-      if(I.t>=S.hold&&!subReady('solo')&&I.h<3){I.h+=dt;I.t=S.hold;S.update(S.hold,I.h);if(I.h>.35)intro.classList.add('hold')}else S.update(Math.min(I.t,S.len));S.fit(camera.aspect);introDraw(S.scene,S.cam);if(I.t>=S.hold&&subReady('solo'))intro.classList.remove('hold');if(I.t>=S.len){if(!subReady('solo')){introLobby(true);return false}I.ph=2;I.n=0;intro.className='dark'}return true}
+      if(I.t>=S.hold&&!inRdy()&&I.h<3){I.h+=dt;I.t=S.hold;S.update(S.hold,I.h);if(I.h>.35)intro.classList.add('hold')}else S.update(Math.min(I.t,S.len));S.fit(camera.aspect);introDraw(S.scene,S.cam);if(I.t>=S.hold&&inRdy())intro.classList.remove('hold');if(I.t>=S.len){if(!inRdy()){introLobby(true);return false}I.ph=2;I.n=0;intro.className='dark'}return true}
     if(I.ph===2){if(++I.n<2)return true;introCity();I.ph=3;I.t=0;I.l=performance.now();intro.className='fly';return true}
     if(I.ph===3){introFly(dt);if(I.t>=INX.flash&&!I.bye&&(figLobbyOk()||I.t>4.5)){I.bye=I.t;intro.classList.add('bye')}if(I.bye&&I.t>=I.bye+INX.end-INX.flash)introLobby(false);return true}
   }catch(e){BOOT.mark('intro: '+String(e&&e.message||e).slice(0,80));introLobby(true);return false}
@@ -8769,7 +8779,7 @@ function diagShow(note){let d=$('diag');if(!d){d=document.createElement('div');d
 const LAB={on:false,ts:1,o:null,t:0,go:false,k:'',rt:0,fx:0,fz:0,walk:0,info:null,pre:[],v:[0,0,0]};
 const LABX={tree:['Tree',['hs_veg_02','hs_veg_01']],car:['Car',['hs_veh_03','hs_veh_01','hs_veh_08']],house:['House',['hs_res_05','hs_res_01','hs_res_07']],
   big:['Big building',['hs_com_17','hs_com_01','hs_dt_03']],sky:['Skyscraper',['hs_dt_02','hs_dt_05','hs_dt_13']],block:['Whole block',['hs_res_05','hs_res_01']]};
-function labStart(){initAudio();subEnsure('city',MODES.solo,labBegin,()=>toast('The Suburban City did not load'))}
+function labStart(){initAudio();subEnsure('city',MODES.solo,labBegin,()=>{if(!objs.length)homeWorld();toast('Suburban City did not load')})}
 function labBegin(){if(LAB.on)return;paused=false;rsStop();MODE=MODES.solo;MATCH={mode:'solo',map:'city',lastMp:MATCH.lastMp};
   worldUp('city',MODES.solo);
   clearHeads();player=addHead('You',false,save.skin,skinLook());abInit(player,abLoadout());const S=SUBM&&SUBM.spawns&&SUBM.spawns[0];if(S){player.x=S.position[0];player.z=S.position[2]}player.face=PI;
@@ -8889,7 +8899,7 @@ function ptOnMsg(m){switch(m.t){
     try{localStorage.setItem('headsmash-proom',JSON.stringify({code:NET.code,pid:NET.you,tok:NET.tok,at:Date.now()}))}catch(e){}
     sheet('party',false);sheet('pjoin',false);ptRoomOpen();return}
   case 'mem':NET.host=m.host;NET.mem=ptMembers(m.mem);ptAvEnsure();if(NET.M)ptMatchMembers();ptRoomRender();ptNetUI();return;
-  case 'cfg':NET.cfg=ptCfg(m.cfg);ptRoomRender();return;
+  case 'cfg':NET.cfg=ptCfg(m.cfg);subPrefetch(NET.cfg.map);ptRoomRender();return;
   case 'err':ptErr(m.e);return;
   case 'kicked':ptGone('kicked');return;
   case 'closed':ptGone(m.why||'closed');return;
@@ -8928,7 +8938,7 @@ function ptLeave(){if(NET.ws&&NET.hi)ptSend({t:'leave'});const w=NET.ws;setTimeo
 
 /* ---------------- screens ---------------- */
 function partyOpen(){if(state!=='menu')return;if(NET.code){ptRoomOpen();return}sheet('party',true);$('party').querySelector('.sbody').scrollTop=0;gmBgFill2('party');setTimeout(ptArtMake,80)}
-function gmBgFill2(id){const e=document.querySelector('#'+id+' .gmbg');if(!e)return;if(!GMA.bg)try{gmCity()}catch(x){}if(GMA.bg&&e.dataset.u!==GMA.bg){e.style.backgroundImage=`url(${GMA.bg})`;e.dataset.u=GMA.bg;e.classList.add('on')}}
+function gmBgFill2(id){const e=document.querySelector('#'+id+' .gmbg');if(!e)return;if(GMAc!==MAPID&&objs.length)try{gmCity()}catch(x){}if(GMA.bg&&e.dataset.u!==GMA.bg){e.style.backgroundImage=`url(${GMA.bg})`;e.dataset.u=GMA.bg;e.classList.add('on')}}
 // the hub's art: three of the game's characters together, rendered once
 let PTART=null,PTARTq=false;
 function ptArtMake(){const el=$('ptArt');if(PTART){if(el.dataset.k!==PTART.k)ptArtPut(el);else ptArtFit();return}
@@ -8998,7 +9008,7 @@ function pjGo(){const v=pjCode();if(!/^\d{6}$/.test(v)){pjBad(PTERR.invalid);ret
   ptConnect(()=>{ptBusy(true,'Joining party '+v.slice(0,3)+' '+v.slice(3)+'…','');ptSend({t:'join',v:PT_PROTO,b:ptBuild(),code:v,me:ptMe()})})}
 
 /* ---- waiting room ---- */
-function ptRoomOpen(){subPrefetch();sheet('proom',true);gmBgFill2('proom');ptRoomRender();$('prBody').scrollTop=0}
+function ptRoomOpen(){subPrefetch(liveMap(NET.cfg.map));sheet('proom',true);gmBgFill2('proom');ptRoomRender();$('prBody').scrollTop=0}
 const ptAv=m=>AVT[m.skin+'@'+(m.hue|0)]||THUMB[m.skin]||'';
 function ptAvEnsure(){for(const m of NET.mem)if(m.me&&m.me.skin)figWant(m.me.skin+'~lo');const need=NET.mem.filter(m=>!AVT[m.me.skin+'@'+(m.me.hue|0)]&&FIGC[m.me.skin+'~lo']);if(!need.length)return;
   const keep=heads;try{heads=need.map(m=>({skin:m.me.skin,hue:m.me.hue}));makeAvatars()}catch(e){}finally{heads=keep}}
@@ -9041,7 +9051,7 @@ function ptPickOpen(k){const B=$('ppB');$('ppT').textContent=k==='mode'?'Game Mo
 function ptPickClose(){$('ptPick').classList.add('hide')}
 $('ppX').addEventListener('click',()=>{tick();ptPickClose()});$('ptPick').addEventListener('click',e=>{if(e.target===$('ptPick'))ptPickClose()});
 $('ppB').addEventListener('click',e=>{const m=e.target.closest('[data-pm]'),p=e.target.closest('[data-pp]');if(!m&&!p)return;tick();
-  const c=Object.assign({},NET.cfg);if(m){if(!ptModeOk(m.dataset.pm))return;c.mode=m.dataset.pm}if(p){if(!mapLive(p.dataset.pp))return;c.map=p.dataset.pp}ptSend({t:'cfg',cfg:c});NET.cfg=c;ptPickClose();ptRoomRender()});
+  const c=Object.assign({},NET.cfg);if(m){if(!ptModeOk(m.dataset.pm))return;c.mode=m.dataset.pm}if(p){if(!mapLive(p.dataset.pp))return;c.map=p.dataset.pp}ptSend({t:'cfg',cfg:c});NET.cfg=c;subPrefetch(c.map);ptPickClose();ptRoomRender()});
 // in-match connection status (reconnecting, host away)
 function ptNetUI(){const el=$('ptNet');let t='',s='';
   if(NET.code&&!NET.hi&&NET.resumeT){t='Reconnecting…';s='Hold on, getting your place back'}
@@ -9105,7 +9115,7 @@ function netRoster(L){return (Array.isArray(L)?L:[]).slice(0,32).map(e=>{e=e&&ty
 function ptHostStart(){if(NET.role!=='host'||NET.M||state!=='menu')return;const L=NET.mem;
   if(!L.length||!L.every(m=>m.on)){ptMsg('p-wifi','Not everyone is connected','Wait until everybody in the party is back, then start the match.',[['OK','white']]);return}
   ptPickClose();netLoad('Starting the match…','');const hm=ptModeOk(NET.cfg.mode)?NET.cfg.mode:'classic';
-  subEnsure(liveMap(NET.cfg.map),MODES[hm],()=>setTimeout(()=>{try{netHostSetup()}catch(e){showErr(e,'party start');netTeardown();ptRoomOpen()}},60),()=>{netLoad(false);ptMsg('p-wifi','The town could not load','Check the connection and start the match again.',[['OK','white']])})}
+  subEnsure(liveMap(NET.cfg.map),MODES[hm],()=>setTimeout(()=>{try{netHostSetup()}catch(e){showErr(e,'party start');netTeardown();ptRoomOpen()}},60),()=>{netLoad(false);if(!objs.length)homeWorld();ptMsg('p-wifi',MAPS[liveMap(NET.cfg.map)].n+' could not load','Check the connection and start the match again.',[['OK','white']])})}
 function netHostSetup(){if(NET.role!=='host'||NET.M||state!=='menu')return netLoad(false);
   const mode=ptModeOk(NET.cfg.mode)?NET.cfg.mode:'classic',map=liveMap(NET.cfg.map);initAudio();MODE=MODES[mode];MATCH={mode,map,party:true,lastMp:MATCH.lastMp};
   worldUp(map,MODE);netIndex();
@@ -9193,7 +9203,7 @@ function ptGuestStart(d){if(NET.role!=='guest')return;
   if(NET.M)netTeardown();if(state==='end')ptResultsOff();else if(state==='play')leaveMatch();
   for(const id of['party','pjoin','proom'])sheet(id,false);ptPickClose();$('ptMsg').classList.add('hide');cosCloseAll();
   const M=MODES[d.mode];netLoad('Loading the match…',MAPS[d.map].n+' · '+(M.pn||M.n));subEnsure(d.map,M,()=>setTimeout(()=>{try{netGuestSetup(d,me)}catch(e){showErr(e,'party load');netTeardown();ptLeave();ptLeaveLocal();ptMsg('p-wifi','The match could not load','Head Smash had a problem loading this match. Join the party again to play.',[['OK','white']])}},60),
-    ()=>{netLoad(false);netTeardown();ptLeave();ptLeaveLocal();ptMsg('p-wifi','The town could not load','Your connection did not bring in the Suburban City. Join the party again to play.',[['OK','white']])})}
+    ()=>{netLoad(false);netTeardown();ptLeave();ptLeaveLocal();if(!objs.length)homeWorld();ptMsg('p-wifi',MAPS[d.map].n+' could not load','Your connection did not bring it in. Join the party again to play.',[['OK','white']])})}
 function netGuestSetup(d,me){if(NET.role!=='guest'||!NET.code||NET.M)return;initAudio();MODE=ptModeOk(d.mode)?MODES[d.mode]:MODES.classic;MATCH={mode:MODE.id,map:d.map,party:true,lastMp:MATCH.lastMp};
   worldUp(d.map,MODE);netIndex();
   const sp=d.sp.map(p=>Array.isArray(p)?[ptNum(p[0],-B*100,B*100,0),ptNum(p[1],-B*100,B*100,0),ptNum(p[2],-700,700,0)]:[0,0,0]);
