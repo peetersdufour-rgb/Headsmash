@@ -37,7 +37,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #rotOv b{font:400 1.75rem/1.05 'Lilita One',Nunito,sans-serif;letter-spacing:.025rem;text-shadow:0 .1875rem 0 #0b0f2e}#rotOv small{font:800 .9375rem Nunito,sans-serif;color:#c9d0ff}
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#rotOv{display:flex}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#testTag{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + .1875rem);z-index:95;font:800 .625rem/1 system-ui,sans-serif;letter-spacing:.06em;color:#fff;background:#e0245e;border:0;border-radius:6.1875rem;padding:.3125rem .625rem;box-shadow:0 .125rem .375rem rgba(0,0,0,.3)}
+/* on the test copy only: a small label beside the logo, out of the way of everything that can be tapped */
+#testTag{position:absolute;left:.625rem;top:calc(var(--st) + 6.75rem);z-index:5;font:800 .5625rem/1.25 system-ui,sans-serif;letter-spacing:.04em;text-align:left;white-space:pre;color:#fff;background:#e0245ecc;border:0;border-radius:.5rem;padding:.25rem .4375rem}
 #lab{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:60;font:800 .8125rem/1.2 Nunito,system-ui,sans-serif;color:#20184a}
 #lab button{font:inherit;border:0;border-radius:62.4375rem;padding:.5rem .75rem;background:#fff;color:#20184a;box-shadow:0 .1875rem 0 #20184a40;cursor:pointer}
 #lab .lbTop{position:absolute;left:.375rem;right:.375rem;top:calc(var(--st) + 1.875rem);display:flex;flex-wrap:wrap;gap:.375rem;justify-content:center;pointer-events:auto}
@@ -4085,7 +4086,7 @@ const OUTF={
 /* Legendary */
 'alien~rainbow':{h(g){P(g,lat([[.2,0],[.17,.28],[.1,.72],[.03,1.12],[0,1.2]],18),'#fff6d8',0,1.96,.62,1,1,1,{roughness:.12,metalness:.3}).rotation.x=.42;const h=sub(g,0,1.96,.62,.42);P(h,taperG(Array.from({length:19},(_,i)=>{const u=i/18,r=.2*(1-u*.92);return [Math.cos(i*.95)*r,.04+u*1.08,Math.sin(i*.95)*r]}),t=>.035*(1.1-t),54,5),'#ffc63a',0,0,0,1,1,1,MET);
       ['#ff4f6e','#ff9a3d','#ffe14d','#4fe07a','#3dc8ff','#9b6bff','#ff6ad5'].forEach((c,i)=>{const e=.95+i*.34,y=1.36+Math.sin(e)*1.0,z=Math.cos(e)*1.04;for(const s of[-1,0,1])P(g,taperG([[s*.1,y-.1,z],[s*.24,y+.34*Math.max(.25,Math.sin(e)),z-.12-.3*i/7],[s*.4,y+.42*Math.max(-.2,Math.sin(e)-.2),z-.5-.1*i/7]],t=>.17*Math.sqrt(1-t*.96),9,8),c,0,0,0,1,1,1,{roughness:.35})});
-      for(const s of[-1,1]){const e=sub(g,s*.82,1.8,.2,0,s*.3,-s*.5);P(e,extG(shpRound([[-.18,0,.05],[0,.52,.06],[.18,0,.05]]),.1,.05,2,4),'#ffffff',0,0,0,1,1,1,{roughness:.4});P(e,extG(shpRound([[-.1,.02,.03],[0,.34,.04],[.1,.02,.03]]),.05,.02,2,4),'#ff9be6',0,.02,.08,1)}}},
+      for(const s of[-1,1]){const e=sub(g,s*.6,1.68,.18,0,s*.3,-s*.5);P(e,extG(shpRound([[-.18,0,.05],[0,.6,.06],[.18,0,.05]]),.1,.05,2,4),'#ffffff',0,0,0,1,1,1,{roughness:.4});P(e,extG(shpRound([[-.1,.02,.03],[0,.34,.04],[.1,.02,.03]]),.05,.02,2,4),'#ff9be6',0,.02,.08,1)}}},
 'alien~neon':{f(g){const y=1.52,C='#ff3df0';for(const s of[-1,1]){const e=sub(g,s*.42,y,1.1,0,s*.28);P(e,extG(shpRound([[-.38,.25,.12],[.38,.25,.12],[.32,-.25,.16],[-.32,-.25,.16]]),.06,.03,2,5),'#171b38',0,0,0,1,1,1,{roughness:.2});for(let i=0;i<4;i++)P(e,rod(.032,.5-(i===3?.1:0)),i%2?'#3df5ff':C,0,.165-i*.11,.07,1,1,1,glow(i%2?'#3df5ff':C,1.3)).rotation.z=PI/2;P(g,taperG([[s*.78,y+.05,.98],[s*1.08,y+.05,.5],[s*1.12,y,0]],()=>.045,10,6),C,0,0,0,1,1,1,glow(C,1))}P(g,rod(.045,.12),C,0,y+.08,1.15,1,1,1,glow(C,1)).rotation.z=PI/2},
     h(g){[['#ff3df0',0,.24],['#3df5ff',-.2,.12],['#7dff5a',.2,.12]].forEach(([c,x,h])=>{const e=P(g,TR(1,.05,PI*.8,8,40),c,x,1.36,0,1.12+h*.6,1.05+h,1.1,glow(c,1.3));e.rotation.set(0,PI/2,0);e.rotation.order='YXZ';e.rotateZ(PI*.1)});const m=new THREE.Group();for(let i=0;i<8;i++){const a=i/8*TAU,c=['#ff3df0','#3df5ff','#7dff5a','#ffe14d'][i%4];P(m,ACMID,c,Math.cos(a)*1.55,Math.sin(i*1.9)*.3,Math.sin(a)*1.55,.075,.075,.075,glow(c,1.5))}return {m,y:2.05,f:(q,t)=>{q.rotation.y=-t*.8;q.position.y=2.05+Math.sin(t*2)*.08}}}},
 'robot~gold':{h(g){const Au='#ffc63a',t=sub(g,.03,1.84,0,-.03,0,-.1);P(t,lat([[0,-.02],[.95,0],[1.18,.08],[1.24,.15],[1.18,.17],[1.05,.1],[.75,.05]],44),Au,0,0,0,1,1,.96,MET);P(t,lat([[.76,.04],[.72,.2],[.7,.6],[.78,1.12],[.8,1.2],[.74,1.24],[0,1.24]],40),Au,0,0,0,1,1,.97,MET);P(t,lat([[.75,.06],[.755,.08],[.725,.34],[.71,.36]],40),'#ffffff',0,0,0,1.01,1,.98,{roughness:.3});const d=sub(t,0,.2,.76);P(d,extG(shpHex(.17,.14),.05,.02,2),Au,0,0,0,1,1,1,MET);P(d,G.oct,'#c9f6ff',0,0,.07,.13,.13,.08,{roughness:.02,metalness:.2,emissive:'#7fe6ff',emissiveIntensity:.5});for(let i=0;i<8;i++){const a=i/8*TAU;P(t,G.sphL,'#ffffff',Math.sin(a)*.81,1.18,Math.cos(a)*.785,.045,.045,.045,{roughness:.05})}},
@@ -6777,7 +6778,7 @@ const LK={tab:'char',r:-1},LKK=LKT.map(t=>t[0]),LKNO={acc:'No accessory',trail:'
 // what the grid shows: the rarest first, in the order of the collection. Equipment starts with "None", which takes it off
 function lkItems(){const t=LK.tab,L=ownOf(t).filter(id=>LK.r<0||rarOf(t,id)===LK.r).map((id,i)=>[id,rarOf(t,id),i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).map(x=>[t,x[0]]);return t==='char'||LK.r>=0?L:[[t,''],...L]}
 function lkTile(t,id){const it=id?cosItem(t,id):null,eq=cosEq(t,id),nm=it?it.n:'None';
-  return `<button class="lc r${it?it.r:0}${eq?' eq':''}${it?'':' none'}" data-t="${t}" data-i="${id}" aria-pressed="${eq}" aria-label="${esc(it?it.n+', '+RAR[it.r].n:LKNO[t])}"><span class="lcb">${it?cardPic(t,id):ICO('ic-none')}</span>${it&&isNew(t,id)?'<i class="lcn">New</i>':''}<i class="lce">${ICO('i-check')}</i><b${nm.length>12?' class="l"':''}>${esc(nm)}</b></button>`}
+  return `<button class="lc r${it?it.r:0}${eq?' eq':''}${it?'':' none'}" data-t="${t}" data-i="${id}" aria-pressed="${eq}" aria-label="${esc(it?it.n+', '+RAR[it.r].n:LKNO[t])}"><span class="lcb">${it?cardPic(t,id):ICO('ic-none')}</span>${it&&isNew(t,id)?'<i class="lcn">New</i>':''}<i class="lce">${ICO('i-check')}</i><b${nm.length>(t==='char'?13:11)?' class="l"':''}>${esc(nm)}</b></button>`}
 // the filter: everything, or one rarity, each with how many of it the player has
 function lkChips(){const t=LK.tab,own=ownOf(t),n=r=>own.filter(id=>rarOf(t,id)===r).length;return `<div class="lkr" role="group" aria-label="Show one rarity"><button class="all${LK.r<0?' on':''}" data-r="-1" aria-pressed="${LK.r<0}">All</button>${RAR.map((R,r)=>{const k=n(r);return `<button class="r${r}${LK.r===r?' on':''}" data-r="${r}" aria-pressed="${LK.r===r}" aria-label="${R.n}, ${k} owned"${k?'':' disabled'}>${k}</button>`}).join('')}</div>`}
 function lkHTML(){const L=lkItems();return `<div class="lcg${LK.tab==='char'?' ch':''}">${L.map(x=>lkTile(...x)).join('')}</div>${LK.r<0?`<p class="lcf">${LKF[LK.tab]}</p>`:''}`}
@@ -6944,7 +6945,7 @@ function whCard(x,key,im){const p=whP(key),it=p.id?cosItem(p.t,p.id):null,C=it?W
 function whImg(key){const p=whP(key),k=cardKey(p.t,p.id||'',p.n),I=WHV.img;if(I[k])return I[k].ok?I[k]:null;const u=cardAsk(k);if(!u)return null;const im=I[k]=new Image();im.onload=()=>{im.ok=1;WHV.dirty=true};im.src=u;return null}
 // a finished card picture. When there is none yet and time is up for this frame, null: a plain card is drawn instead
 function whSpr(key,may){const V=WHV,e=V.spr.get(key),im=whImg(key);if(e&&(e.im||!im)&&e.font===V.font){e.u=++V.use;return e.c}if(!may)return e?e.c:null;
-  const q=Math.min(3,whFullS()*whDpr()),c=e?e.c:document.createElement('canvas');c.width=Math.ceil(WHBOX[2]*q);c.height=Math.ceil(WHBOX[3]*q);const x=c.getContext('2d');x.setTransform(q,0,0,q,WHBOX[0]*q,WHBOX[1]*q);whCard(x,key,im);V.spr.set(key,{c,im:!!im,font:V.font,u:++V.use});
+  const q=Math.min(2.7,whFullS()*whDpr()),c=e?e.c:document.createElement('canvas');c.width=Math.ceil(WHBOX[2]*q);c.height=Math.ceil(WHBOX[3]*q);const x=c.getContext('2d');x.setTransform(q,0,0,q,WHBOX[0]*q,WHBOX[1]*q);whCard(x,key,im);V.spr.set(key,{c,im:!!im,font:V.font,u:++V.use});
   if(V.spr.size>54){let o=null;for(const [k,v] of V.spr)if(!o||v.u<o[1].u)o=[k,v];o[1].c.width=o[1].c.height=0;V.spr.delete(o[0])}return c}
 // the lamps of the rim: a glow and a bulb, drawn once
 function whLamp(){if(WHV.lamp)return WHV.lamp;const mk=f=>{const c=document.createElement('canvas');c.width=c.height=64;f(c.getContext('2d'));return c},rg=(x,S,r)=>{const g=x.createRadialGradient(32,32,0,32,32,r);for(const [o,k] of S)g.addColorStop(o,k);x.fillStyle=g;x.fillRect(0,0,64,64)};
@@ -6981,7 +6982,7 @@ function whWin(x,key,G,o,at){const u=o.u,e=1-Math.pow(1-u,3),k=1+e*.3+Math.sin(M
   // light behind it: rays that fade towards their ends, added to what is there
   x.save();x.globalCompositeOperation='lighter';const R=330*e,g=x.createRadialGradient(0,0,20,0,0,Math.max(21,R));g.addColorStop(0,RAR[r].gl);g.addColorStop(.45,RAR[r].c);g.addColorStop(1,'#000000');x.rotate(o.t*.5);x.fillStyle=g;for(let q=0;q<2;q++){x.globalAlpha=(q?.42:.8)*e;if(q)x.rotate(-o.t*.9);x.beginPath();for(let i=0;i<9+q*4;i++){const n=9+q*4,b=i/n*TAU,w=TAU/n*.46;x.moveTo(0,0);x.lineTo(Math.cos(b)*R,Math.sin(b)*R);x.lineTo(Math.cos(b+w)*R,Math.sin(b+w)*R)}x.fill()}
   const g2=x.createRadialGradient(0,0,10,0,0,190);g2.addColorStop(0,'#ffffff');g2.addColorStop(.42,RAR[r].c);g2.addColorStop(1,'#000000');x.fillStyle=g2;x.globalAlpha=.55*e;x.beginPath();x.arc(0,0,190,0,TAU);x.fill();x.restore();
-  x.scale(k,k);x.rotate(Math.sin(o.t*5)*.03*e);const c=whSpr(key,true);x.lineJoin='round';x.save();x.translate(0,-yc);whSect(x,WHR-WHH,WHR,WHA/2);x.lineWidth=13;x.strokeStyle='#1b1048';x.stroke();x.lineWidth=7;x.strokeStyle='#fff';x.stroke();x.drawImage(c,-WHBOX[0],-WHBOX[1],WHBOX[2],WHBOX[3]);x.restore()}
+  x.scale(k,k);x.rotate(Math.sin(o.t*5)*.03*e);const c=whSpr(key,true);x.lineJoin='round';x.save();x.translate(0,-yc);whSect(x,WHR-WHH+2,WHR-1,WHA/2-.0052);x.lineWidth=13;x.strokeStyle='#1b1048';x.stroke();x.lineWidth=7.4;x.strokeStyle='#fff';x.stroke();x.save();x.clip();x.drawImage(c,-WHBOX[0],-WHBOX[1],WHBOX[2],WHBOX[3]);x.restore();x.restore()}
 
 /* ---- the wheels on the page: they turn slowly to show what they hold; a drag turns them by hand ---- */
 function whOn(){const V=WHV;for(const k of WHK3){const c=$('shBody').querySelector('.wsec.'+k+' .whcv'),P=V.P[k]||(V.P[k]={rot:-whRnd(WHN)*WHA,v:0,f:0,fv:0});P.cv=c;P.x=c.getContext('2d');if(!c._on){c._on=1;whDrag(c,k)}}if(!V.font&&document.fonts&&document.fonts.load)document.fonts.load('20px "Lilita One"').then(()=>{V.font=1;V.dirty=true},()=>{});V.t=performance.now();if(!V.raf)V.raf=requestAnimationFrame(whLoop)}
@@ -7017,7 +7018,9 @@ function whSpin(k){const s=save,w=s.wl[k],X=WX,T=WHTH[k],free=k==='d'||s.tk[k]>0
   // where it will stop: 35 units before to 43 units past the middle of the place keeps the pointer clear of the pegs, evenly random in between
   const P=WHV.P[k],off=(-35+78*whRnd(1e6)/1e6)/WHR,a0=P.rot,pull=.075,rel=(((-i*WHA+off-(a0-pull))%TAU)+TAU)%TAU,tot=rel<WHA*26?rel+TAU:rel,sl0=WHSLOW();
   const r=P.cv.getBoundingClientRect(),ar=app.getBoundingClientRect(),sec=P.cv.closest('.wsec').getBoundingClientRect();Object.assign(X,{on:true,k,P,sl,i,res,c0,c1,a0,pull,tot,ph:1,t:0,z:0,sp:1,m:0,rot:a0,lr:a0,pt:[],T:sl0?.01:clamp(2.5+tot/WHA*.045,3.7,5.6),R:{x:sec.left-ar.left,y:sec.top-ar.top,w:sec.width,h:sec.height},G:{x:r.left-ar.left,y:r.top-ar.top,w:r.width,h:r.height}});
-  X.st=(parseFloat(getComputedStyle(SAFE).paddingTop)||0)+(BLURT?15*UI:0);$('whx').className='w'+k;$('whxT').textContent=WLN[k];if(c1!==c0)coinsRoll(c0,c1);shUI();whAll();initAudio();buzz(20);X.sn=null}
+  X.st=(parseFloat(getComputedStyle(SAFE).paddingTop)||0)+(BLURT?15*UI:0);$('whx').className='w'+k;$('whxT').textContent=WLN[k];if(c1!==c0)coinsRoll(c0,c1);shUI();whAll();initAudio();buzz(20);X.sn=null;X.pi=0;for(const s of sl)whImg(s)}
+// with the time left in a frame: the cards that come next
+function whAhead(ms){const X=WX,T0=performance.now(),c=Math.round(-X.rot/WHA);for(let n=0;n<WHN&&performance.now()-T0<ms;n++){const j=X.pi++%WHN;whSpr(X.sl[(((c+4-j)%WHN)+WHN)%WHN],true)}}
 const whHurry=()=>{const X=WX;if(!X.on)return;if(X.ph===2)X.sp=Math.min(9,X.sp*3.2);else if(X.ph===3&&X.t>.25)X.t=9};
 $('whx').addEventListener('pointerdown',e=>{e.preventDefault();whHurry()});
 const lrp=(a,b,u)=>a+(b-a)*u,ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
@@ -7030,7 +7033,7 @@ function whRun(dt){const X=WX,W=app.clientWidth,H=app.clientHeight;if(RV.on)retu
   const x0=lrp(R.x,0,z),y0=lrp(R.y,0,z),x1=lrp(R.x+R.w,W,z),y1=lrp(R.y+R.h,H,z),s=pg.s*Math.pow(fs/pg.s,z),G=Object.assign(whGeo(lrp(Q.x+Q.w/2,W/2,z),lrp(Q.y+pg.ty,Math.max(X.st+118*UI,H*.265),z),s,x0,x1,y1),{ox:0,oy:0});
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.save();x.scale(D,D);const rr=30*UI*(1-z);x.beginPath();if(rr<.5)x.rect(0,0,W,H);else{x.moveTo(x0+rr,y0);x.arcTo(x1,y0,x1,y1,rr);x.arcTo(x1,y1,x0,y1,rr);x.arcTo(x0,y1,x0,y0,rr);x.arcTo(x0,y0,x1,y0,rr)}x.closePath();x.clip();
   whBg(x,X.k,G.cx,G.ty+90*s,x0,y0,x1,y1,X.clk);const d=X.rot-prev;if(X.ph<3)whFlex(X.P,dt,prev,X.rot,X.ph===2);else whFlex(X.P,dt,X.rot,X.rot,false);
-  whPaint(x,X.k,X.ph===5?save.wl[X.k].sl:X.sl,G,{rot:X.rot,d,f:X.P.f,t:X.clk,m:X.m,win:X.ph===3?X.i:null,u,ms:X.ph===1?9:6});if(X.pt.length)whBits(x,dt,D);x.restore();
+  whPaint(x,X.k,X.ph===5?save.wl[X.k].sl:X.sl,G,{rot:X.rot,d,f:X.P.f,t:X.clk,m:X.m,win:X.ph===3?X.i:null,u,ms:X.ph===1?9:6});if(X.pt.length)whBits(x,dt,D);x.restore();if(X.ph===1||X.ph===2&&X.t<X.T*.6)whAhead(X.ph===1?6:2.5);
   const w=$('whx');w.classList.toggle('in',X.ph===2||X.ph===1&&z>.6);w.classList.toggle('go',X.ph===2)}
 // the light behind the wheel: its colours and slowly turning rays
 function whBg(x,k,cx,cy,x0,y0,x1,y1,t){const C=WHTH[k].bg,R=Math.hypot(Math.max(cx-x0,x1-cx),Math.max(cy-y0,y1-cy)),g=x.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,C[0]);g.addColorStop(.34,C[1]);g.addColorStop(1,C[2]);x.fillStyle=g;x.fillRect(x0,y0,x1-x0,y1-y0);x.fillStyle='rgba(255,255,255,.13)';x.beginPath();for(let i=0;i<14;i++){const a=i/14*TAU+t*.1,b=a+TAU/28;x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);x.lineTo(cx+Math.cos(b)*R,cy+Math.sin(b)*R)}x.fill()}
@@ -7948,7 +7951,7 @@ function lobbyRender(){if(SETS.on){setRender();return}if(LOB.cov>=.4&&!LOB.draw&
    real shadows in front of a room. The rooms are photographed from 3D models by tools/studio through this same camera
    (assets/ui/room_*.webp), so their floor meets the platform; a reveal draws its own backdrop in the colours of the rarity.
    While a stage is open the city behind the menus is not drawn, and nothing of a stage is drawn during a match. */
-const UIB=new URL('assets/ui/',document.baseURI).href,UIQ='?v=u1';
+const UIB=new URL('assets/ui/',document.baseURI).href,UIQ='?v=u2';
 const SETC={y:1.2,D:12,p:.19,tx:.36,ty:.29,FL:-.42};   // the rooms' camera: at distance D and pitch p from (0,y,0); the pictures cover +-tx, +-ty (tangents); FL: the floor
 // how each stage frames its subject: px kept free above (used when the stage has no header of its own) and below the platform
 const SETL={locker:{top:64,pb:52},reveal:{top:120,pb:230}};
@@ -8622,7 +8625,7 @@ ${sl('lbCnt','Pieces',.25,2,.05,FB.cnt)}${sl('lbStr','Launch',.5,2,.05,FB.str)}$
   $('lbAgain').addEventListener('click',()=>{if(LAB.k)labGo(LAB.k)});$('lbSlow').addEventListener('click',e=>{LAB.ts=LAB.ts<1?1:.3;e.currentTarget.classList.toggle('on',LAB.ts<1)});
   $('lbReset').addEventListener('click',()=>{resetWorld();clearFx()});$('lbExit').addEventListener('click',labExit);$('lbMin').addEventListener('click',e=>{const m=d.classList.toggle('min');e.currentTarget.textContent=m?'Show':'Hide'})}
 if(TESTB&&/[?&]lab(=|&|$)/.test(location.search))setTimeout(labStart,600);
-if(TESTB){document.title='Head Smash (test)';const b=document.createElement('button');b.type='button';b.id='testTag';b.textContent='TEST '+BUILD;b.addEventListener('click',e=>{e.stopPropagation();diagShow()});app.appendChild(b);
+if(TESTB){document.title='Head Smash (test)';const b=document.createElement('button');b.type='button';b.id='testTag';b.textContent='TEST\n'+BUILD.slice(5);b.setAttribute('aria-label','Test version '+BUILD);b.addEventListener('click',e=>{e.stopPropagation();diagShow()});$('start').appendChild(b);
   if(BOOT.bad)setTimeout(()=>diagShow('The last start did not finish. It stopped after: '+String((BOOT.bad.s||[]).slice(-1)[0]||'?').replace(/ [\d.]+$/,'')),1500)}
 /* ================= parties: private rooms with friends =================
    The party server (server/ in the repository) owns the rooms: codes, members, host, kicks, expiry. In a match the host's game runs

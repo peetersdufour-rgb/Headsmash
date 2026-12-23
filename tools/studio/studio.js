@@ -2,7 +2,7 @@
    small pictures with a clear background. It runs the game page in headless Chromium, so every model is exactly the one in the game.
      node tools/studio/studio.js icons all out/          every interface icon (icons.js)
      node tools/studio/studio.js icons i-coin,i-gear out/ --n 16      a quick look at some
-     node tools/studio/studio.js items all out/          card pictures: characters, looks, accessories, trails, effects ... (items.js)
+     node tools/studio/studio.js items all out/          card pictures: characters, accessories, trails, emotes ... (items.js)
      node tools/studio/studio.js rooms locker,shop out/ --size 1280 --n 48     the rooms behind the 3D stage (rooms.js; finish with room.py)
    Options: --size 144 (final pixels), --n 72 (light positions), --lanes 3, --base http://localhost:8765/index.html
    The page must be served with the test hook (tests/sync.sh). Not part of the game. */
