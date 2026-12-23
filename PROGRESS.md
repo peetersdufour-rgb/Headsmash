@@ -3,11 +3,11 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (23 December 2026, later: build 2026-12-23c, on the test copy only)
+## Where things stand (23 December 2026, later: build 2026-12-23c, released to the live game)
 
 The owner's third round after testing 23b on their iPhone: a calmer home screen, a new collection, three wheels, a new Locker, and a
-screen that fits every phone. **The live game stays at 2026-12-22b until the owner approves the test copy.** Still parked: new icons
-inside the game.
+screen that fits every phone. **Live now:** the owner approved the release ("Push to main"), so the game's address and the test copy both
+serve 2026-12-23c; the way back is `d5449ef` (CHECKPOINT.md). Still parked: new icons inside the game.
 
 - **Home screen:** gone are the tiles for Achievements, Events and Rewards and the arrows beside the character. Rewards open from the
   level bar, achievements are a tab in Missions, characters are changed in the Locker (the name under the character opens it). The
@@ -57,10 +57,10 @@ inside the game.
   the new cover; the new screen fit comes with the page itself, also in an app that is already installed), a spin of each wheel, the
   Locker, a Solo round.
 
-## Before that (23 December 2026: builds 2026-12-23a and 23b, on the test copy only)
+## Before that (23 December 2026: builds 2026-12-23a and 23b, only ever on the test copy)
 
 The interface, progression, rewards and character update from the owner's document of 22 December. It is on the test copy
-(`/test/`); **the live game stays at 2026-12-22b until the owner has tested on their iPhone and approved it.** Parked by the owner:
+(`/test/`); it went live with 2026-12-23c. Parked by the owner:
 new icons ("don't worry about the icons right now"; not all of them should be 3D).
 
 - **Only Suburban City can be played.** The other worlds stay in the page and in the saves (`mapLive`), show "Coming soon" in the

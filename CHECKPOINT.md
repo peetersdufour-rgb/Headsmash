@@ -5,7 +5,7 @@
 | Before the gameplay, multiplayer and visual overhaul | `8f36247` | The working game as it was live on 10 December 2026 (progression system, World Map, Suburban City update, level-based rivals) |
 | Live build 2026-12-11g, before the Solo and Multiplayer update | `f2245d2` (on `main`) | The live game from 11 December 2026: new combat, free movement after a smash, much easier bots, parties on the owner's server |
 | Live build 2026-12-13a, before the new Suburban City, the new Solo and the new destruction | `323e021` (on `main`) | The live game from 13 December 2026 to 22 December 2026: Solo with World Points and the World Journey, Classic and Battle Royale against AI opponents, Private Parties, music and the new sound |
-| Live build 2026-12-22b, before the interface, collection and reward update | `d5449ef` (on `main`) | The live game from 22 December 2026: the new Suburban City, five-minute Solo rounds, the Daily Chest, every smash bursting into its own pieces |
+| Live build 2026-12-22b, before the interface, collection and reward update | `d5449ef` (on `main`) | The live game from 22 to 23 December 2026: the new Suburban City, five-minute Solo rounds, the Daily Chest, every smash bursting into its own pieces |
 
 To bring a checkpoint back as the live game (GitHub Pages serves `main`), put its commit in place of `323e021`
 (from 2026-12-22b on also bring back `audio/` and `assets/`: `git checkout <commit> -- index.html audio assets`; to go back

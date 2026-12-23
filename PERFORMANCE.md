@@ -6,7 +6,7 @@ mode (build 2026-12-22b) and the destruction lab (2026-12-22a) on 22 December 20
 `tests/README.md`).
 
 
-## New home screen, wheels, Locker and 41 characters (build 2026-12-23c, 23 December 2026)
+## New home screen, wheels, Locker and 41 characters (build 2026-12-23c, 23 December 2026, released to the live game)
 
 Matches measured as below (`tests/gameperf.js`, `SCENES=city`, alone on the machine), against the live build 2026-12-22b. Every rival
 now wears a full outfit (hats, capes, horns), and the new HUD, world bar and Smash Power panel are on screen.
