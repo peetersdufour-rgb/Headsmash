@@ -11,10 +11,8 @@ const p=await ctx.newPage();const errs=[],got={};p.on('pageerror',e=>errs.push('
 const failed=[];p.on('requestfailed',r=>failed.push(r.url()));
 p.on('response',r=>{const u=r.url();if(/fx\/debris|audio\/sfx|suburban\/(kit|solo|tut)/.test(u))got[u.split('/').slice(-2).join('/')]=r.status()});
 await p.goto(URL,{timeout:120000});
-await p.waitForFunction(()=>{const d=document.getElementById('dchest');return d&&!d.classList.contains('hide')},null,{timeout:180000}).catch(()=>{});
 const build=await p.evaluate(()=>fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>(t.match(/BUILD='([^']+)'/)||[])[1]));
 ok(build===WANT,'the test copy serves build '+build);
-if(await p.evaluate(()=>!document.getElementById('dchest').classList.contains('hide'))){await p.click('#dcGo');await p.waitForTimeout(1500);await p.click('#dcGo');await p.waitForTimeout(1200)}
 await p.waitForTimeout(6000);
 // a new visitor may get a welcome or level card after the chest: tap through it, as a player would
 for(let i=0;i<4;i++){if(await p.evaluate(()=>{const l=document.getElementById('lvup');return !!l&&!l.classList.contains('hide')})){await p.click('#luGo');await p.waitForTimeout(1200)}else break}

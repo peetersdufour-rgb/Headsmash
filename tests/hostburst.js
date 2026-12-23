@@ -21,7 +21,7 @@ await p.goto(URL+'?nc='+Date.now(),{timeout:120000});
 await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&typeof figLobbyOk==="function"&&figLobbyOk()&&introGone'),null,{timeout:240000,polling:500});
 const E=s=>p.evaluate(s=>__ev(s),s);
 ok(await E('BUILD')===WANT,'the live page is build '+await E('BUILD'));
-await E("for(const id of['lvup','unlock','dchest'])$(id)&&$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];save.map='city';playSolo();0");
+await E("for(const id of['lvup','unlock'])$(id)&&$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];save.map='city';playSolo();0");
 await p.waitForFunction(()=>__ev("state==='play'&&MAPK==='city:solo'&&SUB.kit&&objs.length>0"),null,{timeout:240000,polling:500});
 ok(true,'a Solo match on the Suburban City starts from the live files ('+Object.keys(got).map(k=>k+' '+got[k]).join(', ')+')');
 await E(`(()=>{let lo=0,hi=1e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Rof(m)<5)lo=m;else hi=m}player.gp=lo;player.rs=5;player.prot=1e9;player.bot=true;botProfile(player,{s:.5,tier:'me',p:'explorer'});player.think=0;window.__sq=0;window.__mx=0;return 0})()`);

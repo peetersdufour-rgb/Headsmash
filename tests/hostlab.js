@@ -15,7 +15,7 @@ await p.goto(URL+'?lab',{timeout:120000});
 const build=await p.evaluate(()=>fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>(t.match(/BUILD='([^']+)'/)||[])[1]));
 ok(build===WANT,'the test copy serves build '+build);
 await p.waitForSelector('#lab .lbTop button',{timeout:240000});await p.waitForTimeout(5000);
-const cover=await p.evaluate(()=>['dchest','lvup','unlock','start','pause'].filter(id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hide')&&getComputedStyle(e).display!=='none'}));
+const cover=await p.evaluate(()=>['lvup','unlock','start','pause'].filter(id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hide')&&getComputedStyle(e).display!=='none'}));
 ok(cover.length===0,'the lab opens with nothing covering it'+(cover.length?': '+cover.join(', '):''));
 await p.screenshot({path:__dirname+'/shots/hostlab_open.png'});
 for(const [k,want] of[['house','Cedar Ranch'],['sky','Sunrise Spire']]){await p.click(`#lab .lbTop button[data-k="${k}"]`);
