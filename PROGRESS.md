@@ -44,6 +44,14 @@ inside the game.
 - **iPhones before iOS 16.4** (no `DecompressionStream`) now download the small city file too (6 MB instead of 28 MB) and unpack it with the
   page's own reader in a worker (`gunz`).
 - **Card pictures** (`assets/ui/cards.bin`, 128 of them) were photographed again with a contour; `tools/studio/`.
+- **Tests on this build** (local site, two to four at a time): all pass. Start and menus: introtest, homelay, hometest, settest, whtest,
+  cztest, pgtest, gztest. Saves: migtest, rbtest (back to 2026-12-22b and forward again), pftest. Play: smoke, solotest, soloui, wbtest,
+  restest, maptest, tuttest, tutlayout, cbtest, abtest, trtest, camtest, celtest, brtest, dxtest, labtest, audtest. Parties: ptui, ptmatch,
+  ptmatch2, ptoffline, frtest. Screens: fittest on 16 phone shapes. The hosted test copy: hostcheck2 (start sequence, Locker, Shop with
+  its three wheels, no page errors, no missing files). Speed and memory: at the level of the live build or a little better
+  (PERFORMANCE.md).
+- **Not tested on a real phone here.** Worth a look on an iPhone and an Android: the game added to the home screen (remove the old
+  one first, so the new cover and the new screen fit are picked up), a spin of each wheel, the Locker, a Solo round.
 
 ## Before that (23 December 2026: builds 2026-12-23a and 23b, on the test copy only)
 

@@ -8,7 +8,9 @@
 | Live build 2026-12-22b, before the interface, collection and reward update | `d5449ef` (on `main`) | The live game from 22 December 2026: the new Suburban City, five-minute Solo rounds, the Daily Chest, every smash bursting into its own pieces |
 
 To bring a checkpoint back as the live game (GitHub Pages serves `main`), put its commit in place of `323e021`
-(from 2026-12-22b on also bring back `audio/` and `assets/`: `git checkout <commit> -- index.html audio assets`):
+(from 2026-12-22b on also bring back `audio/` and `assets/`: `git checkout <commit> -- index.html audio assets`; to go back
+from 2026-12-23c also the app cover: `git checkout d5449ef -- index.html audio assets manifest.webmanifest icon-180.png icon-192.png
+icon-512.png icon-1024.png`):
 
 ```
 git checkout main
@@ -23,6 +25,8 @@ Player saves live in each browser, so restoring the page does not touch anyone's
   - 2026-12-11g reads the upgraded saves with every bit of progress, and leaves the World Points in them.
   - Coming forward again loses nothing.
 - The `audio/` folder can stay where it is: 2026-12-11g does not use it.
+- Going back to `d5449ef` (2026-12-22b) after 2026-12-23c: `tests/rbtest.js` with `OLD=live22b.html OLDB=2026-12-22b` passes. The
+  old game reads the new saves with levels, coins and characters, and coming forward again loses nothing.
 - Going back to `323e021` (2026-12-13a) after 2026-12-22b: `tests/rbtest.js` with `OLD=live13a.html OLDB=2026-12-13a` (see
   PROGRESS.md for the result of the run before the release).
 - The `assets/` folder (the Suburban City map packs and the debris pack) can stay where it is: 2026-12-13a does not use it.

@@ -1,9 +1,39 @@
 # Performance: what costs what, what was fixed, and the budgets for new assets
 
-Newest first. The bursts in every mode (build 2026-12-22b) and the destruction lab (2026-12-22a) were measured on 22 December
-2026, the destruction overhaul (build 2026-12-21b) and the new Suburban City maps (2026-12-21a) on 21 December 2026; the performance pass further down is build 2026-12-17a, measured on 17 December 2026. The tools are
+Newest first. The new menus, wheels and characters (build 2026-12-23c) were measured on 23 December 2026, the bursts in every
+mode (build 2026-12-22b) and the destruction lab (2026-12-22a) on 22 December 2026, the destruction overhaul (build 2026-12-21b) and the new Suburban City maps (2026-12-21a) on 21 December 2026; the performance pass further down is build 2026-12-17a, measured on 17 December 2026. The tools are
 `tests/gameperf.js`, `tests/perfprof.js`, `tests/shaderprobe.js`, `tests/giantstep.js`, `tests/audgiant.js` and `tests/wkff.sh` (how to run them:
 `tests/README.md`).
+
+
+## New home screen, wheels, Locker and 41 characters (build 2026-12-23c, 23 December 2026)
+
+Matches measured as below (`tests/gameperf.js`, `SCENES=city`, alone on the machine), against the live build 2026-12-22b. Every rival
+now wears a full outfit (hats, capes, horns), and the new HUD, world bar and Smash Power panel are on screen.
+
+| Scene (Suburban City) | 2026-12-22b: mean / 95% / worst | 2026-12-23c: mean / 95% / worst | Bursts (waited for their cut) | Most pieces in the air |
+|---|---|---|---|---|
+| Solo, size 1.5 | 5.4 / 7.5 / 16.5 ms | 4.9 / 7.2 / 25.3 ms | 9 (0) | 116 |
+| Solo, size 5 | 6.3 / 9.3 / 16.0 ms | 5.1 / 7.2 / 44.1 ms | 44 (0) | 891 |
+| Solo, giant (size 11) | 5.2 / 6.8 / 25.3 ms | 4.5 / 5.7 / 13.9 ms | 75 (0) | 1,655 |
+| Classic, size 4 | 7.5 / 10.4 / 41.8 ms | 6.8 / 9.8 / 41.8 ms | 35 (0) | 575 |
+| Battle Royale, giant (size 9) | 7.8 / 11.7 / 40.9 ms | 6.3 / 9.2 / 17.2 ms | 147 (0) | 2,901 |
+
+The matches cost the same or a little less than in the live build. The two worst frames above 40 ms are the second frame of a match (the
+camera's first look at the town). None of the frames over 12 ms was held up by a shader compile or by cutting a model.
+
+### Memory in WebKit (Safari's engine)
+
+WebKitGTK at an iPhone Pro Max screen (447 x 918 at 3x), software drawing, both runs side by side:
+
+| Run | Page process | Highest, all processes | Crashes |
+|---|---|---|---|
+| Solo as a giant, 210 s (`tests/wkburst.sh`), 1,240+ bursts | 1,414-1,669 MB (2026-12-22b: 1,378-1,648 MB) | 1,925 MB (2026-12-22b: 2,036 MB, while loading) | 0 |
+| Menus, 230 s (`tests/wkmenu.sh`): ten characters in the Locker, one spin of each wheel, then Solo | home 1,269 MB, Locker 1,440 MB, Shop with the spins up to 1,699 MB, Solo after it 1,711-1,776 MB | 2,049 MB | 0 |
+
+The 3D side does not grow with the characters or the spins: 16 textures and 181-182 geometries before the first spin and after the
+last. The wheels are drawn on plain canvases, which are emptied when the Shop closes (eight canvases in the Shop, five after it);
+WebKitGTK keeps the freed memory for itself, so the page process does not shrink again within the run.
 
 
 ## Bursts in every mode (build 2026-12-22b, 22 December 2026, released to the live game)
