@@ -15,8 +15,11 @@ try{
   const offs=JSON.parse(await E("JSON.stringify(Object.fromEntries(Object.entries(AUD.spr).map(([k,v])=>[k,+v.o.toFixed(4)])))"));
   ok(Object.values(offs).every(o=>o>=0&&o<.06),'decoder offsets found from the marker clicks: '+JSON.stringify(offs));
   // every sound the game asks for exists
-  const miss=JSON.parse(await E(`(()=>{const m=[],c=AUD.spr.sfx.c;for(const k in SFXD){const D=SFXD[k];if(D.n){for(let i=0;i<D.n;i++)if(!c[k+i])m.push(k+i)}else if(!c[k])m.push(k)}
+  // (Candy Kingdom's own sounds are a sprite apart, loaded with that world only: worldtest.js listens to them)
+  await E("window.__cc=0;fetch('audio/candy.json').then(r=>r.json()).then(j=>{window.__cc=j.clips});0");await waitE(P,'!!__cc',15000,'the list of Candy Kingdom\'s sounds');
+  const miss=JSON.parse(await E(`(()=>{const m=[],c=Object.assign({},__cc,AUD.spr.sfx.c);for(const k in SFXD){const D=SFXD[k];if(D.n){for(let i=0;i<D.n;i++)if(!c[k+i])m.push(k+i)}else if(!c[k])m.push(k)}
     for(const k in ABS){const a=ABS[k];if(a&&!SFXD[a[0]])m.push('ABS '+k)}for(const j of['victory','podium','finish','levelup','unlock','ach','mission'])if(!AUD.spr.jingles.c[j])m.push(j);return JSON.stringify(m)})()`));
+  ok(await E("!AUD.spr.candy&&Object.keys(__cc).every(k=>!AUD.spr.sfx.c[k])"),'in Suburban City Candy Kingdom\'s sounds are not loaded');
   ok(!miss.length,'every sound and tune the game uses is in the sprites'+(miss.length?' (missing '+miss+')':''));
   await sleep(1500);let m=JSON.parse(await E(meter));ok(m.rms>.003,'the lobby music is audible on the output (rms '+m.rms.toFixed(4)+', peak '+m.pk.toFixed(3)+')');
   let ahead=[];for(let i=0;i<8;i++){ahead.push(+(await E("(AUD.mus.k-(AUD.ac.currentTime-AUD.mus.t0)/AUD.mus.sec).toFixed(2)")));await sleep(300)}

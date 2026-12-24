@@ -4673,7 +4673,7 @@ function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(
   s.st.br=Object.assign({n:0,pl:0,t3:0,best:0,sv:0,svx:0},s.st.br&&typeof s.st.br==='object'?s.st.br:{});
   for(const k of['mm','skv','bestM','bestW'])if(!s[k]||typeof s[k]!=='object')s[k]={};delete s.cm;delete s.cmC;
   s.wp=Math.max(0,Math.round(+s.wp||0));
-  if(!s.wbar||typeof s.wbar!=='object'){s.wbar={};s.wbT=null;pgBarMigrate(s)}else pgBarScale(s);s.wbT=Object.assign({},PRG.bar);for(const m in s.wbar)s.wbar[m]=PRG.bar[m]?clamp(Math.round(+s.wbar[m]||0),0,PRG.bar[m]):0;
+  if(!s.wbar||typeof s.wbar!=='object'){s.wbar={};s.wbT=null;pgBarMigrate(s)}else pgBarScale(s);s.wbT=Object.assign({},PRG.bar);for(const m in s.wbar)s.wbar[m]=PRG.bar[m]?clamp(Math.round(+s.wbar[m]||0),0,PRG.bar[m]):0;pgBarKeep(s);
   // wl: the wheels. d: the daily one (day it was last opened, spins used that day), s: characters, e: equipment; sl: what is on it. tk: free spins on s and e
   if(!s.wl||typeof s.wl!=='object')s.wl={};for(const k of['d','s','e'])if(!s.wl[k]||typeof s.wl[k]!=='object')s.wl[k]={sl:null};const w0=s.wl.d,w1=s.wh&&typeof s.wh==='object'?s.wh:{};if(w0.d==null){w0.d=w1.d|0;w0.n=w1.n|0}delete s.wh;delete s.dc;
   if(!s.tk||typeof s.tk!=='object')s.tk={};for(const k of['s','e'])s.tk[k]=clamp(Math.floor(+s.tk[k]||0),0,999);
@@ -4695,6 +4695,8 @@ function pgBarMigrate(s){const open=m=>(s.maps||[]).includes(m);for(let i=0;i<MA
 // each save remembers the totals its bars were counted against (wbT). When a world is rebalanced nobody loses by it: a bar that takes less now keeps
 // its points (30,000 of 50,000 becomes 30,000 of 35,000), one that takes more keeps its share (60% stays 60%), and full stays full
 function pgBarScale(s){const W=s.wbT&&typeof s.wbT==='object'?s.wbT:PRG.barWas;for(const m in s.wbar){const T=PRG.bar[m],T0=+W[m]||PRG.barWas[m]||T,b=+s.wbar[m]||0;if(T&&T0>0&&T0!==T&&b>0)s.wbar[m]=b>=T0?T:T<T0?Math.min(T,Math.round(b)):Math.min(T-1,Math.round(b/T0*T))}}
+// s.wbk: how full each bar has ever been (0 to 1). A build from before a world existed empties the bar of that world; it leaves this copy alone
+function pgBarKeep(s){if(!s.wbar)return;if(!s.wbk||typeof s.wbk!=='object')s.wbk={};for(const m in PRG.bar){const T=PRG.bar[m],b=s.wbar[m]|0,k=clamp(+s.wbk[m]||0,0,1);if(k*T>b+.5)s.wbar[m]=k>=1?T:Math.min(T-1,Math.round(k*T));else if(b/T>k)s.wbk[m]=b/T}}
 function pgWpFloor(s){const w=s.maps.reduce((a,m)=>Math.max(a,PRG.wp[m]||0),0);if(w>s.wp){s.wp=w;return true}return false}
 function pgMigrate4(s){if(s.tut&&!s.cbt)s.cbt=s.tut;if(s.tut===1&&s.tutR)s.cbtR=1;pgWpFloor(s)}
 function pgMigrate(){const s=save;pgDefaults(s);const fl=pgWpFloor(s),fix=pgWorldSync(s).length>0||fl;if((s.v|0)>=PG_VER)return fix;if((s.v|0)<4)pgMigrate4(s);pgMigrate6(s);s.v=PG_VER;return true}
@@ -5843,7 +5845,7 @@ $('musBtn').addEventListener('click',()=>{save.mus=save.mus===false;persist();au
 for(const [id,k] of [['musVol','musV'],['sfxVol','sfxV']]){const el=$(id),set=()=>{save[k]=clamp((+el.value||0)/100,0,1);audUI()};
   el.addEventListener('input',set);el.addEventListener('change',()=>{set();persist();if(k==='sfxV')sfx('coin')})}
 // headsmash-world: the world chosen for Solo, for the page's head start on the next visit
-function persist(){try{localStorage.setItem(saveKey(),JSON.stringify(save));if(persist.w!==save.map)localStorage.setItem('headsmash-world',persist.w=save.map)}catch(e){}}
+function persist(){try{pgBarKeep(save);localStorage.setItem(saveKey(),JSON.stringify(save));if(persist.w!==save.map)localStorage.setItem('headsmash-world',persist.w=save.map)}catch(e){}}
 
 /* ================= game logic ================= */
 let state='menu',timeLeft=120,earned=0,paused=false,pauseDraw=0;

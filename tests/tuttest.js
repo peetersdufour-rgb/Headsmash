@@ -66,9 +66,10 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   const c0=await ev(p,"save.coins");const t2=await runLesson(p,'combat');console.log('combat lesson scripted play time',t2.toFixed(1),'s');await p.waitForTimeout(1200);await shot(p,'tut_complete_combat');
   st1=JSON.parse(await ev(p,"JSON.stringify({c:save.coins,cbt:save.cbt,cbtR:save.cbtR,tut:save.tut,play:$('tdPlayT').textContent,t:$('tdT').textContent})"));
   ok(st1.c===c0+100&&st1.cbt===1&&st1.cbtR===1&&st1.tut===1,'100 coins for the combat lesson, saved ('+c0+' -> '+st1.c+')');ok(st1.play==='Play Classic'&&/COMBAT LESSON/.test(st1.t),'"'+st1.t+'" / button: '+st1.play);
-  await p.click('#tdPlay',{force:true});await p.waitForTimeout(900);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='classic'&&heads.length===botCount()+1"),'Play Classic starts the Classic match');
+  await p.click('#tdPlay',{force:true});await p.waitForFunction(()=>__ev("state==='play'&&!TUT.on&&MATCH.mode==='classic'&&$('subLoad').classList.contains('hide')"),null,{timeout:60000}).catch(()=>{});   // the other world may have to load first
+  await p.waitForTimeout(900);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='classic'&&heads.length===botCount()+1"),'Play Classic starts the Classic match');
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
-  await ev(p,"mpOpen();0");await p.waitForTimeout(500);await p.click('#modeBody [data-mp="royale"]',{force:true});await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(300);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='royale'"),'after the lesson, Multiplayer cards start matches straight away');
+  await ev(p,"mpOpen();0");await p.waitForTimeout(500);await p.click('#modeBody [data-mp="royale"]',{force:true});await p.waitForFunction(()=>__ev("state==='play'&&MATCH.mode==='royale'"),null,{timeout:60000}).catch(()=>{});await p.waitForTimeout(300);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='royale'"),'after the lesson, Multiplayer cards start matches straight away');
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
   // replays from Settings: no second reward
   const c1=await ev(p,"save.coins");await ev(p,"sheet('settings',true);0");await p.waitForTimeout(300);await p.click('#tutBtn',{force:true});await p.waitForTimeout(500);
