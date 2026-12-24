@@ -27,7 +27,11 @@ something that fits the theme. And change the destroy sound effects".
   build differs by 40 MB from run to run.
 - **A leak found on the way:** the far models' sets stayed behind when the world changed (242 each time). Fixed; `worldtest.js` watches it.
 - **New test** `fartest.js`: at sizes 4, 8 and 12 everything in view that is bigger than 6 pixels is drawn, up to the haze.
-- @@TESTS@@
+- **Tests on this build:** all suites (solotest, tuttest, brtest, ptmatch, ptmatch2, ptoffline, worldtest, fartest, audtest, audloop, audgiant, hometest, smoke, settest, pgtest, pftest,
+  restest, veiltest, whtest) and the seven parts of introtest pass. One check of brtest failed once: it knew only one of the two reasons why the Battle Royale zone may hold; the test
+  was corrected, the rule is as it was. **Not tested: a real iPhone.**
+- **Published test copy** (main 8aa2e58) checked from its own address: its 53 files equal the tested ones, the start picture, the film and the lobby song work as before, a match in each world plays
+  its own theme, the breaking sounds and the far models are in, none of the old tracks is asked for, a save of an older build keeps everything, Shop and Locker open.
 - **The way back** to 2026-12-24d on main: `git checkout 7c6d097 -- index.html audio assets`.
 
 ## Before that (24 December 2026, night: build 2026-12-24d, released to the live game)
