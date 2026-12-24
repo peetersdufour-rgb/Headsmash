@@ -15,6 +15,8 @@ s=s[:i]+'window.__ev=s=>eval(s);'+s[i:]
 assert s.count("if(s.rv.length){CEL='r';")==1
 s=s.replace("if(s.rv.length){CEL='r';","if(s.rv.length&&localStorage.getItem('hs-test-rv')==='1'){CEL='r';",1)
 # the start (studio logo and flight) plays only for a test that asks for it: every suite would otherwise wait for it
+assert s.count('const TTL={on:save.mus')==1   # the same for its first picture, which waits for a tap
+s=s.replace('const TTL={on:save.mus',"const TTL={on:localStorage.getItem('hs-test-title')==='1'&&save.mus",1)
 assert s.count('const INT={on:!BOOT.light')==1
 s=s.replace('const INT={on:!BOOT.light',"const INT={on:localStorage.getItem('hs-test-intro')==='1'&&!BOOT.light",1)
 open(sys.argv[2],'w').write(s)
