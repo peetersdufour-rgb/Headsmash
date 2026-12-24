@@ -26,8 +26,10 @@ end), and asked for it without the singing: "I feel like it would feel more chil
   and again after a match; the live game still has its old lobby track. **Not tested: a real iPhone.**
 - `audio/lobby.mp3` and `audio/lobby.json` (the old lobby track) stay for one release, for pages opened before it and for the way back. Remove them after that.
 
-Open: the owner's word on how it sounds in the lobby; then the themes for Suburban City and Candy Kingdom (their idea, not started). They were asked whether
-everything in the song is theirs to use (sample packs); no answer yet.
+**The owner's word (same evening):** not this one, "it sounds weird with the lyrics cut off". They want something in the spirit of Fall Guys with a riff of its own, not
+necessarily house. Three original samples were sent (`tools/music/README.md`, last part); the test copy keeps the loop above until they choose. They also noticed that
+the music only starts after a tap: that is Safari's rule. Idea for the next build: a short "Tap to start" on the opening screen, so the tap comes before the lobby.
+Later: themes for Suburban City and Candy Kingdom (their idea, not started).
 
 ## Before that (24 December 2026, later: build 2026-12-24b, released to the live game)
 

@@ -75,12 +75,12 @@ class Desk:
         if echo is not None: d.e += x * 10 ** (echo / 20)
         d.o[name] = x * pump(d.s, duck, T) if duck else x
 
-    def mix(d, name, rt=2., hallduck=.45, echoduck=.3, steps=3, fb=.42, ehi=4200, lufs=-14., low=0., high=0., glue=2., hallg=0., echohall=-8., show=True):
+    def mix(d, name, rt=2., hallduck=.45, echoduck=.3, steps=3, fb=.42, ehi=4200, lufs=-14., low=0., high=0., glue=2., hallg=0., echohall=-8., show=True, pres=0.):
         s = d.s
         if np.abs(d.e).max() > 0: e = s.echo(d.e, steps, fb, hi=ehi); d.o['echo'] = e * pump(s, echoduck); d.h += e * 10 ** (echohall / 20)
         if np.abs(d.h).max() > 0: d.o['hall'] = s.hall(d.h, rt) * pump(s, hallduck) * 10 ** (hallg / 20)
         if np.abs(d.r).max() > 0: d.o['room'] = s.hall(d.r, .55, .006, 350, 9000, 5)
-        y = s.master(sum(d.o.values()), lufs, low, high, glue)
+        x = sum(d.o.values()); y = s.master(s.fx(x, pb.PeakFilter(3300, pres, .55)) if pres else x, lufs, low, high, glue)
         if show: report(name, y, d.o)
         P = S + 'music/out/' + name; os.makedirs(S + 'music/out', exist_ok=True); sf.write(P + '.wav', y.astype(np.float32), SR, subtype='PCM_16')
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', P + '.wav', '-c:a', 'libmp3lame', '-b:a', '160k', P + '.mp3'], check=True); return y

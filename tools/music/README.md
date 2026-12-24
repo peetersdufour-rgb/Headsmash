@@ -25,3 +25,11 @@ numba in `HS_WORK/pylib`, and ffmpeg).
 
 `engine.py` (instruments, filters, reverb, loudness meter) and `kit.py` (patterns, mixing) make new music from scratch, for example
 themes for the maps. Drum sounds: CC0 samples from the Sonic Pi project. Instruments: FluidR3 soundfont (MIT, see `audio/CREDITS.txt`).
+
+## New ideas for the lobby (24 December 2026)
+
+The owner tried the theme cut from their song on the test copy: "it sounds weird with the lyrics cut off". They asked for "something inspired like fall guys"
+with a "unique riff", and "it doesn't have to be house music". Three original samples, each with a riff that ends in two head bonks: `bonk_parade.py`
+(bouncy party, 122 BPM, C), `giant_strut.py` (cheeky funk, 104 BPM, G), `bonk_lounge.py` (relaxed and quirky, 112 BPM, F). 24 bars each. The goofy sounds
+(quack, bonk, slide whistle, brass that falls off, wah, toms) are in `fun.py`. Each script writes `music/out/f1`, `f2`, `f3` in `HS_WORK` in about a minute;
+`stands.py f1 122 .535` measures whether the tune stands out from the band. None of them is in the game: the owner listens first.
