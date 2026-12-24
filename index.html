@@ -8299,7 +8299,7 @@ function clearFx(){dbClear();fbClear();PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]
 // PLAY SOLO: the world chosen on the Worlds page (always an open one). The very first time, the basics lesson comes first
 function playSolo(){if(!save.tut){tutStart('solo');return}const m=pgMapOpen(save.map)?save.map:'city';MATCH={mode:'solo',map:m,lastMp:MATCH.lastMp};
   // a world that did not arrive: say so and stay on the home screen (a round on the stand-in town must not count for its bar). The first world always starts
-  subEnsure(m,MODES.solo,startGame,m==='city'?null:()=>{if(state!=='menu')$('home').click();else if(!objs.length)homeWorld();ptMsg('p-wifi',MAPS[m].n+' did not load','Check your connection and try again, or pick Suburban City on the Worlds page.',[['OK','white']])})}
+  subEnsure(m,MODES.solo,startGame,m==='city'?null:()=>{if(state!=='menu')$('home').click();if(!objs.length)menuCity();ptMsg('p-wifi',MAPS[m].n+' did not load','Check your connection and try again, or pick Suburban City on the Worlds page.',[['OK','white']])})}
 // Multiplayer against AI rivals (Classic, Battle Royale, an event mode): a random world each match. The first time, the combat lesson comes
 // first (or, for someone who never had the basics either, the whole lesson)
 function playMP(mode){if(!MODES[mode]||MODES[mode].solo)mode='classic';if(!save.cbt){tutStart(save.tut?'combat':'full',mode);return}const map=mpNext();MATCH={mode,map,lastMp:map};subEnsure(map,MODES[mode],startGame)}
