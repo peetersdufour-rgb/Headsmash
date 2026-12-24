@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'];if(localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world')==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
+<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'];if(localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world')==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else F.push('far.json','far.bin.gz');for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
@@ -1911,7 +1911,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-24d';
+const BUILD='2026-12-24e';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -2209,12 +2209,12 @@ function fimOf(s){if(s.fim)return s.fim;const cap=96,geo=new THREE.BufferGeometr
 const FRU=new THREE.Frustum(),PSM=new THREE.Matrix4(),PLA=new Float32Array(24),FOREST=[],PLOD2=24*24;let LODK=1,FARD=400;
 function packObj(o,cx,cy,cz){if(o.gone)return;const hy=o.h*.5,R=o.br+hy+2,dx=o.x-cx,dy=hy-cy,dz=o.z-cz,d2=dx*dx+dy*dy+dz*dz,cd=Math.min(FARD+R,o.cd*LODK);
   if(d2>cd*cd)return;for(let p=0;p<24;p+=4)if(PLA[p]*o.x+PLA[p+1]*hy+PLA[p+2]*o.z+PLA[p+3]<-R)return;
-  if(o.dirty){objMat(o);o.dirty=false}const fade=o.fa<.995&&!o.ped,PA=o.lod&&d2>PLOD2?o.lod:o.parts,sh=shadowIn(o.x,(o.y||0)+hy,o.z,R);
+  if(o.dirty){objMat(o);o.dirty=false}const fade=o.fa<.995&&!o.ped,PA=o.far&&d2>o.fd2?o.far:o.lod&&d2>PLOD2?o.lod:o.parts,sh=shadowIn(o.x,(o.y||0)+hy,o.z,R);
   for(let q=0;q<PA.length;q++){const pt=PA[q],s=pt.s;if(sh)s.sh=true;
     if(fade){fimOf(s);if(s.fn>=96)continue;const n=s.fn++;s.fma.set(pt.wm,n*16);if(s.fca)s.fca.set(pt.col,n*3);if(s.fsa)s.fsa.set(pt.sty,n*4);s.faa[n]=o.fa;continue}
-    const n=s.n++;s.ma.set(pt.wm,n*16);if(s.ca)s.ca.set(pt.col,n*3);if(s.sa)s.sa.set(pt.sty,n*4);if(s.s2a)s.s2a.set(pt.st2,n*4)}return true}
+    const n=s.n++;s.ma.set(pt.wm,n*16);if(s.ca)s.ca.set(pt.col,n*3);if(s.sa)s.sa.set(pt.sty,n*4);if(s.s2a)s.s2a.set(pt.st2,n*4)}return d2}   // how far away it is (squared), or nothing when it is not drawn
 /* ---- contact shadows: soft blobs under everything that moves (static props have theirs painted into the ground) ---- */
-const BLOBN=1600,blobIM=(()=>{const g=new THREE.PlaneGeometry(1,1);g.rotateX(-PI/2);g.setAttribute('bk',new THREE.InstancedBufferAttribute(new Float32Array(BLOBN*3),3).setUsage(THREE.DynamicDrawUsage));
+const BLOBN=3200,blobIM=(()=>{const g=new THREE.PlaneGeometry(1,1);g.rotateX(-PI/2);g.setAttribute('bk',new THREE.InstancedBufferAttribute(new Float32Array(BLOBN*3),3).setUsage(THREE.DynamicDrawUsage));
   const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:`attribute vec3 bk;varying vec2 vP,vS;varying vec3 vK;void main(){vS=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz));vP=position.xz*vS;vK=bk;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
     fragmentShader:`varying vec2 vP,vS;varying vec3 vK;void main(){float a;
@@ -2232,11 +2232,12 @@ function upd(a,n){a.updateRange.offset=0;a.updateRange.count=n;a.needsUpdate=tru
 function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);FRU.setFromProjectionMatrix(PSM);
   for(let i=0;i<6;i++){const p=FRU.planes[i];PLA[i*4]=p.normal.x;PLA[i*4+1]=p.normal.y;PLA[i*4+2]=p.normal.z;PLA[i*4+3]=p.constant}
   const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;FARD=scene.fog?scene.fog.far:camera.far;
-  {const A=cloudIM.instanceMatrix.array,S=CLD.src,ox=cloudIM.position.x;let k=0;for(let i=0;i<CLD.n;i++){const o=i*16,x=S[o+12]+ox,y=S[o+13],z=S[o+14],R=Math.hypot(S[o],S[o+1],S[o+2])*1.1;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(S.subarray(o,o+16),k*16);k++}cloudIM.count=k;cloudIM.visible=k>0;if(k)upd(cloudIM.instanceMatrix,k*16)}
+  // the clouds float higher for a giant, whose camera would otherwise look down through them
+  {const A=cloudIM.instanceMatrix.array,S=CLD.src,ox=cloudIM.position.x,oy=cloudIM.position.y=state!=='menu'&&!BRI.on&&!INT.on?Math.max(0,cy-88):0;let k=0;for(let i=0;i<CLD.n;i++){const o=i*16,x=S[o+12]+ox,y=S[o+13]+oy,z=S[o+14],R=Math.hypot(S[o],S[o+1],S[o+2])*1.1;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(S.subarray(o,o+16),k*16);k++}cloudIM.count=k;cloudIM.visible=k>0;if(k)upd(cloudIM.instanceMatrix,k*16)}
   for(const f of FOREST){const A=f.im.instanceMatrix.array,Q=f.sp;let k=0;for(let i=0;i<f.n;i++){const x=Q[i*4],y=Q[i*4+1],z=Q[i*4+2],R=Q[i*4+3],dx=x-cx,dz=z-cz;if(dx*dx+dz*dz>(FARD+R)*(FARD+R))continue;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(f.src.subarray(i*16,i*16+16),k*16);k++}f.im.count=k;f.im.visible=k>0;if(k)upd(f.im.instanceMatrix,k*16)}
   for(let i=0;i<ISL.length;i++){const s=ISL[i];s.n=s.fn=0;s.sh=false}blobN=0;
   for(let i=0;i<CL.length;i++){const c=CL[i],hy=c.mh*.5,R=CELL*.72+c.mb+hy,dx=c.x-cx,dy=hy-cy,dz=c.z-cz,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d-R>Math.min(FARD,c.mc*LODK))continue;
-    let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*c.x+PLA[p+1]*hy+PLA[p+2]*c.z+PLA[p+3]<-R){out=true;break}if(out)continue;const L=c.list;for(let k=0;k<L.length;k++){const o=L[k];if(o.mg)continue;if(packObj(o,cx,cy,cz)&&o.alive)shadowFor(o)}}
+    let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*c.x+PLA[p+1]*hy+PLA[p+2]*c.z+PLA[p+3]<-R){out=true;break}if(out)continue;const L=c.list;for(let k=0;k<L.length;k++){const o=L[k];if(o.mg)continue;const q=packObj(o,cx,cy,cz);if(q&&o.alive&&(q<14400||o.br>1.6))shadowFor(o)}}
   for(let i=0;i<moversV.length;i++){const o=moversV[i];if(packObj(o,cx,cy,cz)&&o.alive&&o.y<.3)blobAdd(o.x,o.z,o.hx*2.2+.3,o.hz*2.1+.3,o.rot)}
   {const R=Math.min(FARD,PEDCD*LODK)+2,i0=Math.floor((cx-R)/CELL),i1=Math.floor((cx+R)/CELL),j0=Math.floor((cz-R)/CELL),j1=Math.floor((cz+R)/CELL);
     for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=MG.get(gk(i,j));if(!a)continue;for(let n=0;n<a.length;n++){const o=a[n];if(o.ped&&packObj(o,cx,cy,cz)&&o.alive&&o.y<.3)blobAdd(o.x,o.z,.82,.8,o.rot,.5)}}}
@@ -3517,14 +3518,15 @@ function resetWorld(){dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;f
    paint and are drawn through the same per-template instance sets as everything else. A pack is about 30 MB once unpacked, so only the
    one on screen is kept: on the way to the other world its files are fetched first, then the old pack goes, then the new one is unpacked. */
 const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.4.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
-const subNew=m=>({m,v:PACKS[m][1],base:new URL('assets/'+PACKS[m][0]+'/',document.baseURI).href,kit:null,raw:null,bin:null,kp:null,op:null,lay:{},lp:{},g:[],tp:{},mat:CM.n,err:''});
+const subNew=m=>({m,v:PACKS[m][1],base:new URL('assets/'+PACKS[m][0]+'/',document.baseURI).href,kit:null,raw:null,bin:null,zraw:null,zbin:null,kp:null,op:null,lay:{},lp:{},g:[],tp:{},mat:CM.n,err:''});
 const SUBS={};for(const m in PACKS)SUBS[m]=subNew(m);
 let SUB=SUBS.city,subWant='city',SUBM=null,DECO=[];   // SUB: the pack in use; subWant: the world last asked for; SUBM: the layout being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
 const subKey=M=>M&&M.br?'royale':M&&M.solo?'solo':'classic';
 // files that will be needed soon (the next world's, a match that is coming up) are fetched into the browser's store only, nothing stays in memory.
 // One that is still on its way when it is needed is waited for instead of being fetched twice
+const FARF=['far.json','far.bin.gz'];   // the city's far models (tools/suburban_far.mjs). They keep the pack's version: give them a new name when they change
 const WARM=new Map(),WARMD=new Set(),SUBBAD=new Set();   // SUBBAD: worlds whose files would not unpack: the next try gets them from the server, not from the store
-function subWarm(m,ks){const S=SUBS[m];if(!S||navigator.connection&&navigator.connection.saveData)return;const L=S.kit?[]:['kit.json','kit.bin.gz'];for(const k of ks)if(!S.lay[k])L.push(k+'.json',...(m==='city'?[]:[k+'.bin.gz']));
+function subWarm(m,ks){const S=SUBS[m];if(!S||navigator.connection&&navigator.connection.saveData)return;const L=S.kit?[]:['kit.json','kit.bin.gz',...(m==='city'?FARF:[])];for(const k of ks)if(!S.lay[k])L.push(k+'.json',...(m==='city'?[]:[k+'.bin.gz']));
   for(const f of L){const u=S.base+f+'?v='+S.v;if(WARMD.has(u)||WARM.has(u))continue;const p=fetch(u,{cache:'force-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});WARM.set(u,p);p.then(()=>{WARMD.add(u);WARM.delete(u)},()=>WARM.delete(u))}}
 // a file of a pack: from the head start the page gave it, from the browser's store (its address names its version, so a stored copy is right), or from the server
 function subGet(S,f,bin){const u=S.base+f+'?v='+S.v,W=WARM.get(u);if(W)return W.then(b=>bin?b.slice(0):JSON.parse(new TextDecoder().decode(b))).catch(()=>{WARM.delete(u);return subGet(S,f,bin)});
@@ -3566,18 +3568,21 @@ function gunz(u){let p=10;const f=u[3],n=u.length;if(f&4)p+=2+(u[p]|u[p+1]<<8);i
   }while(!last);if(q!==N)throw Error('gzip');return o.buffer}
 // step 1: a layout's files as they come (a few MB). Nothing on screen is touched, so this can run ahead of time
 function subFetch(k,m){const S=SUBS[m];
-  if(!S.kp)S.kp=Promise.all([subGet(S,'kit.json'),subGet(S,'kit.bin.gz',1).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})]).then(([j,b])=>{if(j.fmt===2)ckKit(j);S.raw=b;S.kit=j}).catch(e=>{S.kp=null;S.err=String(e);throw e});
+  if(!S.kp)S.kp=Promise.all([subGet(S,'kit.json'),subGet(S,'kit.bin.gz',1).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e}),m==='city'?Promise.all([subGet(S,FARF[0]),subGet(S,FARF[1],1)]).catch(()=>null):null]).then(([j,b,z])=>{if(j.fmt===2)ckKit(j);if(z)farKit(S,j,z);S.raw=b;S.kit=j}).catch(e=>{S.kp=null;S.err=String(e);throw e});
   if(!S.lp[k])S.lp[k]=Promise.all([subGet(S,k+'.json'),m==='city'?null:subGet(S,k+'.bin.gz',1)]).then(([j,b])=>{const L=subPrep(j);L.raw=b;S.lay[k]=L}).catch(e=>{S.lp[k]=null;S.err=String(e);throw e});
   return Promise.all([S.kp,S.lp[k]])}
 // the newer kit names a model's geometry by a short list: here it gets the older kit's words, and its place in the unpacked bytes (o)
 function ckKit(j){let o=0;const G=j.G=[];j.geoms=j.geoms.map(r=>{const q={v:r[0],i:r[1],c:[r[2],r[3],r[4]],s:r[5],o};G.push(r[0],r[1]);o+=r[0]*12+((r[1]*2+3)&~3);return q})}
+// the city's models once more with very few triangles, for a giant who sees half of it at once: they join the kit's list (z) and have bytes of
+// their own. Without them (an old copy, a file that would not come) the far side is drawn less full, as before
+function farKit(S,j,z){const F=z[0].far;for(const id in F){const a=j.assets[id],r=F[id];if(!a)continue;const g=j.geoms[a.g];a.z=j.geoms.length;j.geoms.push({v:r[0],i:r[1],op:r[2],on:r[3],oc:r[4],or:r[5],oi:r[6],c:g.c,s:g.s,z:1})}S.zraw=z[1]}
 // step 2: unpacked and ready to build. When it is another world's turn, the one on screen goes first, with its pack
 function subOpen(k,m){const S=SUBS[m],L=S.lay[k];if(SUB!==S){const O=SUB;worldClear();SUB=S;subDrop(O);audWorld()}
-  if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>{S.raw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;palCalm(S.kit.mats,.86);palCalm(S.kit.gmats,.78);palSet(CM.p,S.kit.mats);palSet(CM.pg,S.kit.gmats);dbLoad(m)}}).catch(e=>{SUBBAD.add(m);S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
+  if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>S.zraw?subGunz(S.zraw).then(z=>{S.zbin=z;return b},()=>b):b).then(b=>{S.raw=S.zraw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;palCalm(S.kit.mats,.86);palCalm(S.kit.gmats,.78);palSet(CM.p,S.kit.mats);palSet(CM.pg,S.kit.gmats);dbLoad(m)}}).catch(e=>{SUBBAD.add(m);S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
   if(L.raw&&!L.op)L.op=ckWork(L.raw,L.gnd.flatMap(r=>[r[0],r[1]]),L.gsec).then(b=>{L.raw=null;L.gb=b}).catch(e=>{SUBBAD.add(m);S.lay[k]=S.lp[k]=null;S.err=String(e);throw e});
   return Promise.all([S.op,L.op]).then(r=>{SUBBAD.delete(m);return r})}
 // a pack goes: its models on the graphics chip, their instance sets and what was cut from them
-function subDrop(S){for(const id in S.tp)for(const q of[S.tp[id].n,S.tp[id].f])if(q&&q.set)ISET.delete(q.set.key);for(const g of S.g)if(g)g.dispose();fbPack(S.m);SUBS[S.m]=subNew(S.m)}
+function subDrop(S){for(const id in S.tp)for(const q of[S.tp[id].n,S.tp[id].f,S.tp[id].z])if(q&&q.set)ISET.delete(q.set.key);for(const g of S.g)if(g)g.dispose();fbPack(S.m);SUBS[S.m]=subNew(S.m)}
 const subReady=(k,m)=>{const S=SUBS[m||'city'];return !!S&&SUB===S&&!!S.bin&&!!S.lay[k]&&!S.lay[k].raw};
 // both steps. The world asked for last wins: a request for another one that is still on its way ends there and never comes back
 function subLoad(k,m){m=m||'city';subWant=m;const on=()=>subWant===m&&SUBS[m].kit&&SUBS[m].lay[k],off=()=>subWant===m?subLoad(k,m):new Promise(()=>{});return subFetch(k,m).then(()=>on()?subOpen(k,m).then(r=>on()?r:off()):off())}
@@ -3608,7 +3613,7 @@ const subLand=(x,z)=>!SUBM||subLandL(SUBM,x,z);
 function subPull(x,z){if(!SUBM||subLandL(SUBM,x,z))return[x,z];for(let u=.04;u<=1;u+=.04){const a=x*(1-u),b=z*(1-u);if(subLandL(SUBM,a,b))return[a,b]}return[0,0]}
 // a model's geometry straight from the pack: the GPU reads the packed integers (positions in a unit cube; the model's centre and
 // scale go into its matrix). Kept for the session and shared by every world that uses the model.
-function subGeo(i){if(SUB.g[i])return SUB.g[i];const r=SUB.kit.geoms[i],b=SUB.bin;if(SUB.kit.fmt===2)return SUB.g[i]=ckGeo(b,r.o,r.v,r.i,SUB.kit.mats);const g=new THREE.BufferGeometry();
+function subGeo(i){if(SUB.g[i])return SUB.g[i];const r=SUB.kit.geoms[i],b=r.z?SUB.zbin:SUB.bin;if(SUB.kit.fmt===2)return SUB.g[i]=ckGeo(b,r.o,r.v,r.i,SUB.kit.mats);const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(new Int16Array(b,r.op,r.v*3),3,true));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,r.on,r.v*3),3,true));
   g.setAttribute('color',new THREE.BufferAttribute(new Uint16Array(b,r.oc,r.v*3),3,true));g.setAttribute('rme',new THREE.BufferAttribute(new Uint8Array(b,r.or,r.v*3),3,true));
   g.setIndex(new THREE.BufferAttribute(r.u32?new Uint32Array(b,r.oi,r.i):new Uint16Array(b,r.oi,r.i),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.75);g.userData.keep=true;return SUB.g[i]=g}
@@ -3621,25 +3626,28 @@ function ckGeo(b,o,v,n,T){const g=new THREE.BufferGeometry(),ib=new THREE.Interl
 function ckPaint(A,T){const n=A.length/4,C=new Uint16Array(n*3),E=new Uint8Array(n*3);for(let i=0;i<n;i++){const m=T[A[i*4+3]];for(let k=0;k<3;k++){C[i*3+k]=Math.round(m[k]*65535);E[i*3+k]=Math.round(m[k+3]*255)}}return [C,E]}
 // one template per model (and one for its lower-detail version), in the shape the instance sets expect
 function subTpl(id){if(SUB.tp[id])return SUB.tp[id];const a=SUB.kit.assets[id],r=SUB.kit.geoms[a.g],cols=(a.pal||[]).map(h=>'#'+h.toLowerCase());if(!cols.length)cols.push('#d9d4c7');cols.push('#e4e7ee');
-  const t={a,n:{parts:[{geo:subGeo(a.g)}],cols,mat:SUB.mat},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};return SUB.tp[id]=t}
+  const t={a,n:{parts:[{geo:subGeo(a.g)}],cols,mat:SUB.mat},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols,mat:SUB.mat}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};return SUB.tp[id]=t}
 function subCat(a){const c=a.cat,d=a.db,h=a.c?a.c[2]:0;if(c==='Landmarks')return'lmk';if(c==='Vehicles'||d==='vehicle')return'car';
   if(d==='building'||(c==='Farm'&&h>=4&&d!=='vegetation'))return'bld';if(d==='stone')return'stone';if(c==='Vegetation'||d==='vegetation')return'tree';return'small'}
 function subObj(t,r){const a=t.a,c=a.c,k=r.k,hx=c[0]*k,hz=c[1]*k,h=c[2]*k,cast=h>1.2,near=mkPart(tset(t.n,cast),t.lm),ex={y:r.y,sk:r.key,dis:r.dis,cat:t.cat==='lmk'?'bld':t.cat,ta:t};
   if(t.cat==='bld'){ex.bld=true;ex.need=needB(hx*2,hz*2,h);if(a.nk)ex.need=Math.max(3.3,ex.need*a.nk);if(a.ov){ex.vx=a.ov[0]*k;ex.vz=a.ov[1]*k}if(a.rd)ex.rd=1}else if(t.cat==='lmk'){ex.bld=true;ex.lmk=true;ex.need=clamp(needB(hx*2,hz*2,h)*1.5,6,12)}
   if(a.sp)ex.need=spNeed(a.sp);   // a model in a pack can name its Smash Power tier instead
   if(t.f){const far=mkPart(tset(t.f,cast),t.lm);far.wm=near.wm;ex.lod=[far]}
-  return addObj([near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,ex,r.yaw,k,r.yaw)}   // s: the size its smash counts as, where the pack names it
+  const o=addObj([near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,ex,r.yaw,k,r.yaw);if(SUB.zbin)farSet(o,t,Math.max(h,hx*2,hz*2),near);return o}   // s: the size its smash counts as, where the pack names it
+// how far a thing of the city is drawn goes by how big it stands on the screen (sz: its longest side): the far model takes over at about 30 to 40 points
+// of a phone's screen, and nothing goes away before it is about 4 points tall or lost in the haze. So the city is whole however big the player is
+function farSet(o,t,sz,near,at){o.cd=clamp(sz*200,60,900);if(!t.z)return;const z=mkPart(tset(t.z,o.h>3.5),t.lm);z.wm=near.wm;o.far=[z];at=at||Math.max(40,sz*(o.bld?25:20));o.fd2=at*at}
 // roads, bridges, quay walls and the scenery around the island: culled and given a lower detail like the rest, but never hit or eaten
 function subDeco(t,r){const d=t.a.dim,k=r.k,h=d[1]*k,road=r.role===1&&h<1,cast=!road&&h>3&&t.a.id!=='hs_nat_11',p=mkPart(tset(t.n,cast),t.lm);
-  const o={x:r.x,y:r.y,z:r.z,rot:r.yaw,k,ax:1,ay:1,az:1,wob:0,fa:1,parts:[p],h:Math.max(.3,h),br:Math.hypot(d[0],d[2])*k/2,cd:road?260:t.a.sz==='small'?160:900,dirty:true,alive:false,gone:false,deco:true};
-  if(t.f){const f=mkPart(tset(t.f,cast),t.lm);f.wm=p.wm;o.lod=[f]}DECO.push(o)}
+  const o={x:r.x,y:r.y,z:r.z,rot:r.yaw,k,ax:1,ay:1,az:1,wob:0,fa:1,parts:[p],h:Math.max(.3,h),br:Math.hypot(d[0],d[2])*k/2,cd:road||t.a.sz!=='small'?900:160,dirty:true,alive:false,gone:false,deco:true};
+  if(t.f){const f=mkPart(tset(t.f,cast),t.lm);f.wm=p.wm;o.lod=[f]}if(SUB.zbin){const c=o.cd;farSet(o,t,Math.max(d[0],d[1],d[2])*k,p,road?230:0);if(road)o.cd=c}DECO.push(o)}
 function subBuild(key){const L=SUB.lay[key],K=SUB.kit,rr=Math.random;SUBM=L;B=L.B;Math.random=srand(20261221);PRS=0x5ab1c1d;
   try{for(const r of L.R){const t=subTpl(r.id);if(r.role===0&&t.a.c)subObj(t,r);else subDeco(t,r)}
     if(L.gnd)ckGround(L);else for(const T of K.terrain[key]){const r=K.geoms[T.g],m=new THREE.Mesh(subGeo(T.g),CM.n);m.position.set(r.c[0],r.c[1],r.c[2]);m.scale.setScalar(r.s);m.receiveShadow=true;m.frustumCulled=false;world.add(m)}
     // pedestrians stroll along the pavements (about one in three stretches has someone on it)
     for(const b of L.walk)if(Math.random()<.36)person((b[0]+b[1])/2,(b[2]+b[3])/2,b);
     if(L.side)for(const [x,z,r] of L.side)if(Math.random()<.42&&subLandL(L,x,z)&&ckFree(x,z,r))person(x,z,[x-r,x+r,z-r,z+r]);
-    if(L.gnd){ckMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=40)}else subMini(L)}finally{Math.random=rr}}
+    if(L.gnd){ckMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=40)}else{subMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=44)}}finally{Math.random=rr}}
 // Candy Kingdom's ground: streets, plazas, lawns, the river and the hills around it, in pieces small enough to leave out when out of sight
 function ckGround(L){let o=0;for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1],SUB.kit.gmats),m=new THREE.Mesh(g,CM.pg),s=Math.max(r[5],r[6]);o+=r[0]*12+((r[1]*2+3)&~3);
     m.position.set(r[2],r[3],r[4]);m.scale.set(r[5],r[6],r[5]);g.boundingSphere=new THREE.Sphere(new THREE.Vector3((r[7]-r[2])/r[5],(r[8]-r[3])/r[6],(r[9]-r[4])/r[5]),r[10]/s);
@@ -3648,12 +3656,30 @@ function ckGround(L){let o=0;for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1
 function ckFree(x,z,r){let ok=true;gEach(x,z,r+1,o=>{if(!ok||o.h<.25)return;const dx=x-o.x,dz=z-o.z,u=Math.abs(dx*o.cc-dz*o.cs),v=Math.abs(dx*o.cs+dz*o.cc);if(u<o.hx+r+.3&&v<o.hz+r+.3)ok=false});return ok}
 // the minimaps: water, the island, its blocks and its streets
 const miniCv=()=>{const c=document.createElement('canvas');c.width=c.height=224;return c};
-function subMini(L){const c=miniCv(),x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k;
-  x.fillStyle='#4fb6dc';x.fillRect(0,0,224,224);x.fillStyle='#7cc95e';x.beginPath();L.shore.forEach((p,i)=>i?x.lineTo(Q(p[0]),Q(p[1])):x.moveTo(Q(p[0]),Q(p[1])));x.closePath();x.fill();
-  const BC={Skyline:'#c9d1e0',Exchange:'#c9d1e0','Market Street':'#f0d7c2',Galleria:'#f0d7c2','Civic Square':'#e8e2d2',Council:'#e8e2d2',School:'#e8e2d2',Orchard:'#a8d66e','Grain Market':'#e6d49a',Commons:'#9fd98a','Terrace Gardens':'#9fd98a',Stadium:'#b8e0a0'};
-  for(const b of L.blocks){x.fillStyle=BC[b.type]||'#e6e0d2';x.fillRect(Q(b.center[0]-b.span[0]/2),Q(b.center[1]-b.span[1]/2),b.span[0]*k,b.span[1]*k)}
-  x.fillStyle='#4b5163';for(const r of L.R){if(r.role!==1||!/^hs_road/.test(r.id))continue;const d=SUB.kit.assets[r.id].dim,ax=Math.abs(Math.cos(r.yaw))>.7,w=(ax?d[0]:d[2])*r.k,h=Math.min(8,(ax?d[2]:d[0])*r.k*.62);
-    x.fillRect(Q(r.x-(ax?w:h)/2),Q(r.z-(ax?h:w)/2),(ax?w:h)*k,(ax?h:w)*k)}miniBase=c}
+// Suburban City from above: the bay with its shallows and beach, the blocks in the colours of their districts, the parks with their trees, every
+// building as a small roof in its own paint, and the streets from crossing to crossing
+function subMini(L){const N=336,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),E=B+12,k=N/(2*E),Q=u=>(u+E)*k,K=SUB.kit.assets;x.lineJoin=x.lineCap='round';
+  const shore=()=>{x.beginPath();L.shore.forEach((p,i)=>i?x.lineTo(Q(p[0]),Q(p[1])):x.moveTo(Q(p[0]),Q(p[1])));x.closePath()},line=(c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.stroke()};
+  x.fillStyle='#3d9fdc';x.fillRect(0,0,N,N);shore();line('#5cb9ea',26);line('#8bd8f4',15);line('#ffffff',7);x.fillStyle='#a9dc78';x.fill();line('#f6e3b0',3);
+  const BC={Skyline:'#cdd5ec',Exchange:'#cdd5ec','Market Street':'#ffe1b5',Galleria:'#ffe1b5','Civic Square':'#f4ead2',Council:'#f4ead2',School:'#f7e6b8',Orchard:'#a6db66','Grain Market':'#f3da86',Commons:'#7fcb6b','Terrace Gardens':'#7fcb6b',
+    Stadium:'#94d684',Carnival:'#ffc9df',Wondergate:'#ffc9df','Pier Works':'#dcd8cf',Rosehill:'#bfe78b',Bayview:'#c9ecb0',Riverside:'#c9ecb0'};
+  const box=(a,b,w,h,r)=>{r=Math.min(r,w/2,h/2);x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();x.fill()};
+  for(const b of L.blocks){x.fillStyle=BC[b.type]||'#e9e3d4';box(Q(b.center[0]-b.span[0]/2),Q(b.center[1]-b.span[1]/2),b.span[0]*k,b.span[1]*k,2.5)}
+  // streets: each piece reaches out to the pieces next to it
+  const P=L.R.filter(r=>r.role===1&&/^hs_(road_(01|02|03|04|05|18|20)|lm_16)$/.test(r.id)),S=[];for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=Math.abs(a.x-b.x),dz=Math.abs(a.z-b.z),m=/lm_16/.test(a.id+b.id)?33:/_05/.test(a.id+b.id)?25:17.5;if(Math.min(dx,dz)<2&&Math.max(dx,dz)<m)S.push([a,b])}
+  for(const a of P)if(/_02$/.test(a.id)){let v=null,h=null;for(const b of P){const dx=Math.abs(a.x-b.x),dz=Math.abs(a.z-b.z);if(b===a)continue;if(dx<6&&dz<21&&(!v||dz<Math.abs(a.z-v.z)))v=b;if(dz<6&&dx<21&&(!h||dx<Math.abs(a.x-h.x)))h=b}if(v&&h)S.push([v,h,1])}
+  for(const [w,h] of[['#ffffff',13],['#5b678c',7.6]]){x.beginPath();for(const [a,b,c] of S){x.moveTo(Q(a.x),Q(a.z));if(c)x.quadraticCurveTo(Q(a.x),Q(b.z),Q(b.x),Q(b.z));else x.lineTo(Q(b.x),Q(b.z))}for(const r of P)if(/_05$/.test(r.id)){x.moveTo(Q(r.x)+8*k,Q(r.z));x.arc(Q(r.x),Q(r.z),8*k,0,TAU)}line(w,h*k)}
+  const dot=(r,q,c)=>{x.fillStyle=c;x.beginPath();x.arc(Q(r.x),Q(r.z),q,0,TAU);x.fill()};for(const r of P)if(/_05$/.test(r.id))dot(r,4.4*k,'#7fcb6b');
+  // trees and roofs
+  for(const r of L.R){if(r.role===1)continue;const a=K[r.id];if(a.cat==='Vegetation'&&a.sz!=='small'&&!/boulder/i.test(a.n))dot(r,Math.max(1.1,a.dim[0]*r.k*k*.42),/fir/i.test(a.n)?'#2f8f5c':/cherry/i.test(a.n)?'#ff9ccb':/autumn/i.test(a.n)?'#f59a3c':'#4fae4c');else if(r.id==='hs_nat_10')dot(r,2.6,'#5fb06a')}
+  for(const r of L.R){if(r.role)continue;const a=K[r.id],h=a.c?a.c[2]*r.k:0;if(!a.c||(a.db!=='building'&&a.cat!=='Landmarks'))continue;const f=Math.abs(Math.cos(r.yaw))>.7,w=Math.max(2.6,a.dim[f?0:2]*r.k*k*.92),d=Math.max(2.6,a.dim[f?2:0]*r.k*k*.92),u=Q(r.x)-w/2,v=Q(r.z)-d/2,s=Math.min(3,.7+h*.05);
+    x.fillStyle='rgba(38,48,92,.34)';box(u+s*.5,v+s,w,d,.8);x.fillStyle=subRoof(a);box(u,v,w,d,.8)}
+  miniBase=c}
+// the paint that covers most of a model seen from above (from its far model, which has flat faces)
+function subRoof(a){if(a.rf)return a.rf;const r=SUB.kit.geoms[SUB.zbin&&a.z||a.g],b=r.z?SUB.zbin:SUB.bin,N=new Int8Array(b,r.on,r.v*3),C=new Uint16Array(b,r.oc,r.v*3),P=new Int16Array(b,r.op,r.v*3),I=r.u32?new Uint32Array(b,r.oi,r.i):new Uint16Array(b,r.oi,r.i),H=new Map();let T=null;
+  for(let t=0;t<I.length;t+=3){const p=I[t]*3,q=I[t+1]*3,w=I[t+2]*3;if(N[p+1]<40)continue;const c=[0,1,2].map(j=>Math.sqrt(C[p+j]/65535)),n=c.map(v=>Math.round(v*7)).join(),m=Math.abs((P[q]-P[p])*(P[w+2]-P[p+2])-(P[w]-P[p])*(P[q+2]-P[p+2]))*(1.2+P[p+1]/32767);
+    let h=H.get(n);if(!h)H.set(n,h=[0,0,0,0]);h[3]+=m;for(let j=0;j<3;j++)h[j]+=c[j]*m;if(!T||h[3]>T[3])T=h}
+  return a.rf=T?'rgb('+T.slice(0,3).map(v=>Math.round(Math.pow(v/T[3],.86)*255)).join()+')':'#d9d4c7'}
 function ckMini(L){const c=miniCv(),x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k,RC=['#8a5236','#f3c98f','#e2a057','#fff1cf'];x.lineJoin=x.lineCap='round';
   x.fillStyle='#8a4f33';x.fillRect(0,0,224,224);x.beginPath();L.shore.forEach((p,i)=>i?x.lineTo(Q(p[0]),Q(p[1])):x.moveTo(Q(p[0]),Q(p[1])));x.closePath();x.strokeStyle='#ffe3ef';x.lineWidth=5;x.stroke();x.fillStyle='#a5e3b6';x.fill();
   // the buildings as soft specks, so the districts show
@@ -5607,15 +5633,16 @@ let toastT=0,toastQ=0;function toast(t){if(toastQ)return;const e=$('toast');e.te
 let shake=0,punch=0;
 
 /* ================= audio =================
-   One manager for all music and sound. The sound effects were made for this game. The lobby always plays the game's own theme, a
-   one-minute loop cut from a song by the game's owner (audio/theme.mp3). The match music is original too: a small sequencer
-   plays each track from short instrument samples (rendered from the FluidR3 General MIDI soundfont, MIT licence: see
-   audio/CREDITS.txt), so a track loops without a seam and can build up during a match. iPhone Safari: audio starts on the first
+   One manager for all music and sound. The lobby always plays the game's own theme, a one-minute loop cut from a song by the game's
+   owner (audio/theme.mp3). In a match the map plays its own theme, in every mode: a sunny groove for Suburban City (city.mp3), a sweet
+   dreamy one for Candy Kingdom (sweet.mp3), both made for this game (tools/music). Things breaking are real recordings (smash.mp3,
+   candy.mp3, tools/sounds), everything used is free for this: see audio/CREDITS.txt. iPhone Safari: audio starts on the first
    touch, is suspended while the page is hidden, and only one music track ever plays. Music and sound effects each have an on/off
    switch and a volume in Settings (kept on this device). Everything is quiet until the files arrive, and the game never waits for them. */
 const AUD={ac:null,ok:false,mst:null,mb:null,dk:null,jd:null,sb:null,spr:{},raw:{},song:{},ld:{},bad:{},vo:[],jv:null,mus:null,want:undefined,pend:null,gate:0,st:null,
-  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a4'};   // q: change it whenever the files in audio/ change
-const MUSIC=['lobby','solo','classic','royale'],MUSF={lobby:'theme'},MUSBEAT=8,AUDMAX=14;   // MUSF: tracks that are a finished recording, and their file; MUSBEAT: the bar of the theme where its beat comes in
+  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a5'};   // q: change it whenever the files in audio/ change
+const MUSIC=['lobby','city','sweet'],MUSF={lobby:'theme'},MUSBEAT=8,AUDMAX=14;   // MUSF: a track whose file has another name; MUSBEAT: the bar of the lobby's theme where its beat comes in
+const mapMus=()=>SUB===SUBS.candy?'sweet':'city';   // the theme of the map that is open
 const audV=(k,d)=>typeof save[k]==='number'&&isFinite(save[k])?clamp(save[k],0,1):d;
 const audOn=()=>{const A=AUD;return !!(A.ac&&A.ac.state==='running')};
 function audVol(){const A=AUD;if(!A.ac)return;const t=A.ac.currentTime;
@@ -5626,10 +5653,10 @@ function initAudio(){const A=AUD;try{
     A.mst=ac.createGain();const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=4;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.2;
     const clip=ac.createWaveShaper(),cv=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1,a=Math.abs(x);cv[i]=a<.8?x:Math.sign(x)*(.8+.2*Math.tanh((a-.8)/.2))}clip.curve=cv;
     A.mst.connect(lim);lim.connect(clip);clip.connect(ac.destination);A.out=clip;A.lim=lim;   // a limiter, then a soft clip: many smashes at once never clip
-    A.mb=ac.createGain();const hp=ac.createBiquadFilter(),hs=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=38;hs.type='highshelf';hs.frequency.value=2600;hs.gain.value=3;
-    A.dk=ac.createGain();A.jd=ac.createGain();A.mb.connect(hp);hp.connect(hs);hs.connect(A.dk);A.dk.connect(A.jd);A.jd.connect(A.mst);
+    A.mb=ac.createGain();const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=38;
+    A.dk=ac.createGain();A.jd=ac.createGain();A.mb.connect(hp);hp.connect(A.dk);A.dk.connect(A.jd);A.jd.connect(A.mst);
     A.sb=ac.createGain();A.sb.connect(A.mst);A.mb.gain.value=A.sb.gain.value=0;audVol();A.ok=true;
-    audLoad('sfx');audLoad('kit');audLoad('jingles');audWorld();setInterval(musTick,50);setTimeout(()=>{if(save.mus!==false)MUSIC.forEach(audRaw)},8000)}
+    audLoad('sfx');audLoad('smash');audLoad('jingles');audLoad('cues');audWorld();setTimeout(()=>{if(save.mus!==false){audRaw('lobby');audRaw(mapMus())}},8000)}
   const ac=A.ac;if(ac.state!=='running'&&!document.hidden){const p=ac.resume();if(p&&p.catch)p.catch(()=>{});
     const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}   // older iPhones: a silent sound inside the touch
 }catch(e){}}
@@ -5645,8 +5672,8 @@ function audLoad(n,early){const A=AUD;if(!A.ac&&!early)return Promise.resolve(nu
 let audOC=null;const audOff=()=>audOC||(audOC=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,4800,48000));
 function audDec(b){return new Promise((ok,no)=>{try{const p=(AUD.ac||audOff()).decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
 function audDrop(n){delete AUD.spr[n];delete AUD.ld[n]}
-// a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens
-function audWorld(){if(SUB===SUBS.candy)audLoad('candy');else audDrop('candy')}
+// a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens; its theme is fetched ahead
+function audWorld(){if(SUB===SUBS.candy)audLoad('candy');else audDrop('candy');if(AUD.ac&&save.mus!==false)setTimeout(()=>audRaw(mapMus()),3000)}
 // every sprite starts with a click at a known moment: where the decoder put it tells its start delay
 // (decoders differ: Chrome trims the MP3 encoder delay, WebKit leaves about 25 ms). Only the marker's own slot is searched, before the first clip
 function sprOff(buf,mark){const d=buf.getChannelData(0),n=Math.min(d.length,buf.sampleRate*(mark+.08)|0);let mi=0,mv=0;for(let i=0;i<n;i++){const v=d[i]<0?-d[i]:d[i];if(v>mv){mv=v;mi=i}}
@@ -5654,22 +5681,26 @@ function sprOff(buf,mark){const d=buf.getChannelData(0),n=Math.min(d.length,buf.
 
 /* ---- sound effects: variants, random pitch and volume, a limit per sound and overall (the least important give way), and
    the same sound started twice in a moment plays once, a little louder ---- */
-const SFXD={pop:{v:.42,p:1,m:4,n:4,rr:.1},ppl:{v:.4,p:1,m:3,n:3,rr:.1},wood:{v:.55,p:2,m:3,n:3,rr:.08},metal:{v:.55,p:2,m:3,n:3,rr:.07},metalh:{v:.65,p:3,m:2,rr:.06},
-  stone:{v:.5,p:2,m:3,n:2,rr:.08},house:{v:.75,p:3,m:2,n:2,rr:.06},househ:{v:.8,p:4,m:2,rr:.05},sky:{v:.9,p:5,m:1,n:2,rr:.04},burst:{v:.45,p:2,m:2,n:2,rr:.1},
+const SFXD={
+  // things breaking: real recordings, several of each (audio/smash.mp3, made by tools/sounds/smash.py)
+  pop:{v:.64,p:1,m:4,n:5,rr:.1,f:'smash'},ppl:{v:.64,p:1,m:3,n:4,rr:.1,f:'smash'},wood:{v:.67,p:2,m:3,n:4,rr:.08,f:'smash'},woodh:{v:.77,p:3,m:2,rr:.06,f:'smash'},
+  metal:{v:.7,p:2,m:3,n:4,rr:.07,f:'smash'},metalh:{v:.83,p:3,m:2,n:2,rr:.06,f:'smash'},glass:{v:.74,p:2,m:3,n:3,rr:.08,f:'smash'},glassh:{v:.84,p:3,m:2,rr:.05,f:'smash'},
+  veg:{v:.67,p:2,m:3,n:4,rr:.1,f:'smash'},stone:{v:.67,p:2,m:3,n:3,rr:.08,f:'smash'},brick:{v:.77,p:3,m:2,n:2,rr:.07,f:'smash'},conc:{v:.79,p:3,m:2,n:2,rr:.06,f:'smash'},
+  rubble:{v:.83,p:3,m:2,n:2,rr:.05,f:'smash'},thud:{v:.64,p:3,m:3,n:2,rr:.06,f:'smash'},house:{v:.96,p:3,m:2,n:3,rr:.06,f:'smash'},househ:{v:1.02,p:4,m:2,n:2,rr:.05,f:'smash'},
+  sky:{v:1.15,p:5,m:1,n:2,rr:.04,f:'smash'},burst:{v:.69,p:2,m:2,n:3,rr:.1,f:'smash'},
+  // Candy Kingdom's own (audio/candy.mp3, only there; b: the sound used until it has arrived)
+  crisp:{v:.77,p:2,m:3,n:3,rr:.08,f:'candy',b:'wood'},snap:{v:.77,p:2,m:3,n:3,rr:.07,f:'candy',b:'stone'},sugar:{v:.82,p:2,m:3,n:3,rr:.08,f:'candy',b:'glass'},sugarh:{v:.87,p:3,m:2,rr:.05,f:'candy',b:'glassh'},
+  squish:{v:.74,p:2,m:3,n:3,rr:.1,f:'candy',b:'pop'},fluff:{v:.74,p:2,m:3,n:3,rr:.08,f:'candy',b:'veg'},
+  // the match and the menus
   wind:{v:.4,p:3,m:2},bonk:{v:.65,p:3,m:2,rr:.06},whiff:{v:.5,p:2,m:2,rr:.06},dodge:{v:.42,p:2,m:2,rr:.08},perfect:{v:.55,p:4,m:1},counter:{v:.8,p:4,m:1},
   squash:{v:.8,p:4,m:2,rr:.05},stars:{v:.35,p:2,m:1},recover:{v:.4,p:2,m:1},boing:{v:.5,p:2,m:2,rr:.08},warn:{v:.5,p:4,m:1},elim:{v:.65,p:4,m:2},lifelost:{v:.65,p:5,m:1},grow:{v:.5,p:3,m:1},
   ab_speed:{v:.55,p:3,m:1},ab_jump:{v:.55,p:3,m:1},ab_shield:{v:.5,p:3,m:1},ab_smash:{v:.7,p:4,m:2},ab_magnet:{v:.45,p:3,m:1},ab_double:{v:.5,p:3,m:1},
   tap:{v:.45,p:2,m:2,rr:.04},back:{v:.45,p:2,m:2},tick:{v:.35,p:1,m:2},open:{v:.28,p:1,m:1},close:{v:.28,p:1,m:1},toggle:{v:.45,p:2,m:1},error:{v:.5,p:3,m:1},
   coin:{v:.42,p:2,m:3,rr:.04},coins:{v:.55,p:3,m:1},star:{v:.55,p:3,m:2},claim:{v:.6,p:3,m:1},buy:{v:.65,p:4,m:1},equip:{v:.5,p:3,m:1},
   cd:{v:.55,p:4,m:1},go:{v:.65,p:5,m:1},whistle:{v:.38,p:5,m:1},clock:{v:.5,p:3,m:1},zone:{v:.55,p:4,m:1},
-  glass:{v:.5,p:2,m:3,n:3,rr:.08},glassh:{v:.6,p:3,m:2,rr:.05},veg:{v:.5,p:2,m:3,n:3,rr:.1},brick:{v:.6,p:3,m:2,n:2,rr:.07},conc:{v:.62,p:3,m:2,n:2,rr:.06},
-  rubble:{v:.55,p:3,m:2,n:2,rr:.05},thud:{v:.5,p:3,m:3,n:2,rr:.06},woodh:{v:.6,p:3,m:2,rr:.06},
-  // Candy Kingdom's own (audio/candy.mp3, only there; b: the sound used until it has arrived)
-  crisp:{v:.6,p:2,m:3,n:3,rr:.08,f:'candy',b:'wood'},snap:{v:.6,p:2,m:3,n:3,rr:.07,f:'candy',b:'stone'},sugar:{v:.55,p:2,m:3,n:3,rr:.08,f:'candy',b:'glass'},sugarh:{v:.6,p:3,m:2,rr:.05,f:'candy',b:'glassh'},
-  squish:{v:.55,p:2,m:3,n:3,rr:.1,f:'candy',b:'pop'},fluff:{v:.55,p:2,m:3,n:3,rr:.08,f:'candy',b:'veg'},
   tier:{v:.42,p:3,m:1},wtick:{v:.4,p:2,m:4,n:3,rr:.05},wspin:{v:.55,p:3,m:1},wstop:{v:.6,p:3,m:1},revup:{v:.5,p:3,m:1}};   // Smash Power, the reward wheel and reveals
 const SFXL={};
-function sfx(k,o){const A=AUD;let D=SFXD[k]||{v:.5,p:2,m:2};if(D.f&&!A.spr[D.f]){k=D.b;D=SFXD[k]}const sp=A.spr[D.f||'sfx'];if(!sp||!audOn()||save.sfx===false)return null;o=o||{};let key=k;
+function sfx(k,o){const A=AUD;let D=SFXD[k]||{v:.5,p:2,m:2};if(D.b&&!A.spr[D.f]){k=D.b;D=SFXD[k]}const sp=A.spr[D.f||'sfx'];if(!sp||!audOn()||save.sfx===false)return null;o=o||{};let key=k;
   if(D.n){let i=Math.random()*D.n|0;if(i===SFXL[k])i=(i+1)%D.n;SFXL[k]=i;key=k+i}
   const cl=sp.c[key];if(!cl)return null;const ac=A.ac,now=ac.currentTime,VO=A.vo,p=o.p||D.p;
   for(let i=VO.length-1;i>=0;i--)if(VO[i].end<=now)VO.splice(i,1);
@@ -5747,72 +5778,51 @@ const ABS={cbWind:['wind'],cbDash:['dodge'],cbDaze:['stars'],cbPerfect:['perfect
   deny:['error'],iWhoosh:['ab_speed',{r:.6,v:.7}],iTitle:['star',{v:.5}],iDive:['close',{r:.55,v:1.3}],iTick:['cd',{r:.8409}],iGo:['go',{r:1.1225}]};
 function abSnd(k){const a=ABS[k];if(a)sfx(a[0],a[1])}
 
-/* ---- music: the theme in the menus (it carries on from screen to screen), a groovy track for Solo, an energetic one for Classic that
-   builds in the last 30 seconds with a snare rise into the final whistle, and a tense one for Battle Royale that comes in on the
-   intro's last hit and grows as the zone closes. Notes are scheduled a moment ahead on the audio clock, so they land on the beat. ---- */
-function musMake(n,t0){const A=AUD,ac=A.ac,S=A.song[n],sp=A.spr[n],kit=A.spr.kit;if(!S||!sp)return null;if(S.loop)return musLoop(n,t0,S,sp);if(!kit)return null;
-  const T={n,S,sec:60/S.bpm/4*16/S.spb,spb:S.spb,len:S.bars*S.spb,k:0,t0,lay:0,wl:0,g:ac.createGain(),ch:[],ev:[]};T.g.gain.value=S.gain||1;T.g.connect(A.mb);
-  for(const id in S.ch){const C=S.ch[id],I=S.inst[C.i];if(!I)continue;const g=ac.createGain();g.gain.value=C.g;
-    if(C.p&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=C.p;g.connect(p);p.connect(T.g)}else g.connect(T.g);
-    T.ch.push({id,C,I,g,L:C.L|0,sp:I.t==='d'?kit:sp})}
-  for(let i=0;i<T.len;i++)T.ev.push([]);
-  T.ch.forEach((c,ci)=>{const q=S.seq[c.id];if(!q)return;for(let b=0;b<S.bars;b++){const pi=q[b],P=S.pat[pi];if(pi<0||!P)continue;for(const e of P)T.ev[b*S.spb+e[0]].push(ci,e[1],e[2],e[3])}});
-  return T}
-// a finished recording that goes round (the lobby theme): the audio engine itself repeats it, to the sample, however busy the page is.
+/* ---- music: the lobby's theme in the menus (it carries on from screen to screen) and the map's theme in a match. A track is one
+   recording that goes round: the audio engine itself repeats it, to the sample, however busy the page is. It lifts when it gets
+   exciting: the last 30 seconds of Classic and the end of Battle Royale play it up to a semitone faster and higher. ---- */
 // The file has a bit of the loop before and after it, so it does not matter that phones start a decoded file a moment apart. Start and
 // loop points sit on whole samples, or the engine would blend neighbouring samples all the time and dull the sound
-function musLoop(n,t0,S,sp){const A=AUD,ac=A.ac,cl=sp.c[S.loop];if(!cl)return null;const at=(x,r)=>{let k=Math.round(x*r);while(k/r*r!==k)k++;return k/r},q=sp.buf.sampleRate;
-  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=sp.buf;s.loop=true;s.loopStart=at(cl.o+sp.o,q);s.loopEnd=at(cl.o+sp.o+cl.d,q);
-  f.type='highshelf';f.frequency.value=2600;f.gain.value=-3;   // the music bus lifts the highs for the sequencer's samples: this takes it back, so the song sounds as it was mixed
-  g.gain.value=S.gain||1;s.connect(g);g.connect(f);f.connect(A.mb);t0=at(t0,ac.sampleRate);
-  const w=introBeat(t0);s.start(t0,w?at(s.loopStart+Math.max(0,MUSBEAT*240/S.bpm-w),q):s.loopStart);return {n,S,g,t0,src:s,len:cl.d,beat:w?t0+w:0}}   // beat: when the beat comes in, for the start film
-function musNote(T,c,n,l,v,t){const ac=AUD.ac,I=c.I,sp=c.sp;let key=I.c,rate=1;
-  if(I.t!=='d'){let r=I.r[0];for(const x of I.r)if(Math.abs(x[0]-n)<Math.abs(r[0]-n))r=x;key=r[1];rate=Math.pow(2,(n-r[0])/12)}
-  const cl=sp.c[key];if(!cl)return;const s=ac.createBufferSource(),g=ac.createGain(),vg=Math.pow(v/127,1.6),t1=Math.max(ac.currentTime,t-(I.pre||0)),dur=l*T.sec+(t-t1),r=c.C.r||.06;
-  s.buffer=sp.buf;if(rate!==1)s.playbackRate.value=rate;s.connect(g);g.connect(c.g);
-  if(I.t!=='d'&&cl.d/rate>dur+r){g.gain.setValueAtTime(vg,t1);g.gain.setValueAtTime(vg,t1+dur);g.gain.linearRampToValueAtTime(0,t1+dur+r);s.start(t1,cl.o+sp.o,cl.d);s.stop(t1+dur+r+.02)}
-  else{g.gain.value=vg;s.start(t1,cl.o+sp.o,cl.d)}}
-// how far ahead depends on how often this gets to run: a slow phone or a long frame gets a longer look-ahead, so no note is lost
-let musLast=0,musGap=.05;
-function musTick(){const A=AUD,T=A.mus;if(!T||T.src||!audOn())return;const now=A.ac.currentTime,pn=performance.now()/1000;
-  if(musLast){const g=pn-musLast;musGap=g>musGap?Math.min(g,1.5):musGap*.98+g*.02}musLast=pn;const end=now+Math.min(1.2,Math.max(.3,musGap*1.6));
-  for(let i=0;i<96;i++){const t=T.t0+T.k*T.sec;if(t>end)break;
-    if(t<now-.03){T.k=Math.max(T.k+1,Math.ceil((now-.03-T.t0)/T.sec));continue}   // after a stall: skip ahead, never a burst of late notes
-    const si=T.k%T.len;if(si%T.spb===0)T.lay=T.wl;const E=T.ev[si];   // layers change on a bar line
-    for(let j=0;j<E.length;j+=4){const c=T.ch[E[j]];if(c.L<=T.lay)musNote(T,c,E[j+1],E[j+2],E[j+3],t)}T.k++}}
+function musMake(n,t0){const A=AUD,ac=A.ac,S=A.song[n],sp=A.spr[n],cl=S&&sp&&sp.c[S.loop];if(!cl)return null;const at=(x,r)=>{let k=Math.round(x*r);while(k/r*r!==k)k++;return k/r},q=sp.buf.sampleRate;
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=sp.buf;s.loop=true;s.loopStart=at(cl.o+sp.o,q);s.loopEnd=at(cl.o+sp.o+cl.d,q);g.gain.value=S.gain||1;s.connect(g);g.connect(A.mb);t0=at(t0,ac.sampleRate);
+  const w=n==='lobby'?introBeat(t0):0;s.start(t0,w?at(s.loopStart+Math.max(0,MUSBEAT*240/S.bpm-w),q):s.loopStart);return {n,S,g,t0,src:s,len:cl.d,lift:0,beat:w?t0+w:0}}   // beat: when the beat comes in, for the start film
+const MUSUP=[1,1,1.03,1.0595];   // how fast a track plays, by excitement
+function musLift(L){const T=AUD.mus;if(!T||!T.src||T.lift===L)return;const r=MUSUP[L];if(r!==MUSUP[T.lift])T.src.playbackRate.setTargetAtTime(r,AUD.ac.currentTime,.25);T.lift=L}
 function musFade(g,d){const t=AUD.ac.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+d)}catch(e){}
   setTimeout(()=>{try{g.disconnect()}catch(e){}},d*1000+400)}
 // the track that should play (null: none). The old one fades out first and the new one starts after it: never two at once
 function musWant(n){const A=AUD,ac=A.ac;if(!ac||(A.want===n&&(!n||A.mus||A.pend)))return;A.want=n;const cur=A.mus;
-  if(cur&&cur.n!==n){musFade(cur.g,.35);if(cur.src){try{cur.src.stop(ac.currentTime+.4)}catch(e){}audDrop(cur.n)}A.mus=null;A.gate=ac.currentTime+.37}   // a recording is big once decoded: it goes right away
-  if(A.st&&A.st.n!==n){musFade(A.st.g,.35);A.st=null}
+  if(cur&&cur.n!==n){musFade(cur.g,.35);try{cur.src.stop(ac.currentTime+.4)}catch(e){}audDrop(cur.n);A.mus=null;A.gate=ac.currentTime+.37}   // a recording is big once decoded: it goes right away
+  if(A.st&&(!n||n==='lobby')){musFade(A.st.g,.35);A.st=null}
   if(!n||A.mus||(A.bad[n]&&performance.now()-A.bad[n]<2e4))return;A.pend=n;
-  Promise.all([audLoad(n),MUSF[n]?1:audLoad('kit')]).then(([sp,kit])=>{if(A.pend===n)A.pend=null;if(!sp||!kit){A.bad[n]=performance.now();return}if(A.want!==n||A.mus)return;
-    for(const k of MUSIC)if(k!==n&&A.spr[k]&&!(A.st&&A.st.n===k))audDrop(k);   // one music track decoded at a time
+  audLoad(n).then(sp=>{if(A.pend===n)A.pend=null;if(!sp){A.bad[n]=performance.now();return}if(A.want!==n||A.mus)return;
+    for(const k of MUSIC)if(k!==n&&A.spr[k])audDrop(k);   // one music track decoded at a time
     A.mus=musMake(n,Math.max(A.ac.currentTime+.06,A.gate));if(!A.mus)A.bad[n]=performance.now()})}
-function musSting(n,k,at,off,len){const A=AUD,ac=A.ac,sp=A.spr[n],S=A.song[n];if(!audOn()||!sp||!S||!sp.c[k]||save.mus===false)return null;const cl=sp.c[k];off=clamp(off||0,0,cl.d-.05);
-  const L=Math.min(cl.d-off,len||1e9),s=ac.createBufferSource(),g=ac.createGain(),t=Math.max(ac.currentTime+.02,at||0),G=(S.gain||1)*.9;s.buffer=sp.buf;s.connect(g);g.connect(A.mb);g.gain.setValueAtTime(G,t);
-  if(len){g.gain.setValueAtTime(G,t+L-.03);g.gain.linearRampToValueAtTime(0,t+L)}s.start(t,cl.o+sp.o+off,L);return {n,k,g,s,t0:t,end:t+L}}
-// Classic: a snare rise over the last bars, started on a beat of the track
-function musRise(){const A=AUD,T=A.mus;if(!T||T.n!=='classic')return;const now=A.ac.currentTime,b=T.sec*4;if(A.st)musFade(A.st.g,.1);A.st=musSting('classic','rise',T.t0+Math.ceil((now+.05-T.t0)/b)*b)}
-// Battle Royale intro: a timpani roll and rising strings over the camera flight, and their big hit exactly on SMASH, where the track
+// the two build-ups (audio/cues.mp3) over or before a map's theme: they hold no notes, so they fit every theme
+function musSting(k,at,off,len){const A=AUD,ac=A.ac,sp=A.spr.cues;if(!audOn()||!sp||!sp.c[k]||save.mus===false)return null;const cl=sp.c[k];off=clamp(off||0,0,cl.d-.05);
+  const L=Math.min(cl.d-off,len||1e9),s=ac.createBufferSource(),g=ac.createGain(),t=Math.max(ac.currentTime+.02,at||0),G=.8;s.buffer=sp.buf;s.connect(g);g.connect(A.mb);g.gain.setValueAtTime(G,t);
+  if(len){g.gain.setValueAtTime(G,t+L-.03);g.gain.linearRampToValueAtTime(0,t+L)}s.start(t,cl.o+sp.o+off,L);return {k,g,s,t0:t,end:t+L}}
+// Classic: a snare roll over the last seven seconds, at its loudest when the whistle blows
+const MUSRISE=7;
+function musRise(){const A=AUD;if(!A.mus)return;if(A.st)musFade(A.st.g,.1);A.st=musSting('rise',0,MUSRISE-timeLeft)}
+// Battle Royale intro: a rising wind and a drum roll over the camera flight, and a big hit exactly on SMASH, where the map's theme
 // begins. The build is timed on the audio clock; the hit is played when SMASH happens, so a slow frame never puts it early.
-const BRHIT=3.28;   // the hit is 3.3 s into the intro clip
-function musIntro(){const A=AUD;if(!audOn())return;audLoad('royale').then(sp=>{if(!sp||!BRI.on||BRI.mu!==1)return;const d=BRI.len-3.3-BRI.t;if(A.st)musFade(A.st.g,.05);
-  A.st=d>=0?musSting('royale','intro',A.ac.currentTime+d,0,BRHIT):d>.2-BRHIT?musSting('royale','intro',0,-d,BRHIT+d):null})}
-function musIntroHit(){const A=AUD;if(!audOn()||!A.spr.royale)return;if(A.st&&A.st.k==='intro')musFade(A.st.g,.03);A.st=musSting('royale','intro',0,BRHIT);if(A.st){A.st.k='hit';A.hitAt=A.st.t0}}
+const BRHIT=3.28;   // the hit is 3.28 s into the intro clip
+function musIntro(){const A=AUD;if(!audOn())return;if(save.mus!==false)audLoad(mapMus());audLoad('cues').then(sp=>{if(!sp||!BRI.on||BRI.mu!==1)return;const d=BRI.len-3.3-BRI.t;if(A.st)musFade(A.st.g,.05);
+  A.st=d>=0?musSting('intro',A.ac.currentTime+d,0,BRHIT):d>.2-BRHIT?musSting('intro',0,-d,BRHIT+d):null})}
+function musIntroHit(){const A=AUD;if(!audOn()||!A.spr.cues)return;if(A.st&&A.st.k==='intro')musFade(A.st.g,.03);A.st=musSting('intro',0,BRHIT);if(A.st){A.st.k='hit';A.hitAt=A.st.t0}}
 function audDuck(on){const A=AUD;if(A.ac)A.dk.gain.setTargetAtTime(on?.3:1,A.ac.currentTime,.08)}
 // every frame: which track, how intense, and the clock in the last seconds
-function audFrame(){const A=AUD;if(!A.ac)return;try{musTick();
+function audFrame(){const A=AUD;if(!A.ac)return;try{
   if(state!==A.ps){if(state==='play'){A.rise=0;A.clk=-1;A.jw=0}A.ps=state}
   let w='lobby';
-  if(state==='play'){if(BRI.on)w=null;else if(NET.w||(Z.on&&Z.end>0))w=Z.on&&Z.end>0?null:A.want;else w=TUT.on||MODE.solo?'solo':Z.on?'royale':'classic'}
+  if(state==='play'){if(BRI.on)w=null;else if(NET.w||(Z.on&&Z.end>0))w=Z.on&&Z.end>0?null:A.want;else w=mapMus()}
   else if(state==='end')w=performance.now()<A.endT?null:'lobby';
-  if(w==='lobby'&&save.mus===false&&!(A.mus&&A.mus.n==='lobby'))w=null;   // music off: the theme is not even loaded (switched off while it plays, it carries on unheard)
+  if(w&&save.mus===false&&!(A.mus&&A.mus.n===w))w=null;   // music off: a theme is not even loaded (switched off while it plays, it carries on unheard)
   musWant(w);const T=A.mus;
   if(state==='play'&&T&&!TUT.on){
-    if(T.n==='classic'){T.wl=timeLeft<=30?1:0;if(timeLeft<=7.6&&timeLeft>5&&!A.rise&&!NET.w){A.rise=1;musRise()}}
-    else if(T.n==='royale'){const n=brLeft();let L=Z.st>=5?3:Z.st>=3?2:(Z.st>=1||Z.ph===1)?1:0;if(n<=3)L=3;else if(n<=6)L=Math.max(L,2);T.wl=Math.max(T.wl,L)}}
+    if(Z.on){const n=brLeft();let L=Z.st>=5?3:Z.st>=3?2:Z.st>=1||Z.ph===1?1:0;if(n<=3)L=3;else if(n<=6)L=Math.max(L,2);musLift(Math.max(T.lift,L))}
+    else if(!MODE.solo){musLift(timeLeft<=30&&timeLeft>0?3:0);if(timeLeft<=MUSRISE&&timeLeft>MUSRISE-2.5&&!A.rise&&!NET.w){A.rise=1;musRise()}}}
   if(state==='play'&&!Z.on&&!TUT.on&&!NET.w&&timeLeft>0&&timeLeft<=5.02){const s=Math.ceil(timeLeft);if(s!==A.clk){A.clk=s;sfx('clock',{v:s<=3?1:.7})}}}catch(e){}}
 // the end of a match: the music stops, the whistle (timed modes), then a tune for the result; the lobby music comes back after it
 function audEnd(n,br){const A=AUD;A.endT=performance.now()+(br?3800:4600);musWant(null);if(!br)sfx('whistle');
@@ -6798,10 +6808,10 @@ function updateCamera(dt,T){const P=camHead(),io=BRI.on&&state==='play'&&P===pla
   camera.position.copy(camPos);if(shake>0){const w=T*39;camera.position.x+=(Math.sin(w)*.62+Math.sin(w*1.71+1.3)*.38)*shake*.7;camera.position.y+=(Math.sin(w*1.29+2.1)*.62+Math.sin(w*2.23+.4)*.38)*shake*.5}camera.lookAt(camLook);
   if(io)setShadowView(Math.min(420,camPos.distanceTo(camLook)*1.25),12);else if(P&&state!=='menu')setShadowView((70+P.rs*14)*CAMZ.zf,6+P.rs*2.5)}
 let ovW=1,ovH=1;function project(x,y,z){tmp.set(x,y,z).project(camera);return tmp.z>1?null:[(tmp.x*.5+.5)*ovW,(-tmp.y*.5+.5)*ovH]}
-function applyLOD(r){LODK=r>8?.8:r>4?.9:1;DBR.fb0=r>8?200:r>4?230:260}
+function applyLOD(r){LODK=SUBM&&SUB.zbin?1:r>8?.8:r>4?.9:1;DBR.fb0=r>8?200:r>4?230:260}
 let hudT=0;const mctx=$('mini').getContext('2d');
-// Candy Kingdom's big towers are marked for as long as they stand, so a giant sees where the next ones are
-function miniTowers(Q,k){for(let n=0;n<2;n++){mctx.fillStyle=n?'#7a2fc4':'#ffffff';for(const o of miniTow){if(o.gone||o.die>=0)continue;const w=Math.max(4.6,o.hx*2*k)+(n?0:2.4);mctx.fillRect(Q(o.x)-w/2,Q(o.z)-w/2,w,w)}}}
+// the big towers are marked for as long as they stand, so a giant sees where the next ones are
+function miniTowers(Q,k){for(let n=0;n<2;n++){mctx.fillStyle=n?MAPID==='city'?'#2f62e6':'#7a2fc4':'#ffffff';for(const o of miniTow){if(o.gone||o.die>=0)continue;const w=Math.max(4.6,o.hx*2*k)+(n?0:2.4);mctx.fillRect(Q(o.x)-w/2,Q(o.z)-w/2,w,w)}}}
 function drawMini(){if(!miniBase||!player)return;const E=B+12,k=224/(2*E),Q=u=>(u+E)*k;mctx.setTransform(1,0,0,1,0,0);mctx.drawImage(miniBase,0,0,336,336);mctx.setTransform(1.5,0,0,1.5,0,0);
   if(miniTow.length)miniTowers(Q,k);if(Z.on)miniZone(Q,k);
   for(const h of heads){if(!h.alive||h===player)continue;mctx.fillStyle=h===SPEC?'#ffd23f':'#ffffff';mctx.strokeStyle='#1d2340';mctx.lineWidth=3;mctx.beginPath();mctx.arc(Q(h.x),Q(h.z),clamp(3+h.rs*1.2,4,12),0,TAU);mctx.fill();mctx.stroke()}

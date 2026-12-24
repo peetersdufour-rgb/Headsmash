@@ -1,19 +1,27 @@
 Head Smash audio
 ================
 
-All music and sound effects in this folder were made for Head Smash, except the lobby theme.
+Everything here is free to use in a commercial game.
 
 Lobby theme (theme.mp3): a one-minute loop cut from a song by the owner of this game, who chose it for the
 lobby. The voice was taken out with Demucs (Meta, MIT licence). The soft cymbals that mark its parts are
 CC0 samples from the Sonic Pi project.
 
-Sound effects (sfx.mp3, candy.mp3, jingles.mp3, intro.mp3): synthesised for this game. Some jingles
-and a few effects are played on instruments from the FluidR3 soundfont (below).
+Match music (city.mp3 for Suburban City, sweet.mp3 for Candy Kingdom) and its build-ups (cues.mp3): original
+compositions for this game (tools/music). They are played on synthesizers of our own and on recorded instruments:
+- FluidR3 soundfont (below)
+- GeneralUser GS by S. Christian Collins ("you may use GeneralUser GS without restriction for your own music
+  creation, private or commercial")
+- Salamander Grand Piano by Alexander Holm (Creative Commons Attribution 3.0)
+- drum samples from the Sonic Pi project (CC0)
 
-Match music (solo, classic, royale; lobby is the lobby track before the theme): original compositions for this game. The
-game plays them with a small built-in sequencer (the .json files hold the notes)
-from short instrument samples rendered from the FluidR3 General MIDI soundfont
-(kit.mp3 and each track's own .mp3).
+Things breaking (smash.mp3, candy.mp3): put together for this game (tools/sounds) from real recordings, all CC0 1.0:
+- Impact Sounds, RPG Audio and Sci-fi Sounds by Kenney (kenney.nl)
+- recordings by authors on OpenGameArt (opengameart.org) and Freesound (freesound.org)
+all as collected in the npm package game-sound-effects 0.2.5
+
+Other sound effects (sfx.mp3, jingles.mp3, intro.mp3): synthesised for this game. Some jingles and a few effects
+are played on instruments from the FluidR3 soundfont.
 
 FluidR3 soundfont
 -----------------
