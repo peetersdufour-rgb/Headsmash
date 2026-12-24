@@ -5633,15 +5633,16 @@ let toastT=0,toastQ=0;function toast(t){if(toastQ)return;const e=$('toast');e.te
 let shake=0,punch=0;
 
 /* ================= audio =================
-   One manager for all music and sound. The sound effects were made for this game. The lobby always plays the game's own theme, a
-   one-minute loop cut from a song by the game's owner (audio/theme.mp3). The match music is original too: a small sequencer
-   plays each track from short instrument samples (rendered from the FluidR3 General MIDI soundfont, MIT licence: see
-   audio/CREDITS.txt), so a track loops without a seam and can build up during a match. iPhone Safari: audio starts on the first
+   One manager for all music and sound. The lobby always plays the game's own theme, a one-minute loop cut from a song by the game's
+   owner (audio/theme.mp3). In a match the map plays its own theme, in every mode: a sunny groove for Suburban City (city.mp3), a sweet
+   dreamy one for Candy Kingdom (sweet.mp3), both made for this game (tools/music). Things breaking are real recordings (smash.mp3,
+   candy.mp3, tools/sounds), everything used is free for this: see audio/CREDITS.txt. iPhone Safari: audio starts on the first
    touch, is suspended while the page is hidden, and only one music track ever plays. Music and sound effects each have an on/off
    switch and a volume in Settings (kept on this device). Everything is quiet until the files arrive, and the game never waits for them. */
 const AUD={ac:null,ok:false,mst:null,mb:null,dk:null,jd:null,sb:null,spr:{},raw:{},song:{},ld:{},bad:{},vo:[],jv:null,mus:null,want:undefined,pend:null,gate:0,st:null,
-  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a4'};   // q: change it whenever the files in audio/ change
-const MUSIC=['lobby','solo','classic','royale'],MUSF={lobby:'theme'},MUSBEAT=8,AUDMAX=14;   // MUSF: tracks that are a finished recording, and their file; MUSBEAT: the bar of the theme where its beat comes in
+  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a5'};   // q: change it whenever the files in audio/ change
+const MUSIC=['lobby','city','sweet'],MUSF={lobby:'theme'},MUSBEAT=8,AUDMAX=14;   // MUSF: a track whose file has another name; MUSBEAT: the bar of the lobby's theme where its beat comes in
+const mapMus=()=>SUB===SUBS.candy?'sweet':'city';   // the theme of the map that is open
 const audV=(k,d)=>typeof save[k]==='number'&&isFinite(save[k])?clamp(save[k],0,1):d;
 const audOn=()=>{const A=AUD;return !!(A.ac&&A.ac.state==='running')};
 function audVol(){const A=AUD;if(!A.ac)return;const t=A.ac.currentTime;
@@ -5652,10 +5653,10 @@ function initAudio(){const A=AUD;try{
     A.mst=ac.createGain();const lim=ac.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=4;lim.ratio.value=20;lim.attack.value=.002;lim.release.value=.2;
     const clip=ac.createWaveShaper(),cv=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1,a=Math.abs(x);cv[i]=a<.8?x:Math.sign(x)*(.8+.2*Math.tanh((a-.8)/.2))}clip.curve=cv;
     A.mst.connect(lim);lim.connect(clip);clip.connect(ac.destination);A.out=clip;A.lim=lim;   // a limiter, then a soft clip: many smashes at once never clip
-    A.mb=ac.createGain();const hp=ac.createBiquadFilter(),hs=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=38;hs.type='highshelf';hs.frequency.value=2600;hs.gain.value=3;
-    A.dk=ac.createGain();A.jd=ac.createGain();A.mb.connect(hp);hp.connect(hs);hs.connect(A.dk);A.dk.connect(A.jd);A.jd.connect(A.mst);
+    A.mb=ac.createGain();const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=38;
+    A.dk=ac.createGain();A.jd=ac.createGain();A.mb.connect(hp);hp.connect(A.dk);A.dk.connect(A.jd);A.jd.connect(A.mst);
     A.sb=ac.createGain();A.sb.connect(A.mst);A.mb.gain.value=A.sb.gain.value=0;audVol();A.ok=true;
-    audLoad('sfx');audLoad('kit');audLoad('jingles');audWorld();setInterval(musTick,50);setTimeout(()=>{if(save.mus!==false)MUSIC.forEach(audRaw)},8000)}
+    audLoad('sfx');audLoad('smash');audLoad('jingles');audLoad('cues');audWorld();setTimeout(()=>{if(save.mus!==false){audRaw('lobby');audRaw(mapMus())}},8000)}
   const ac=A.ac;if(ac.state!=='running'&&!document.hidden){const p=ac.resume();if(p&&p.catch)p.catch(()=>{});
     const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}   // older iPhones: a silent sound inside the touch
 }catch(e){}}
@@ -5671,8 +5672,8 @@ function audLoad(n,early){const A=AUD;if(!A.ac&&!early)return Promise.resolve(nu
 let audOC=null;const audOff=()=>audOC||(audOC=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,4800,48000));
 function audDec(b){return new Promise((ok,no)=>{try{const p=(AUD.ac||audOff()).decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
 function audDrop(n){delete AUD.spr[n];delete AUD.ld[n]}
-// a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens
-function audWorld(){if(SUB===SUBS.candy)audLoad('candy');else audDrop('candy')}
+// a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens; its theme is fetched ahead
+function audWorld(){if(SUB===SUBS.candy)audLoad('candy');else audDrop('candy');if(AUD.ac&&save.mus!==false)setTimeout(()=>audRaw(mapMus()),3000)}
 // every sprite starts with a click at a known moment: where the decoder put it tells its start delay
 // (decoders differ: Chrome trims the MP3 encoder delay, WebKit leaves about 25 ms). Only the marker's own slot is searched, before the first clip
 function sprOff(buf,mark){const d=buf.getChannelData(0),n=Math.min(d.length,buf.sampleRate*(mark+.08)|0);let mi=0,mv=0;for(let i=0;i<n;i++){const v=d[i]<0?-d[i]:d[i];if(v>mv){mv=v;mi=i}}
@@ -5680,22 +5681,26 @@ function sprOff(buf,mark){const d=buf.getChannelData(0),n=Math.min(d.length,buf.
 
 /* ---- sound effects: variants, random pitch and volume, a limit per sound and overall (the least important give way), and
    the same sound started twice in a moment plays once, a little louder ---- */
-const SFXD={pop:{v:.42,p:1,m:4,n:4,rr:.1},ppl:{v:.4,p:1,m:3,n:3,rr:.1},wood:{v:.55,p:2,m:3,n:3,rr:.08},metal:{v:.55,p:2,m:3,n:3,rr:.07},metalh:{v:.65,p:3,m:2,rr:.06},
-  stone:{v:.5,p:2,m:3,n:2,rr:.08},house:{v:.75,p:3,m:2,n:2,rr:.06},househ:{v:.8,p:4,m:2,rr:.05},sky:{v:.9,p:5,m:1,n:2,rr:.04},burst:{v:.45,p:2,m:2,n:2,rr:.1},
+const SFXD={
+  // things breaking: real recordings, several of each (audio/smash.mp3, made by tools/sounds/smash.py)
+  pop:{v:.64,p:1,m:4,n:5,rr:.1,f:'smash'},ppl:{v:.64,p:1,m:3,n:4,rr:.1,f:'smash'},wood:{v:.67,p:2,m:3,n:4,rr:.08,f:'smash'},woodh:{v:.77,p:3,m:2,rr:.06,f:'smash'},
+  metal:{v:.7,p:2,m:3,n:4,rr:.07,f:'smash'},metalh:{v:.83,p:3,m:2,n:2,rr:.06,f:'smash'},glass:{v:.74,p:2,m:3,n:3,rr:.08,f:'smash'},glassh:{v:.84,p:3,m:2,rr:.05,f:'smash'},
+  veg:{v:.67,p:2,m:3,n:4,rr:.1,f:'smash'},stone:{v:.67,p:2,m:3,n:3,rr:.08,f:'smash'},brick:{v:.77,p:3,m:2,n:2,rr:.07,f:'smash'},conc:{v:.79,p:3,m:2,n:2,rr:.06,f:'smash'},
+  rubble:{v:.83,p:3,m:2,n:2,rr:.05,f:'smash'},thud:{v:.64,p:3,m:3,n:2,rr:.06,f:'smash'},house:{v:.96,p:3,m:2,n:3,rr:.06,f:'smash'},househ:{v:1.02,p:4,m:2,n:2,rr:.05,f:'smash'},
+  sky:{v:1.15,p:5,m:1,n:2,rr:.04,f:'smash'},burst:{v:.69,p:2,m:2,n:3,rr:.1,f:'smash'},
+  // Candy Kingdom's own (audio/candy.mp3, only there; b: the sound used until it has arrived)
+  crisp:{v:.77,p:2,m:3,n:3,rr:.08,f:'candy',b:'wood'},snap:{v:.77,p:2,m:3,n:3,rr:.07,f:'candy',b:'stone'},sugar:{v:.82,p:2,m:3,n:3,rr:.08,f:'candy',b:'glass'},sugarh:{v:.87,p:3,m:2,rr:.05,f:'candy',b:'glassh'},
+  squish:{v:.74,p:2,m:3,n:3,rr:.1,f:'candy',b:'pop'},fluff:{v:.74,p:2,m:3,n:3,rr:.08,f:'candy',b:'veg'},
+  // the match and the menus
   wind:{v:.4,p:3,m:2},bonk:{v:.65,p:3,m:2,rr:.06},whiff:{v:.5,p:2,m:2,rr:.06},dodge:{v:.42,p:2,m:2,rr:.08},perfect:{v:.55,p:4,m:1},counter:{v:.8,p:4,m:1},
   squash:{v:.8,p:4,m:2,rr:.05},stars:{v:.35,p:2,m:1},recover:{v:.4,p:2,m:1},boing:{v:.5,p:2,m:2,rr:.08},warn:{v:.5,p:4,m:1},elim:{v:.65,p:4,m:2},lifelost:{v:.65,p:5,m:1},grow:{v:.5,p:3,m:1},
   ab_speed:{v:.55,p:3,m:1},ab_jump:{v:.55,p:3,m:1},ab_shield:{v:.5,p:3,m:1},ab_smash:{v:.7,p:4,m:2},ab_magnet:{v:.45,p:3,m:1},ab_double:{v:.5,p:3,m:1},
   tap:{v:.45,p:2,m:2,rr:.04},back:{v:.45,p:2,m:2},tick:{v:.35,p:1,m:2},open:{v:.28,p:1,m:1},close:{v:.28,p:1,m:1},toggle:{v:.45,p:2,m:1},error:{v:.5,p:3,m:1},
   coin:{v:.42,p:2,m:3,rr:.04},coins:{v:.55,p:3,m:1},star:{v:.55,p:3,m:2},claim:{v:.6,p:3,m:1},buy:{v:.65,p:4,m:1},equip:{v:.5,p:3,m:1},
   cd:{v:.55,p:4,m:1},go:{v:.65,p:5,m:1},whistle:{v:.38,p:5,m:1},clock:{v:.5,p:3,m:1},zone:{v:.55,p:4,m:1},
-  glass:{v:.5,p:2,m:3,n:3,rr:.08},glassh:{v:.6,p:3,m:2,rr:.05},veg:{v:.5,p:2,m:3,n:3,rr:.1},brick:{v:.6,p:3,m:2,n:2,rr:.07},conc:{v:.62,p:3,m:2,n:2,rr:.06},
-  rubble:{v:.55,p:3,m:2,n:2,rr:.05},thud:{v:.5,p:3,m:3,n:2,rr:.06},woodh:{v:.6,p:3,m:2,rr:.06},
-  // Candy Kingdom's own (audio/candy.mp3, only there; b: the sound used until it has arrived)
-  crisp:{v:.6,p:2,m:3,n:3,rr:.08,f:'candy',b:'wood'},snap:{v:.6,p:2,m:3,n:3,rr:.07,f:'candy',b:'stone'},sugar:{v:.55,p:2,m:3,n:3,rr:.08,f:'candy',b:'glass'},sugarh:{v:.6,p:3,m:2,rr:.05,f:'candy',b:'glassh'},
-  squish:{v:.55,p:2,m:3,n:3,rr:.1,f:'candy',b:'pop'},fluff:{v:.55,p:2,m:3,n:3,rr:.08,f:'candy',b:'veg'},
   tier:{v:.42,p:3,m:1},wtick:{v:.4,p:2,m:4,n:3,rr:.05},wspin:{v:.55,p:3,m:1},wstop:{v:.6,p:3,m:1},revup:{v:.5,p:3,m:1}};   // Smash Power, the reward wheel and reveals
 const SFXL={};
-function sfx(k,o){const A=AUD;let D=SFXD[k]||{v:.5,p:2,m:2};if(D.f&&!A.spr[D.f]){k=D.b;D=SFXD[k]}const sp=A.spr[D.f||'sfx'];if(!sp||!audOn()||save.sfx===false)return null;o=o||{};let key=k;
+function sfx(k,o){const A=AUD;let D=SFXD[k]||{v:.5,p:2,m:2};if(D.b&&!A.spr[D.f]){k=D.b;D=SFXD[k]}const sp=A.spr[D.f||'sfx'];if(!sp||!audOn()||save.sfx===false)return null;o=o||{};let key=k;
   if(D.n){let i=Math.random()*D.n|0;if(i===SFXL[k])i=(i+1)%D.n;SFXL[k]=i;key=k+i}
   const cl=sp.c[key];if(!cl)return null;const ac=A.ac,now=ac.currentTime,VO=A.vo,p=o.p||D.p;
   for(let i=VO.length-1;i>=0;i--)if(VO[i].end<=now)VO.splice(i,1);
@@ -5773,72 +5778,51 @@ const ABS={cbWind:['wind'],cbDash:['dodge'],cbDaze:['stars'],cbPerfect:['perfect
   deny:['error'],iWhoosh:['ab_speed',{r:.6,v:.7}],iTitle:['star',{v:.5}],iDive:['close',{r:.55,v:1.3}],iTick:['cd',{r:.8409}],iGo:['go',{r:1.1225}]};
 function abSnd(k){const a=ABS[k];if(a)sfx(a[0],a[1])}
 
-/* ---- music: the theme in the menus (it carries on from screen to screen), a groovy track for Solo, an energetic one for Classic that
-   builds in the last 30 seconds with a snare rise into the final whistle, and a tense one for Battle Royale that comes in on the
-   intro's last hit and grows as the zone closes. Notes are scheduled a moment ahead on the audio clock, so they land on the beat. ---- */
-function musMake(n,t0){const A=AUD,ac=A.ac,S=A.song[n],sp=A.spr[n],kit=A.spr.kit;if(!S||!sp)return null;if(S.loop)return musLoop(n,t0,S,sp);if(!kit)return null;
-  const T={n,S,sec:60/S.bpm/4*16/S.spb,spb:S.spb,len:S.bars*S.spb,k:0,t0,lay:0,wl:0,g:ac.createGain(),ch:[],ev:[]};T.g.gain.value=S.gain||1;T.g.connect(A.mb);
-  for(const id in S.ch){const C=S.ch[id],I=S.inst[C.i];if(!I)continue;const g=ac.createGain();g.gain.value=C.g;
-    if(C.p&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=C.p;g.connect(p);p.connect(T.g)}else g.connect(T.g);
-    T.ch.push({id,C,I,g,L:C.L|0,sp:I.t==='d'?kit:sp})}
-  for(let i=0;i<T.len;i++)T.ev.push([]);
-  T.ch.forEach((c,ci)=>{const q=S.seq[c.id];if(!q)return;for(let b=0;b<S.bars;b++){const pi=q[b],P=S.pat[pi];if(pi<0||!P)continue;for(const e of P)T.ev[b*S.spb+e[0]].push(ci,e[1],e[2],e[3])}});
-  return T}
-// a finished recording that goes round (the lobby theme): the audio engine itself repeats it, to the sample, however busy the page is.
+/* ---- music: the lobby's theme in the menus (it carries on from screen to screen) and the map's theme in a match. A track is one
+   recording that goes round: the audio engine itself repeats it, to the sample, however busy the page is. It lifts when it gets
+   exciting: the last 30 seconds of Classic and the end of Battle Royale play it up to a semitone faster and higher. ---- */
 // The file has a bit of the loop before and after it, so it does not matter that phones start a decoded file a moment apart. Start and
 // loop points sit on whole samples, or the engine would blend neighbouring samples all the time and dull the sound
-function musLoop(n,t0,S,sp){const A=AUD,ac=A.ac,cl=sp.c[S.loop];if(!cl)return null;const at=(x,r)=>{let k=Math.round(x*r);while(k/r*r!==k)k++;return k/r},q=sp.buf.sampleRate;
-  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=sp.buf;s.loop=true;s.loopStart=at(cl.o+sp.o,q);s.loopEnd=at(cl.o+sp.o+cl.d,q);
-  f.type='highshelf';f.frequency.value=2600;f.gain.value=-3;   // the music bus lifts the highs for the sequencer's samples: this takes it back, so the song sounds as it was mixed
-  g.gain.value=S.gain||1;s.connect(g);g.connect(f);f.connect(A.mb);t0=at(t0,ac.sampleRate);
-  const w=introBeat(t0);s.start(t0,w?at(s.loopStart+Math.max(0,MUSBEAT*240/S.bpm-w),q):s.loopStart);return {n,S,g,t0,src:s,len:cl.d,beat:w?t0+w:0}}   // beat: when the beat comes in, for the start film
-function musNote(T,c,n,l,v,t){const ac=AUD.ac,I=c.I,sp=c.sp;let key=I.c,rate=1;
-  if(I.t!=='d'){let r=I.r[0];for(const x of I.r)if(Math.abs(x[0]-n)<Math.abs(r[0]-n))r=x;key=r[1];rate=Math.pow(2,(n-r[0])/12)}
-  const cl=sp.c[key];if(!cl)return;const s=ac.createBufferSource(),g=ac.createGain(),vg=Math.pow(v/127,1.6),t1=Math.max(ac.currentTime,t-(I.pre||0)),dur=l*T.sec+(t-t1),r=c.C.r||.06;
-  s.buffer=sp.buf;if(rate!==1)s.playbackRate.value=rate;s.connect(g);g.connect(c.g);
-  if(I.t!=='d'&&cl.d/rate>dur+r){g.gain.setValueAtTime(vg,t1);g.gain.setValueAtTime(vg,t1+dur);g.gain.linearRampToValueAtTime(0,t1+dur+r);s.start(t1,cl.o+sp.o,cl.d);s.stop(t1+dur+r+.02)}
-  else{g.gain.value=vg;s.start(t1,cl.o+sp.o,cl.d)}}
-// how far ahead depends on how often this gets to run: a slow phone or a long frame gets a longer look-ahead, so no note is lost
-let musLast=0,musGap=.05;
-function musTick(){const A=AUD,T=A.mus;if(!T||T.src||!audOn())return;const now=A.ac.currentTime,pn=performance.now()/1000;
-  if(musLast){const g=pn-musLast;musGap=g>musGap?Math.min(g,1.5):musGap*.98+g*.02}musLast=pn;const end=now+Math.min(1.2,Math.max(.3,musGap*1.6));
-  for(let i=0;i<96;i++){const t=T.t0+T.k*T.sec;if(t>end)break;
-    if(t<now-.03){T.k=Math.max(T.k+1,Math.ceil((now-.03-T.t0)/T.sec));continue}   // after a stall: skip ahead, never a burst of late notes
-    const si=T.k%T.len;if(si%T.spb===0)T.lay=T.wl;const E=T.ev[si];   // layers change on a bar line
-    for(let j=0;j<E.length;j+=4){const c=T.ch[E[j]];if(c.L<=T.lay)musNote(T,c,E[j+1],E[j+2],E[j+3],t)}T.k++}}
+function musMake(n,t0){const A=AUD,ac=A.ac,S=A.song[n],sp=A.spr[n],cl=S&&sp&&sp.c[S.loop];if(!cl)return null;const at=(x,r)=>{let k=Math.round(x*r);while(k/r*r!==k)k++;return k/r},q=sp.buf.sampleRate;
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=sp.buf;s.loop=true;s.loopStart=at(cl.o+sp.o,q);s.loopEnd=at(cl.o+sp.o+cl.d,q);g.gain.value=S.gain||1;s.connect(g);g.connect(A.mb);t0=at(t0,ac.sampleRate);
+  const w=n==='lobby'?introBeat(t0):0;s.start(t0,w?at(s.loopStart+Math.max(0,MUSBEAT*240/S.bpm-w),q):s.loopStart);return {n,S,g,t0,src:s,len:cl.d,lift:0,beat:w?t0+w:0}}   // beat: when the beat comes in, for the start film
+const MUSUP=[1,1,1.03,1.0595];   // how fast a track plays, by excitement
+function musLift(L){const T=AUD.mus;if(!T||!T.src||T.lift===L)return;const r=MUSUP[L];if(r!==MUSUP[T.lift])T.src.playbackRate.setTargetAtTime(r,AUD.ac.currentTime,.25);T.lift=L}
 function musFade(g,d){const t=AUD.ac.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+d)}catch(e){}
   setTimeout(()=>{try{g.disconnect()}catch(e){}},d*1000+400)}
 // the track that should play (null: none). The old one fades out first and the new one starts after it: never two at once
 function musWant(n){const A=AUD,ac=A.ac;if(!ac||(A.want===n&&(!n||A.mus||A.pend)))return;A.want=n;const cur=A.mus;
-  if(cur&&cur.n!==n){musFade(cur.g,.35);if(cur.src){try{cur.src.stop(ac.currentTime+.4)}catch(e){}audDrop(cur.n)}A.mus=null;A.gate=ac.currentTime+.37}   // a recording is big once decoded: it goes right away
-  if(A.st&&A.st.n!==n){musFade(A.st.g,.35);A.st=null}
+  if(cur&&cur.n!==n){musFade(cur.g,.35);try{cur.src.stop(ac.currentTime+.4)}catch(e){}audDrop(cur.n);A.mus=null;A.gate=ac.currentTime+.37}   // a recording is big once decoded: it goes right away
+  if(A.st&&(!n||n==='lobby')){musFade(A.st.g,.35);A.st=null}
   if(!n||A.mus||(A.bad[n]&&performance.now()-A.bad[n]<2e4))return;A.pend=n;
-  Promise.all([audLoad(n),MUSF[n]?1:audLoad('kit')]).then(([sp,kit])=>{if(A.pend===n)A.pend=null;if(!sp||!kit){A.bad[n]=performance.now();return}if(A.want!==n||A.mus)return;
-    for(const k of MUSIC)if(k!==n&&A.spr[k]&&!(A.st&&A.st.n===k))audDrop(k);   // one music track decoded at a time
+  audLoad(n).then(sp=>{if(A.pend===n)A.pend=null;if(!sp){A.bad[n]=performance.now();return}if(A.want!==n||A.mus)return;
+    for(const k of MUSIC)if(k!==n&&A.spr[k])audDrop(k);   // one music track decoded at a time
     A.mus=musMake(n,Math.max(A.ac.currentTime+.06,A.gate));if(!A.mus)A.bad[n]=performance.now()})}
-function musSting(n,k,at,off,len){const A=AUD,ac=A.ac,sp=A.spr[n],S=A.song[n];if(!audOn()||!sp||!S||!sp.c[k]||save.mus===false)return null;const cl=sp.c[k];off=clamp(off||0,0,cl.d-.05);
-  const L=Math.min(cl.d-off,len||1e9),s=ac.createBufferSource(),g=ac.createGain(),t=Math.max(ac.currentTime+.02,at||0),G=(S.gain||1)*.9;s.buffer=sp.buf;s.connect(g);g.connect(A.mb);g.gain.setValueAtTime(G,t);
-  if(len){g.gain.setValueAtTime(G,t+L-.03);g.gain.linearRampToValueAtTime(0,t+L)}s.start(t,cl.o+sp.o+off,L);return {n,k,g,s,t0:t,end:t+L}}
-// Classic: a snare rise over the last bars, started on a beat of the track
-function musRise(){const A=AUD,T=A.mus;if(!T||T.n!=='classic')return;const now=A.ac.currentTime,b=T.sec*4;if(A.st)musFade(A.st.g,.1);A.st=musSting('classic','rise',T.t0+Math.ceil((now+.05-T.t0)/b)*b)}
-// Battle Royale intro: a timpani roll and rising strings over the camera flight, and their big hit exactly on SMASH, where the track
+// the two build-ups (audio/cues.mp3) over or before a map's theme: they hold no notes, so they fit every theme
+function musSting(k,at,off,len){const A=AUD,ac=A.ac,sp=A.spr.cues;if(!audOn()||!sp||!sp.c[k]||save.mus===false)return null;const cl=sp.c[k];off=clamp(off||0,0,cl.d-.05);
+  const L=Math.min(cl.d-off,len||1e9),s=ac.createBufferSource(),g=ac.createGain(),t=Math.max(ac.currentTime+.02,at||0),G=.8;s.buffer=sp.buf;s.connect(g);g.connect(A.mb);g.gain.setValueAtTime(G,t);
+  if(len){g.gain.setValueAtTime(G,t+L-.03);g.gain.linearRampToValueAtTime(0,t+L)}s.start(t,cl.o+sp.o+off,L);return {k,g,s,t0:t,end:t+L}}
+// Classic: a snare roll over the last seven seconds, at its loudest when the whistle blows
+const MUSRISE=7;
+function musRise(){const A=AUD;if(!A.mus)return;if(A.st)musFade(A.st.g,.1);A.st=musSting('rise',0,MUSRISE-timeLeft)}
+// Battle Royale intro: a rising wind and a drum roll over the camera flight, and a big hit exactly on SMASH, where the map's theme
 // begins. The build is timed on the audio clock; the hit is played when SMASH happens, so a slow frame never puts it early.
-const BRHIT=3.28;   // the hit is 3.3 s into the intro clip
-function musIntro(){const A=AUD;if(!audOn())return;audLoad('royale').then(sp=>{if(!sp||!BRI.on||BRI.mu!==1)return;const d=BRI.len-3.3-BRI.t;if(A.st)musFade(A.st.g,.05);
-  A.st=d>=0?musSting('royale','intro',A.ac.currentTime+d,0,BRHIT):d>.2-BRHIT?musSting('royale','intro',0,-d,BRHIT+d):null})}
-function musIntroHit(){const A=AUD;if(!audOn()||!A.spr.royale)return;if(A.st&&A.st.k==='intro')musFade(A.st.g,.03);A.st=musSting('royale','intro',0,BRHIT);if(A.st){A.st.k='hit';A.hitAt=A.st.t0}}
+const BRHIT=3.28;   // the hit is 3.28 s into the intro clip
+function musIntro(){const A=AUD;if(!audOn())return;if(save.mus!==false)audLoad(mapMus());audLoad('cues').then(sp=>{if(!sp||!BRI.on||BRI.mu!==1)return;const d=BRI.len-3.3-BRI.t;if(A.st)musFade(A.st.g,.05);
+  A.st=d>=0?musSting('intro',A.ac.currentTime+d,0,BRHIT):d>.2-BRHIT?musSting('intro',0,-d,BRHIT+d):null})}
+function musIntroHit(){const A=AUD;if(!audOn()||!A.spr.cues)return;if(A.st&&A.st.k==='intro')musFade(A.st.g,.03);A.st=musSting('intro',0,BRHIT);if(A.st){A.st.k='hit';A.hitAt=A.st.t0}}
 function audDuck(on){const A=AUD;if(A.ac)A.dk.gain.setTargetAtTime(on?.3:1,A.ac.currentTime,.08)}
 // every frame: which track, how intense, and the clock in the last seconds
-function audFrame(){const A=AUD;if(!A.ac)return;try{musTick();
+function audFrame(){const A=AUD;if(!A.ac)return;try{
   if(state!==A.ps){if(state==='play'){A.rise=0;A.clk=-1;A.jw=0}A.ps=state}
   let w='lobby';
-  if(state==='play'){if(BRI.on)w=null;else if(NET.w||(Z.on&&Z.end>0))w=Z.on&&Z.end>0?null:A.want;else w=TUT.on||MODE.solo?'solo':Z.on?'royale':'classic'}
+  if(state==='play'){if(BRI.on)w=null;else if(NET.w||(Z.on&&Z.end>0))w=Z.on&&Z.end>0?null:A.want;else w=mapMus()}
   else if(state==='end')w=performance.now()<A.endT?null:'lobby';
-  if(w==='lobby'&&save.mus===false&&!(A.mus&&A.mus.n==='lobby'))w=null;   // music off: the theme is not even loaded (switched off while it plays, it carries on unheard)
+  if(w&&save.mus===false&&!(A.mus&&A.mus.n===w))w=null;   // music off: a theme is not even loaded (switched off while it plays, it carries on unheard)
   musWant(w);const T=A.mus;
   if(state==='play'&&T&&!TUT.on){
-    if(T.n==='classic'){T.wl=timeLeft<=30?1:0;if(timeLeft<=7.6&&timeLeft>5&&!A.rise&&!NET.w){A.rise=1;musRise()}}
-    else if(T.n==='royale'){const n=brLeft();let L=Z.st>=5?3:Z.st>=3?2:(Z.st>=1||Z.ph===1)?1:0;if(n<=3)L=3;else if(n<=6)L=Math.max(L,2);T.wl=Math.max(T.wl,L)}}
+    if(Z.on){const n=brLeft();let L=Z.st>=5?3:Z.st>=3?2:Z.st>=1||Z.ph===1?1:0;if(n<=3)L=3;else if(n<=6)L=Math.max(L,2);musLift(Math.max(T.lift,L))}
+    else if(!MODE.solo){musLift(timeLeft<=30&&timeLeft>0?3:0);if(timeLeft<=MUSRISE&&timeLeft>MUSRISE-2.5&&!A.rise&&!NET.w){A.rise=1;musRise()}}}
   if(state==='play'&&!Z.on&&!TUT.on&&!NET.w&&timeLeft>0&&timeLeft<=5.02){const s=Math.ceil(timeLeft);if(s!==A.clk){A.clk=s;sfx('clock',{v:s<=3?1:.7})}}}catch(e){}}
 // the end of a match: the music stops, the whistle (timed modes), then a tune for the result; the lobby music comes back after it
 function audEnd(n,br){const A=AUD;A.endT=performance.now()+(br?3800:4600);musWant(null);if(!br)sfx('whistle');

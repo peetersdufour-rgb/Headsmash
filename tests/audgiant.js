@@ -10,7 +10,7 @@ const SEC=+(process.env.SEC||12);
 try{
   const P=await player(b,{name:'NoahPD',vp:{width:390,height:844},extra:SAVE});const E=P.E;const errs=[];P.p.on('pageerror',e=>errs.push(String(e)));await sleep(800);
   await P.p.mouse.click(195,300);await sleep(300);
-  await waitE(P,"!!(AUD.spr.sfx&&AUD.spr.kit&&AUD.spr.jingles&&AUD.mus&&AUD.mus.n==='lobby')",30000,'sprites and lobby music');
+  await waitE(P,"!!(AUD.spr.sfx&&AUD.spr.smash&&AUD.spr.jingles&&AUD.mus&&AUD.mus.n==='lobby')",30000,'sprites and lobby music');
   // a meter that sees every sample: inputs 0 the output, 1 the effects bus, 2 the music bus. 100 ms blocks.
   await P.p.evaluate(()=>__ev(`(async()=>{const code="class M extends AudioWorkletProcessor{constructor(){super();this.r();this.port.onmessage=()=>{this.port.postMessage(this.s);this.r()}}"+
     "r(){this.s=[0,1,2].map(()=>({pk:0,ss:0,n:0,bs:0,bn:0,bmax:0,blocks:[]}))}"+
@@ -56,13 +56,13 @@ try{
   await E("{const f=breakObj;breakObj=function(...a){window.__brk=(window.__brk|0)+1;return f(...a)}}0");
 
   // 1) Solo: the player is a giant and walks on its own through the city
-  await E("playSolo();0");await waitE(P,"state==='play'&&AUD.mus&&AUD.mus.n==='solo'",30000,'solo track');
+  await E("playSolo();0");await waitE(P,"state==='play'&&AUD.mus&&AUD.mus.n==='city'",30000,'the city theme');
   await E("player.bot=true;botProfile(player,{s:.5,tier:'me',p:'explorer'});player.gp=14000;player.rs=RofH(player.gp);timeLeft=600;0");await sleep(1500);
   const a=await measure('Solo, giant player');judge(a,'Solo giant',SEC*10);
   await E("leaveMatch();0");await sleep(1500);
 
   // 2) Classic, late game: everyone is a giant, all close to the player
-  await E(`save.map='city';MATCH={mode:'classic',map:'city'};startGame();0`);await waitE(P,"state==='play'&&AUD.mus&&AUD.mus.n==='classic'",30000,'classic track');
+  await E(`save.map='city';MATCH={mode:'classic',map:'city'};startGame();0`);await waitE(P,"state==='play'&&AUD.mus&&AUD.mus.n==='city'",30000,'the city theme');
   await E(`player.bot=true;botProfile(player,{s:.5,tier:'me',p:'explorer'});let i=0;for(const h of heads){h.gp=h===player?14000:9000+i*400;h.rs=RofH(h.gp);if(h!==player){const a=i*.8,d=18+(i%4)*9;h.x=player.x+Math.cos(a)*d;h.z=player.z+Math.sin(a)*d}h.prot=999;i++}timeLeft=600;0`);
   await sleep(1500);
   const c=await measure('Classic, giants all around');judge(c,'Classic giants',SEC*20);
