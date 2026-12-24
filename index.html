@@ -1959,11 +1959,13 @@ sun.shadow.camera.near=1;sun.shadow.camera.far=300;scene.add(sun,sun.target);
    so shadow edges stay put while the camera glides (no crawling or shimmer) */
 const SHZ=new THREE.Vector3(35,110,60).normalize(),SHX=new THREE.Vector3(),SHY=new THREE.Vector3(),shV=new THREE.Vector3(),shO=new THREE.Vector3();
 sun.shadow.camera.up.set(0,0,-1);SHX.crossVectors(sun.shadow.camera.up,SHZ).normalize();SHY.crossVectors(SHZ,SHX);
-let shW=0,shH=0;
+let shW=0,shH=0,shUC=0,shVC=0;
 function shadowBox(u0,u1,v0,v1){const ms=sun.shadow.mapSize.x,q=6;let w=Math.min(300,Math.ceil((u1-u0)/q)*q),h=Math.min(300,Math.ceil((v1-v0)/q)*q);
-  if(w<shW&&w>shW-2*q)w=shW;if(h<shH&&h>shH-2*q)h=shH;const tx=w/ms,ty=h/ms,uc=Math.round((u0+u1)*.5/tx)*tx,vc=Math.round((v0+v1)*.5/ty)*ty;
+  if(w<shW&&w>shW-2*q)w=shW;if(h<shH&&h>shH-2*q)h=shH;const tx=w/ms,ty=h/ms,uc=Math.round((u0+u1)*.5/tx)*tx,vc=Math.round((v0+v1)*.5/ty)*ty;shUC=uc;shVC=vc;
   shO.copy(SHX).multiplyScalar(uc).addScaledVector(SHY,vc);shO.addScaledVector(SHZ,-shO.y/SHZ.y);sun.target.position.copy(shO);sun.position.copy(shO).addScaledVector(SHZ,230);
   if(w!==shW||h!==shH){shW=w;shH=h;const c=sun.shadow.camera;c.left=-w/2;c.right=w/2;c.bottom=-h/2;c.top=h/2;c.updateProjectionMatrix();sun.shadow.normalBias=Math.max(tx,ty)*1.25+.008}}
+// whether something within r of a place can throw a shadow into that square at all (the sun shines along SHZ, so its shadow lies where it is itself, seen from the sun)
+function shadowIn(x,y,z,r){return Math.abs(x*SHX.x+y*SHX.y+z*SHX.z-shUC)<shW*.5+r&&Math.abs(x*SHY.x+y*SHY.y+z*SHY.z-shVC)<shH*.5+r}
 function setShadow(x,z,ext){const u=x*SHX.x+z*SHX.z,v=x*SHY.x+z*SHY.z;shadowBox(u-ext,u+ext,v-ext,v+ext)}
 function setShadowView(dist,m){const cp=camera.position;let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;camera.updateMatrixWorld();
   for(let i=0;i<4;i++){shV.set(i&1?1:-1,i&2?1:-1,.5).unproject(camera).sub(cp).normalize();const hz=Math.max(1e-4,Math.hypot(shV.x,shV.z));let t=shV.y<-1e-4?-cp.y/shV.y:1e9;t=Math.min(t,dist/hz);
@@ -2188,8 +2190,8 @@ function fimOf(s){if(s.fim)return s.fim;const cap=96,geo=new THREE.BufferGeometr
 const FRU=new THREE.Frustum(),PSM=new THREE.Matrix4(),PLA=new Float32Array(24),FOREST=[],PLOD2=24*24;let LODK=1,FARD=400;
 function packObj(o,cx,cy,cz){if(o.gone)return;const hy=o.h*.5,R=o.br+hy+2,dx=o.x-cx,dy=hy-cy,dz=o.z-cz,d2=dx*dx+dy*dy+dz*dz,cd=Math.min(FARD+R,o.cd*LODK);
   if(d2>cd*cd)return;for(let p=0;p<24;p+=4)if(PLA[p]*o.x+PLA[p+1]*hy+PLA[p+2]*o.z+PLA[p+3]<-R)return;
-  if(o.dirty){objMat(o);o.dirty=false}const fade=o.fa<.995&&!o.ped,PA=o.lod&&d2>PLOD2?o.lod:o.parts;
-  for(let q=0;q<PA.length;q++){const pt=PA[q],s=pt.s;
+  if(o.dirty){objMat(o);o.dirty=false}const fade=o.fa<.995&&!o.ped,PA=o.lod&&d2>PLOD2?o.lod:o.parts,sh=shadowIn(o.x,(o.y||0)+hy,o.z,R);
+  for(let q=0;q<PA.length;q++){const pt=PA[q],s=pt.s;if(sh)s.sh=true;
     if(fade){fimOf(s);if(s.fn>=96)continue;const n=s.fn++;s.fma.set(pt.wm,n*16);if(s.fca)s.fca.set(pt.col,n*3);if(s.fsa)s.fsa.set(pt.sty,n*4);s.faa[n]=o.fa;continue}
     const n=s.n++;s.ma.set(pt.wm,n*16);if(s.ca)s.ca.set(pt.col,n*3);if(s.sa)s.sa.set(pt.sty,n*4);if(s.s2a)s.s2a.set(pt.st2,n*4)}return true}
 /* ---- contact shadows: soft blobs under everything that moves (static props have theirs painted into the ground) ---- */
@@ -2213,7 +2215,7 @@ function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multi
   const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;FARD=scene.fog?scene.fog.far:camera.far;
   {const A=cloudIM.instanceMatrix.array,S=CLD.src,ox=cloudIM.position.x;let k=0;for(let i=0;i<CLD.n;i++){const o=i*16,x=S[o+12]+ox,y=S[o+13],z=S[o+14],R=Math.hypot(S[o],S[o+1],S[o+2])*1.1;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(S.subarray(o,o+16),k*16);k++}cloudIM.count=k;cloudIM.visible=k>0;if(k)upd(cloudIM.instanceMatrix,k*16)}
   for(const f of FOREST){const A=f.im.instanceMatrix.array,Q=f.sp;let k=0;for(let i=0;i<f.n;i++){const x=Q[i*4],y=Q[i*4+1],z=Q[i*4+2],R=Q[i*4+3],dx=x-cx,dz=z-cz;if(dx*dx+dz*dz>(FARD+R)*(FARD+R))continue;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(f.src.subarray(i*16,i*16+16),k*16);k++}f.im.count=k;f.im.visible=k>0;if(k)upd(f.im.instanceMatrix,k*16)}
-  for(let i=0;i<ISL.length;i++){ISL[i].n=0;ISL[i].fn=0}blobN=0;
+  for(let i=0;i<ISL.length;i++){const s=ISL[i];s.n=s.fn=0;s.sh=false}blobN=0;
   for(let i=0;i<CL.length;i++){const c=CL[i],hy=c.mh*.5,R=CELL*.72+c.mb+hy,dx=c.x-cx,dy=hy-cy,dz=c.z-cz,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d-R>Math.min(FARD,c.mc*LODK))continue;
     let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*c.x+PLA[p+1]*hy+PLA[p+2]*c.z+PLA[p+3]<-R){out=true;break}if(out)continue;const L=c.list;for(let k=0;k<L.length;k++){const o=L[k];if(o.mg)continue;if(packObj(o,cx,cy,cz)&&o.alive)shadowFor(o)}}
   for(let i=0;i<moversV.length;i++){const o=moversV[i];if(packObj(o,cx,cy,cz)&&o.alive&&o.y<.3)blobAdd(o.x,o.z,o.hx*2.2+.3,o.hz*2.1+.3,o.rot)}
@@ -2222,8 +2224,9 @@ function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multi
   for(const h of heads)if(h.alive&&h.g&&h.g.visible){const k=h.jy>0?1/(1+h.jy/(h.rs*2.2)):1;blobAdd(h.x,h.z,h.rs*2.3*k,h.rs*2.3*k,0,.62*k)}
   for(const o of MAGL)if(o.mk===undefined)packObj(o,cx,cy,cz);blobIM.count=blobN;blobIM.visible=blobN>0;if(blobN){upd(blobIM.instanceMatrix,blobN*16);upd(blobIM.geometry.attributes.bk,blobN*3)}
   // a set with nothing to draw is hidden, so three.js skips it outright (otherwise each empty set still costs a draw call and its state
-  // changes, in the main pass and again in the shadow pass: about two thirds of the sets are empty in a typical frame)
-  for(let i=0;i<ISL.length;i++){const s=ISL[i],im=s.im;im.count=s.n;im.visible=s.n>0;if(s.fim)s.fim.visible=s.fn>0;if(s.n){upd(im.instanceMatrix,s.n*16);if(s.ca)upd(im.instanceColor,s.n*3);if(s.sa)upd(im.geometry.attributes.bsty,s.n*4);if(s.s2a)upd(im.geometry.attributes.bst2,s.n*4)}
+  // changes, in the main pass and again in the shadow pass: about two thirds of the sets are empty in a typical frame); a set that is all
+  // too far away to throw a shadow into the shadow map stays out of the shadow pass (a third to a half of them while the player is small)
+  for(let i=0;i<ISL.length;i++){const s=ISL[i],im=s.im;im.count=s.n;im.visible=s.n>0;im.castShadow=s.cast&&s.sh;if(s.fim)s.fim.visible=s.fn>0;if(s.n){upd(im.instanceMatrix,s.n*16);if(s.ca)upd(im.instanceColor,s.n*3);if(s.sa)upd(im.geometry.attributes.bsty,s.n*4);if(s.s2a)upd(im.geometry.attributes.bst2,s.n*4)}
     if(s.fim){const f=s.fim;f.count=s.fn;if(s.fn){upd(f.instanceMatrix,s.fn*16);if(s.fca)upd(f.instanceColor,s.fn*3);if(s.fsa)upd(f.geometry.attributes.bsty,s.fn*4);upd(f.geometry.attributes.ialpha,s.fn)}}}}
 /* ---- camera obstruction: fade whatever stands between the camera and the player ---- */
 const FADE=[];let occT=0;
