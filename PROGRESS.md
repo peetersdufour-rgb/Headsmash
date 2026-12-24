@@ -29,6 +29,8 @@ end), and asked for it without the singing: "I feel like it would feel more chil
 **The owner's word (same evening):** not this one, "it sounds weird with the lyrics cut off". They want something in the spirit of Fall Guys with a riff of its own, not
 necessarily house. Three original samples were sent (`tools/music/README.md`, last part); the test copy keeps the loop above until they choose. They also noticed that
 the music only starts after a tap: that is Safari's rule. Idea for the next build: a short "Tap to start" on the opening screen, so the tap comes before the lobby.
+The three goofy samples were "too annoying"; four softer ones with recorded instruments were sent next (Good Mood, Rooftop, First Light, Daydream; see
+`tools/music/README.md`). Nothing of this is in the game until the owner chooses.
 Later: themes for Suburban City and Candy Kingdom (their idea, not started).
 
 ## Before that (24 December 2026, later: build 2026-12-24b, released to the live game)

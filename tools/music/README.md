@@ -33,3 +33,23 @@ with a "unique riff", and "it doesn't have to be house music". Three original sa
 (bouncy party, 122 BPM, C), `giant_strut.py` (cheeky funk, 104 BPM, G), `bonk_lounge.py` (relaxed and quirky, 112 BPM, F). 24 bars each. The goofy sounds
 (quack, bonk, slide whistle, brass that falls off, wah, toms) are in `fun.py`. Each script writes `music/out/f1`, `f2`, `f3` in `HS_WORK` in about a minute;
 `stands.py f1 122 .535` measures whether the tune stands out from the band. None of them is in the game: the owner listens first.
+
+### The owner's word on those three: "They sound too annoying though"
+
+So the goofy sounds are out for good (bonks, quacks, slide whistles, whistling, xylophones, choppy tunes). Measured next to the start of the owner's own song, which they
+like, the difference was not the brightness but the number of notes, the lack of breathing room and the toy-like instruments. Four softer pieces, all original, with
+recorded instruments, a simple riff with long notes and a quiet middle part. `warm.py` holds the instruments, each script writes `music/out/w1` ... `w4` in `HS_WORK`:
+
+| Script | Mood | Tempo, key, length |
+|---|---|---|
+| `good_mood.py` (w4) | light and bouncy; one riff that stays while the chords change | 110, E flat, 52 s |
+| `rooftop.py` (w1) | easy guitar groove; the riff bends from A to A sharp | 98, D, 59 s |
+| `first_light.py` (w3) | dreamy electronic, in the spirit of the start of the owner's song | 116, A, 66 s |
+| `daydream.py` (w2) | soft piano and a dusty beat, the calmest | 82, F, 70 s |
+
+Recordings used, both free for this: the Salamander Grand Piano by Alexander Holm (npm `@audio-samples/piano-mp3-velocity4` and `-velocity7`, unpacked to `dl2/pv4`,
+`dl2/pv7`) and GeneralUser GS by S. Christian Collins (npm `generaluser`, unpacked to `dl2/gu`: "use without restriction for your own music creation, private or
+commercial"), next to FluidR3 (MIT) and the CC0 drums. If one of these pieces goes into the game, add them to `audio/CREDITS.txt`.
+
+Three small checks: `soft.py` (how tiring a track is: sharpness, attacks a second, how much it breathes), `lead.py` (does the tune stand out: `lead.py w4 110 .555
+0-8:RF8,8-16:MB,16-24:RF8`), `hear.py` (what Google's public sound recogniser YAMNet hears; model from the MediaPipe storage, run with `ai-edge-litert`).
