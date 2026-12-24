@@ -19,6 +19,11 @@ end), and asked for it without the singing: "I feel like it would feel more chil
 - **Memory:** 22 MB while the lobby is open (5 MB before), let go in the moment a match starts. The file is fetched once the lobby stands, so on an
   iPhone the music can start with the first touch. Players who have music switched off do not load it at all.
 - The match music (Solo, Classic, Battle Royale) is as it was.
+- **Tests on this build:** audtest and audloop (both changed for the theme), audgiant, solotest, tuttest, brtest, ptmatch, ptoffline, restest, settest, hometest,
+  veiltest, smoke, worldtest and introtest pass. With three to five suites at a time on the machine a few checks that depend on timing failed and passed when
+  run alone: the 16-second limit of the start film (introtest), a reconnect timer (ptoffline), the Solo track's notes (audloop), two rivals who met in the first
+  second (worldtest). The published test copy was played from its own address: its 50 files equal the tested ones, the theme plays .7 s after the first touch
+  and again after a match; the live game still has its old lobby track. **Not tested: a real iPhone.**
 - `audio/lobby.mp3` and `audio/lobby.json` (the old lobby track) stay for one release, for pages opened before it and for the way back. Remove them after that.
 
 Open: the owner's word on how it sounds in the lobby; then the themes for Suburban City and Candy Kingdom (their idea, not started). They were asked whether

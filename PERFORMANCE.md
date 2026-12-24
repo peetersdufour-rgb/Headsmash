@@ -6,6 +6,13 @@ mode (build 2026-12-22b) and the destruction lab (2026-12-22a) on 22 December 20
 `tests/README.md`).
 
 
+## The lobby theme (build 2026-12-24c, 24 December 2026, test copy)
+
+The lobby track is a finished stereo recording instead of notes played from short samples. Decoded it takes 20.5 MB (44.1 kHz) or 22.3 MB (48 kHz, iPhones); the
+old track's samples took 5 MB. It is let go when a match starts, before the match's own track is decoded. The loading peak (1.5 to 2 GB in Safari's engine, the city
+at full resolution) grows by about 1%; that is calculated, not measured. Decoding takes .26 s in Safari's engine here, off the page's own thread. Playing it costs
+the page nothing: no notes to schedule. Download: 1.2 MB (before .28 MB), once the lobby stands; none with music switched off.
+
 ## Candy Kingdom's downtown with thick towers (build 2026-12-24b, 24 December 2026, released to the live game)
 
 Measured in the same way as the build before it (next section). Script time per frame, mean / 95% / worst of 240 frames:
