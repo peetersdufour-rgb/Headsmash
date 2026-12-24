@@ -31,6 +31,6 @@ Player saves live in each browser, so restoring the page does not touch anyone's
 - Going back to `323e021` (2026-12-13a) after 2026-12-22b: `tests/rbtest.js` with `OLD=live13a.html OLDB=2026-12-13a` (see
   PROGRESS.md for the result of the run before the release).
 - The `assets/` folder (the Suburban City map packs and the debris pack) can stay where it is: 2026-12-13a does not use it.
-- Going back to `9fd4082` (2026-12-23c) after 2026-12-24a needs `index.html` only (`git checkout 9fd4082 -- index.html`): `assets/candy/` and
+- Going back to `9fd4082` (2026-12-23c) after 2026-12-24a or 2026-12-24b needs `index.html` only (`git checkout 9fd4082 -- index.html`): `assets/candy/` and
   `audio/candy.*` are new files the old game does not use. `tests/rbtest.js`: the old game reads the new saves, a player who had
   chosen Candy Kingdom plays in Suburban City there, and coming forward again Candy Kingdom is still open with its progress.

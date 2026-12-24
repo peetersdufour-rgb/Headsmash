@@ -13,28 +13,42 @@ Towers": strawberry cake, lollipop, wafer, ice cream, sour rings, macarons, bubb
   Solo with four smaller groups further out, a downtown and two groups in Classic, a ring of eight groups in Battle Royale. The streets, plazas
   and starting places are as Codex delivered them.
 
-  | Layout | Towers over 40 m (2026-12-24a) | Thick ones among them | Things in the layout (2026-12-24a) |
+  | Layout | Towers over 40 m (2026-12-24a) | Thick ones among them | All things in the layout (2026-12-24a) |
   |---|---|---|---|
-  | Solo | 65 (9) | 27 | 9,355 (10,596) |
-  | Classic | 31 (6) | 10 | 4,846 (5,469) |
-  | Battle Royale | 22 (6) | 8 | 6,071 (6,579) |
+  | Solo | 34 (9) | 16 | 9,779 (10,596) |
+  | Classic | 15 (6) | 9 | 5,092 (5,469) |
+  | Battle Royale | 12 (6) | 8 | 6,349 (6,579) |
 
-  What made room in Solo: 121 houses and about 1,100 small things and plants; 126 houses and 15 landmarks moved to free places nearby.
+- **Not more packed than before.** The owner asked for that while the first plan (65 towers over 40 m in Solo) was being tested, and it was: in the
+  middle, buildings filled 70% of a giant's screen instead of 52%, and in 85% of the places a tower stood before the player. The planner now counts
+  what a tower hides of the streets behind it (`Field.shade`, `VIEW`), so they line up along the camera's line of sight; fewer stand in the very middle, and
+  houses and small towers between them are taken out (`thin`). Measured with pictures cast from 60 places each (how much of the screen buildings fill /
+  in how many places one stands before the player):
+
+  | Where, player's size | 2026-12-24a | 2026-12-24b |
+  |---|---|---|
+  | Solo, middle, 5 | 52% / 28% | 41% / 22% |
+  | Solo, middle, giant (11) | 52% / 20% | 52% / 23% |
+  | Solo, outer groups, giant | 51% / 23% | 49% / 17% |
+  | Solo, whole map, giant | 45% / 10% | 43% / 10% |
+  | Classic, middle, 9 | 42% / 17% | 44% / 17% |
+  | Battle Royale, ring, 9 | 48% / 20% | 48% / 23% |
 
 - **The thick towers** come in three sizes (.93, .78 and .62 of the model): 13 to 27 m wide at the foot, up to 35 m further up, 61 to 134 m high. They break
   from size 6.9 to 10.2 on (Smash Power tiers 9 to 11), a little earlier than other towers of their size (`nk` in kit.json). Only the lighter of the
   two delivered models is in the pack: the camera is never close enough to tell them apart, and it breaks three times as fast. Their 84
   colours became 36 new places in the colour table (difference on average 0.5 of 255).
-- **What a giant breaks** (`skill .7`, the last minute of a round): 19 things over 40 m high per 30 s; it was 2 to 4 in 2026-12-24a, the city has 7 to 14.
+- **What a giant breaks** (a strong player, the last minute and a half of a round): 10 to 12 things over 40 m high per 30 s; it was 2 to 4 in
+  2026-12-24a, the city has 7 to 14.
 - **In the game:** a wide tower between the camera and the player turns see-through with its overhangs counted (`ov`), and fades further than others;
-  round towers have a round shadow. Checked with rays against the real models from 200 places: every tower that hid the player (79) was see-through.
+  round towers have a round shadow. Checked with rays against the real models from 180 places: every tower that hid the player (46) was see-through.
   No tower grows into another one, at any height.
 - **The minimap marks the towers of 40 m and more** while they stand (`miniTowers`).
 - **The start film** in Candy Kingdom flies between the thick towers now, and the letters land in the middle of the downtown.
 - **"MAX" at the highest Smash Power tier** hung over the edge of the panel; it stands inside the full golden bar now. "Tier 11" and long scores shrink to
   the panel's width, which is smallest in Battle Royale (`tests/hudfit.js`, three modes, six phone sizes).
-- **How long the bar takes** (75,000 points, unchanged; whole rounds with a bot brain in the player's place): new players 7 and 4 rounds, typical ones 5, 3, 4 and
-  4, strong ones 2. Suburban City: 5, 3 and 2. Battle Royale: 4.0 to 5.0 minutes, 4.6 on average.
+- **How long the bar takes** (75,000 points, unchanged; whole rounds with a bot brain in the player's place): a new player 7 rounds, typical ones 3, 4 and 5, a
+  strong one 2. Suburban City: 5, 3 and 2. Battle Royale: 4.4 to 5.2 minutes, 4.8 on average.
 
 ## Before that (24 December 2026: build 2026-12-24a, only ever on the test copy)
 

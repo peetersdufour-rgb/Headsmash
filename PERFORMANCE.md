@@ -1,10 +1,33 @@
 # Performance: what costs what, what was fixed, and the budgets for new assets
 
-Newest first. Candy Kingdom (build 2026-12-24a) was measured on 24 December 2026, the new menus, wheels and characters (build 2026-12-23c) on 23 December 2026, the bursts in every
+Newest first. Candy Kingdom's downtown with the thick towers (build 2026-12-24b) and Candy Kingdom itself (build 2026-12-24a) were measured on 24 December 2026, the new menus, wheels and characters (build 2026-12-23c) on 23 December 2026, the bursts in every
 mode (build 2026-12-22b) and the destruction lab (2026-12-22a) on 22 December 2026, the destruction overhaul (build 2026-12-21b) and the new Suburban City maps (2026-12-21a) on 21 December 2026; the performance pass further down is build 2026-12-17a, measured on 17 December 2026. The tools are
 `tests/gameperf.js`, `tests/perfprof.js`, `tests/shaderprobe.js`, `tests/giantstep.js`, `tests/audgiant.js` and `tests/wkff.sh` (how to run them:
 `tests/README.md`).
 
+
+## Candy Kingdom's downtown with thick towers (build 2026-12-24b, 24 December 2026, on the test copy)
+
+Measured in the same way as the build before it (next section). Script time per frame, mean / 95% / worst of 240 frames:
+
+| Scene, Candy Kingdom | 2026-12-24a | 2026-12-24b |
+|---|---|---|
+| Solo, size 1.5 | 5.7 / 7.8 / 11.0 ms | 6.0 / 8.2 / 12.2 ms |
+| Solo, size 5 | 5.8 / 8.0 / 13.0 ms | 6.3 / 9.3 / 14.2 ms |
+| Solo, giant (11) | 6.7 / 8.9 / 21.5 ms | 7.3 / 10.1 / 19.4 ms |
+| Classic, size 4 | 5.9 / 8.1 / 23.4 ms | 5.8 / 8.2 / 16.1 ms |
+| Battle Royale, giant (9) | 6.1 / 9.0 / 29.3 ms | 7.6 / 11.4 / 22.8 ms |
+
+What a picture of Solo asks of the graphics chip, picture and shadow pass together, average over 8 places (most in brackets):
+
+| Scene, Candy Kingdom | 2026-12-24a | 2026-12-24b |
+|---|---|---|
+| Solo, size 1.5 | 197 (225) calls, 464k (524k) triangles | 192 (216), 449k (512k) |
+| Solo, size 5 | 237 (271), 528k (581k) | 222 (254), 510k (588k) |
+| Solo, giant (11) | 262 (313), 692k (789k) | 244 (286), 648k (760k) |
+
+A picture costs a little less than before although there are more big towers: fewer things stand in it, and the thick towers are in the pack as their
+lighter model only (3,214 to 8,500 triangles each). The script's time went up by 0.3 to 0.6 ms in Solo and by 1.5 ms for the giant of Battle Royale.
 
 ## Candy Kingdom, a lighter shadow pass, clearer see-through buildings (build 2026-12-24a, 24 December 2026, on the test copy)
 
