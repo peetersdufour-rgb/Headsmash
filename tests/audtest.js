@@ -126,6 +126,7 @@ try{
   const Q=await player(b,{name:'Quiet',vp:{width:390,height:844},extra:{...SAVE,mus:false}});const get=[];Q.p.on('request',r=>get.push(r.url()));await sleep(600);await Q.p.mouse.click(195,300);
   await waitE(Q,"!!(AUD.spr.sfx&&AUD.spr.kit)",30000,'effects without music');await sleep(9000);
   ok(await Q.E("!AUD.mus&&!AUD.spr.lobby&&!AUD.raw.lobby&&save.mus===false")&&!get.some(u=>/theme/.test(u)),'music off: the lobby theme is not loaded at all');
+  await Q.E("playSolo();0");await waitE(Q,"state==='play'&&AUD.want==='solo'",60000,'a match without music');await sleep(1500);await Q.E("leaveMatch();0");await sleep(2500);ok(await Q.E("state==='menu'&&!AUD.mus&&!AUD.spr.lobby")&&!get.some(u=>/theme/.test(u)),'nor after a match');
   await Q.p.click('#gearBtn',{force:true});await sleep(600);await Q.p.click('#musBtn',{force:true});await waitE(Q,"AUD.mus&&AUD.mus.n==='lobby'&&AUD.mb.gain.value>.1",15000,'theme after switching music on');ok(true,'switched on in Settings: the theme comes');
   ok(await E("JSON.stringify(Object.keys(AUD.spr).filter(k=>MUSIC.includes(k)))")!=='[]','music decoded: '+await E("Object.keys(AUD.spr).join()"));
   ok(!P.errs.length,'no page errors'+(P.errs.length?': '+P.errs.slice(0,3).join(' | '):''));
