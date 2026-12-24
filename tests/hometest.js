@@ -1,14 +1,14 @@
 // the home screen: the level bar, the world's progress inside PLAY SOLO, every button, the three Multiplayer cards (its layout: homelay.js)
 const {browser,player,vis,sleep}=require('./ptlib');
 (async()=>{const b=await browser();let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};const errs=[];
-const SAVE={v:4,coins:1936,xp:3300,lvClaim:8,wp:45210,maps:['city'],bestW:{city:9800},cbt:1,tut:1};
+const SAVE={v:4,coins:1936,xp:3300,lvClaim:8,wp:21000,maps:['city'],bestW:{city:9800},cbt:1,tut:1};
 try{
   // ---- the panels show real numbers ----
   const P=await player(b,{name:'NoahPD',vp:{width:390,height:664},extra:SAVE});await sleep(1500);const E=P.E;
   const pn=JSON.parse(await E(`JSON.stringify({L:$('lvNum').textContent,L2:pgLv(),xp:$('lvXp').textContent,I:lvInfo(save.xp),rw:!!$('lvRw').querySelector('svg,img'),wn:$('wjWn').textContent,wp:$('wjWp').textContent,bar:$('wjBar').style.width,W:wpInfo(),al:$('play').getAttribute('aria-label')||''})`));
   ok(pn.L===String(pn.L2)&&pn.xp===pn.I.into.toLocaleString()+' / '+pn.I.need.toLocaleString()+' XP','the level bar: level '+pn.L+', '+pn.xp);
   ok(pn.rw,'the level bar shows a picture of the next reward');
-  ok(pn.wp==='60%'&&pn.wn==='Suburban City','PLAY SOLO shows the world\'s progress (45,210 old World Points move onto the bar as 60%): '+pn.wn+' '+pn.wp);
+  ok(pn.wp==='60%'&&pn.wn==='Suburban City','PLAY SOLO shows the world\'s progress (21,000 old World Points move onto the bar as 60%): '+pn.wn+' '+pn.wp);
   ok(Math.abs(parseFloat(pn.bar)-pn.W.p*100)<.01&&pn.W.p>.5&&pn.W.p<.7,'its bar is at '+pn.bar);
   const back=async()=>{await E("if(!$('shop').classList.contains('hide'))shopClose();if(!$('locker').classList.contains('hide'))lockerClose();for(const id of['me','lvr','maps','mis','evs','abil','stats','settings','modes','party','locker','shop'])if(!$(id).classList.contains('hide'))sheet(id,false);$('ptMsg').classList.add('hide');0");await sleep(700)};
   const tap=async(sel,ms)=>{await P.p.click(sel,{force:true});await sleep(ms||900)};
@@ -42,7 +42,7 @@ try{
     const m=JSON.parse(await E("JSON.stringify({s:state,mode:MATCH.mode,map:MATCH.map,cb:getComputedStyle(document.querySelector('#abBar .cbrow')).display,toast:$('toast').textContent,solo:save.map})"));maps.add(m.map);
     if(!i){ok(m.s==='play'&&m.mode==='classic'&&m.cb!=='none','Classic card starts a Classic match with Attack and Dodge ('+m.map+')');ok(/vs AI opponents/.test(m.toast),'the match says it is against AI: '+m.toast)}
     ok(m.solo==='city','the Solo world stays Suburban City');await E("leaveMatch();0");await sleep(900)}
-  ok(maps.size===1&&maps.has('city'),'Classic is played in Suburban City (the other worlds are still to come): '+[...maps].join(', '));ok(await E("save.maps.length===1&&save.wp===45210"),'Multiplayer never unlocks worlds or pays World Points');
+  ok([...maps].sort().join()==='candy,city','Classic is played in both released worlds in turn, open in Solo or not: '+[...maps].join(', '));ok(await E("save.maps.length===1&&save.wp===21000"),'Multiplayer never unlocks worlds or pays World Points');
   await tap('#mpBtn',700);await P.p.click('#modeBody [data-mp="royale"]');await sleep(2500);
   ok(await E("state==='play'&&MATCH.mode==='royale'&&Z.on&&heads.length===16"),'Battle Royale card starts Battle Royale with 16 competitors');await E("leaveMatch();0");await sleep(900);
   await tap('#mpBtn',700);await P.p.click('#modeBody [data-mp="party"]');await sleep(1200);ok(await vis(P,'party'),'Private Party card opens the party screen (host or join)');await back();

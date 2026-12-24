@@ -1,7 +1,7 @@
 // party match between two browsers on the local party server: start, countdown, the same field, movement and prediction,
 // shared destruction, scores and timer, abilities, attack and dodge, results and Back to Party, then a guest leaving mid-match
 const {browser,player,vis,waitE,sleep}=require('./ptlib');
-const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/';
+const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/',MAP=process.env.MAP||'city';   // MAP=candy: the host picks Candy Kingdom
 (async()=>{const b=await browser();let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++};
 try{
   const H=await player(b,{name:'Ana',skin:'robot',xp:9000});
@@ -9,13 +9,15 @@ try{
   // the software renderer here draws about 2 frames a second and the game clock follows frames, so the logic tests run with
   // drawing switched off (the game's own logic and networking then run at full speed); screenshots switch it back on briefly
   for(const P of[H,G])await P.E("window.__R0=renderer.render;renderer.render=function(){};0");
-  const shot=async(P,f)=>{await P.E("renderer.render=__R0;0");await sleep(2500);await P.p.screenshot({path:SH+f});await P.E("renderer.render=function(){};0")};
+  const shot=async(P,f)=>{await P.E("renderer.render=__R0;0");await sleep(2500);await P.p.screenshot({path:SH+(MAP==='city'?'':MAP+'_')+f});await P.E("renderer.render=function(){};0")};
   // a room with both
   await H.E("partyOpen();0");await sleep(800);await H.p.click('#ptHost');await waitE(H,"NET.code.length===6&&!$('proom').classList.contains('hide')",30000,'room opens');
   const code=await H.E('NET.code');
   await G.E("partyOpen();0");await sleep(600);await G.p.click('#ptJoin');await sleep(300);await G.p.fill('#pjIn',code);
   await waitE(G,"NET.role==='guest'&&NET.mem.length===2",30000,'guest in the room');await waitE(H,"NET.mem.length===2&&NET.mem.every(m=>m.on)",15000,'host sees the guest');
   const gp=await G.E('NET.you');ok(!!gp,'guest id '+gp);
+  {const seen=P=>P.E("NET.cfg.map"),Q=[H,G];if(await seen(H)!==MAP){await H.p.click('#prMap');await waitE(H,"!$('ptPick').classList.contains('hide')",5000,'world picker');await H.p.click('#ppB [data-pp="'+MAP+'"]')}
+    for(const P of Q)await waitE(P,"NET.cfg.map==='"+MAP+"'",8000,'the room shows the world');ok(new RegExp(await H.E("MAPS['"+MAP+"'].n")).test(await G.E("$('prMap').textContent")),'the host picked '+MAP+', the guest\'s room shows it')}
   // start: loading, countdown, GO on both screens
   const t0=Date.now();await H.p.click('#prStart');
   await waitE(H,"NET.h&&state==='play'",40000,'host in the match');await waitE(G,"NET.g&&state==='play'",60000,'guest in the match');

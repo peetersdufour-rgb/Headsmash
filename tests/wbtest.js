@@ -11,7 +11,7 @@ const base={v:4,tut:1,cbt:1,map:'city',coins:0,owned:['robot','classic'],skin:'r
 let p=await page({...base,maps:['city','tropical'],wp:75000+150000});
 let w=await p.E('JSON.stringify(save.wbar)');T(w===JSON.stringify({city:35000,tropical:70000}),'open worlds full, the furthest keeps its share (tropical 50% of the way to Frozen): '+w);
 T((await p.E('save.maps.join()'))==='city,tropical,candy','no world lost by the move, and Candy Kingdom, which came later, is open');T((await p.E('wbFront()'))==='candy','the journey stands at Candy Kingdom');
-await p.E('save.wbar=null;pgDefaults(save)');T((await p.E('JSON.stringify(save.wbar)'))===w,'migration repeats the same (idempotent from the save)');
+await p.E("save.maps=['city','tropical'];save.wbar=null;pgDefaults(save)");T((await p.E('JSON.stringify(save.wbar)'))===w,'migration repeats the same (idempotent from the save)');
 await p.context().close();
 p=await page({...base,maps:['city'],wp:999999});w=await p.E('save.wbar.city');T(w===Math.round(.95*35000),'a full WP bar without the next world open stays just short: '+w);
 T((await p.E('save.maps.join()'))==='city','and does not open it by itself');await p.context().close();

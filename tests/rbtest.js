@@ -1,12 +1,12 @@
-// Restore-point safety: a save upgraded and played in this build still opens in the previous live build (2026-12-22b, the restore point in
+// Restore-point safety: a save upgraded and played in this build still opens in the previous live build (2026-12-23c, the restore point in
 // CHECKPOINT.md) with every bit of progress, a match played there is saved normally, and coming back to this build afterwards keeps
 // everything with nothing paid twice (levels, world bars, free spins, the refund for smash effects).
-// node rbtest.js   env OLD: the previous build served next to index.html (default live22b.html; make it with
-//   ./sync.sh <path to the 2026-12-22b index.html> and copy site/index.html to site/live22b.html, then sync this build again);
-//   OLDB: that build's number (default 2026-12-22b)
+// node rbtest.js   env OLD: the previous build served next to index.html (default live23c.html; make it with
+//   ./sync.sh <path to the 2026-12-23c index.html> and copy site/index.html to site/live23c.html, then sync this build again);
+//   OLDB: that build's number (default 2026-12-23c)
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};const OLD=process.env.OLD||'live22b.html',OLDB=process.env.OLDB||'2026-12-22b';
+let bad=0;const ok=(c,n)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+n)};const OLD=process.env.OLD||'live23c.html',OLDB=process.env.OLDB||'2026-12-23c';
 // a level-35 player of the live game who opened three worlds by level
 const old={v:3,coins:1234,xp:24000,lvClaim:0,tut:1,tutR:1,owned:['robot','classic','ninja','ninja~gold','pumpkin','confetti'],skin:'ninja',fx:'confetti',map:'frozen',
   maps:['city','tropical','frozen'],titles:['rookie','street'],icons:['star','pc_robot','pc_ninja','pc_pumpkin'],abil:['magnet','double'],achD:['win1','m10','o1k'],matches:40,wins:9,
@@ -51,4 +51,12 @@ ok(JSON.stringify(D.pendMaps)===JSON.stringify(C.pendMaps),'no world celebration
 ok(JSON.stringify(D.tk)===JSON.stringify(A.tk)&&D.owned.filter(x=>x!=='classic').length===A.owned.length&&A.owned.every(x=>D.owned.includes(x))&&(await E("save.owned.every(x=>chOf(x))&&!('fx' in save)")),'the same characters and free spins as before the detour, nothing given or refunded twice ('+D.owned.length+' characters, '+JSON.stringify(D.tk)+')');
 ok(C.achD.every(x=>D.achD.includes(x))&&new Set(D.achD).size===D.achD.length,'every achievement kept, none listed twice ('+D.achD.length+')');
 ok(!errs.length,'no errors on the way back'+(errs.length?': '+errs.join(' | '):''));
+errs=[];
+// 4. a world the previous build does not know (Candy Kingdom, new in 2026-12-24a) is chosen, half filled, its celebration still waiting
+if(await E("typeof PACKS!=='undefined'&&!!PACKS.candy")){await E("save.maps.includes('candy')||save.maps.push('candy');save.map='candy';save.wbar.candy=30000;save.pendMaps=['candy'];persist();0");
+  await load(OLD);ok(await E("save.map==='city'&&MAPID==='city'"),'the previous build plays in Suburban City instead');
+  await E("$('mapsBtn').click();0");await p.waitForTimeout(1200);await E("for(const e of document.querySelectorAll('[data-close]'))if(e.offsetParent)e.click();playSolo();0");await p.waitForTimeout(1500);ok(await E("state==='play'&&MAPID==='city'"),'its Worlds page opens and Solo starts');
+  await E('player.score+=3000;0');await finish();ok(!errs.length,'no errors there'+(errs.length?': '+errs.join(' | '):''));errs=[];
+  await load('index.html');const F=await snap();ok(F.maps.includes('candy')&&F.wbar.candy===30000,'coming back, Candy Kingdom is still open with its progress ('+F.maps.join(',')+', '+JSON.stringify(F.wbar)+')');
+  await E("save.map='candy';persist();0");await load('index.html');ok(await p.waitForFunction(()=>__ev("MAPK==='candy:solo'"),null,{timeout:90000}).then(()=>1,()=>0),'and can be chosen again');ok(!errs.length,'no errors'+(errs.length?': '+errs.join(' | '):''))}
 console.log(bad?bad+' FAILED':'ALL PASS');await b.close()})().catch(e=>{console.log('FAIL exception',String(e).split('\n')[0]);process.exit(1)});

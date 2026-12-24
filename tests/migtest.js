@@ -29,14 +29,14 @@ ok(S.accs.includes('ac_cone')&&S.owned.includes('robot~brick')&&S.accs.includes(
 ok(old.owned.filter(x=>x!=='classic'&&x!=='confetti').every(x=>S.owned.includes(x))&&S.skin==='ninja'&&S.owned.every(x=>!/^(classic|confetti)$/.test(x)),'every character kept, still equipped ('+S.owned.length+' now)');
 ok(JSON.stringify(S.abil)==='["magnet","double"]','equipped abilities kept');
 ok(JSON.stringify(S.achD.slice().sort())===JSON.stringify(old.achD.slice().sort()),'achievements kept, none paid twice ('+S.achD.length+')');
-ok(S.maps.join()==='city,tropical,frozen'&&S.pendMaps.length===0,'unlocked worlds kept, no unlock celebration for worlds already open');
+ok(S.maps.join()==='city,tropical,frozen,candy'&&S.pendMaps.join()==='candy','unlocked worlds kept, no unlock celebration for worlds already open; Candy Kingdom, which came later, is open and is celebrated');
 ok(S.wp===wpF,'World Points start at the threshold of the furthest open world ('+S.wp+' = Frozen Village '+wpF+')');
 ok(Object.keys(S.bestW||{}).length===0&&S.st.so.m===0,'no invented Solo scores or Solo matches');
 ok(S.st.objs===5000&&S.st.md.classic===30&&S.st.wm.royale===2&&S.bestM.classic===15000&&S.matches===40&&S.wins===9,'statistics and best scores kept');
 ok(S.cbt===1&&S.tut===1,'a finished tutorial counts for both lessons (tut '+S.tut+', cbt '+S.cbt+')');
 const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===6&&raw.wp===wpF,'the upgraded save is written to storage');
 await p.load();const S2=await E('JSON.parse(JSON.stringify(save))');
-ok(S2.tk.s===S.tk.s&&S2.tk.e===S.tk.e&&S2.wp===S.wp&&S2.coins===S.coins&&S2.xp===S.xp&&S2.achD.length===S.achD.length&&S2.rv.length===S.rv.length&&S2.pend.length===0&&S2.pendMaps.length===0,'reloading changes nothing (the upgrade runs once)');
+ok(S2.tk.s===S.tk.s&&S2.tk.e===S.tk.e&&S2.wp===S.wp&&S2.coins===S.coins&&S2.xp===S.xp&&S2.achD.length===S.achD.length&&S2.rv.length===S.rv.length&&S2.pend.length===0&&S2.maps.join()===S.maps.join()&&S2.pendMaps.join()===S.pendMaps.join()&&JSON.stringify(S2.wbar)===JSON.stringify(S.wbar),'reloading changes nothing (the upgrade runs once)');
 ok((await E("$('wjWp').textContent"))==='Complete'&&(await E("$('wjWn').textContent"))==='Suburban City'&&parseFloat(await E("$('wjBar').style.width"))===100&&(await E('save.map'))==='city','home: Suburban City complete, its bar full');
 
 // ---- Stats tabs
@@ -44,8 +44,8 @@ const tabs=async()=>E("[...document.querySelectorAll('#stats .stabs button')].ma
 await E("$('statsBtn').click()");await p.waitForTimeout(400);
 ok((await tabs()).join()==='Solo*,Classic,Battle Royale,Overall','Stats opens with four tabs, Solo first');
 let t=await E("$('statGrid').innerText");
-ok(/Suburban City\s*100%/.test(t)&&/World Complete — Next World Coming Soon/.test(t)&&/375K\s*Solo points/.test(t),'Solo tab: the full world bar, the next world coming soon and the Solo points kept');
-ok(!/Frozen|Neon|Royal|Fill the/.test(t)&&/No Solo score yet/.test(t)&&/\d \/ 5 stars/.test(t),'Solo tab: no progress toward unfinished worlds, no invented high scores, star count');
+ok(/Candy Kingdom\s*0%/.test(t)&&/Next world coming soon/i.test(t)&&/375K\s*Solo points/.test(t)&&/1\s*World complete/.test(t),'Solo tab: the bar of the world the journey is at, one world complete, the Solo points kept');
+ok(!/Frozen|Neon|Royal|Fill the/.test(t)&&/No Solo score yet/.test(t)&&/\d+ \/ 10 stars/.test(t),'Solo tab: no progress toward unfinished worlds, no invented high scores, star count');
 if(SH)await p.screenshot({path:SH+'/st_solo.png'});
 await E("document.querySelector('#stats [data-st=cl]').click()");await p.waitForTimeout(200);t=await E("$('statGrid').innerText");
 ok(/30\s*Matches/.test(t)&&/7\s*Wins/.test(t)&&/23%\s*Win rate/.test(t)&&/15,000/.test(t),'Classic tab: matches, wins, win rate, best score');
@@ -80,8 +80,8 @@ ok(p.errs.length===0,'no page errors '+p.errs.join(' | '));await p.ctx.close();
 
 // ---- a live-game player with every world open, and one who only ever played Multiplayer
 p=await page(Object.assign({},old,{maps:['city','tropical','frozen','neon','royal'],achD:old.achD}));E=p.E;
-ok((await E('save.wp'))===wpR&&(await E('save.pendMaps.length'))===0,'every world open: '+(await E('save.wp'))+' WP, nothing to celebrate again');
-ok((await E("$('wjWn').textContent"))==='Suburban City'&&(await E('save.maps.length'))===5,'home: Suburban City, all five unlocks kept in the save');await p.ctx.close();
+ok((await E('save.wp'))===wpR&&(await E('save.pendMaps.join()'))==='candy','every world open: '+(await E('save.wp'))+' WP, nothing to celebrate again but the new Candy Kingdom');
+ok((await E("$('wjWn').textContent"))==='Suburban City'&&(await E('save.maps.join()'))==='city,tropical,frozen,neon,royal,candy','home: Suburban City, all five unlocks kept in the save, Candy Kingdom added');await p.ctx.close();
 p=await page({v:3,coins:50,xp:900,lvClaim:3,tut:1,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city'],matches:25,wins:3,best:12000,bestM:{classic:12000},
   st:{md:{classic:25},wm:{classic:3}}},{width:375,height:548});E=p.E;
 ok((await E('save.wp'))===0&&(await E('save.maps.join()'))==='city','25 old Multiplayer matches give no World Points');
