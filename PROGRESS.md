@@ -32,6 +32,8 @@ put it with no lyrics" and "I want it to be playing during the intro as well". N
   it goes on in the lobby; a save of an older build keeps everything.
 - **Released to the live game** on the owner's word ("You can push that to main"). The way back to the version before it (2026-12-24b): `git checkout 56069be -- index.html` on
   main. `audio/lobby.mp3` and `audio/lobby.json` (the old lobby track) are still there for that, and for pages opened before the release; the next release can remove them.
+  Checked from the live address: its 53 files equal the tested ones, the picture waits in silence, the tap starts the song with the film and it goes on in the lobby, a save of an
+  older build keeps everything, Locker and Shop open, a Solo round runs with everything bursting.
 - **Next, not started:** a theme of its own for each map (Suburban City, Candy Kingdom), the owner's idea.
 
 ## Before that (24 December 2026, evening: build 2026-12-24c, only ever on the test copy)
