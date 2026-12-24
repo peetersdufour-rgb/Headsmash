@@ -3,7 +3,8 @@
    node tools/studio/studio.js cover all <layers folder> --size 1332 --n 48 --lanes 2     (the layers of the app icon, see tools/app_icon.py)
    python3 tools/title_picture.py <layers folder> <out folder>     writes title_sky.webp, title_hero.webp, title_city.webp (and title_look.png to check)
 Needs Pillow and numpy. The picture is 1080 x 1920; narrower phones see all of its height and less of its sides, wider screens less of
-its height. The giant's picture and the town's are clear where the layer behind shows."""
+its height. The giant's picture and the town's are clear where the layer behind shows, and only as high as what is on them: an unpacked
+picture costs a phone 4 bytes for every pixel, empty ones too. It prints where they belong, for the CSS of the page (#intro .tp img)."""
 import sys, os
 import numpy as np
 from PIL import Image
@@ -120,11 +121,14 @@ sh = np.clip(sh, 0, 1) * np.interp(yy, [CITY['cy'] - 60, CITY['cy'] + .72 * CITY
 cc = cc * (1 - .40 * sh[..., None] * np.array([1., .9, .72], np.float32))
 
 S, G, C = img(sky), img(hc, ha), img(cc, ca)
-S.resize((810, 1440), Image.LANCZOS).save(os.path.join(out, 'title_sky.webp'), quality=80, method=6)
-G.save(os.path.join(out, 'title_hero.webp'), quality=84, method=6, alpha_quality=92)
-C.save(os.path.join(out, 'title_city.webp'), quality=80, method=6, alpha_quality=92)
 L = S.convert('RGBA')
 L.alpha_composite(G)
 L.alpha_composite(C)
 L.convert('RGB').save(os.path.join(out, 'title_look.png'))
+S.resize((648, 1152), Image.LANCZOS).save(os.path.join(out, 'title_sky.webp'), quality=82, method=6)
+for n, im, q in (('hero', G, 84), ('city', C, 80)):
+    b = im.getchannel('A').point(lambda v: 255 if v > 1 else 0).getbbox()
+    y0, y1 = max(0, b[1] - 2), min(H, b[3] + 2)
+    im.crop((0, y0, W, y1)).save(os.path.join(out, 'title_%s.webp' % n), quality=q, method=6, alpha_quality=92)
+    print('%s: top %.4f%%, height %.4f%% of the picture' % (n, y0 / H * 100, (y1 - y0) / H * 100))
 print(', '.join('%s %d KB' % (f, os.path.getsize(os.path.join(out, f)) // 1000) for f in ('title_sky.webp', 'title_hero.webp', 'title_city.webp')))

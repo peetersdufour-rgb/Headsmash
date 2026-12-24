@@ -64,10 +64,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #intro{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:radial-gradient(150vmin 150vmin at 50% 47%,#4f24b4,#2c1080 55%,#170749)}
 /* the start picture: the giant of the app's cover looms over the town and sways (tools/title_picture.py); a tap dives into his visor */
 #intro .tp{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;transform-origin:53% 38%;background:linear-gradient(#1452c6,#2f86ea 22%,#6fbcfb 45%,#c4e6ff 62%,#d9f0ff 80%,#3f9ff2 83%,#1557b4)}
-#intro .tp img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:0;pointer-events:none;-webkit-user-drag:none}
-#intro .tp.in img{opacity:1;transition:opacity .25s}#intro .tp .th{transform-origin:52% 60%}#intro .tp.in .th{animation:tppop .8s both,tpsway 3.4s .8s ease-in-out infinite alternate}
-@keyframes tppop{0%{transform:translateY(42%);animation-timing-function:cubic-bezier(.15,.7,.35,1)}62%{transform:translateY(-1.6%);animation-timing-function:ease-in-out}100%{transform:none}}
-@keyframes tpsway{0%{transform:none}100%{transform:rotate(1.7deg) translateY(-.5%) scale(1.022)}}
+#intro .tb{position:absolute}#intro .tp img{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;-webkit-user-drag:none}#intro .tp .th{top:13.1771%;bottom:auto;height:53.6979%}#intro .tp .tc{height:44.7917%}
+#intro .tp.in img{opacity:1;transition:opacity .25s}#intro .tp .th{transform-origin:52% 87%}#intro .tp.in .th{animation:tppop .8s both,tpsway 3.4s .8s ease-in-out infinite alternate}
+@keyframes tppop{0%{transform:translateY(78%);animation-timing-function:cubic-bezier(.15,.7,.35,1)}62%{transform:translateY(-3%);animation-timing-function:ease-in-out}100%{transform:none}}
+@keyframes tpsway{0%{transform:none}100%{transform:rotate(1.7deg) translateY(-.93%) scale(1.022)}}
 #intro .tt{position:absolute;left:0;right:0;top:90%;height:0;display:flex;align-items:center;justify-content:center;font:400 2.375rem/1 'Lilita One',Nunito,sans-serif;letter-spacing:.03125rem;color:#fff;white-space:nowrap;visibility:hidden}
 #intro.rdy .tt{visibility:visible}#intro.rdy .tt b{font-weight:400;animation:ttin .3s cubic-bezier(.2,1.5,.4,1) both,ttpl .75s .3s ease-in-out infinite alternate}#intro.rdy.pr .tt b{animation:none;transform:scale(.93)}
 @keyframes ttin{from{transform:scale(.4);opacity:0}}@keyframes ttpl{to{transform:scale(1.075)}}@keyframes ttgo{to{transform:scale(1.35);opacity:0}}
@@ -89,8 +89,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 @keyframes ispin{to{transform:rotate(360deg)}}   /* the rays behind the level-up and new-world screens */
 /*INTRO-CSS-END*/
 </style>
-<div id="intro"><div class="tp"><img src="assets/ui/title_sky.webp?v=1" alt=""><img class="th" src="assets/ui/title_hero.webp?v=1" alt=""><img src="assets/ui/title_city.webp?v=1" alt=""></div><div class="ld"><i></i><i></i><i></i></div><div class="tt out" role="button" aria-label="Tap to start"><b>Tap to start</b></div><div class="fl"></div><div class="sk">Tap to skip</div></div>
-  <script>/* the start picture shows as soon as all three layers are there */(()=>{const t=document.querySelector('#intro .tp');Promise.all([...t.querySelectorAll('img')].map(i=>i.decode?i.decode():new Promise((a,b)=>{i.onload=a;i.onerror=b}))).then(()=>t.classList.add('in'),()=>{})})()</script>
+<div id="intro"><div class="tp"><div class="tb"><img src="assets/ui/title_sky.webp?v=1" alt=""><img class="th" src="assets/ui/title_hero.webp?v=1" alt=""><img class="tc" src="assets/ui/title_city.webp?v=1" alt=""></div></div><div class="ld"><i></i><i></i><i></i></div><div class="tt out" role="button" aria-label="Tap to start"><b>Tap to start</b></div><div class="fl"></div><div class="sk">Tap to skip</div></div>
+  <script>/* the start picture (9:16) fills the screen, and shows as soon as all three layers are there */(()=>{const t=document.querySelector('#intro .tp'),b=t.firstChild;
+  t.z=()=>{const w=t.clientWidth,h=t.clientHeight,W=Math.max(w,h*.5625)+2,H=W/.5625;b.style.cssText='left:'+(w-W)/2+'px;top:'+(h-H)*.7+'px;width:'+W+'px;height:'+H+'px'};t.z();addEventListener('resize',t.z);
+  Promise.all([...t.querySelectorAll('img')].map(i=>i.decode?i.decode():new Promise((a,b)=>{i.onload=a;i.onerror=b}))).then(()=>t.classList.add('in'),()=>{})})()</script>
 
 <style>
 #mini{position:absolute;left:.625rem;bottom:max(.75rem,var(--sb));width:7rem;height:7rem;border-radius:1.125rem;border:.1875rem solid #fff;box-shadow:0 .3125rem 0 #1d234055,0 .625rem 1.25rem #1d234044;pointer-events:none;transition:opacity .3s;background:#1d2340}
@@ -8784,7 +8786,7 @@ function introFrame(now){const I=INT;if(!I.on)return false;const dt=clamp((now-I
 function introLobby(quick){const I=INT;if(introGone)return;introGone=true;I.on=false;I.ph=9;if(I.S){I.S.dispose();I.S=null}if(I.L){I.L.dispose();I.L=null}if(I.rd){I.rd.dispose();I.rd=null}I.brk=[];I.cand=[];camera.up.set(0,1,0);camera.near=.1;
   try{fbClear();if(objs.length)resetWorld();else menuWorld(save.map);for(const r of RG){r.l=0;r.m.visible=false}lobA=PI-T*.05;updateCamera(9,T);LOB.pop=0}catch(e){showErr(e,'intro')}
   // the cover goes once the lobby's first picture is on the canvas (the loop draws it before this runs)
-  requestAnimationFrame(()=>{intro.className=quick?'quit':'out';app.classList.remove('itro');app.classList.add(quick?'itq':'itin');setTimeout(()=>{intro.remove();app.classList.remove('itin','itq')},1000)});
+  requestAnimationFrame(()=>{intro.className=quick?'quit':'out';app.classList.remove('itro');app.classList.add(quick?'itq':'itin');setTimeout(()=>{ttlDrop();intro.remove();app.classList.remove('itin','itq')},1000)});
   if(quick&&I.v)try{I.v.stop()}catch(e){}setTimeout(()=>audDrop('intro'),2600);
   if(save.mus!==false)setTimeout(()=>audRaw('lobby'),900);   // the theme is on the phone before the first touch, which is when sound may start
   BOOT.mark('lobby');I.q.splice(0).forEach((id,i)=>setTimeout(()=>figOnReady(id),650+i*90))}
@@ -8792,7 +8794,7 @@ function introLobby(quick){const I=INT;if(introGone)return;introGone=true;I.on=f
 function ttlWait(){if(!TTL.on||TTL.tap||audOn()){TTL.w=false;return false}if(!TTL.w){TTL.w=true;intro.className='rdy';BOOT.mark('title')}return true}
 const ttlOpen=()=>TTL.on&&!TTL.tap&&!introGone&&!INT.go&&!audOn();   // the picture is up and nobody has tapped yet
 function ttlSong(){if(TTL.s)return;TTL.s=true;audLoad('lobby',true).then(()=>audRaw('sfx'))}
-function ttlDrop(){const p=intro.querySelector('.tp');if(p)p.remove()}
+function ttlDrop(){const p=intro.querySelector('.tp');if(p){removeEventListener('resize',p.z);p.remove()}}
 function ttlTap(){if(introGone||TTL.tap||INT.on&&!INT.wait&&INT.ph>0)return;TTL.tap=true;intro.classList.remove('pr');BOOT.mark('tap')}
 // a tap ends the start (it must not also press the Play button underneath). While the player's character is still loading, the cover waits for it
 addEventListener('pointerdown',e=>{introTap=e.target===intro||intro.contains(e.target)},true);
