@@ -1898,7 +1898,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-24b';
+const BUILD='2026-12-24c';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -5594,14 +5594,15 @@ let toastT=0,toastQ=0;function toast(t){if(toastQ)return;const e=$('toast');e.te
 let shake=0,punch=0;
 
 /* ================= audio =================
-   One manager for all music and sound. The sound effects were made for this game. The music is original too: a small sequencer
+   One manager for all music and sound. The sound effects were made for this game. The lobby always plays the game's own theme, a
+   one-minute loop cut from a song by the game's owner (audio/theme.mp3). The match music is original too: a small sequencer
    plays each track from short instrument samples (rendered from the FluidR3 General MIDI soundfont, MIT licence: see
    audio/CREDITS.txt), so a track loops without a seam and can build up during a match. iPhone Safari: audio starts on the first
    touch, is suspended while the page is hidden, and only one music track ever plays. Music and sound effects each have an on/off
    switch and a volume in Settings (kept on this device). Everything is quiet until the files arrive, and the game never waits for them. */
 const AUD={ac:null,ok:false,mst:null,mb:null,dk:null,jd:null,sb:null,spr:{},raw:{},song:{},ld:{},bad:{},vo:[],jv:null,mus:null,want:undefined,pend:null,gate:0,st:null,
-  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a3'};   // q: change it whenever the files in audio/ change
-const MUSIC=['lobby','solo','classic','royale'],AUDMAX=14;
+  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a4'};   // q: change it whenever the files in audio/ change
+const MUSIC=['lobby','solo','classic','royale'],MUSF={lobby:'theme'},AUDMAX=14;   // MUSF: tracks that are a finished recording, and their file
 const audV=(k,d)=>typeof save[k]==='number'&&isFinite(save[k])?clamp(save[k],0,1):d;
 const audOn=()=>{const A=AUD;return !!(A.ac&&A.ac.state==='running')};
 function audVol(){const A=AUD;if(!A.ac)return;const t=A.ac.currentTime;
@@ -5615,7 +5616,7 @@ function initAudio(){const A=AUD;try{
     A.mb=ac.createGain();const hp=ac.createBiquadFilter(),hs=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=38;hs.type='highshelf';hs.frequency.value=2600;hs.gain.value=3;
     A.dk=ac.createGain();A.jd=ac.createGain();A.mb.connect(hp);hp.connect(hs);hs.connect(A.dk);A.dk.connect(A.jd);A.jd.connect(A.mst);
     A.sb=ac.createGain();A.sb.connect(A.mst);A.mb.gain.value=A.sb.gain.value=0;audVol();A.ok=true;
-    audLoad('sfx');audLoad('kit');audLoad('jingles');audWorld();setInterval(musTick,50);setTimeout(()=>MUSIC.forEach(audRaw),8000)}
+    audLoad('sfx');audLoad('kit');audLoad('jingles');audWorld();setInterval(musTick,50);setTimeout(()=>{if(save.mus!==false)MUSIC.forEach(audRaw)},8000)}
   const ac=A.ac;if(ac.state!=='running'&&!document.hidden){const p=ac.resume();if(p&&p.catch)p.catch(()=>{});
     const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}   // older iPhones: a silent sound inside the touch
 }catch(e){}}
@@ -5623,7 +5624,7 @@ function initAudio(){const A=AUD;try{
 document.addEventListener('visibilitychange',()=>{const ac=AUD.ac;if(!ac)return;try{const p=document.hidden?ac.suspend():ac.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}});
 addEventListener('pagehide',()=>{try{if(AUD.ac)AUD.ac.suspend()}catch(e){}});
 // files: each sprite holds many clips; the compressed file is kept, and only the music track in use stays decoded
-function audRaw(n){const A=AUD;return A.raw[n]||(A.raw[n]=fetch(A.dir+n+'.json'+A.q).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const L=j.spr||j;if(j.song)A.song[n]=j.song;
+function audRaw(n){const A=AUD;return A.raw[n]||(A.raw[n]=fetch(A.dir+(MUSF[n]||n)+'.json'+A.q).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const L=j.spr||j;if(j.song)A.song[n]=j.song;
     return fetch(A.dir+L.file+A.q).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>({L,b}))}).catch(()=>{delete A.raw[n];A.err++;return null}))}
 function audLoad(n){const A=AUD;if(!A.ac)return Promise.resolve(null);
   return A.ld[n]||(A.ld[n]=audRaw(n).then(r=>r?audDec(r.b.slice(0)).then(buf=>A.spr[n]={buf,c:r.L.clips,o:sprOff(buf,r.L.mark)}):null).then(x=>{if(!x)delete A.ld[n];return x},()=>{delete A.ld[n];A.err++;return null}))}
@@ -5731,10 +5732,10 @@ const ABS={cbWind:['wind'],cbDash:['dodge'],cbDaze:['stars'],cbPerfect:['perfect
   deny:['error'],iWhoosh:['ab_speed',{r:.6,v:.7}],iTitle:['star',{v:.5}],iDive:['close',{r:.55,v:1.3}],iTick:['cd',{r:.8409}],iGo:['go',{r:1.1225}]};
 function abSnd(k){const a=ABS[k];if(a)sfx(a[0],a[1])}
 
-/* ---- music: lobby in the menus (it carries on from screen to screen), a groovy track for Solo, an energetic one for Classic that
+/* ---- music: the theme in the menus (it carries on from screen to screen), a groovy track for Solo, an energetic one for Classic that
    builds in the last 30 seconds with a snare rise into the final whistle, and a tense one for Battle Royale that comes in on the
    intro's last hit and grows as the zone closes. Notes are scheduled a moment ahead on the audio clock, so they land on the beat. ---- */
-function musMake(n,t0){const A=AUD,ac=A.ac,S=A.song[n],sp=A.spr[n],kit=A.spr.kit;if(!S||!sp||!kit)return null;
+function musMake(n,t0){const A=AUD,ac=A.ac,S=A.song[n],sp=A.spr[n],kit=A.spr.kit;if(!S||!sp)return null;if(S.loop)return musLoop(n,t0,S,sp);if(!kit)return null;
   const T={n,S,sec:60/S.bpm/4*16/S.spb,spb:S.spb,len:S.bars*S.spb,k:0,t0,lay:0,wl:0,g:ac.createGain(),ch:[],ev:[]};T.g.gain.value=S.gain||1;T.g.connect(A.mb);
   for(const id in S.ch){const C=S.ch[id],I=S.inst[C.i];if(!I)continue;const g=ac.createGain();g.gain.value=C.g;
     if(C.p&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=C.p;g.connect(p);p.connect(T.g)}else g.connect(T.g);
@@ -5742,6 +5743,13 @@ function musMake(n,t0){const A=AUD,ac=A.ac,S=A.song[n],sp=A.spr[n],kit=A.spr.kit
   for(let i=0;i<T.len;i++)T.ev.push([]);
   T.ch.forEach((c,ci)=>{const q=S.seq[c.id];if(!q)return;for(let b=0;b<S.bars;b++){const pi=q[b],P=S.pat[pi];if(pi<0||!P)continue;for(const e of P)T.ev[b*S.spb+e[0]].push(ci,e[1],e[2],e[3])}});
   return T}
+// a finished recording that goes round (the lobby theme): the audio engine itself repeats it, to the sample, however busy the page is.
+// The file has a bit of the loop before and after it, so it does not matter that phones start a decoded file a moment apart. Start and
+// loop points sit on whole samples, or the engine would blend neighbouring samples all the time and dull the sound
+function musLoop(n,t0,S,sp){const A=AUD,ac=A.ac,cl=sp.c[S.loop];if(!cl)return null;const at=(x,r)=>{let k=Math.round(x*r);while(k/r*r!==k)k++;return k/r},q=sp.buf.sampleRate;
+  const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=sp.buf;s.loop=true;s.loopStart=at(cl.o+sp.o,q);s.loopEnd=at(cl.o+sp.o+cl.d,q);
+  f.type='highshelf';f.frequency.value=2600;f.gain.value=-3;   // the music bus lifts the highs for the sequencer's samples: this takes it back, so the song sounds as it was mixed
+  g.gain.value=S.gain||1;s.connect(g);g.connect(f);f.connect(A.mb);t0=at(t0,ac.sampleRate);s.start(t0,s.loopStart);return {n,S,g,t0,src:s,len:cl.d}}
 function musNote(T,c,n,l,v,t){const ac=AUD.ac,I=c.I,sp=c.sp;let key=I.c,rate=1;
   if(I.t!=='d'){let r=I.r[0];for(const x of I.r)if(Math.abs(x[0]-n)<Math.abs(r[0]-n))r=x;key=r[1];rate=Math.pow(2,(n-r[0])/12)}
   const cl=sp.c[key];if(!cl)return;const s=ac.createBufferSource(),g=ac.createGain(),vg=Math.pow(v/127,1.6),t1=Math.max(ac.currentTime,t-(I.pre||0)),dur=l*T.sec+(t-t1),r=c.C.r||.06;
@@ -5750,7 +5758,7 @@ function musNote(T,c,n,l,v,t){const ac=AUD.ac,I=c.I,sp=c.sp;let key=I.c,rate=1;
   else{g.gain.value=vg;s.start(t1,cl.o+sp.o,cl.d)}}
 // how far ahead depends on how often this gets to run: a slow phone or a long frame gets a longer look-ahead, so no note is lost
 let musLast=0,musGap=.05;
-function musTick(){const A=AUD,T=A.mus;if(!T||!audOn())return;const now=A.ac.currentTime,pn=performance.now()/1000;
+function musTick(){const A=AUD,T=A.mus;if(!T||T.src||!audOn())return;const now=A.ac.currentTime,pn=performance.now()/1000;
   if(musLast){const g=pn-musLast;musGap=g>musGap?Math.min(g,1.5):musGap*.98+g*.02}musLast=pn;const end=now+Math.min(1.2,Math.max(.3,musGap*1.6));
   for(let i=0;i<96;i++){const t=T.t0+T.k*T.sec;if(t>end)break;
     if(t<now-.03){T.k=Math.max(T.k+1,Math.ceil((now-.03-T.t0)/T.sec));continue}   // after a stall: skip ahead, never a burst of late notes
@@ -5760,10 +5768,10 @@ function musFade(g,d){const t=AUD.ac.currentTime;try{g.gain.cancelScheduledValue
   setTimeout(()=>{try{g.disconnect()}catch(e){}},d*1000+400)}
 // the track that should play (null: none). The old one fades out first and the new one starts after it: never two at once
 function musWant(n){const A=AUD,ac=A.ac;if(!ac||(A.want===n&&(!n||A.mus||A.pend)))return;A.want=n;const cur=A.mus;
-  if(cur&&cur.n!==n){musFade(cur.g,.35);A.mus=null;A.gate=ac.currentTime+.37}
+  if(cur&&cur.n!==n){musFade(cur.g,.35);if(cur.src){try{cur.src.stop(ac.currentTime+.4)}catch(e){}audDrop(cur.n)}A.mus=null;A.gate=ac.currentTime+.37}   // a recording is big once decoded: it goes right away
   if(A.st&&A.st.n!==n){musFade(A.st.g,.35);A.st=null}
   if(!n||A.mus||(A.bad[n]&&performance.now()-A.bad[n]<2e4))return;A.pend=n;
-  Promise.all([audLoad(n),audLoad('kit')]).then(([sp,kit])=>{if(A.pend===n)A.pend=null;if(!sp||!kit){A.bad[n]=performance.now();return}if(A.want!==n||A.mus)return;
+  Promise.all([audLoad(n),MUSF[n]?1:audLoad('kit')]).then(([sp,kit])=>{if(A.pend===n)A.pend=null;if(!sp||!kit){A.bad[n]=performance.now();return}if(A.want!==n||A.mus)return;
     for(const k of MUSIC)if(k!==n&&A.spr[k]&&!(A.st&&A.st.n===k))audDrop(k);   // one music track decoded at a time
     A.mus=musMake(n,Math.max(A.ac.currentTime+.06,A.gate));if(!A.mus)A.bad[n]=performance.now()})}
 function musSting(n,k,at,off,len){const A=AUD,ac=A.ac,sp=A.spr[n],S=A.song[n];if(!audOn()||!sp||!S||!sp.c[k]||save.mus===false)return null;const cl=sp.c[k];off=clamp(off||0,0,cl.d-.05);
@@ -5784,6 +5792,7 @@ function audFrame(){const A=AUD;if(!A.ac)return;try{musTick();
   let w='lobby';
   if(state==='play'){if(BRI.on)w=null;else if(NET.w||(Z.on&&Z.end>0))w=Z.on&&Z.end>0?null:A.want;else w=TUT.on||MODE.solo?'solo':Z.on?'royale':'classic'}
   else if(state==='end')w=performance.now()<A.endT?null:'lobby';
+  if(w==='lobby'&&save.mus===false&&!A.mus)w=null;   // music off: the theme is not even loaded (switched off while it plays, it carries on unheard)
   musWant(w);const T=A.mus;
   if(state==='play'&&T&&!TUT.on){
     if(T.n==='classic'){T.wl=timeLeft<=30?1:0;if(timeLeft<=7.6&&timeLeft>5&&!A.rise&&!NET.w){A.rise=1;musRise()}}
@@ -8744,6 +8753,7 @@ function introLobby(quick){const I=INT;if(introGone)return;introGone=true;I.on=f
   // the cover goes once the lobby's first picture is on the canvas (the loop draws it before this runs)
   requestAnimationFrame(()=>{intro.className=quick?'quit':'out';app.classList.remove('itro');app.classList.add(quick?'itq':'itin');setTimeout(()=>{intro.remove();app.classList.remove('itin','itq')},1000)});
   if(quick&&I.v)try{I.v.stop()}catch(e){}setTimeout(()=>audDrop('intro'),2600);
+  if(save.mus!==false)setTimeout(()=>audRaw('lobby'),900);   // the theme is on the phone before the first touch, which is when sound may start
   BOOT.mark('lobby');I.q.splice(0).forEach((id,i)=>setTimeout(()=>figOnReady(id),650+i*90))}
 // a tap ends the start (it must not also press the Play button underneath). While the player's character is still loading, the cover waits for it
 addEventListener('pointerdown',e=>{introTap=e.target===intro||intro.contains(e.target)},true);
