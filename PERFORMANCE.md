@@ -29,6 +29,13 @@ What a picture of Solo asks of the graphics chip, picture and shadow pass togeth
 A picture costs a little less than before although there are more big towers: fewer things stand in it, and the thick towers are in the pack as their
 lighter model only (3,214 to 8,500 triangles each). The script's time went up by 0.3 to 0.6 ms in Solo and by 1.5 ms for the giant of Battle Royale.
 
+Memory in WebKit (Safari's engine), measured as in the next section: a Solo round as a giant for 200 s, both worlds side by side.
+
+| Run | Bursts | Page process while playing | Highest (2026-12-24a) | Highest, all processes (2026-12-24a) | Crashes |
+|---|---|---|---|---|---|
+| Candy Kingdom | 1,603 | 1,530-1,682 MB | 1,708 MB (1,780) | 1,973 MB (2,041) | 0 |
+| Suburban City | 1,404 | 1,520-1,689 MB | 1,719 MB (1,687) | 1,988 MB (1,953) | 0 |
+
 ## Candy Kingdom, a lighter shadow pass, clearer see-through buildings (build 2026-12-24a, 24 December 2026, on the test copy)
 
 **Script time per frame** in real matches (`tests/gameperf.js` with PR=.25, one page after the other, nothing else running; mean / 95% /
