@@ -1,6 +1,6 @@
 // The Candy Kingdom pack, unpacked by the game's own code (ckUnpack and gunz are taken out of index.html), written as plain bytes for
 // tests/candycheck.py, which compares every model and the ground with the files Codex delivered.
-//   node tests/candycheck.js <folder for the bytes> && python3 -I tests/candycheck.py <package> <add-on> <that folder>
+//   node tests/candycheck.js <folder for the bytes> && python3 -I tests/candycheck.py <package> <add-on> [<add-on> ...] <that folder>
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const out=process.argv[2],root=path.join(__dirname,'..'),src=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const cut=(a,b)=>{const i=src.indexOf(a);if(i<0)throw Error('not found: '+a);return src.slice(i,src.indexOf(b,i))};

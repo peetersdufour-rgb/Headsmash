@@ -75,6 +75,7 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 
 | Script | What it measures |
 |---|---|
+| hudfit.js | The score panel and the world tracker with their longest texts (the highest tier, six digits) in Solo, Classic and Battle Royale on three phone sizes: nothing may reach over the edge of its panel |
 | solosim.js | How many Solo rounds fill a world's bar: whole rounds without drawing, a bot brain in the player's place. `node solosim.js <most rounds> <skill 0..1> <seed> [city\|candy]`; .2 plays like a new player, .4 like a typical one, .7 like a strong one |
 | brm.js | Whole Battle Royale matches stepped as fast as possible with the player driven by the bot brain: length, zone radius and sizes at 10, 6 and 4 left, crowding, lives lost to the zone and to squashes, every zone stage (W wait, S shrink, H hold). `node brm.js <matches> [seed] [player skill]`; `MAP=candy` plays on Candy Kingdom; `TWEAK='...'` runs code before each match (used to compare growth curves and zone settings) |
 | giantstep.js | Sixteen giants smashing at once at 60 steps a second: main-thread cost per frame, smash animations, breaks, particles, debris pieces and bursts per second, and how many debris and burst pieces are in flight (one long run, so only models cut before it burst). `node giantstep.js [points] [seconds]` |

@@ -222,8 +222,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 </style>
 <div id="hud" class="hide hid2">
   <div class="hl"><div id="scoreCard" class="hcard"><div class="scRow"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg><span id="sc">0</span></div>
-    <div id="pw" role="group" aria-label="Smash Power tier 1"><span class="pwI"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span><span class="pwL">Smash Power<em>MAX</em></span><b class="pwT">Tier <i id="pwN">1</i></b></div>
-    <div class="bar"><i id="bar"></i></div></div>
+    <div id="pw" role="group" aria-label="Smash Power tier 1"><span class="pwI"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg></span><span class="pwL">Smash Power</span><b class="pwT" id="pwT">Tier <i id="pwN">1</i></b></div>
+    <div class="bar"><i id="bar"></i><em>MAX</em></div></div>
     <button id="pauseBtn" aria-label="Pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button></div>
   <div class="hc"><div id="tm" class="hcard"><svg class="ic" aria-hidden="true"><use id="tmUse" href="#i-clock"/></svg><span class="tmw"><small id="tmL"></small><span id="tmT">2:00</span></span></div>
     <div id="brRow"><span class="hcard brc" aria-label="Players left"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><b id="brN">16</b></span><span class="hcard brc" id="brLv" aria-label="Lives"></span></div></div>
@@ -382,9 +382,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #sc.bump{animation:scb .32s cubic-bezier(.3,1.7,.5,1)}@keyframes scb{0%{transform:scale(1)}35%{transform:scale(1.2);color:#ffe27a}100%{transform:scale(1)}}
 /* Smash Power: the same panel in every world (label, tier, bar to the next tier). A new tier only lights up this panel */
 #pw{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"l l" "i t";align-items:center;column-gap:.375rem;margin:.0625rem 0 .3125rem}
-.pwL{grid-area:l;display:flex;align-items:center;gap:.3125rem;font:900 clamp(min(8.4px,calc(var(--aw)*2.6)),calc(var(--aw)*2.45),.625rem)/1.15 Nunito,sans-serif;letter-spacing:.0312rem;text-transform:uppercase;color:var(--hink);white-space:nowrap}
-.pwL em{display:none;font:900 .5625rem/1 Nunito,sans-serif;letter-spacing:.0312rem;padding:.125rem .3125rem;border-radius:6.1875rem;background:linear-gradient(#ffe27a,#ffb01f);color:#4a2600}
-#scoreCard.max .pwL em{display:block}
+.pwL{grid-area:l;font:900 clamp(min(8.4px,calc(var(--aw)*2.6)),calc(var(--aw)*2.45),.625rem)/1.15 Nunito,sans-serif;letter-spacing:.0312rem;text-transform:uppercase;color:var(--hink);white-space:nowrap}
 .pwI{grid-area:i;width:1.75rem;height:1.75rem;display:grid;place-items:center}.pwI .ic{font-size:1.8125rem;filter:drop-shadow(0 .125rem 0 #080b2a)}
 .pwT{grid-area:t;font:400 1.1875rem/1.1 'Lilita One',Nunito,sans-serif;letter-spacing:.0187rem;color:#fff;white-space:nowrap;text-shadow:0 .125rem 0 #080b2a}
 #pwN{display:inline-block;font-style:normal;min-width:.55em;transform-origin:50% 70%}
@@ -393,6 +391,9 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6.1875rem;background:linear-gradient(90deg,#ff3f8e,#ff8a3d 55%,#ffd23f);box-shadow:inset 0 .125rem 0 #ffffff59,0 0 .625rem #ff8a3d80;transition:width .45s cubic-bezier(.2,.8,.2,1)}
 .bar i::after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:repeating-linear-gradient(-55deg,#ffffff2e 0 .3125rem,#fff0 .3125rem .625rem);background-size:1.25rem 100%;animation:bars 1s linear infinite}
 #scoreCard.max .bar i{background:linear-gradient(90deg,#ffe27a,#ffc21a)}
+/* the highest tier: the word stands inside the full bar, so it can never be wider than the panel */
+.bar em{display:none;position:absolute;left:0;right:0;top:0;bottom:0;align-items:center;justify-content:center;font:900 .625rem/1 Nunito,sans-serif;letter-spacing:.125rem;text-indent:.125rem;color:#4a2600}
+#scoreCard.max .bar em{display:flex}
 /* a new tier: a small glow round the panel, the number and the icon pop, the bar runs full and starts again. Nothing over the game */
 #scoreCard.lvl{animation:pwglow 1s ease-out}@keyframes pwglow{0%,100%{box-shadow:var(--hsh)}22%{box-shadow:inset 0 0 0 .125rem #ffd23f,0 0 0 .1875rem #ffd23f4d,0 0 1.125rem .25rem #ffd23f80}}
 #scoreCard.lvl .pwI{animation:pwic .55s cubic-bezier(.3,1.8,.5,1)}@keyframes pwic{0%{transform:scale(.6) rotate(-14deg)}100%{transform:none}}
@@ -410,6 +411,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #hud.br #tm{height:2.875rem;padding:0 .8125rem 0 .375rem;gap:.3125rem}#hud.br #tm .ic{font-size:1.875rem}
 #hud.br #tmL{display:block;margin:.0625rem 0 .125rem;font:900 .5625rem/1 Nunito,sans-serif;letter-spacing:.0688rem;color:var(--hink);text-shadow:none;white-space:nowrap}
 #hud.br #tmT{font-size:1.3125rem;line-height:1}
+#hud.br #scoreCard{padding-left:.4375rem;padding-right:.4375rem}#hud.br .pwL{letter-spacing:0}   /* three panels side by side leave this one the least room */
 #tm.shr{--hb:linear-gradient(180deg,#a47bff,#6236e0);animation:pulse .6s infinite alternate}#tm.shr #tmL{color:#efe6ff}
 #brRow{display:none;align-items:center;gap:.3125rem}#hud.br #brRow{display:flex}
 .brc{display:flex;align-items:center;gap:.1875rem;height:1.875rem;padding:0 .625rem 0 .3125rem;border-radius:6.1875rem;font:400 1.125rem/1 'Lilita One',Nunito,sans-serif;text-shadow:0 .125rem 0 #080b2a}
@@ -6785,7 +6787,7 @@ function miniZone(Q,k){const x=Q(Z.cx),z=Q(Z.cz),r=Math.max(0,Z.r*k);mctx.save()
 /* ---- match HUD: score counter, growth panel, timer and live leaderboard ---- */
 const HUD={sc:0,shown:-1,len:0,bumpT:0,tier:-1,best:-1,fill:'0%',ft:0,lbH:0,tm:'',rows:new Map(),gap:null,first:true,refit:false};
 // shrink a label just enough to fit its box (only runs when the text or the screen size changes)
-function fitFont(el,max,min){max*=UI;min*=UI;el.style.fontSize=max+'px';const w=el.scrollWidth,a=el.clientWidth;if(a>0&&w>a+.5)el.style.fontSize=Math.max(min,Math.floor(max*a/w*10)/10)+'px'}
+function fitFont(el,max,min){max*=UI;min*=UI;el.style.fontSize=max+'px';const w=el.scrollWidth,a=el.clientWidth;if(a>0&&w>a)el.style.fontSize=Math.max(min,Math.floor(max*(a-.5)/w*10)/10)+'px'}
 addEventListener('resize',()=>{HUD.refit=true});
 const tierIdx=rs=>{const can=rs+.001;let i=0;while(i<SPOW.length&&SPOW[i]<=can)i++;return i};   // the Smash Power tier of a head this big
 const kfmt=v=>v<10000?v.toLocaleString():v<1e6?(v/1000).toFixed(v<1e5?1:0).replace(/\.0$/,'')+'k':(v/1e6).toFixed(1)+'M';
@@ -6794,21 +6796,21 @@ function hudReset(){HUD.sc=player?player.score:0;HUD.shown=-1;HUD.len=0;HUD.bump
   for(const r of HUD.rows.values())r.el.remove();HUD.rows.clear();const lb=$('lb');lb.textContent='';lb.style.height='';HUD.gap=document.createElement('i');HUD.gap.className='gap';HUD.gap.style.opacity=0;lb.appendChild(HUD.gap);
   clearTimeout(HUD.ft);HUD.ft=0;$('scoreCard').classList.remove('lvl');pwShow(HUD.best);$('tm').classList.remove('hot')}
 function hudScore(dt){const sc=player.score;if(sc!==HUD.sc){const d=sc-HUD.sc;HUD.sc=d<1.5?sc:HUD.sc+d*Math.min(1,dt*9)}
-  const v=Math.round(HUD.sc);if(v!==HUD.shown){const up=v>HUD.shown&&HUD.shown>=0,t=v.toLocaleString();HUD.shown=v;$('sc').textContent=t;if(t.length!==HUD.len){HUD.len=t.length;fitFont($('sc'),31,18)}
+  const v=Math.round(HUD.sc);if(v!==HUD.shown){const up=v>HUD.shown&&HUD.shown>=0,t=v.toLocaleString();HUD.shown=v;$('sc').textContent=t;if(t.length!==HUD.len){HUD.len=t.length;fitFont($('sc'),31,13)}
     if(up&&HUD.bumpT<=0){HUD.bumpT=.28;anim($('sc'),[{transform:'scale(1)'},{transform:'scale(1.16)',color:'#ffe27a',offset:.3},{transform:'scale(1)'}],300)}}
   HUD.bumpT-=dt}
 function lbRow(h){const el=document.createElement('div');el.className='row'+(h===player?' me':h.pal?' pal':'');el.innerHTML='<span class="rk"></span><span class="av"><img alt=""></span><span class="nm"></span><span class="pt">0</span>';
   el.querySelector('.nm').textContent=h.name;const img=el.querySelector('img');el.style.opacity=0;$('lb').appendChild(el);
   return {el,h,rk:el.firstChild,img,pt:el.lastChild,y:-1,rank:0,disp:h.score,shownPt:-1,on:false,bt:0,fresh:true}}
 // the Smash Power panel: the tier, and the bar toward the next one. A new tier runs the bar full, then starts the next from the left
-function pwShow(t,up){const c=$('scoreCard'),top=t>=SPOW.length;HUD.tier=t;$('pwN').textContent=Math.max(1,t);c.classList.toggle('max',top);$('pw').setAttribute('aria-label','Smash Power tier '+Math.max(1,t)+(top?', the highest':''));
+function pwShow(t,up){const c=$('scoreCard'),top=t>=SPOW.length;HUD.tier=t;$('pwN').textContent=Math.max(1,t);fitFont($('pwT'),19,13);c.classList.toggle('max',top);$('pw').setAttribute('aria-label','Smash Power tier '+Math.max(1,t)+(top?', the highest':''));
   if(!up)return;c.classList.remove('lvl');void c.offsetWidth;c.classList.add('lvl');sfx('tier');buzz(12)}
 function pwBar(w,up){const b=$('bar');HUD.fill=w;if(up){b.style.transition='width .16s ease-out';b.style.width='100%';clearTimeout(HUD.ft);HUD.ft=setTimeout(()=>{HUD.ft=0;b.style.transition='none';b.style.width=HUD.tier>=SPOW.length?'100%':'0%';void b.offsetWidth;b.style.transition='';b.style.width=HUD.fill},190)}
   else if(!HUD.ft)b.style.width=w}
 function hudTick(){const P=player,ti=tierIdx(P.rs),up=ti>HUD.best;
   if(ti!==HUD.tier||up)pwShow(ti,up);if(up)HUD.best=ti;
   const lo=ti>0?SPOW[ti-1]:SPOW[0],hi=SPOW[ti];pwBar((hi?clamp((P.rs+.001-lo)/(hi-lo),0,1)*100:100).toFixed(1)+'%',up);
-  if(HUD.refit){HUD.refit=false;fitFont($('sc'),31,18);if(SOLOB.on||TUT.on)wptFit()}
+  if(HUD.refit){HUD.refit=false;fitFont($('sc'),31,13);fitFont($('pwT'),19,13);if(SOLOB.on||TUT.on)wptFit()}
   // timer
   if(Z.on)brHud();else{const tt=clockTxt(timeLeft);if(tt!==HUD.tm){HUD.tm=tt;$('tmT').textContent=tt;$('tm').classList.toggle('hot',timeLeft<10)}}
   if(SOLOB.on){sbTick();HUD.first=false;return}
