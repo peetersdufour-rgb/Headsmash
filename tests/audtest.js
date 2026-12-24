@@ -22,8 +22,7 @@ try{
   ok(await E("!AUD.spr.candy&&Object.keys(__cc).every(k=>!AUD.spr.sfx.c[k])"),'in Suburban City Candy Kingdom\'s sounds are not loaded');
   ok(!miss.length,'every sound and tune the game uses is in the sprites'+(miss.length?' (missing '+miss+')':''));
   await sleep(1500);let m=JSON.parse(await E(meter));ok(m.rms>.003,'the lobby music is audible on the output (rms '+m.rms.toFixed(4)+', peak '+m.pk.toFixed(3)+')');
-  let ahead=[];for(let i=0;i<8;i++){ahead.push(+(await E("(AUD.mus.k-(AUD.ac.currentTime-AUD.mus.t0)/AUD.mus.sec).toFixed(2)")));await sleep(300)}
-  ok(ahead.every(a=>a>=0&&a<=12),'the sequencer stays just ahead of the audio clock (steps ahead: '+ahead.join(', ')+')');
+  ok(await E("(()=>{const s=AUD.mus.src,q=s.buffer.sampleRate,c=AUD.spr.lobby.c.loop;return AUD.spr.lobby.buf===s.buffer&&s.loop&&Math.abs(s.loopEnd-s.loopStart-c.d)<2/q&&[s.loopStart,s.loopEnd].every(x=>x*q===Math.round(x*q))&&s.loopStart>.2&&s.loopEnd<s.buffer.duration-.05})()"),'it is the theme: a finished recording that the audio engine repeats by itself, from whole sample to whole sample, never the marker click');
   // menus: the lobby music carries on from screen to screen
   const k0=await E("AUD.mus.t0");await P.p.click('#gearBtn',{force:true});await sleep(700);
   ok(await E("!$('settings').classList.contains('hide')&&AUD.mus.n==='lobby'&&AUD.mus.t0==="+k0),'opening Settings keeps the same lobby track playing (no restart)');
@@ -66,11 +65,13 @@ try{
   // Solo: its own track, never two tracks at once
   await sleep(500);let mem0=await E("JSON.stringify(Object.keys(AUD.spr).sort())");
   await E("playSolo();0");await sleep(300);
-  ok(await E("state==='play'&&AUD.want==='solo'"),'PLAY SOLO asks for the Solo track');
+  ok(await E("state==='play'&&AUD.want==='solo'"),'PLAY SOLO asks for the Solo track');ok(await E("!AUD.spr.lobby&&!AUD.ld.lobby"),'the decoded theme (the biggest sound in the game) is let go right away');
   await waitE(P,"AUD.mus&&AUD.mus.n==='solo'",20000,'solo track');
   ok(await E("AUD.mus.t0>=AUD.gate-.001"),'the Solo track starts only after the lobby track has faded (no overlap)');
   ok(await E("!AUD.spr.lobby&&!!AUD.spr.solo"),'only one music track stays decoded: '+await E("Object.keys(AUD.spr).join()"));
   await sleep(1200);m=JSON.parse(await E(meter));ok(m.rms>.003,'Solo music is audible (rms '+m.rms.toFixed(4)+')');
+  let ahead=[];for(let i=0;i<8;i++){ahead.push(+(await E("(AUD.mus.k-(AUD.ac.currentTime-AUD.mus.t0)/AUD.mus.sec).toFixed(2)")));await sleep(300)}
+  ok(ahead.every(a=>a>=0&&a<=12),'the sequencer stays just ahead of the audio clock (steps ahead: '+ahead.join(', ')+')');
   // a smash makes a sound by material: a tree cracks (wood) with a leafy accent, or rustles (leaves) with a crack when small
   let sm=JSON.parse(await E(`(()=>{let o=null,bd=1e9;for(const x of objs)if(x.alive&&dxKind(x)==='tree'&&!x.gone&&x.die<0){const d=Math.hypot(x.x-player.x,x.z-player.z);if(d<bd){bd=d;o=x}}if(!o)return '{}';
     for(const v of AUD.vo.slice())vStop(v,AUD.ac.currentTime);breakObj(o,player,true);flushBatch(player,0,true);return JSON.stringify({s:+o.s.toFixed(2),ks:AUD.vo.map(v=>v.k)})})()`));
@@ -121,6 +122,12 @@ try{
   await E("Z.st=1;0");await sleep(2500);ok(await E("AUD.mus.wl===3"),'and it never drops back during the match');
   m=JSON.parse(await E(meter));ok(m.rms>.003,'Battle Royale music is audible (rms '+m.rms.toFixed(4)+')');
   await E("leaveMatch();0");await sleep(1500);
+  // music off from the start: the theme is neither fetched nor decoded; switched on, it comes
+  const Q=await player(b,{name:'Quiet',vp:{width:390,height:844},extra:{...SAVE,mus:false}});const get=[];Q.p.on('request',r=>get.push(r.url()));await sleep(600);await Q.p.mouse.click(195,300);
+  await waitE(Q,"!!(AUD.spr.sfx&&AUD.spr.kit)",30000,'effects without music');await sleep(9000);
+  ok(await Q.E("!AUD.mus&&!AUD.spr.lobby&&!AUD.raw.lobby&&save.mus===false")&&!get.some(u=>/theme/.test(u)),'music off: the lobby theme is not loaded at all');
+  await Q.E("playSolo();0");await waitE(Q,"state==='play'&&AUD.want==='solo'",60000,'a match without music');await sleep(1500);await Q.E("leaveMatch();0");await sleep(2500);ok(await Q.E("state==='menu'&&!AUD.mus&&!AUD.spr.lobby")&&!get.some(u=>/theme/.test(u)),'nor after a match');
+  await Q.p.click('#gearBtn',{force:true});await sleep(600);await Q.p.click('#musBtn',{force:true});await waitE(Q,"AUD.mus&&AUD.mus.n==='lobby'&&AUD.mb.gain.value>.1",15000,'theme after switching music on');ok(true,'switched on in Settings: the theme comes');
   ok(await E("JSON.stringify(Object.keys(AUD.spr).filter(k=>MUSIC.includes(k)))")!=='[]','music decoded: '+await E("Object.keys(AUD.spr).join()"));
   ok(!P.errs.length,'no page errors'+(P.errs.length?': '+P.errs.slice(0,3).join(' | '):''));
 }catch(e){console.log('FAIL exception '+(e.stack||e));fails++}

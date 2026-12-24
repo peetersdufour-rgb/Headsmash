@@ -3,7 +3,68 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (24 December 2026, later: build 2026-12-24b, released to the live game)
+## Where things stand (24 December 2026, night: build 2026-12-24d, released to the live game)
+
+**The owner's song without the voice stays, and it now plays through the start too.** Their words: "Can you actually keep the house music song that I had gave you and you
+put it with no lyrics" and "I want it to be playing during the intro as well". None of the seven samples made for them is used.
+
+- **"Tap to start".** An iPhone keeps a page silent until its first touch, so the tap has to come before the film. The start now opens with a picture: the giant from the
+  app cover over the Suburban City, for a tall screen, in three layers (`assets/ui/title_sky|hero|city.webp`, 174 KB together, made by `tools/title_picture.py` from the
+  cover's own layers; each only as high as what is on it, since an unpacked picture costs 4 bytes a pixel), so he rises behind the town and sways. It is also the loading screen (three dots). No name on it, as on the cover: the film brings the name.
+- **Behind the picture** everything for the film gets ready (`introTitle`): the models that will burst are cut, the city and the logo are built, the song and the film's
+  sounds are unpacked (`audLoad(n,true)`: also before an iPhone has a sound engine, through an offline one). So the film starts at once and runs through. After 4.5 seconds the text shows
+  anyway, and what is missing is made during the film as before.
+- **The tap** dives into the giant's visor and starts song and film together. The song starts two bars before its beat comes in (bar 8 of the loop, `MUSBEAT`), the
+  studio's plate lands on the fourth beat and the HEAD SMASH logo on the moment the beat comes in: the flight is made as long as that needs (`introAim`, 1.15 to 2.3 s)
+  and follows the sound clock. If the song comes late, the logo lands on a later beat. From the tap to the lobby: 4.8 s. The song is not started again in the lobby.
+- **In tune:** the studio's giggle and the logo's glint are in C, the song is in C sharp minor. With the song they play a half step lower (and 6 percent slower, picture
+  too), where every note of theirs belongs to the song's key, and all film sounds are quieter than before (`INXV`).
+- **When it does not wait** (`TTL`): music off, or a browser that lets sound play at once: the film starts by itself. Without a film (less motion, a start that did not finish,
+  an automatic update) the picture waits too and the tap opens the lobby. An early tap, while still loading, counts. A double tap does not skip the film.
+- A newer version that is found before the tap takes over at once, with the same picture (the check runs 1.2 s after the start now, 2.5 s before).
+- **Memory** (Safari's engine on this machine, next to 2026-12-24c): about 30 to 40 MB more in the lobby and in a match (of about 500 and 580). The start stays
+  below what a match needs.
+- **Tests on this build:** solotest, tuttest, audtest, audloop, audgiant, brtest, hometest, smoke, settest, pgtest, pftest, restest, worldtest, ptmatch, ptmatch2, veiltest,
+  whtest, ptoffline and introtest (now seven parts, 5 to 7 are new) pass. Parts 1 and 4 of introtest failed once with three suites at a time on the machine (the film's
+  16-second limit, a fixed pause in the test) and passed without the crowd. In Safari's engine the picture waits in silence, and a tap starts song and film together. The picture was looked
+  at on nine screens, 320x568 to 1280x800. Measured at full speed: the song starts 8 to 38 ms after the tap, the logo lands within 10 ms of the beat. **Not tested: a real iPhone.**
+- **Published test copy** (main 8a4fcc7) checked from its own address: its 53 files equal the tested ones, the picture waits in silence, the tap starts the song with the film and
+  it goes on in the lobby; a save of an older build keeps everything.
+- **Released to the live game** on the owner's word ("You can push that to main"). The way back to the version before it (2026-12-24b): `git checkout 56069be -- index.html` on
+  main. `audio/lobby.mp3` and `audio/lobby.json` (the old lobby track) are still there for that, and for pages opened before the release; the next release can remove them.
+- **Next, not started:** a theme of its own for each map (Suburban City, Candy Kingdom), the owner's idea.
+
+## Before that (24 December 2026, evening: build 2026-12-24c, only ever on the test copy)
+
+**The lobby has its signature music.** The owner wants one piece that is always the same in the lobby, and later a theme for each map. They
+turned down four new pieces made for it and gave their own song. Of two one-minute loops cut from it they chose A (with the beat and the riff from the
+end), and asked for it without the singing: "I feel like it would feel more chill without lyrics".
+
+- **The loop** (`audio/theme.mp3`, 60.5 s, 1.2 MB): the first part of the song, the first beat, the riff from the end, the calm middle, and round
+  again. The voice was taken out where somebody sings; the two bars that were nothing but voice are filled from the same song. How it was made and
+  how to change it: `tools/music/README.md`. The song itself is not in this repository.
+- **In the game** (`MUSF`, `musLoop`): the lobby track is a finished recording now, repeated by the audio engine itself. Checked in Chromium and in
+  Safari's engine: every sample that comes out around the point where it goes round is the file's own, although Safari starts a decoded file
+  25 ms late (the loop has a bit of itself before and after it for that). As before it carries on from menu to menu, and starts from its beginning after a match.
+- It is about as loud as the track before it, for headphones and for a phone's own speaker (numbers in `tools/music/README.md`).
+- **Memory:** 22 MB while the lobby is open (5 MB before), let go in the moment a match starts. The file is fetched once the lobby stands, so on an
+  iPhone the music can start with the first touch. Players who have music switched off do not load it at all.
+- The match music (Solo, Classic, Battle Royale) is as it was.
+- **Tests on this build:** audtest and audloop (both changed for the theme), audgiant, solotest, tuttest, brtest, ptmatch, ptoffline, restest, settest, hometest,
+  veiltest, smoke, worldtest and introtest pass. With three to five suites at a time on the machine a few checks that depend on timing failed and passed when
+  run alone: the 16-second limit of the start film (introtest), a reconnect timer (ptoffline), the Solo track's notes (audloop), two rivals who met in the first
+  second (worldtest). The published test copy was played from its own address: its 50 files equal the tested ones, the theme plays .7 s after the first touch
+  and again after a match; the live game still has its old lobby track. **Not tested: a real iPhone.**
+- `audio/lobby.mp3` and `audio/lobby.json` (the old lobby track) stay for one release, for pages opened before it and for the way back. Remove them after that.
+
+**The owner's word (same evening):** not this one, "it sounds weird with the lyrics cut off". They want something in the spirit of Fall Guys with a riff of its own, not
+necessarily house. Three original samples were sent (`tools/music/README.md`, last part); the test copy keeps the loop above until they choose. They also noticed that
+the music only starts after a tap: that is Safari's rule. Idea for the next build: a short "Tap to start" on the opening screen, so the tap comes before the lobby.
+The three goofy samples were "too annoying"; four softer ones with recorded instruments were sent next (Good Mood, Rooftop, First Light, Daydream; see
+`tools/music/README.md`). Nothing of this is in the game until the owner chooses.
+Later: themes for Suburban City and Candy Kingdom (their idea, not started).
+
+## Before that (24 December 2026, later: build 2026-12-24b, released to the live game)
 
 **A downtown in Candy Kingdom.** The owner tried 2026-12-24a: packed enough, but "there isn't a lot of big stuff to break when we get big", and
 the towers stood "too scattered", where the city has many big buildings together. They had Codex build seven thick towers ("Candy Grand
@@ -527,7 +588,7 @@ three stars.
   - Only one music track plays at a time: a track fades out before the next starts, and only the track in use stays decoded.
   - A limiter and a soft clip on the output mean many sounds at once never clip.
   - The game never waits for the audio files.
-- Music: four original tracks, played by a small sequencer from instrument samples (rendered from the FluidR3 soundfont, MIT
+- Music (since build 2026-12-24c the lobby plays the owner's song instead, see the top): four original tracks, played by a small sequencer from instrument samples (rendered from the FluidR3 soundfont, MIT
   licence, `audio/CREDITS.txt`). The sequencer loops a track with no seam and can add parts during a match.
 
   | Track | Tempo | Length | Notes |
