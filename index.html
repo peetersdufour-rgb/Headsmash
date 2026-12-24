@@ -2119,7 +2119,7 @@ const TXF={
 const ROADS=[],BLOCKS=[];for(let v=-280;v<=280;v+=40)ROADS.push(v);for(let v=-260;v<=260;v+=40)BLOCKS.push(v);
 let B=300;const CELL=24;
 let world=new THREE.Group();scene.add(world);
-let objs=[],movers=[],grid=new Map(),bGeo=[],MAPID='city',MAPK='',miniBase=null,dying=[],goneL=[],growing=[];
+let objs=[],movers=[],grid=new Map(),bGeo=[],MAPID='city',MAPK='',miniBase=null,miniTow=[],dying=[],goneL=[],growing=[];
 const gk=(i,j)=>(i+256)*2048+(j+256);let gS=1;
 function gAdd(o){const r=o.br,i0=Math.floor((o.x-r)/CELL),i1=Math.floor((o.x+r)/CELL),j0=Math.floor((o.z-r)/CELL),j1=Math.floor((o.z+r)/CELL);
   for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=gk(i,j);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(o)}}
@@ -3483,7 +3483,7 @@ function groundFor(m,types){const M=MAPS[m],add=o=>{world.add(o);return o},dum=n
   x.fillStyle=m==='beach'?'#b88a55':'#4b5163';for(const r of ROADS){x.fillRect(Q(-B),Q(r-4),2*B*k,8*k);x.fillRect(Q(r-4),Q(-B),8*k,2*B*k)}miniBase=c}
 // nothing of the old world stays: on screen, in the grids, in the lists of things falling, fading and growing back
 function worldClear(){scene.remove(world);for(const g of bGeo){const sh=g.userData&&g.userData.sh;if(sh){for(const k of sh)g.deleteAttribute(k);g.index=null}g.dispose()}for(const st of ISL){st.im.dispose();if(st.fz){st.fz.dispose();st.fz=null}if(st.fim){st.fim.dispose();st.fim=null}}
-  bGeo=[];objs=[];movers=[];moversV=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();CL=[];fbWorld();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;DECO=[];SUBM=null;MAPK=''}
+  bGeo=[];objs=[];miniTow=[];movers=[];moversV=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();CL=[];fbWorld();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;DECO=[];SUBM=null;MAPK=''}
 // lay: the layout for this kind of match (subKey) of a world that has a pack; without one (or before it has loaded) the city is the
 // procedural town, and that town also stands in for a world whose pack is not here
 function buildWorld(m,lay){if(!MAPS[m])m='city';let nk=lay&&subReady(lay,m)?lay:null;if(!nk&&PACKS[m]&&m!=='city'){m='city';nk=lay&&subReady(lay,m)?lay:null}applyTheme(m);worldClear();MAPID=m;MAPK=nk?m+':'+nk:m;B=300;
@@ -3623,7 +3623,7 @@ function subBuild(key){const L=SUB.lay[key],K=SUB.kit,rr=Math.random;SUBM=L;B=L.
     // pedestrians stroll along the pavements (about one in three stretches has someone on it)
     for(const b of L.walk)if(Math.random()<.36)person((b[0]+b[1])/2,(b[2]+b[3])/2,b);
     if(L.side)for(const [x,z,r] of L.side)if(Math.random()<.42&&subLandL(L,x,z)&&ckFree(x,z,r))person(x,z,[x-r,x+r,z-r,z+r]);
-    if(L.gnd)ckMini(L);else subMini(L)}finally{Math.random=rr}}
+    if(L.gnd){ckMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=40)}else subMini(L)}finally{Math.random=rr}}
 // Candy Kingdom's ground: streets, plazas, lawns, the river and the hills around it, in pieces small enough to leave out when out of sight
 function ckGround(L){let o=0;for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1],SUB.kit.gmats),m=new THREE.Mesh(g,CM.pg),s=Math.max(r[5],r[6]);o+=r[0]*12+((r[1]*2+3)&~3);
     m.position.set(r[2],r[3],r[4]);m.scale.set(r[5],r[6],r[5]);g.boundingSphere=new THREE.Sphere(new THREE.Vector3((r[7]-r[2])/r[5],(r[8]-r[3])/r[6],(r[9]-r[4])/r[5]),r[10]/s);
@@ -6772,8 +6772,10 @@ function updateCamera(dt,T){const P=camHead(),io=BRI.on&&state==='play'&&P===pla
 let ovW=1,ovH=1;function project(x,y,z){tmp.set(x,y,z).project(camera);return tmp.z>1?null:[(tmp.x*.5+.5)*ovW,(-tmp.y*.5+.5)*ovH]}
 function applyLOD(r){LODK=r>8?.8:r>4?.9:1;DBR.fb0=r>8?200:r>4?230:260}
 let hudT=0;const mctx=$('mini').getContext('2d');
+// Candy Kingdom's big towers are marked for as long as they stand, so a giant sees where the next ones are
+function miniTowers(Q,k){for(let n=0;n<2;n++){mctx.fillStyle=n?'#7a2fc4':'#ffffff';for(const o of miniTow){if(o.gone||o.die>=0)continue;const w=Math.max(4.6,o.hx*2*k)+(n?0:2.4);mctx.fillRect(Q(o.x)-w/2,Q(o.z)-w/2,w,w)}}}
 function drawMini(){if(!miniBase||!player)return;const E=B+12,k=224/(2*E),Q=u=>(u+E)*k;mctx.setTransform(1,0,0,1,0,0);mctx.drawImage(miniBase,0,0,336,336);mctx.setTransform(1.5,0,0,1.5,0,0);
-  if(Z.on)miniZone(Q,k);
+  if(miniTow.length)miniTowers(Q,k);if(Z.on)miniZone(Q,k);
   for(const h of heads){if(!h.alive||h===player)continue;mctx.fillStyle=h===SPEC?'#ffd23f':'#ffffff';mctx.strokeStyle='#1d2340';mctx.lineWidth=3;mctx.beginPath();mctx.arc(Q(h.x),Q(h.z),clamp(3+h.rs*1.2,4,12),0,TAU);mctx.fill();mctx.stroke()}
   if(player.alive){const x=Q(player.x),z=Q(player.z),a=player.face;mctx.fillStyle='#ff4f8b';mctx.strokeStyle='#fff';mctx.lineWidth=3;mctx.beginPath();mctx.moveTo(x+Math.sin(a)*13,z+Math.cos(a)*13);mctx.lineTo(x+Math.sin(a+2.4)*9,z+Math.cos(a+2.4)*9);mctx.lineTo(x+Math.sin(a-2.4)*9,z+Math.cos(a-2.4)*9);mctx.closePath();mctx.fill();mctx.stroke()}}
 function miniZone(Q,k){const x=Q(Z.cx),z=Q(Z.cz),r=Math.max(0,Z.r*k);mctx.save();mctx.beginPath();mctx.rect(-4,-4,232,232);mctx.arc(x,z,r,0,TAU);mctx.fillStyle='rgba(104,46,224,.42)';mctx.fill('evenodd');

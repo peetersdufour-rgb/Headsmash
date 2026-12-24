@@ -3,6 +3,14 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
+## Paused: Candy Kingdom downtown (build 2026-12-24b, not tested in full, not published)
+- The owner found too few big buildings in Candy Kingdom and the towers too scattered. `tools/candy_pack.py` (`TOWN`, `LOT`, `town()`) now groups
+  them: a downtown in the middle of Solo and Classic with groups around it, a ring in Battle Royale. Over 40 m high: Solo 60 (was 9), Classic 28 (6),
+  Battle Royale 26 (6). A simulated giant breaks 6 to 12 of them per 30 s (was 2 to 4; the city 7 to 14). The minimap marks them while they stand.
+- Waiting for ten thick towers from Codex (`ck_big_01` to `ck_big_10`, 17 to 22 m wide, 45 to 115 m high). They go on the wide lots (`huge`) in the
+  middle first; smaller things make room. Lots for the two giants must become 22 m wide.
+- Then: look at the start film (the logo lands in the downtown), `PRG.bar.candy`, all suites, speed, memory, test copy. Live game: 2026-12-23c.
+
 ## Where things stand (24 December 2026: build 2026-12-24a, on the test copy)
 
 **Candy Kingdom**, the owner's second Codex map (with the nine candy skyscrapers from their second file), is the second world of the
