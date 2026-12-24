@@ -1797,7 +1797,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 .ptcd.tick b{animation:ptcdp .9s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes ptcdp{0%{transform:scale(2.2);opacity:0}25%{transform:scale(1);opacity:1}85%{opacity:1}100%{transform:scale(.9);opacity:0}}
 .pznote{margin:-.125rem 0 .125rem;font:800 .8125rem/1.3 Nunito,sans-serif;color:#5b6098;text-align:center}
-.inparty #boGo,.inparty #bsGo{display:none!important}
+.inparty #boGo,.inparty #bsGo{display:none!important}.inparty .borow{grid-template-columns:minmax(0,12rem);justify-content:center}
 .pbz{display:block;color:#ffd23f;font:900 .6875rem Nunito,sans-serif}
 @media (prefers-reduced-motion:reduce){.ptcd.tick b{animation:none}}
 </style>
@@ -2183,10 +2183,14 @@ function fadeMat(m){if(m.userData.fade)return m.userData.fade;const f=m.clone(),
 let CL=[];
 function cellsBuild(){const M=new Map();CL=[];for(const o of DECO.length?objs.concat(DECO):objs){if(o.path||o.walk||o.drive||o.drive2)continue;const k=gk(Math.floor(o.x/CELL),Math.floor(o.z/CELL));let c=M.get(k);
   if(!c){c={x:(Math.floor(o.x/CELL)+.5)*CELL,z:(Math.floor(o.z/CELL)+.5)*CELL,list:[],mh:0,mb:0,mc:0};M.set(k,c);CL.push(c)}c.list.push(o);c.mh=Math.max(c.mh,o.h);c.mb=Math.max(c.mb,o.br);c.mc=Math.max(c.mc,o.cd)}}
-// the faded twin of a set reads the model's own buffers (sh: they are handed back before the twin is disposed of, see worldClear)
+// the faded twin of a set reads the model's own buffers (sh: they are handed back before the twin is disposed of, see worldClear). A map
+// model's twin is drawn in two steps after everything else: its depth (FZM), then its colours, so only the nearest surface lies over what is
+// behind it. (Drawn in one step, a house of many layers piled them up to a milky wall, and the player behind it could hardly be seen)
+const FZM=new THREE.MeshBasicMaterial({colorWrite:false,transparent:true,fog:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
 function fimOf(s){if(s.fim)return s.fim;const cap=96,geo=new THREE.BufferGeometry();geo.setIndex(s.geo0.index);geo.userData.sh=Object.keys(s.geo0.attributes);for(const k of geo.userData.sh)geo.setAttribute(k,s.geo0.attributes[k]);geo.setAttribute('ialpha',new THREE.InstancedBufferAttribute(new Float32Array(cap),1));if(s.sty)geo.setAttribute('bsty',new THREE.InstancedBufferAttribute(new Float32Array(cap*4),4));
   const im=new THREE.InstancedMesh(geo,fadeMat(s.mat),cap);im.frustumCulled=false;im.count=0;im.renderOrder=3;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(s.col)im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);
-  s.fim=im;s.fma=im.instanceMatrix.array;s.fca=s.col?im.instanceColor.array:null;s.fsa=s.sty?geo.attributes.bsty.array:null;s.faa=geo.attributes.ialpha.array;world.add(im);bGeo.push(geo);return im}
+  s.fim=im;s.fma=im.instanceMatrix.array;s.fca=s.col?im.instanceColor.array:null;s.fsa=s.sty?geo.attributes.bsty.array:null;s.faa=geo.attributes.ialpha.array;world.add(im);bGeo.push(geo);
+  if(s.mat===CM.n||s.mat===CM.p){const z=s.fz=new THREE.InstancedMesh(geo,FZM,cap);z.instanceMatrix=im.instanceMatrix;z.frustumCulled=false;z.count=0;z.renderOrder=8;im.renderOrder=9;world.add(z)}return im}
 const FRU=new THREE.Frustum(),PSM=new THREE.Matrix4(),PLA=new Float32Array(24),FOREST=[],PLOD2=24*24;let LODK=1,FARD=400;
 function packObj(o,cx,cy,cz){if(o.gone)return;const hy=o.h*.5,R=o.br+hy+2,dx=o.x-cx,dy=hy-cy,dz=o.z-cz,d2=dx*dx+dy*dy+dz*dz,cd=Math.min(FARD+R,o.cd*LODK);
   if(d2>cd*cd)return;for(let p=0;p<24;p+=4)if(PLA[p]*o.x+PLA[p+1]*hy+PLA[p+2]*o.z+PLA[p+3]<-R)return;
@@ -2226,7 +2230,7 @@ function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multi
   // a set with nothing to draw is hidden, so three.js skips it outright (otherwise each empty set still costs a draw call and its state
   // changes, in the main pass and again in the shadow pass: about two thirds of the sets are empty in a typical frame); a set that is all
   // too far away to throw a shadow into the shadow map stays out of the shadow pass (a third to a half of them while the player is small)
-  for(let i=0;i<ISL.length;i++){const s=ISL[i],im=s.im;im.count=s.n;im.visible=s.n>0;im.castShadow=s.cast&&s.sh;if(s.fim)s.fim.visible=s.fn>0;if(s.n){upd(im.instanceMatrix,s.n*16);if(s.ca)upd(im.instanceColor,s.n*3);if(s.sa)upd(im.geometry.attributes.bsty,s.n*4);if(s.s2a)upd(im.geometry.attributes.bst2,s.n*4)}
+  for(let i=0;i<ISL.length;i++){const s=ISL[i],im=s.im;im.count=s.n;im.visible=s.n>0;im.castShadow=s.cast&&s.sh;if(s.fim)s.fim.visible=s.fn>0;if(s.fz){s.fz.visible=s.fn>0;s.fz.count=s.fn}if(s.n){upd(im.instanceMatrix,s.n*16);if(s.ca)upd(im.instanceColor,s.n*3);if(s.sa)upd(im.geometry.attributes.bsty,s.n*4);if(s.s2a)upd(im.geometry.attributes.bst2,s.n*4)}
     if(s.fim){const f=s.fim;f.count=s.fn;if(s.fn){upd(f.instanceMatrix,s.fn*16);if(s.fca)upd(f.instanceColor,s.fn*3);if(s.fsa)upd(f.geometry.attributes.bsty,s.fn*4);upd(f.geometry.attributes.ialpha,s.fn)}}}}
 /* ---- camera obstruction: fade whatever stands between the camera and the player ---- */
 const FADE=[];let occT=0;
@@ -3478,7 +3482,7 @@ function groundFor(m,types){const M=MAPS[m],add=o=>{world.add(o);return o},dum=n
   x.fillStyle=m==='beach'?'#f6e7c6':'#e6e0d2';x.fillRect(Q(-B),Q(-B),2*B*k,2*B*k);for(const t of types){x.fillStyle=MINIC[PADT[t.t]]||'#ccc';x.fillRect(Q(t.cx-14),Q(t.cz-14),28*k,28*k)}
   x.fillStyle=m==='beach'?'#b88a55':'#4b5163';for(const r of ROADS){x.fillRect(Q(-B),Q(r-4),2*B*k,8*k);x.fillRect(Q(r-4),Q(-B),8*k,2*B*k)}miniBase=c}
 // nothing of the old world stays: on screen, in the grids, in the lists of things falling, fading and growing back
-function worldClear(){scene.remove(world);for(const g of bGeo){const sh=g.userData&&g.userData.sh;if(sh){for(const k of sh)g.deleteAttribute(k);g.index=null}g.dispose()}for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}
+function worldClear(){scene.remove(world);for(const g of bGeo){const sh=g.userData&&g.userData.sh;if(sh){for(const k of sh)g.deleteAttribute(k);g.index=null}g.dispose()}for(const st of ISL){st.im.dispose();if(st.fz){st.fz.dispose();st.fz=null}if(st.fim){st.fim.dispose();st.fim=null}}
   bGeo=[];objs=[];movers=[];moversV=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();CL=[];fbWorld();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;DECO=[];SUBM=null;MAPK=''}
 // lay: the layout for this kind of match (subKey) of a world that has a pack; without one (or before it has loaded) the city is the
 // procedural town, and that town also stands in for a world whose pack is not here

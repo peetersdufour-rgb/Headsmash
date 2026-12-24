@@ -79,7 +79,7 @@ try{
   // the new combat on both screens: a rival's red circle is locked in the same place, a miss leaves the guest dazed, dazed stars show
   await sleep(2600);
   const bi=await H.E(`(()=>{const G=heads.find(h=>h.net==='${gp}');for(const h of heads)if(h.bot&&h!==G&&Math.hypot(h.x-G.x,h.z-G.z)<40){h.x=clamp(G.x+(h.x>G.x?45:-45),-B+5,B-5);h.think=0}
-    const b=heads.find(h=>h.bot&&!h.net&&h.alive&&h.stun<=0);b.x=clamp(G.x+3,-B+5,B-5);b.z=G.z;b.acd=0;b.cbOff=1;window.__cb0=window.__cb0||cbBot;cbBot=(x,dt)=>{if(x.cbOff)return;__cb0(x,dt)};b.think=1e9;b.tx=b.x;b.tz=b.z;b.tgt='w';
+    const b=heads.find(h=>h.bot&&!h.net&&h.alive&&h.stun<=0&&cbFree(h)&&!(h.vul>0)&&!h.ak&&!(h.dsh>0))||heads.find(h=>h.bot&&!h.net&&h.alive&&h.stun<=0);b.x=clamp(G.x+3,-B+5,B-5);b.z=G.z;b.acd=0;b.cbOff=1;window.__cb0=window.__cb0||cbBot;cbBot=(x,dt)=>{if(x.cbOff)return;__cb0(x,dt)};b.think=1e9;b.tx=b.x;b.tz=b.z;b.tgt='w';
     G.prot=0;cbAttack(b,G);return b.hi})()`);
   const ring=await waitE(G,`heads[${bi}].ak===1&&!!heads[${bi}].tel&&heads[${bi}].tel.m.visible&&heads[${bi}].tel.m.material.uniforms.uC.value===TELC.foe`,3000,'red circle on the guest').then(()=>true,()=>false);
   const cH=JSON.parse(await H.E(`JSON.stringify([heads[${bi}].akX,heads[${bi}].akZ,heads[${bi}].akR])`)),cG=JSON.parse(await G.E(`JSON.stringify([heads[${bi}].akX,heads[${bi}].akZ,heads[${bi}].akR])`));
@@ -95,12 +95,12 @@ try{
   const gq=`JSON.stringify((h=>[h.x,h.z,h.vul])(heads.find(h=>h.net==='${gp}')))`;
   const gm0=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm0=JSON.parse(await H.E(gq));
   // (towards the most open side, for half a second and twelve frames at least: a wall next to the guest or a slow machine is not what this checks)
-  await G.E(`(()=>{let b=[40,0],q=-1;for(let k=0;k<16;k++){const a=k/16*TAU,dx=Math.cos(a),dz=Math.sin(a);let f=0;for(let d=1;d<=9;d++){const x=player.x+dx*d,z=player.z+dz*d;if(Math.abs(x)>B-3||Math.abs(z)>B-3||!subLand(x,z)||objs.some(o=>o.alive&&Math.hypot(o.x-x,o.z-z)<Math.max(o.hx||0,o.hz||0,.5)+player.rs))break;f=d}if(f>q){q=f;b=[dx*40,dz*40]}}
+  await G.E(`(()=>{let b=[40,0],q=-1;for(let k=0;k<16;k++){const a=k/16*TAU,dx=Math.cos(a),dz=Math.sin(a);let f=0;for(let d=1;d<=9;d++){const x=player.x+dx*d,z=player.z+dz*d;if(Math.abs(x)>B-3||Math.abs(z)>B-3||!subLand(x,z)||objs.some(o=>{if(!o.alive)return false;const X=o.x-x,Z=o.z-z,c=o.cc==null?1:o.cc,s=o.cs||0;return Math.abs(X*c-Z*s)<(o.hx||.5)+player.rs&&Math.abs(X*s+Z*c)<(o.hz||.5)+player.rs}))break;f=d}if(f>q){q=f;b=[dx*40,dz*40]}}window.__open=q;
     joy.on=true;joy.dx=b[0];joy.dy=b[1];window.__fr=0;const F=()=>{window.__fr++;requestAnimationFrame(F)};if(!window.__frOn){window.__frOn=1;requestAnimationFrame(F)}return 0})()`);
   await sleep(500);{const t0=Date.now();while(Date.now()-t0<4000&&(await G.E('window.__fr'))<12)await sleep(60)}
   const gm1=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm1=JSON.parse(await H.E(gq));await G.E("joy.on=false;joy.dx=joy.dy=0;0");
   const gd=Math.hypot(gm1[0]-gm0[0],gm1[1]-gm0[1]),hd=Math.hypot(hm1[0]-hm0[0],hm1[1]-hm0[1]);
-  ok(gm0[2]>0&&gd>1&&hd>.8,'a dazed guest still runs: moved '+gd.toFixed(1)+' on their screen and '+hd.toFixed(1)+' in the host\'s match (dazed there too: '+(hm0[2]>0)+')');
+  ok(gm0[2]>0&&gd>1&&hd>.8,'a dazed guest still runs: moved '+gd.toFixed(1)+' on their screen and '+hd.toFixed(1)+' in the host\'s match (dazed there too: '+(hm0[2]>0)+'; open ground ahead: '+await G.E('window.__open')+')');
   await H.E("cbBot=window.__cb0||cbBot;0");
   // the end: both see results with their own place, then go back to the party room
   await H.E("timeLeft=4;0");await waitE(H,"state==='end'",20000,'host match ends');await waitE(G,"state==='end'",20000,'guest match ends');
