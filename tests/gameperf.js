@@ -24,7 +24,7 @@ const SC=process.env.SCENES?ALL.filter(s=>process.env.SCENES.split(',').some(k=>
     const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
     await p.goto(BASE+PAGE);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:240000,polling:500});
     const E=s=>p.evaluate(s=>__ev(s),s);
-    await E(`(()=>{for(const id of['lvup','unlock'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];if('${mode}'==='solo'){save.map='${map}';playSolo()}else{MATCH={mode:'${mode}',map:'${map}',lastMp:null};startGame()}return 0})()`);
+    await E(`(()=>{for(const id of['lvup','unlock'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];if('${mode}'==='solo'){save.map='${map}';playSolo()}else{if(typeof MPN!=='undefined'){MPN='${map}';MATCH.lastMp=''}playMP('${mode}')}return 0})()`);   // (playMP loads the layout of that world first; without it the match runs in the stand-in town)
     await p.waitForFunction(()=>__ev("state==='play'&&objs.length>0"),null,{timeout:240000,polling:500});
     await p.evaluate(()=>{__auto=false});await E("if(BRI.on)briEnd();0");if(process.env.PR)await E(`window.__noAdapt=1;renderer.setPixelRatio(${+process.env.PR});renderer.setSize(app.clientWidth,app.clientHeight,false);0`);
     // the player at its size, the rivals kept off it (so it lives), then a second of look-ahead before walking
