@@ -18,6 +18,7 @@ p.on('response',r=>{const u=r.url();if(/suburban\/|candy|fx\/debris/.test(u))got
 // requests this check blocks itself (the web fonts) fail by design; any other failed request is reported
 const failed=[];p.on('requestfailed',r=>{if(!/fonts\.(googleapis|gstatic)\.com/.test(r.url()))failed.push(r.url().slice(0,120)+' '+(r.failure()||{}).errorText)});
 await p.goto(URL+'?nc='+Date.now(),{timeout:120000});
+await require('./tapstart')(p);
 await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&typeof figLobbyOk==="function"&&figLobbyOk()&&introGone'),null,{timeout:240000,polling:500});
 const E=s=>p.evaluate(s=>__ev(s),s);
 ok(await E('BUILD')===WANT,'the live page is build '+await E('BUILD'));

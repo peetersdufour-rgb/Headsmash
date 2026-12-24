@@ -13,7 +13,7 @@ p.on('response',r=>{const u=r.url();if(/fx\/debris|audio\/sfx|suburban\/(kit|sol
 await p.goto(URL,{timeout:120000});
 const build=await p.evaluate(()=>fetch(location.href,{cache:'no-store'}).then(r=>r.text()).then(t=>(t.match(/BUILD='([^']+)'/)||[])[1]));
 ok(build===WANT,'the test copy serves build '+build);
-await p.waitForTimeout(6000);
+await require('./tapstart')(p);await p.waitForTimeout(6000);
 // a new visitor may get a welcome or level card after the chest: tap through it, as a player would
 for(let i=0;i<4;i++){if(await p.evaluate(()=>{const l=document.getElementById('lvup');return !!l&&!l.classList.contains('hide')})){await p.click('#luGo');await p.waitForTimeout(1200)}else break}
 const k=Object.keys(got);
