@@ -1896,7 +1896,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-23c';
+const BUILD='2026-12-24a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3475,7 +3475,7 @@ function groundFor(m,types){const M=MAPS[m],add=o=>{world.add(o);return o},dum=n
   x.fillStyle=m==='beach'?'#f6e7c6':'#e6e0d2';x.fillRect(Q(-B),Q(-B),2*B*k,2*B*k);for(const t of types){x.fillStyle=MINIC[PADT[t.t]]||'#ccc';x.fillRect(Q(t.cx-14),Q(t.cz-14),28*k,28*k)}
   x.fillStyle=m==='beach'?'#b88a55':'#4b5163';for(const r of ROADS){x.fillRect(Q(-B),Q(r-4),2*B*k,8*k);x.fillRect(Q(r-4),Q(-B),8*k,2*B*k)}miniBase=c}
 // nothing of the old world stays: on screen, in the grids, in the lists of things falling, fading and growing back
-function worldClear(){scene.remove(world);for(const g of bGeo){if(g.userData.sh){for(const k of g.userData.sh)g.deleteAttribute(k);g.index=null}g.dispose()}for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}
+function worldClear(){scene.remove(world);for(const g of bGeo){const sh=g.userData&&g.userData.sh;if(sh){for(const k of sh)g.deleteAttribute(k);g.index=null}g.dispose()}for(const st of ISL){st.im.dispose();if(st.fim){st.fim.dispose();st.fim=null}}
   bGeo=[];objs=[];movers=[];moversV=[];dying=[];goneL=[];growing=[];FADE.length=0;grid=new Map();MG=new Map();CL=[];fbWorld();world=new THREE.Group();scene.add(world);isetsReset();waterTex=null;DECO=[];SUBM=null;MAPK=''}
 // lay: the layout for this kind of match (subKey) of a world that has a pack; without one (or before it has loaded) the city is the
 // procedural town, and that town also stands in for a world whose pack is not here
@@ -3498,13 +3498,19 @@ const subNew=m=>({m,v:PACKS[m][1],base:new URL('assets/'+PACKS[m][0]+'/',documen
 const SUBS={};for(const m in PACKS)SUBS[m]=subNew(m);
 let SUB=SUBS.city,subWant='city',SUBM=null,DECO=[];   // SUB: the pack in use; subWant: the world last asked for; SUBM: the layout being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
 const subKey=M=>M&&M.br?'royale':M&&M.solo?'solo':'classic';
+// files that will be needed soon (the next world's, a match that is coming up) are fetched into the browser's store only, nothing stays in memory.
+// One that is still on its way when it is needed is waited for instead of being fetched twice
+const WARM=new Map(),WARMD=new Set(),SUBBAD=new Set();   // SUBBAD: worlds whose files would not unpack: the next try gets them from the server, not from the store
+function subWarm(m,ks){const S=SUBS[m];if(!S||navigator.connection&&navigator.connection.saveData)return;const L=S.kit?[]:['kit.json','kit.bin.gz'];for(const k of ks)if(!S.lay[k])L.push(k+'.json',...(m==='city'?[]:[k+'.bin.gz']));
+  for(const f of L){const u=S.base+f+'?v='+S.v;if(WARMD.has(u)||WARM.has(u))continue;const p=fetch(u,{cache:'force-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});WARM.set(u,p);p.then(()=>{WARMD.add(u);WARM.delete(u)},()=>WARM.delete(u))}}
 // a file of a pack: from the head start the page gave it, from the browser's store (its address names its version, so a stored copy is right), or from the server
-function subGet(S,f,bin){const u=S.base+f+'?v='+S.v,P=window.PRE&&PRE.d===PACKS[S.m][0]&&PRE.v===S.v&&PRE[f],go=()=>fetch(u,{cache:'force-cache'}).then(r=>r.ok?r:fetch(u,{cache:'reload'}));if(P)PRE[f]=null;
+function subGet(S,f,bin){const u=S.base+f+'?v='+S.v,W=WARM.get(u);if(W)return W.then(b=>bin?b.slice(0):JSON.parse(new TextDecoder().decode(b))).catch(()=>{WARM.delete(u);return subGet(S,f,bin)});
+  const P=window.PRE&&PRE.d===PACKS[S.m][0]&&PRE.v===S.v&&PRE[f],go=()=>fetch(u,{cache:SUBBAD.has(S.m)?'reload':'force-cache'}).then(r=>r.ok?r:fetch(u,{cache:'reload'}));if(P)PRE[f]=null;
   return(P?P.then(r=>r.ok?r:go(),go):go()).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()})}
-// the big files come gzipped and are unpacked by the browser (iOS 16.4 and later), else by gunz() in a worker, so older phones do not
+// the big files come gzipped and are unpacked by the browser (iOS 16.4 and later), else by gunz() in a worker (here where none can start), so older phones do not
 // have to download more; a server that already unpacked one is fine too (the bytes are checked for the gzip mark)
 const isGz=b=>{const u=new Uint8Array(b,0,2);return u[0]===0x1f&&u[1]===0x8b};
-function subGunz(b){return !isGz(b)?Promise.resolve(b):typeof DecompressionStream==='function'?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():gunzW(b)}
+function subGunz(b){return !isGz(b)?Promise.resolve(b):typeof DecompressionStream==='function'?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():gunzW(b).catch(()=>gunz(new Uint8Array(b)))}
 // Candy Kingdom's files (fmt 2) hold each number as a difference from the one before it, in planes that zip well: unpacked in a worker (here
 // where none can start) into the bytes the graphics chip reads. G: vertices and indices of each model, s: where the four sections start
 function ckWork(b,G,s){const here=()=>subGunz(b).then(u=>ckUnpack(new Uint8Array(u),G,s));let w=null,url='';const end=()=>{if(url)URL.revokeObjectURL(url);if(w)w.terminate()};
@@ -3517,24 +3523,24 @@ function ckUnpack(u,G,sec){let t=0;for(let g=0;g<G.length;g+=2)t+=G[g]*12+((G[g+
     for(let k=0;k<v;k++)P[k*4+3]=u[r++];
     let h=0;for(let k=0,lo=w,hi=w+n;k<n;k++){const i=h-(u[lo++]|u[hi++]<<8);I[k]=i;if(i>=h)h=i+1}w+=2*n;c+=v*12+((n*2+3)&~3)}return o}
 function gunzW(b){return new Promise((ok,no)=>{let w;const url=URL.createObjectURL(new Blob([gunz+';onmessage=e=>{const o=gunz(new Uint8Array(e.data));postMessage(o,[o])}'],{type:'text/javascript'})),end=()=>{URL.revokeObjectURL(url);if(w)w.terminate()};
-  try{w=new Worker(url);w.onmessage=e=>{end();ok(e.data)};w.onerror=()=>{end();no(Error('unpack'))};w.postMessage(b,[b])}catch(e){end();no(e)}})}
+  try{w=new Worker(url);w.onmessage=e=>{end();ok(e.data)};w.onerror=()=>{end();no(Error('unpack'))};w.postMessage(b)}catch(e){end();no(e)}})}
 // a plain gzip reader (RFC 1951 and 1952): the whole file in, an ArrayBuffer out
 function gunz(u){let p=10;const f=u[3],n=u.length;if(f&4)p+=2+(u[p]|u[p+1]<<8);if(f&8)while(u[p++]);if(f&16)while(u[p++]);if(f&2)p+=2;
   const o=new Uint8Array((u[n-4]|u[n-3]<<8|u[n-2]<<16|u[n-1]<<24)>>>0),LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
     DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],OR=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
-  let bb=0,bn=0,q=0,last=0;const bits=k=>{while(bn<k){bb|=u[p++]<<bn;bn+=8}const v=bb&(1<<k)-1;bb>>>=k;bn-=k;return v};
+  const N=o.length;let bb=0,bn=0,q=0,last=0;const bits=k=>{while(bn<k){bb|=u[p++]<<bn;bn+=8}const v=bb&(1<<k)-1;bb>>>=k;bn-=k;return v};
   // a table for the next m bits: symbol<<4 | how many of the bits it uses
   const tab=(l,a,k)=>{const c=new Uint16Array(17),x=new Uint16Array(17);let m=1;for(let i=0;i<k;i++){c[l[a+i]]++;m=Math.max(m,l[a+i])}c[0]=0;for(let i=1,s=0;i<=m;i++)x[i]=s=s+c[i-1]<<1;
     const t=new Uint16Array(1<<m);for(let i=0;i<k;i++){const b=l[a+i];if(!b)continue;let s=x[b]++,r=0;for(let j=0;j<b;j++){r=r<<1|s&1;s>>=1}for(;r<t.length;r+=1<<b)t[r]=i<<4|b}return t};
   const ln=new Uint8Array(320);let fl=null,fd=null;
-  do{last=bits(1);const ty=bits(2);if(!ty){p-=bn>>3;bb=bn=0;const k=u[p]|u[p+1]<<8;p+=4;o.set(u.subarray(p,p+k),q);q+=k;p+=k;continue}if(ty===3||p>n+8)throw Error('gzip');let lt,dt;
+  do{last=bits(1);const ty=bits(2);if(!ty){p-=bn>>3;bb=bn=0;const k=u[p]|u[p+1]<<8;p+=4;if(q+k>N||p+k>n)throw Error('gzip');o.set(u.subarray(p,p+k),q);q+=k;p+=k;continue}if(ty===3||p>n+8)throw Error('gzip');let lt,dt;
     if(ty===1){if(!fl){fl=tab(ln.fill(8,0,144).fill(9,144,256).fill(7,256,280).fill(8,280,288),0,288);fd=tab(ln.fill(5,0,32),0,32)}lt=fl;dt=fd}
     else{const a=bits(5)+257,b=bits(5)+1,c=bits(4)+4;ln.fill(0,0,19);for(let i=0;i<c;i++)ln[OR[i]]=bits(3);const t=tab(ln,0,19),m=t.length-1;for(let i=0;i<a+b;){while(bn<7){bb|=u[p++]<<bn;bn+=8}const s=t[bb&m];bb>>>=s&15;bn-=s&15;const y=s>>4;
         if(y<16)ln[i++]=y;else{const v=y===16?ln[i-1]:0,r=y===16?3+bits(2):y===17?3+bits(3):11+bits(7);ln.fill(v,i,i+r);i+=r}}lt=tab(ln,0,a);dt=tab(ln,a,b)}
     const lm=lt.length-1,dm=dt.length-1;
-    for(;;){while(bn<15){bb|=u[p++]<<bn;bn+=8}let s=lt[bb&lm],b=s&15;if(!b)throw Error('gzip');bb>>>=b;bn-=b;s>>=4;if(s<256){o[q++]=s;continue}if(s===256)break;
-      s-=257;let k=LB[s];if(LE[s])k+=bits(LE[s]);while(bn<15){bb|=u[p++]<<bn;bn+=8}s=dt[bb&dm];b=s&15;if(!b)throw Error('gzip');bb>>>=b;bn-=b;s>>=4;const d=DB[s]+(DE[s]?bits(DE[s]):0);for(k+=q;q<k;q++)o[q]=o[q-d]}
-  }while(!last);if(q!==o.length)throw Error('gzip');return o.buffer}
+    for(;;){while(bn<15){bb|=u[p++]<<bn;bn+=8}let s=lt[bb&lm],b=s&15;if(!b)throw Error('gzip');bb>>>=b;bn-=b;s>>=4;if(s<256){if(q>=N)throw Error('gzip');o[q++]=s;continue}if(s===256)break;
+      s-=257;let k=LB[s];if(LE[s])k+=bits(LE[s]);while(bn<15){bb|=u[p++]<<bn;bn+=8}s=dt[bb&dm];b=s&15;if(!b)throw Error('gzip');bb>>>=b;bn-=b;s>>=4;const d=DB[s]+(DE[s]?bits(DE[s]):0);k+=q;if(k>N)throw Error('gzip');for(;q<k;q++)o[q]=o[q-d]}
+  }while(!last);if(q!==N)throw Error('gzip');return o.buffer}
 // step 1: a layout's files as they come (a few MB). Nothing on screen is touched, so this can run ahead of time
 function subFetch(k,m){const S=SUBS[m];
   if(!S.kp)S.kp=Promise.all([subGet(S,'kit.json'),subGet(S,'kit.bin.gz',1).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})]).then(([j,b])=>{if(j.fmt===2)ckKit(j);S.raw=b;S.kit=j}).catch(e=>{S.kp=null;S.err=String(e);throw e});
@@ -3544,9 +3550,9 @@ function subFetch(k,m){const S=SUBS[m];
 function ckKit(j){let o=0;const G=j.G=[];j.geoms=j.geoms.map(r=>{const q={v:r[0],i:r[1],c:[r[2],r[3],r[4]],s:r[5],o};G.push(r[0],r[1]);o+=r[0]*12+((r[1]*2+3)&~3);return q})}
 // step 2: unpacked and ready to build. When it is another world's turn, the one on screen goes first, with its pack
 function subOpen(k,m){const S=SUBS[m],L=S.lay[k];if(SUB!==S){const O=SUB;worldClear();SUB=S;subDrop(O);audWorld()}
-  if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>{S.raw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;palCalm(S.kit.mats,.86);palCalm(S.kit.gmats,.78);palSet(CM.p,S.kit.mats);palSet(CM.pg,S.kit.gmats);dbLoad(m)}}).catch(e=>{S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
-  if(L.raw&&!L.op)L.op=ckWork(L.raw,L.gnd.flatMap(r=>[r[0],r[1]]),L.gsec).then(b=>{L.raw=null;L.gb=b}).catch(e=>{S.lay[k]=S.lp[k]=null;S.err=String(e);throw e});
-  return Promise.all([S.op,L.op])}
+  if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>{S.raw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;palCalm(S.kit.mats,.86);palCalm(S.kit.gmats,.78);palSet(CM.p,S.kit.mats);palSet(CM.pg,S.kit.gmats);dbLoad(m)}}).catch(e=>{SUBBAD.add(m);S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
+  if(L.raw&&!L.op)L.op=ckWork(L.raw,L.gnd.flatMap(r=>[r[0],r[1]]),L.gsec).then(b=>{L.raw=null;L.gb=b}).catch(e=>{SUBBAD.add(m);S.lay[k]=S.lp[k]=null;S.err=String(e);throw e});
+  return Promise.all([S.op,L.op]).then(r=>{SUBBAD.delete(m);return r})}
 // a pack goes: its models on the graphics chip, their instance sets and what was cut from them
 function subDrop(S){for(const id in S.tp)for(const q of[S.tp[id].n,S.tp[id].f])if(q&&q.set)ISET.delete(q.set.key);for(const g of S.g)if(g)g.dispose();fbPack(S.m);SUBS[S.m]=subNew(S.m)}
 const subReady=(k,m)=>{const S=SUBS[m||'city'];return !!S&&SUB===S&&!!S.bin&&!!S.lay[k]&&!S.lay[k].raw};
@@ -3650,7 +3656,7 @@ function menuWorld(m,up){up=up||(()=>{});if(!PACKS[m]){subWant='';buildWorld(m);
 function homeWorld(){resetWorld();if(MAPID!==save.map)try{menuWorld(save.map)}catch(e){showErr(e,'map')}}
 function menuCity(){applyTheme('city');const up=()=>{if(state==='menu'&&!objs.length&&!INT.on)try{buildWorld('city','solo');clearHeads()}catch(e){}};subLoad('solo','city').then(up,up)}
 // the files of a match that is coming up are fetched ahead of time (a party's room, the Multiplayer screen, the world a bar is about to open), so it starts at once
-function subPrefetch(m,ks){if(!PACKS[m])return;for(const k of ks||['classic','royale'])subFetch(k,m).catch(()=>{})}
+const subPrefetch=(m,ks)=>subWarm(m,ks||['classic','royale']);
 /* ================= characters ================= */
 /* ===== Figurine sculpt system: SDF parts -> surface nets mesh, smooth normals, painted vertex colours, baked AO ===== */
 function FIGFACTORY(){
@@ -5814,6 +5820,8 @@ try{if((+localStorage.getItem('headsmash-reset')||0)<PF_RESET){const bk={},fresh
 const SAVE0=()=>({coins:300,owned:['robot'],skin:'robot',best:0,map:'city'}),save=SAVE0();
 try{Object.assign(save,JSON.parse(localStorage.getItem(saveKey())||'{}'))}catch(e){}
 if(pgMigrate())persist();
+// test copy only: with ?candy in the address Candy Kingdom is open from the start and chosen, so it can be tried without filling the city's bar first
+if(TESTB&&/[?&]candy(=|&|$)/.test(location.search)&&!save.maps.includes('candy')){save.maps.push('candy');save.map='candy';persist()}
 if(!save.owned.includes('robot'))save.owned.push('robot');if(!SK.find(s=>s.id===save.skin))save.skin='robot';if(!pgMapOpen(save.map))save.map='city';
 if(!GQ[save.gq])save.gq=save.gfx==='fast'?'med':'auto';delete save.gfx;gqApply(save.gq);
 if(BOOT.bad&&(gqK==='auto'||gqK==='high')){gqApply('med');BOOT.light=1;BOOT.mark('lighter graphics')}   // the last start did not finish: this session only
@@ -8290,8 +8298,8 @@ if(PWA){addEventListener('scroll',()=>window.scrollTo(0,0),{passive:true});setIn
 function clearFx(){dbClear();fbClear();PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]=-1;pAll=true;for(const d of RG){d.l=0;d.m.visible=false}}
 // PLAY SOLO: the world chosen on the Worlds page (always an open one). The very first time, the basics lesson comes first
 function playSolo(){if(!save.tut){tutStart('solo');return}const m=pgMapOpen(save.map)?save.map:'city';MATCH={mode:'solo',map:m,lastMp:MATCH.lastMp};
-  // a world that did not arrive: say so and stay on this screen (a round on the stand-in town must not count for its bar). The first world always starts
-  subEnsure(m,MODES.solo,startGame,m==='city'?null:()=>{if(!objs.length)homeWorld();ptMsg('p-wifi',MAPS[m].n+' did not load','Check your connection and try again, or pick Suburban City on the Worlds page.',[['OK','white']])})}
+  // a world that did not arrive: say so and stay on the home screen (a round on the stand-in town must not count for its bar). The first world always starts
+  subEnsure(m,MODES.solo,startGame,m==='city'?null:()=>{if(state!=='menu')$('home').click();else if(!objs.length)homeWorld();ptMsg('p-wifi',MAPS[m].n+' did not load','Check your connection and try again, or pick Suburban City on the Worlds page.',[['OK','white']])})}
 // Multiplayer against AI rivals (Classic, Battle Royale, an event mode): a random world each match. The first time, the combat lesson comes
 // first (or, for someone who never had the basics either, the whole lesson)
 function playMP(mode){if(!MODES[mode]||MODES[mode].solo)mode='classic';if(!save.cbt){tutStart(save.tut?'combat':'full',mode);return}const map=mpNext();MATCH={mode,map,lastMp:map};subEnsure(map,MODES[mode],startGame)}
@@ -8306,7 +8314,7 @@ function endGame(R){if(state!=='play')return;BOOT.mark('match end');   // once p
   const sol=!!(SOLOB.on&&MODE.solo),rk=[...heads].sort((a,b)=>b.score-a.score),n=R?R.rank:br?(player.out?player.place:Math.max(1,brLeft()>1?brLeft():1)):rk.indexOf(player)+1;brStop();audEnd(sol?1:n,br);
   LASTR=pgMatchEnd({rank:n,n:heads.length,score:player.score,mode:MODE.id,map:MAPID,char:curChar(),atk:R?R.atk:player.cbH,atkT:R?R.atkT:player.cbA,dg:R?R.dg:player.cbD,elim:R?R.elim:player.kills|0,noMM:!!(R&&R.noMM),pty:!!(MATCH.party||NET.code),surv:br?(player.out&&player.svT?player.svT:Z.T):0});earned=LASTR.r.coins;coinsUI();heroUI();
   // Solo has no places: the header shows the world bar instead, and you always celebrate
-  const SB=LASTR.bar;$('end').classList.toggle('solo',!!SB);
+  const SB=LASTR.bar;$('end').classList.toggle('solo',!!SB);if(SB&&SB.nx&&!SB.soon&&PACKS[SB.nx]&&SB.b1>=SB.T*.35)subWarm(SB.nx,['solo']);   // the next world is getting close: its files come in now
   if(SB){const W=MAPS[SB.m],nw=LASTR.newW[0];$('rsBest').textContent='Round over · '+(W?W.n:'');$('rank').textContent=SB.T?pctB(SB.b1/SB.T):'★';
     $('of').textContent=nw&&MAPS[nw]?MAPS[nw].n+' unlocked!':!SB.T?'Final world · '+fmt(LASTR.r.objs)+' things smashed':SB.b1>=SB.T?'World Complete':'World progress'}
   else{$('rsBest').textContent='You finished';$('rank').textContent='#'+n;$('of').textContent=n===1?(br?'Last one standing!':'Biggest in town!'):'out of '+heads.length+' competitors'}

@@ -11,14 +11,15 @@ const VCLOCK=`(()=>{const q=[];let vt=1000;window.__auto=true;window.__noAdapt=t
   window.__pump=(ms,n)=>{for(let i=0;i<(n||1);i++){vt+=ms;const L=q.splice(0);for(const cb of L){try{cb(vt)}catch(e){console.error('raf',e&&e.message)}}}return vt};
   setInterval(()=>{if(window.__auto)window.__pump(1000/60)},16)})();`;
 const ALL=[['solo city, size 1.5','solo','city',1.5],['solo city, size 5','solo','city',5],['solo city, giant 11','solo','city',11],['classic city, size 4','classic','city',4],
-  ['royale city, giant 9','royale','city',9],['solo neon, size 4','solo','neon',4],['solo tropical, giant 10','solo','tropical',10]];
+  ['royale city, giant 9','royale','city',9],['solo candy, size 1.5','solo','candy',1.5],['solo candy, size 5','solo','candy',5],['solo candy, giant 11','solo','candy',11],
+  ['classic candy, size 4','classic','candy',4],['royale candy, giant 9','royale','candy',9],['solo neon, size 4','solo','neon',4],['solo tropical, giant 10','solo','tropical',10]];
 const SC=process.env.SCENES?ALL.filter(s=>process.env.SCENES.split(',').some(k=>s[0].includes(k))):ALL;
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   for(const [label,mode,map,R] of SC){
     const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());await ctx.addInitScript(VCLOCK);
     await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
-      localStorage.setItem('headsmash-save',JSON.stringify({v:4,tut:1,cbt:1,coins:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city','tropical','frozen','neon','royal'],abil:['shield','jump'],gq:'high'}))});
+      localStorage.setItem('headsmash-save',JSON.stringify({v:4,tut:1,cbt:1,coins:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city','candy','tropical','frozen','neon','royal'],abil:['shield','jump'],gq:'high'}))});
     const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
     await p.goto(BASE+PAGE);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:240000,polling:500});
     const E=s=>p.evaluate(s=>__ev(s),s);
