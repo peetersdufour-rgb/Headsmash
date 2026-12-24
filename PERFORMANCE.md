@@ -6,7 +6,7 @@ mode (build 2026-12-22b) and the destruction lab (2026-12-22a) on 22 December 20
 `tests/README.md`).
 
 
-## Candy Kingdom's downtown with thick towers (build 2026-12-24b, 24 December 2026, on the test copy)
+## Candy Kingdom's downtown with thick towers (build 2026-12-24b, 24 December 2026, released to the live game)
 
 Measured in the same way as the build before it (next section). Script time per frame, mean / 95% / worst of 240 frames:
 
@@ -36,7 +36,7 @@ Memory in WebKit (Safari's engine), measured as in the next section: a Solo roun
 | Candy Kingdom | 1,603 | 1,530-1,682 MB | 1,708 MB (1,780) | 1,973 MB (2,041) | 0 |
 | Suburban City | 1,404 | 1,520-1,689 MB | 1,719 MB (1,687) | 1,988 MB (1,953) | 0 |
 
-## Candy Kingdom, a lighter shadow pass, clearer see-through buildings (build 2026-12-24a, 24 December 2026, on the test copy)
+## Candy Kingdom, a lighter shadow pass, clearer see-through buildings (build 2026-12-24a, 24 December 2026, only on the test copy)
 
 **Script time per frame** in real matches (`tests/gameperf.js` with PR=.25, one page after the other, nothing else running; mean / 95% /
 worst of 240 frames). At 60 frames a second a frame has 16.7 ms.

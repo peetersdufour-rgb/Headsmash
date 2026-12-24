@@ -3,11 +3,12 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (24 December 2026, later: build 2026-12-24b, on the test copy)
+## Where things stand (24 December 2026, later: build 2026-12-24b, released to the live game)
 
 **A downtown in Candy Kingdom.** The owner tried 2026-12-24a: packed enough, but "there isn't a lot of big stuff to break when we get big", and
 the towers stood "too scattered", where the city has many big buildings together. They had Codex build seven thick towers ("Candy Grand
-Towers": strawberry cake, lollipop, wafer, ice cream, sour rings, macarons, bubble tea). The live game is still 2026-12-23c.
+Towers": strawberry cake, lollipop, wafer, ice cream, sour rings, macarons, bubble tea). The owner approved the build, and it was
+merged to `main`: with it Candy Kingdom came to the live game. The way back is `9fd4082` (2026-12-23c, see CHECKPOINT.md).
 
 - **The towers stand together now.** `tools/candy_pack.py` (`TOWN`, `LOT`, `town()`) puts them on lots along the streets: a downtown in the middle of
   Solo with four smaller groups further out, a downtown and two groups in Classic, a ring of eight groups in Battle Royale. The streets, plazas
@@ -59,8 +60,8 @@ Towers": strawberry cake, lollipop, wafer, ice cream, sour rings, macarons, bubb
 
 **Candy Kingdom**, the owner's second Codex map (with the nine candy skyscrapers from their second file), is the second world of the
 World Journey, right after Suburban City, and one of the two worlds of Multiplayer. **Suburban City's Solo bar fills 30 percent
-faster** (35,000 points instead of 50,000), Candy Kingdom's takes a little longer than Suburban City's (75,000). The live game is still
-2026-12-23c; it changes only after the owner has tried this build and approved it.
+faster** (35,000 points instead of 50,000), Candy Kingdom's takes a little longer than Suburban City's (75,000). The live game stayed
+2026-12-23c until 2026-12-24b.
 
 - **Three layouts, as in Suburban City:** Sugartrail Valley (Solo), Sherbet Sprint (Classic and the other modes), Crownwheel (Battle
   Royale). `tools/candy_pack.py` turns the Codex files into `assets/candy/` (5.2 MB, of which a Solo player downloads 3.9 MB);
