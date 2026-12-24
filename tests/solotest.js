@@ -54,7 +54,7 @@ const go=async s=>{await E(s);await p.waitForFunction(()=>__ev("state==='play'")
 for(let k=0;k<4;k++){await go("playMP('classic')");const m=await E("({mode:MODE.id,map:MAPID,sm:save.map,cb:!!$('cbAtk').offsetParent,n:heads.length,last:MATCH.lastMp})");
   seen.add(m.map);if(k===0){ok(m.mode==='classic'&&m.cb,'Multiplayer Classic has Attack and Dodge');ok(m.n===8,'Classic uses the Rivals setting (7): '+(m.n-1))}
   if(m.sm!=='city'){ok(false,'the Solo world changed to '+m.sm);break}await E("leaveMatch()");await p.waitForTimeout(150)}
-ok(seen.size===1&&seen.has('city'),'Multiplayer only uses released worlds ('+[...seen].join(', ')+')');
+ok([...seen].sort().join()==='candy,city','Multiplayer only uses released worlds ('+[...seen].join(', ')+')');
 await E("PLAYABLE.push('tropical','frozen','neon','royal')");seen.clear();for(let k=0;k<10;k++)seen.add(await E("rndWorld()"));ok(seen.size>=3,'and picks at random again once more worlds are released ('+[...seen].join(', ')+')');await E("PLAYABLE.length=1");
 ok(await E("!save.maps.includes('royal')"),'playing a world in Multiplayer does not open it for Solo');
 await go("playMP('royale')");ok(await E("MODE.id==='royale'&&Z.on&&heads.length===16"),'Battle Royale starts from Multiplayer (16 competitors)');await E("briEnd&&briEnd();leaveMatch()");

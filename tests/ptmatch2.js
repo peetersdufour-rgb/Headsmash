@@ -1,7 +1,7 @@
 // party matches with three players: Battle Royale (zone, lives, elimination, places), a guest going to the background and back,
 // a guest whose connection drops and comes back, then the host leaving mid-match (the party closes, the code stops working)
 const {browser,player,vis,waitE,sleep}=require('./ptlib');
-const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/';
+const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/',MAP=process.env.MAP||'city';   // MAP=candy: the host picks Candy Kingdom
 (async()=>{const b=await browser();let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++};
 const J=async(P,e)=>JSON.parse(await P.E('JSON.stringify('+e+')'));
 try{
@@ -10,7 +10,7 @@ try{
   const C=await player(b,{name:'Cara',skin:'pumpkin',xp:4000,extra:{lvClaim:9}});
   const ALL=[H,G,C];
   for(const P of ALL)await P.E("window.__R0=renderer.render;renderer.render=function(){};0");
-  const shot=async(P,f)=>{await P.E("renderer.render=__R0;0");await sleep(2500);await P.p.screenshot({path:SH+f});await P.E("renderer.render=function(){};0")};
+  const shot=async(P,f)=>{await P.E("renderer.render=__R0;0");await sleep(2500);await P.p.screenshot({path:SH+(MAP==='city'?'':MAP+'_')+f});await P.E("renderer.render=function(){};0")};
   await H.E("partyOpen();0");await sleep(800);await H.p.click('#ptHost');await waitE(H,"NET.code.length===6&&!$('proom').classList.contains('hide')",30000,'room opens');
   const code=await H.E('NET.code');
   for(const P of[G,C]){await P.E("partyOpen();0");await sleep(600);await P.p.click('#ptJoin');await sleep(300);await P.p.fill('#pjIn',code);await waitE(P,"NET.role==='guest'&&!$('proom').classList.contains('hide')",30000,P.name+' in the room')}
@@ -19,6 +19,8 @@ try{
   await H.p.click('#prMode');await waitE(H,"!$('ptPick').classList.contains('hide')",5000,'mode picker');await H.p.click('#ppB [data-pm="royale"]');
   await waitE(G,"NET.cfg.mode==='royale'",8000,'guest sees the mode');await waitE(C,"NET.cfg.mode==='royale'",8000,'guest 2 sees the mode');
   ok(/Royale/i.test(await G.E("$('prMode').textContent")),'guests\' room shows: '+(await G.E("$('prMode').textContent")).replace(/\s+/g,' ').trim());
+  {const seen=P=>P.E("NET.cfg.map"),Q=[H,G,C];if(await seen(H)!==MAP){await H.p.click('#prMap');await waitE(H,"!$('ptPick').classList.contains('hide')",5000,'world picker');await H.p.click('#ppB [data-pp="'+MAP+'"]')}
+    for(const P of Q)await waitE(P,"NET.cfg.map==='"+MAP+"'",8000,'the room shows the world');ok(new RegExp(await H.E("MAPS['"+MAP+"'].n")).test(await G.E("$('prMap').textContent")),'the host picked '+MAP+', the guest\'s room shows it')}
   await H.p.click('#prStart');
   // the opening (flyover, title, 3-2-1-SMASH) runs on every screen from the host's countdown: nobody moves and the zone waits,
   // and everyone's SMASH lands together

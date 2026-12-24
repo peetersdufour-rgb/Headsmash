@@ -1,9 +1,94 @@
 # Performance: what costs what, what was fixed, and the budgets for new assets
 
-Newest first. The new menus, wheels and characters (build 2026-12-23c) were measured on 23 December 2026, the bursts in every
+Newest first. Candy Kingdom's downtown with the thick towers (build 2026-12-24b) and Candy Kingdom itself (build 2026-12-24a) were measured on 24 December 2026, the new menus, wheels and characters (build 2026-12-23c) on 23 December 2026, the bursts in every
 mode (build 2026-12-22b) and the destruction lab (2026-12-22a) on 22 December 2026, the destruction overhaul (build 2026-12-21b) and the new Suburban City maps (2026-12-21a) on 21 December 2026; the performance pass further down is build 2026-12-17a, measured on 17 December 2026. The tools are
 `tests/gameperf.js`, `tests/perfprof.js`, `tests/shaderprobe.js`, `tests/giantstep.js`, `tests/audgiant.js` and `tests/wkff.sh` (how to run them:
 `tests/README.md`).
+
+
+## Candy Kingdom's downtown with thick towers (build 2026-12-24b, 24 December 2026, released to the live game)
+
+Measured in the same way as the build before it (next section). Script time per frame, mean / 95% / worst of 240 frames:
+
+| Scene, Candy Kingdom | 2026-12-24a | 2026-12-24b |
+|---|---|---|
+| Solo, size 1.5 | 5.7 / 7.8 / 11.0 ms | 6.0 / 8.2 / 12.2 ms |
+| Solo, size 5 | 5.8 / 8.0 / 13.0 ms | 6.3 / 9.3 / 14.2 ms |
+| Solo, giant (11) | 6.7 / 8.9 / 21.5 ms | 7.3 / 10.1 / 19.4 ms |
+| Classic, size 4 | 5.9 / 8.1 / 23.4 ms | 5.8 / 8.2 / 16.1 ms |
+| Battle Royale, giant (9) | 6.1 / 9.0 / 29.3 ms | 7.6 / 11.4 / 22.8 ms |
+
+What a picture of Solo asks of the graphics chip, picture and shadow pass together, average over 8 places (most in brackets):
+
+| Scene, Candy Kingdom | 2026-12-24a | 2026-12-24b |
+|---|---|---|
+| Solo, size 1.5 | 197 (225) calls, 464k (524k) triangles | 192 (216), 449k (512k) |
+| Solo, size 5 | 237 (271), 528k (581k) | 222 (254), 510k (588k) |
+| Solo, giant (11) | 262 (313), 692k (789k) | 244 (286), 648k (760k) |
+
+A picture costs a little less than before although there are more big towers: fewer things stand in it, and the thick towers are in the pack as their
+lighter model only (3,214 to 8,500 triangles each). The script's time went up by 0.3 to 0.6 ms in Solo and by 1.5 ms for the giant of Battle Royale.
+
+Memory in WebKit (Safari's engine), measured as in the next section: a Solo round as a giant for 200 s, both worlds side by side.
+
+| Run | Bursts | Page process while playing | Highest (2026-12-24a) | Highest, all processes (2026-12-24a) | Crashes |
+|---|---|---|---|---|---|
+| Candy Kingdom | 1,603 | 1,530-1,682 MB | 1,708 MB (1,780) | 1,973 MB (2,041) | 0 |
+| Suburban City | 1,404 | 1,520-1,689 MB | 1,719 MB (1,687) | 1,988 MB (1,953) | 0 |
+
+## Candy Kingdom, a lighter shadow pass, clearer see-through buildings (build 2026-12-24a, 24 December 2026, only on the test copy)
+
+**Script time per frame** in real matches (`tests/gameperf.js` with PR=.25, one page after the other, nothing else running; mean / 95% /
+worst of 240 frames). At 60 frames a second a frame has 16.7 ms.
+
+| Scene | Live 2026-12-23c, Suburban City | 2026-12-24a, Suburban City | 2026-12-24a, Candy Kingdom |
+|---|---|---|---|
+| Solo, size 1.5 | 4.2 / 6.0 / 7.4 ms | 4.2 / 5.9 / 15.7 ms | 5.7 / 7.8 / 11.0 ms |
+| Solo, size 5 | 4.6 / 6.6 / 11.1 ms | 4.7 / 7.2 / 16.0 ms | 5.8 / 8.0 / 13.0 ms |
+| Solo, giant (11) | 5.0 / 6.7 / 11.1 ms | 5.5 / 7.6 / 12.0 ms | 6.7 / 8.9 / 21.5 ms |
+| Classic, size 4 | 5.8 / 8.3 / 32.0 ms | 5.0 / 7.4 / 33.4 ms | 5.9 / 8.1 / 23.4 ms |
+| Battle Royale, giant (9) | 5.6 / 7.6 / 33.4 ms | 4.2 / 5.9 / 29.2 ms | 6.1 / 9.0 / 29.3 ms |
+
+The city costs what it did; Candy Kingdom takes 1 to 2 ms more (more different models in one view). No burst came late or was left out
+in any scene.
+
+**What a picture asks of the graphics chip**, picture and shadow pass together, average over 8 to 10 places (most in brackets):
+
+| Scene | Live 2026-12-23c, Suburban City | 2026-12-24a, Suburban City | 2026-12-24a, Candy Kingdom |
+|---|---|---|---|
+| Solo, size 1.5 | 143 (178) calls, 397k (446k) triangles | 126 (160), 371k (414k) | 197 (225), 464k (524k) |
+| Solo, size 5 | 147 (170), 407k (442k) | 141 (163), 411k (451k) | 237 (271), 528k (581k) |
+| Solo, giant (11) | 158 (190), 525k (620k) | 154 (180), 529k (620k) | 262 (313), 692k (789k) |
+| Battle Royale, size 1.5 | 163 (207), 622k (853k) | - | 147 (185), 569k (785k) |
+| Battle Royale, size 5 | 185 (216), 609k (739k) | - | 185 (210), 598k (718k) |
+| Battle Royale, giant (9) | 176 (201), 566k (675k) | - | 185 (200), 594k (698k) |
+| Classic, size 5 | - | - | 156 (185), 594k (727k) |
+
+Battle Royale costs the same in both worlds. Solo on Candy Kingdom is heavier than Solo in the city, and about as heavy as the Battle
+Royale that is already live. Ideas not carried out, for a small gain: bigger ground squares (about 20 draw calls less), lighter far models
+(1,610 triangles on average, the city's 798).
+
+**The shadow pass draws less, in both worlds.** Every model in the picture used to be drawn a second time into the shadow map, also those
+far outside the square the shadow map covers (60 x 96 m around a small player). A set whose models are all outside it now stays out of that
+pass (`shadowIn`, `renderObjs`). The picture is the same value for value: compared in 26 places in both worlds, with a control that leaves
+all these shadows out. In the middle of town the shadow pass went from 168 to 77 draw calls (Candy Kingdom) and from 111 to 51
+(Suburban City); a giant's shadow map covers everything in view, so nothing changes there.
+
+**See-through buildings** are drawn in two steps now, first their depth and then the colours of their nearest surface: one more draw call for each
+set of see-through models, usually one to three in the picture (`fimOf`, `FZM`).
+
+### Memory in WebKit (Safari's engine)
+
+WebKitGTK at an iPhone Pro Max screen (447 x 918 at 3x), software drawing, both runs side by side: a Solo round as a giant for 200 s
+(`tests/wkburst.sh`; with MAP=candy the player starts on Suburban City's home screen and switches to Candy Kingdom).
+
+| Run | Bursts | Page process while playing | Highest | Highest, all processes | Crashes |
+|---|---|---|---|---|---|
+| Candy Kingdom | 1,754 | 1,556-1,762 MB | 1,780 MB | 2,041 MB | 0 |
+| Suburban City | 1,130 | 1,381-1,684 MB | 1,687 MB | 1,953 MB | 0 |
+
+About 90 MB more than the city (more different models, more things broken), and level from the middle of the round on. The live build's
+highest in its own run was 1,669 MB in a round and 1,776 MB in a round after a long visit to the menus.
 
 
 ## New home screen, wheels, Locker and 41 characters (build 2026-12-23c, 23 December 2026, released to the live game)

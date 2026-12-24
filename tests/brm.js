@@ -1,7 +1,7 @@
 // Battle Royale pacing and size metrics over whole matches (player driven by the bot brain).
-// node brm.js <matches> [seed0] [player skill]   env URL, SIMOUT, TWEAK (JS run before each match)
+// node brm.js <matches> [seed0] [player skill]   env URL, MAP (city or candy), SIMOUT, TWEAK (JS run before each match)
 const {chromium}=require('playwright');
-(async()=>{const N=+(process.argv[2]||6),seed0=+(process.argv[3]||11),PSK=+(process.argv[4]||.3),URL=process.env.URL||'http://localhost:8765/index.html',TWEAK=process.env.TWEAK||'0';
+(async()=>{const N=+(process.argv[2]||6),seed0=+(process.argv[3]||11),PSK=+(process.argv[4]||.3),URL=process.env.URL||'http://localhost:8765/index.html',TWEAK=process.env.TWEAK||'0',MAPX=process.env.MAP||'city';
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
 await p.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
@@ -15,8 +15,9 @@ await p.evaluate(()=>__ev(`window.BL=[];window.__mc={imp:0,impBig:0,brk:0,brkBig
  {const f=pEmit;pEmit=function(...a){__mc.emit++;return f(...a)}}
  {const f=dbp;dbp=function(...a){__mc.deb++;return f(...a)}}
  {const f=sfx;sfx=function(...a){__mc.boom++;return f(...a)}}`));
+await p.evaluate(m=>__ev("subLoad('royale','"+m+"').then(()=>1)"),MAPX);
 const all=[];
-for(let m=0;m<N;m++){const r=await p.evaluate(([psk,seed,TWEAK])=>__ev(`(()=>{const R0=Math.random;Math.random=SR(${seed});${TWEAK};BL.length=0;for(const k in __mc)__mc[k]=0;save.map='city';MATCH={mode:'royale',map:save.map};save.tut=1;startGame();
+for(let m=0;m<N;m++){const r=await p.evaluate(([psk,seed,TWEAK,MAPX])=>__ev(`(()=>{const R0=Math.random;Math.random=SR(${seed});${TWEAK};BL.length=0;for(const k in __mc)__mc[k]=0;MATCH={mode:'royale',map:'${MAPX}'};save.tut=1;startGame();
     player.bot=true;botProfile(player,{s:${psk},tier:'me',p:'explorer'});paused=true;pauseDraw=0;const dt=1/30;let st=0,ut=0,utMax=0;const ser=[];let at10=null,at6=null,at4=null,stg=[];let lastSt=-1,maxRs=0;
     const snap=()=>{const A=heads.filter(h=>!h.out),rs=A.map(h=>h.rs),sum2=rs.reduce((s,x)=>s+x*x,0);return {t:+Z.T.toFixed(0),n:A.length,zr:+Z.r.toFixed(1),st:Z.st,ph:Z.ph,mx:+Math.max(...rs).toFixed(2),mean:+(rs.reduce((a,x)=>a+x,0)/rs.length).toFixed(2),crowd:+(sum2/Math.max(1,Z.r*Z.r)).toFixed(3),hd:Z.hold?1:0}};
     let nextS=0;
@@ -26,7 +27,7 @@ for(let m=0;m<N;m++){const r=await p.evaluate(([psk,seed,TWEAK])=>__ev(`(()=>{co
       const L=brLeft();if(!at10&&L<=10)at10=snap();if(!at6&&L<=6)at6=snap();if(!at4&&L<=4)at4=snap();
       if(Z.on&&(Z.st*2+Z.ph+(Z.hold?7:0))!==lastSt){lastSt=Z.st*2+Z.ph+(Z.hold?7:0);stg.push(snap())}}
     paused=false;Math.random=R0;const z=BL.filter(x=>x.z).length,zo=BL.filter(x=>x.z&&x.out).length;
-    return {len:+Z.T.toFixed(1),steps:st,rank:LASTR.r.rank,zl:z,sl:BL.length-z,zo,so:BL.filter(x=>!x.z&&x.out).length,at10,at6,at4,stg,ser,maxRs:+maxRs.toFixed(2),mc:Object.assign({},__mc),ut:+(ut/st).toFixed(3),utMax:+utMax.toFixed(1)}})()`),[PSK,seed0+m*7919,TWEAK]);
+    return {len:+Z.T.toFixed(1),steps:st,rank:LASTR.r.rank,zl:z,sl:BL.length-z,zo,so:BL.filter(x=>!x.z&&x.out).length,at10,at6,at4,stg,ser,maxRs:+maxRs.toFixed(2),mc:Object.assign({},__mc),ut:+(ut/st).toFixed(3),utMax:+utMax.toFixed(1)}})()`),[PSK,seed0+m*7919,TWEAK,MAPX]);if(!m)console.log('world:',await p.evaluate(()=>__ev('MAPK')));
   const f=s=>s?`n${s.n} t${s.t}s zone r${s.zr} sizes max ${s.mx} mean ${s.mean} crowd ${s.crowd}`:'-';
   console.log(`match ${m+1}: ${(r.len/60).toFixed(2)} min, player #${r.rank}, lives lost squash ${r.sl} zone ${r.zl}, elim squash ${r.so} zone ${r.zo}, biggest ever ${r.maxRs}`);
   console.log(`   10 left: ${f(r.at10)}\n    6 left: ${f(r.at6)}\n    4 left: ${f(r.at4)}`);

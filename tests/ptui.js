@@ -37,9 +37,9 @@ try{
   else{
   await H.p.click('#prMap');await sleep(400);await H.p.screenshot({path:SH+'pt_pick_map.png'});
   // every world can be played in a party, whatever the host has opened in Solo, and playing one there opens nothing in Solo
-  const locked=await H.E("Object.keys(MAPS).filter(id=>!pgMapOpen(id)).length");ok(locked>0,'worlds the host has not opened in Solo: '+locked);
-  ok(await H.E("(()=>{const B=[...$('ppB').querySelectorAll('[data-pp]')];return B.length===Object.keys(MAPS).length&&B.every(b=>!b.disabled)})()"),'every world can be picked, opened in Solo or not');
-  const lk=await H.E("MAPORDER.find(id=>MAPS[id]&&!pgMapOpen(id))");await H.p.click(`[data-pp="${lk}"]`);
+  const locked=await H.E("MAPORDER.filter(id=>mapLive(id)&&!pgMapOpen(id)).length");ok(locked>0,'worlds the host has not opened in Solo: '+locked);
+  ok(await H.E("(()=>{const B=[...$('ppB').querySelectorAll('[data-pp]')];return B.length===MAPORDER.filter(mapLive).length&&B.every(b=>!b.disabled)})()"),'every released world can be picked, opened in Solo or not');
+  const lk=await H.E("MAPORDER.find(id=>mapLive(id)&&!pgMapOpen(id))");await H.p.click(`[data-pp="${lk}"]`);
   await waitE(G,`NET.cfg.map==='${lk}'`,10000,'guest sees the world');ok(await H.E(`NET.cfg.map==='${lk}'&&!pgMapOpen('${lk}')&&!save.maps.includes('${lk}')`),'the host picks '+lk+' (not open in Solo); it stays closed in Solo');
   await H.p.click('#prMap');await sleep(400);await H.p.click('[data-pp="city"]');await waitE(G,"NET.cfg.map==='city'",10000,'guest sees city');
   }

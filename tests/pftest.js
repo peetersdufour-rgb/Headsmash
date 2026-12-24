@@ -42,12 +42,15 @@ ok(await txt('profNm')==='Player 1'&&(await E('save.coins'))===c1&&(await E('sav
 ok((await E('save.gq'))==='low','device settings (graphics) are shared');
 const sam=L1.list[1].id;await openPicker();await p.click(`#pfList .pfc[data-p="${sam}"]`);
 ok((await E('save.coins'))===800&&(await E('save.wins'))===1,'Sam\'s coins and wins kept separately');
-// 4. map progress is per player
-const m2=await E('MAPORDER[1]');
-await E(`save.maps.includes('${m2}')||save.maps.push('${m2}');save.map='${m2}';persist();buildWorld('${m2}');clearHeads();menuUI()`);
-await openPicker();await p.click('#pfList .pfc[data-p="a"]');
-ok((await E('save.map'))==='city'&&(await E('MAPID'))==='city','Player 1 is back on their own map (world rebuilt)');
-await openPicker();await p.click(`#pfList .pfc[data-p="${sam}"]`);ok((await E('MAPID'))==='city'&&await E(`save.maps.includes('${m2}')`),'Sam keeps '+m2+' unlocked, and plays Suburban City while that world is not finished');
+// 4. map progress is per player: Sam lives in Candy Kingdom (files of its own, loaded behind the menus), then in a world that is still closed
+const behind=(m,ms=90000)=>p.waitForFunction(m=>__ev(`MAPID==='${m}'&&objs.length>0&&(!PACKS['${m}']||MAPK==='${m}:solo')`),m,{timeout:ms}).then(()=>1,()=>0);
+const closed=await E("MAPORDER.find(m=>!PLAYABLE.includes(m))"),pick=async id=>{await openPicker();await p.click(`#pfList .pfc[data-p="${id}"]`)};
+await E("save.maps.includes('candy')||save.maps.push('candy');save.map='candy';persist();menuWorld('candy');clearHeads();menuUI()");
+ok(await behind('candy'),'Sam chooses Candy Kingdom and it stands behind the menus');
+await pick('a');ok((await E('save.map'))==='city'&&await behind('city'),'Player 1 is back on their own map (world rebuilt)');
+await pick(sam);ok((await E('save.map'))==='candy'&&await behind('candy'),'Sam is back in Candy Kingdom');
+await E(`save.maps.push('${closed}');save.map='${closed}';persist()`);await pick('a');ok(await behind('city'),'Player 1 in the city again');
+await pick(sam);await p.waitForTimeout(1500);ok(await behind('city')&&await E(`save.maps.includes('${closed}')`),'Sam keeps '+closed+' unlocked, and plays Suburban City while that world is not finished');
 // 5. reload with two players: picker opens, last player selected
 await load();ok(await vis('prof'),'two players: "Who\'s playing?" opens at launch');
 ok(await p.evaluate(()=>document.querySelector('#pfList .pfc.cur').dataset.p)===sam,'the last player is marked as playing');

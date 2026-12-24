@@ -3,7 +3,116 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (23 December 2026, later: build 2026-12-23c, released to the live game)
+## Where things stand (24 December 2026, later: build 2026-12-24b, released to the live game)
+
+**A downtown in Candy Kingdom.** The owner tried 2026-12-24a: packed enough, but "there isn't a lot of big stuff to break when we get big", and
+the towers stood "too scattered", where the city has many big buildings together. They had Codex build seven thick towers ("Candy Grand
+Towers": strawberry cake, lollipop, wafer, ice cream, sour rings, macarons, bubble tea). The owner approved the build, and it was
+merged to `main`: with it Candy Kingdom came to the live game. The way back is `9fd4082` (2026-12-23c, see CHECKPOINT.md).
+
+- **The towers stand together now.** `tools/candy_pack.py` (`TOWN`, `LOT`, `town()`) puts them on lots along the streets: a downtown in the middle of
+  Solo with four smaller groups further out, a downtown and two groups in Classic, a ring of eight groups in Battle Royale. The streets, plazas
+  and starting places are as Codex delivered them.
+
+  | Layout | Towers over 40 m (2026-12-24a) | Thick ones among them | All things in the layout (2026-12-24a) |
+  |---|---|---|---|
+  | Solo | 34 (9) | 16 | 9,779 (10,596) |
+  | Classic | 15 (6) | 9 | 5,092 (5,469) |
+  | Battle Royale | 12 (6) | 8 | 6,349 (6,579) |
+
+- **Not more packed than before.** The owner asked for that while the first plan (65 towers over 40 m in Solo) was being tested, and it was: in the
+  middle, buildings filled 70% of a giant's screen instead of 52%, and in 85% of the places a tower stood before the player. The planner now counts
+  what a tower hides of the streets behind it (`Field.shade`, `VIEW`), so they line up along the camera's line of sight; fewer stand in the very middle, and
+  houses and small towers between them are taken out (`thin`). Measured with pictures cast from 60 places each (how much of the screen buildings fill /
+  in how many places one stands before the player):
+
+  | Where, player's size | 2026-12-24a | 2026-12-24b |
+  |---|---|---|
+  | Solo, middle, 5 | 52% / 28% | 41% / 22% |
+  | Solo, middle, giant (11) | 52% / 20% | 52% / 23% |
+  | Solo, outer groups, giant | 51% / 23% | 49% / 17% |
+  | Solo, whole map, giant | 45% / 10% | 43% / 10% |
+  | Classic, middle, 9 | 42% / 17% | 44% / 17% |
+  | Battle Royale, ring, 9 | 48% / 20% | 48% / 23% |
+
+- **The thick towers** come in three sizes (.93, .78 and .62 of the model): 13 to 27 m wide at the foot, up to 35 m further up, 61 to 134 m high. They break
+  from size 6.9 to 10.2 on (Smash Power tiers 9 to 11), a little earlier than other towers of their size (`nk` in kit.json). Only the lighter of the
+  two delivered models is in the pack: the camera is never close enough to tell them apart, and it breaks three times as fast. Their 84
+  colours became 36 new places in the colour table (difference on average 0.5 of 255).
+- **What a giant breaks** (a strong player, the last minute and a half of a round): 10 to 12 things over 40 m high per 30 s; it was 2 to 4 in
+  2026-12-24a, the city has 7 to 14.
+- **In the game:** a wide tower between the camera and the player turns see-through with its overhangs counted (`ov`), and fades further than others (14% stays, 22% of any other building; it was 25%);
+  round towers have a round shadow. Checked with rays against the real models from 180 places: every tower that hid the player (46) was see-through.
+  No tower grows into another one, at any height.
+- **The minimap marks the towers of 40 m and more** while they stand (`miniTowers`).
+- **The start film** in Candy Kingdom flies between the thick towers now, and the letters land in the middle of the downtown.
+- **"MAX" at the highest Smash Power tier** hung over the edge of the panel; it stands inside the full golden bar now. "Tier 11" and long scores shrink to
+  the panel's width, which is smallest in Battle Royale (`tests/hudfit.js`, three modes, six phone sizes).
+- **How long the bar takes** (75,000 points, unchanged; whole rounds with a bot brain in the player's place): a new player 7 rounds, typical ones 3, 4 and 5, a
+  strong one 2. Suburban City: 5, 3 and 2. Battle Royale: 4.4 to 5.2 minutes, 4.8 on average.
+
+- **Tests:** all suites pass on this build, the four party suites with Candy Kingdom as the map; the published test copy was played in both worlds (28 and
+  26 bursts in 20 s, none late, no errors) and its 48 files equal the tested ones. Two things to know about the suites: `introtest.js` and
+  `hostcheck2.js` report the start film as cut short when the machine is slow (it ends by itself after 16 s, and software drawing needs 15 to 17 s for
+  it; the live build takes as long); `dxtest.js` used to pick other things to break when something had already broken before its pause.
+
+## Before that (24 December 2026: build 2026-12-24a, only ever on the test copy)
+
+**Candy Kingdom**, the owner's second Codex map (with the nine candy skyscrapers from their second file), is the second world of the
+World Journey, right after Suburban City, and one of the two worlds of Multiplayer. **Suburban City's Solo bar fills 30 percent
+faster** (35,000 points instead of 50,000), Candy Kingdom's takes a little longer than Suburban City's (75,000). The live game stayed
+2026-12-23c until 2026-12-24b.
+
+- **Three layouts, as in Suburban City:** Sugartrail Valley (Solo), Sherbet Sprint (Classic and the other modes), Crownwheel (Battle
+  Royale). `tools/candy_pack.py` turns the Codex files into `assets/candy/` (5.2 MB, of which a Solo player downloads 3.9 MB);
+  `tests/candycheck.js` and `.py` compare the result with the Codex files, model by model. The nine skyscrapers came without places:
+  each stands on the lot of an existing tower building in its own district (all nine in Solo, six each in Classic and Battle Royale), so the
+  streets, plazas and starting places are as delivered.
+- **Everything breaks as candy:** six materials (biscuit, chocolate, sugar glass, gummy, cake, candy floss) with their own pieces, dust,
+  crumbs and sounds (`audio/candy.mp3`: 16 clips made for this, credits in `audio/CREDITS.txt`), and the cars. The rules of the bursts are the same as in
+  the city. Scores, growth, collisions and combat are untouched.
+- **Only one world is in memory at a time.** The files of the other one are fetched when they are needed: when the player chooses the world,
+  when the bar of the world before it is a third full (into the browser's store only), or when the Multiplayer screen opens. The old
+  world leaves the memory before the new one is unpacked. A world that cannot be loaded: Solo says so and stays on the home screen,
+  Multiplayer plays on Suburban City.
+- **The home screen and the start film follow the world chosen for Solo.** The tutorial and the destruction lab stay in
+  Suburban City.
+- **World rewards** on Candy Kingdom's bar: 400 coins, the Propeller Cap, 800 coins, and Gumdrop (the candy alien) for the full bar.
+- **Saves:** nobody loses anything. A bar keeps its points when a world takes fewer now (30,000 of 50,000 is 30,000 of 35,000), full
+  stays full, and a bar that is full by the new count opens Candy Kingdom at the next start, with its celebration. Players who had
+  opened Tropical Paradise long ago have Candy Kingdom open too.
+- **To try it without filling the bar first:** the test copy with `?candy` at the end of its address opens Candy Kingdom and chooses it
+  (`test/?candy`; the live game ignores it).
+- **Multiplayer** never plays the same world twice in a row; the host of a party can pick either one. The party server did not change.
+- **How long the bars take** (`tests/solosim.js`, whole rounds with a bot brain in the player's place, two runs each):
+
+  | Player | Suburban City (35,000) | Candy Kingdom (75,000) |
+  |---|---|---|
+  | new (skill .2) | 5 and 5 rounds | 7 and 5 |
+  | typical (.4) | 3 and 3 | 4 and 3 |
+  | strong (.7) | 2 and 2 | 2 and 2 (a round adds at most 60%) |
+
+- **Battle Royale on Candy Kingdom** (`MAP=candy node brm.js 4 11 .3`): 4.1 to 4.8 minutes, 4.4 on average.
+- **Less to draw, in both worlds:** models too far away to throw a shadow into the shadow map stay out of the shadow pass (up to half of
+  it); the picture is the same, value for value (PERFORMANCE.md).
+- **Faults found and fixed on the way:** a stand-in town drawn by code could not be cleared away again; a damaged map file kept the
+  page's own unzip code running forever (now a message appears, and the next try fetches a fresh copy); browsers that can start no
+  worker could not unpack the new files (now the page does it itself).
+- **Behind a see-through building you now see your character.** A building between the camera and the player was drawn see-through layer by
+  layer, and one with many layers let only 1 to 22% of the picture through (both worlds, also in the live game). Now only its nearest
+  surface lies over the player, and about three quarters come through everywhere (`tests/veiltest.js`).
+- **A visit to an older version costs nothing:** it empties the bar of a world it does not know, so the save keeps a copy of how full each
+  bar has ever been (`wbk`).
+- **Checked:** the whole collection of tests (tests/README.md) on this build. What failed at first were expectations from before the second
+  world, chance events in two tests, and one real fault (the bar after a visit to an older version, above); all of it was run again and
+  passes. New: `worldtest.js` (73 checks: loading, switching, leaving, a broken or missing file, browsers without workers), `maptest.js`,
+  `candycheck`, `solosim.js`, `veiltest.js`; `ptmatch.js` and `ptmatch2.js` also on Candy Kingdom (`MAP=candy`).
+- **Speed and memory** (PERFORMANCE.md): a frame takes 1 to 2 ms more script time in Candy Kingdom than in the city (5.7 to 6.7 ms), the city
+  costs what it did, and Safari's engine uses about 90 MB more in Candy Kingdom, without a crash.
+- **Not tested on a real phone here.** Worth a look on an iPhone: how smooth Solo in Candy Kingdom is as a giant (Settings > FPS
+  meter shows the frame rate and the resolution while playing), and how long its first loading takes on a mobile connection.
+
+## Before that (23 December 2026, later: build 2026-12-23c, released to the live game)
 
 The owner's third round after testing 23b on their iPhone: a calmer home screen, a new collection, three wheels, a new Locker, and a
 screen that fits every phone. **Live now:** the owner approved the release ("Push to main"), so the game's address and the test copy both
@@ -53,6 +162,10 @@ serve 2026-12-23c; the way back is `d5449ef` (CHECKPOINT.md). Still parked: new 
   ptmatch2, ptoffline, frtest. Screens: fittest on 16 phone shapes. The hosted test copy: hostcheck2 (start sequence, Locker, Shop with
   its three wheels, no page errors, no missing files). Speed and memory: at the level of the live build or a little better
   (PERFORMANCE.md).
+- **Checked on the live site after the release:** all 36 files of the game are the tested ones, byte for byte; `hostcheck2.js` (start
+  sequence, Locker, Shop with its three wheels, no errors) and `hostsave.js` (a level 35 player of 2026-12-22b opens the live page:
+  level, coins, characters, records, achievements and World Points kept, the smash effect paid back once) pass, and so does
+  `hostburst.js` (a Solo match played from the live files: 35 bursts in 20 s, none late, no errors).
 - **Not tested on a real phone here.** Worth a look on an iPhone and an Android: the test copy added to the home screen (for
   the new cover; the new screen fit comes with the page itself, also in an app that is already installed), a spin of each wheel, the
   Locker, a Solo round.

@@ -1,7 +1,7 @@
 // party match between two browsers on the local party server: start, countdown, the same field, movement and prediction,
 // shared destruction, scores and timer, abilities, attack and dodge, results and Back to Party, then a guest leaving mid-match
 const {browser,player,vis,waitE,sleep}=require('./ptlib');
-const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/';
+const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/',MAP=process.env.MAP||'city';   // MAP=candy: the host picks Candy Kingdom
 (async()=>{const b=await browser();let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++};
 try{
   const H=await player(b,{name:'Ana',skin:'robot',xp:9000});
@@ -9,13 +9,15 @@ try{
   // the software renderer here draws about 2 frames a second and the game clock follows frames, so the logic tests run with
   // drawing switched off (the game's own logic and networking then run at full speed); screenshots switch it back on briefly
   for(const P of[H,G])await P.E("window.__R0=renderer.render;renderer.render=function(){};0");
-  const shot=async(P,f)=>{await P.E("renderer.render=__R0;0");await sleep(2500);await P.p.screenshot({path:SH+f});await P.E("renderer.render=function(){};0")};
+  const shot=async(P,f)=>{await P.E("renderer.render=__R0;0");await sleep(2500);await P.p.screenshot({path:SH+(MAP==='city'?'':MAP+'_')+f});await P.E("renderer.render=function(){};0")};
   // a room with both
   await H.E("partyOpen();0");await sleep(800);await H.p.click('#ptHost');await waitE(H,"NET.code.length===6&&!$('proom').classList.contains('hide')",30000,'room opens');
   const code=await H.E('NET.code');
   await G.E("partyOpen();0");await sleep(600);await G.p.click('#ptJoin');await sleep(300);await G.p.fill('#pjIn',code);
   await waitE(G,"NET.role==='guest'&&NET.mem.length===2",30000,'guest in the room');await waitE(H,"NET.mem.length===2&&NET.mem.every(m=>m.on)",15000,'host sees the guest');
   const gp=await G.E('NET.you');ok(!!gp,'guest id '+gp);
+  {const seen=P=>P.E("NET.cfg.map"),Q=[H,G];if(await seen(H)!==MAP){await H.p.click('#prMap');await waitE(H,"!$('ptPick').classList.contains('hide')",5000,'world picker');await H.p.click('#ppB [data-pp="'+MAP+'"]')}
+    for(const P of Q)await waitE(P,"NET.cfg.map==='"+MAP+"'",8000,'the room shows the world');ok(new RegExp(await H.E("MAPS['"+MAP+"'].n")).test(await G.E("$('prMap').textContent")),'the host picked '+MAP+', the guest\'s room shows it')}
   // start: loading, countdown, GO on both screens
   const t0=Date.now();await H.p.click('#prStart');
   await waitE(H,"NET.h&&state==='play'",40000,'host in the match');await waitE(G,"NET.g&&state==='play'",60000,'guest in the match');
@@ -77,7 +79,7 @@ try{
   // the new combat on both screens: a rival's red circle is locked in the same place, a miss leaves the guest dazed, dazed stars show
   await sleep(2600);
   const bi=await H.E(`(()=>{const G=heads.find(h=>h.net==='${gp}');for(const h of heads)if(h.bot&&h!==G&&Math.hypot(h.x-G.x,h.z-G.z)<40){h.x=clamp(G.x+(h.x>G.x?45:-45),-B+5,B-5);h.think=0}
-    const b=heads.find(h=>h.bot&&!h.net&&h.alive&&h.stun<=0);b.x=clamp(G.x+3,-B+5,B-5);b.z=G.z;b.acd=0;b.cbOff=1;window.__cb0=window.__cb0||cbBot;cbBot=(x,dt)=>{if(x.cbOff)return;__cb0(x,dt)};b.think=1e9;b.tx=b.x;b.tz=b.z;b.tgt='w';
+    const b=heads.find(h=>h.bot&&!h.net&&h.alive&&h.stun<=0&&cbFree(h)&&!(h.vul>0)&&!h.ak&&!(h.dsh>0))||heads.find(h=>h.bot&&!h.net&&h.alive&&h.stun<=0);b.x=clamp(G.x+3,-B+5,B-5);b.z=G.z;b.acd=0;b.cbOff=1;window.__cb0=window.__cb0||cbBot;cbBot=(x,dt)=>{if(x.cbOff)return;__cb0(x,dt)};b.think=1e9;b.tx=b.x;b.tz=b.z;b.tgt='w';
     G.prot=0;cbAttack(b,G);return b.hi})()`);
   const ring=await waitE(G,`heads[${bi}].ak===1&&!!heads[${bi}].tel&&heads[${bi}].tel.m.visible&&heads[${bi}].tel.m.material.uniforms.uC.value===TELC.foe`,3000,'red circle on the guest').then(()=>true,()=>false);
   const cH=JSON.parse(await H.E(`JSON.stringify([heads[${bi}].akX,heads[${bi}].akZ,heads[${bi}].akR])`)),cG=JSON.parse(await G.E(`JSON.stringify([heads[${bi}].akX,heads[${bi}].akZ,heads[${bi}].akR])`));
@@ -93,12 +95,12 @@ try{
   const gq=`JSON.stringify((h=>[h.x,h.z,h.vul])(heads.find(h=>h.net==='${gp}')))`;
   const gm0=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm0=JSON.parse(await H.E(gq));
   // (towards the most open side, for half a second and twelve frames at least: a wall next to the guest or a slow machine is not what this checks)
-  await G.E(`(()=>{let b=[40,0],q=-1;for(let k=0;k<16;k++){const a=k/16*TAU,dx=Math.cos(a),dz=Math.sin(a);let f=0;for(let d=1;d<=9;d++){const x=player.x+dx*d,z=player.z+dz*d;if(Math.abs(x)>B-3||Math.abs(z)>B-3||!subLand(x,z)||objs.some(o=>o.alive&&Math.hypot(o.x-x,o.z-z)<Math.max(o.hx||0,o.hz||0,.5)+player.rs))break;f=d}if(f>q){q=f;b=[dx*40,dz*40]}}
+  await G.E(`(()=>{let b=[40,0],q=-1;for(let k=0;k<16;k++){const a=k/16*TAU,dx=Math.cos(a),dz=Math.sin(a);let f=0;for(let d=1;d<=9;d++){const x=player.x+dx*d,z=player.z+dz*d;if(Math.abs(x)>B-3||Math.abs(z)>B-3||!subLand(x,z)||objs.some(o=>{if(!o.alive)return false;const X=o.x-x,Z=o.z-z,c=o.cc==null?1:o.cc,s=o.cs||0;return Math.abs(X*c-Z*s)<(o.hx||.5)+player.rs&&Math.abs(X*s+Z*c)<(o.hz||.5)+player.rs}))break;f=d}if(f>q){q=f;b=[dx*40,dz*40]}}window.__open=q;
     joy.on=true;joy.dx=b[0];joy.dy=b[1];window.__fr=0;const F=()=>{window.__fr++;requestAnimationFrame(F)};if(!window.__frOn){window.__frOn=1;requestAnimationFrame(F)}return 0})()`);
   await sleep(500);{const t0=Date.now();while(Date.now()-t0<4000&&(await G.E('window.__fr'))<12)await sleep(60)}
   const gm1=JSON.parse(await G.E("JSON.stringify([player.x,player.z,player.vul])")),hm1=JSON.parse(await H.E(gq));await G.E("joy.on=false;joy.dx=joy.dy=0;0");
   const gd=Math.hypot(gm1[0]-gm0[0],gm1[1]-gm0[1]),hd=Math.hypot(hm1[0]-hm0[0],hm1[1]-hm0[1]);
-  ok(gm0[2]>0&&gd>1&&hd>.8,'a dazed guest still runs: moved '+gd.toFixed(1)+' on their screen and '+hd.toFixed(1)+' in the host\'s match (dazed there too: '+(hm0[2]>0)+')');
+  ok(gm0[2]>0&&gd>1&&hd>.8,'a dazed guest still runs: moved '+gd.toFixed(1)+' on their screen and '+hd.toFixed(1)+' in the host\'s match (dazed there too: '+(hm0[2]>0)+'; open ground ahead: '+await G.E('window.__open')+')');
   await H.E("cbBot=window.__cb0||cbBot;0");
   // the end: both see results with their own place, then go back to the party room
   await H.E("timeLeft=4;0");await waitE(H,"state==='end'",20000,'host match ends');await waitE(G,"state==='end'",20000,'guest match ends');

@@ -32,12 +32,12 @@ const cutIn=async(p,key)=>{if(!key)return false;for(let i=0;i<300;i++){if(await 
 // ---- 1. the same smashes give the same score, growth and world-bar counts as before
 async function tally(url){const p=await page(url),E=p.E;await E("playSolo()");
   await p.waitForFunction(()=>__ev("state==='play'&&MAPK==='city:solo'"),null,{timeout:120000});
-  const r=JSON.parse(await E(`(()=>{paused=true;${HELP};setR(3);player.score=0;const P0={};for(const k in PGT)if(typeof PGT[k]==='number')P0[k]=PGT[k];const A=objs.filter(o=>o.alive&&!o.gone&&o.die<0),k=Math.floor(A.length/60),L=A.filter((o,i)=>i%k===0).slice(0,60);let i=0;
+  const r=JSON.parse(await E(`(()=>{paused=true;${HELP};setR(3);player.score=0;const P0={};for(const k in PGT)if(typeof PGT[k]==='number')P0[k]=PGT[k];const k=Math.floor(objs.length/60),L=objs.filter((o,i)=>i%k===0).slice(0,60);let i=0;   /* by their place in the list, so a thing broken before the pause does not shift the choice */
     for(const o of L){breakObj(o,player,i%3===0?'c':true);if(i%5===4)flushBatch(player,0,true);i++}flushBatch(player,0,true);
-    const pg={};for(const k in PGT)if(typeof PGT[k]==='number'&&!/^max/.test(k))pg[k]=PGT[k]-(P0[k]||0);return JSON.stringify({n:L.length,ids:L.map(o=>o.oi).join(','),score:player.score,gp:+player.gp.toFixed(6),rs:+Rof(player.gp).toFixed(6),pg})})()`));
+    const pg={};for(const k in PGT)if(typeof PGT[k]==='number'&&!/^max/.test(k))pg[k]=PGT[k]-(P0[k]||0);return JSON.stringify({n:L.length,ids:L.map(o=>o.x.toFixed(2)+'/'+o.z.toFixed(2)).join(','),score:player.score,gp:+player.gp.toFixed(6),rs:+Rof(player.gp).toFixed(6),pg})})()`));
   r.errs=p.errs.slice();await p.context().close();return r}
 if(URL0!=='none'){const A=await tally(URL0),B=await tally(URL);
-  ok(A.ids===B.ids&&A.n===60,'both builds break the same 60 Suburban City objects (by id)');
+  ok(A.ids===B.ids&&A.n===60,'both builds break the same 60 Suburban City objects (by place)');
   ok(A.score===B.score&&A.gp===B.gp&&A.rs===B.rs,`same score and growth as before the overhaul: score ${B.score} (was ${A.score}), growth points ${B.gp} (was ${A.gp}), size ${B.rs} (was ${A.rs})`);
   ok(JSON.stringify(A.pg)===JSON.stringify(B.pg),'same Solo world-bar counts: '+JSON.stringify(B.pg));
   ok(!A.errs.length&&!B.errs.length,'no page errors in either build'+(B.errs.length?': '+B.errs[0]:''))}
