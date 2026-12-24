@@ -53,3 +53,10 @@ commercial"), next to FluidR3 (MIT) and the CC0 drums. If one of these pieces go
 
 Three small checks: `soft.py` (how tiring a track is: sharpness, attacks a second, how much it breathes), `lead.py` (does the tune stand out: `lead.py w4 110 .555
 0-8:RF8,8-16:MB,16-24:RF8`), `hear.py` (what Google's public sound recogniser YAMNet hears; model from the MediaPipe storage, run with `ai-edge-litert`).
+
+### The decision: the owner's own song, without the voice
+
+"Can you actually keep the house music song that I had gave you and you put it with no lyrics" (24 December 2026). So `audio/theme.mp3` stays as it is. None of the seven pieces above
+is used. Since build 2026-12-24d the song also plays under the start film: it starts two bars before bar 8 of the loop, where the beat comes in, and the logo lands on
+that moment. Whoever changes the loop has to look at `MUSBEAT` (that bar), `INX.plan` (eight beats at 127 BPM) and `INX.key` (the half step that puts the film's sounds in
+the song's key).
