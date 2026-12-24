@@ -1911,7 +1911,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-24d';
+const BUILD='2026-12-24e';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3582,7 +3582,7 @@ function subOpen(k,m){const S=SUBS[m],L=S.lay[k];if(SUB!==S){const O=SUB;worldCl
   if(L.raw&&!L.op)L.op=ckWork(L.raw,L.gnd.flatMap(r=>[r[0],r[1]]),L.gsec).then(b=>{L.raw=null;L.gb=b}).catch(e=>{SUBBAD.add(m);S.lay[k]=S.lp[k]=null;S.err=String(e);throw e});
   return Promise.all([S.op,L.op]).then(r=>{SUBBAD.delete(m);return r})}
 // a pack goes: its models on the graphics chip, their instance sets and what was cut from them
-function subDrop(S){for(const id in S.tp)for(const q of[S.tp[id].n,S.tp[id].f])if(q&&q.set)ISET.delete(q.set.key);for(const g of S.g)if(g)g.dispose();fbPack(S.m);SUBS[S.m]=subNew(S.m)}
+function subDrop(S){for(const id in S.tp)for(const q of[S.tp[id].n,S.tp[id].f,S.tp[id].z])if(q&&q.set)ISET.delete(q.set.key);for(const g of S.g)if(g)g.dispose();fbPack(S.m);SUBS[S.m]=subNew(S.m)}
 const subReady=(k,m)=>{const S=SUBS[m||'city'];return !!S&&SUB===S&&!!S.bin&&!!S.lay[k]&&!S.lay[k].raw};
 // both steps. The world asked for last wins: a request for another one that is still on its way ends there and never comes back
 function subLoad(k,m){m=m||'city';subWant=m;const on=()=>subWant===m&&SUBS[m].kit&&SUBS[m].lay[k],off=()=>subWant===m?subLoad(k,m):new Promise(()=>{});return subFetch(k,m).then(()=>on()?subOpen(k,m).then(r=>on()?r:off()):off())}

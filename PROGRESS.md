@@ -3,7 +3,34 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (24 December 2026, night: build 2026-12-24d, released to the live game)
+## Where things stand (24 December 2026, late: build 2026-12-24e, for the test copy)
+
+The owner: "On the suburban city you get too big that the map doesn't load very well in the distance. In the candy kingdom it's perfectly fine [...] I'm not saying it
+should be harder to get big but the loading thing needs to be fixed. The minimap needs to be updated to look better like candy kingdom as well and change the music in game to
+something that fits the theme. And change the destroy sound effects".
+
+- **Suburban City to the horizon.** The cause: things of the city were only drawn up to a fixed distance (roads 260 m, a house 100 to 300 m), while a giant's camera stands 160 m
+  away and looks 590 m far, so the far half of the town was bare ground. Now everything is drawn until it is about 4 points tall on the screen or lost in the haze (`farSet`).
+  To pay for that, the city has a third set of models with very few triangles (248 models, 53,000 triangles together, 674 KB: `assets/suburban/far.json`, `far.bin.gz`, made by
+  `tools/suburban_far.mjs`), which take over at about 30 to 40 points. Growing is exactly as it was. The clouds float above a giant's camera.
+  Without the two files (an old copy, a failed download) the city plays as before. **When they change, give them a new name (`FARF`)**: phones keep them.
+- **Minimap of Suburban City** (`subMini`): water with shallows and a beach, blocks in the colours of their districts, streets joined at the crossings, trees, and every building
+  as a small roof in its own paint; the tall towers are marked while they stand.
+- **Every map has its own music in a match**, in every mode: Suburban City a sunny groove (`audio/city.mp3`), Candy Kingdom a sweet, dreamy one (`audio/sweet.mp3`). The
+  lobby keeps the owner's song. The last 30 seconds of Classic and the end of a Battle Royale play it up to a semitone faster. How they were made: `tools/music/README.md`.
+  The four older match tracks, the instruments for them and the note player are gone (last in 2026-12-24d, main 7c6d097).
+- **New sounds for everything that breaks** (`audio/smash.mp3`, 49 of them, and 16 for Candy Kingdom in `audio/candy.mp3`), layered from real recordings, all free to use (CC0):
+  wood, glass, metal, cars, leaves, stone, brick, concrete, houses, towers, rubble. How: `tools/sounds/README.md`. They were made for a phone's speaker. Credits: `audio/CREDITS.txt`.
+- **Speed** at the biggest size (this machine, script time for drawing one frame): city 1.95 ms before, 3.5 ms now; Candy Kingdom 1.8 ms. The city then draws 368,000 triangles in 199 calls,
+  Candy Kingdom 414,000 in 132.
+- **Memory** in a match: what the game holds itself grew by 31 MB, 24 of them sound (a whole theme instead of single notes). In Safari's engine here 20 to 80 MB more of about 760; the same
+  build differs by 40 MB from run to run.
+- **A leak found on the way:** the far models' sets stayed behind when the world changed (242 each time). Fixed; `worldtest.js` watches it.
+- **New test** `fartest.js`: at sizes 4, 8 and 12 everything in view that is bigger than 6 pixels is drawn, up to the haze.
+- @@TESTS@@
+- **The way back** to 2026-12-24d on main: `git checkout 7c6d097 -- index.html audio assets`.
+
+## Before that (24 December 2026, night: build 2026-12-24d, released to the live game)
 
 **The owner's song without the voice stays, and it now plays through the start too.** Their words: "Can you actually keep the house music song that I had gave you and you
 put it with no lyrics" and "I want it to be playing during the intro as well". None of the seven samples made for them is used.
@@ -34,7 +61,6 @@ put it with no lyrics" and "I want it to be playing during the intro as well". N
   main. `audio/lobby.mp3` and `audio/lobby.json` (the old lobby track) are still there for that, and for pages opened before the release; the next release can remove them.
   Checked from the live address: its 53 files equal the tested ones, the picture waits in silence, the tap starts the song with the film and it goes on in the lobby, a save of an
   older build keeps everything, Locker and Shop open, a Solo round runs with everything bursting.
-- **Next, not started:** a theme of its own for each map (Suburban City, Candy Kingdom), the owner's idea.
 
 ## Before that (24 December 2026, evening: build 2026-12-24c, only ever on the test copy)
 
@@ -892,6 +918,6 @@ Causes, each confirmed by switching it off alone:
   "parties: private rooms with friends" and "party matches: one simulation". The shared party state (`NET`) is declared at the top
   of the script.
 - Audio: the manager is the section "audio" of the script (search `const AUD=`); the files are in `audio/` (sprites of short
-  clips with a .json list of where each clip starts; the music .json files also hold the notes). Change `AUD.q` whenever a file in
+  clips with a .json list of where each clip starts; the music .json files say where the loop is and how loud it plays). Change `AUD.q` whenever a file in
   `audio/` changes, so phones fetch the new one.
 - Tests and how to run them: `tests/README.md`. Party server: `server/README.md`.

@@ -17,8 +17,8 @@ compositions for this game (tools/music). They are played on synthesizers of our
 
 Things breaking (smash.mp3, candy.mp3): put together for this game (tools/sounds) from real recordings, all CC0 1.0:
 - Impact Sounds, RPG Audio and Sci-fi Sounds by Kenney (kenney.nl)
-- recordings by authors on OpenGameArt (opengameart.org) and Freesound (freesound.org), as collected in the
-  npm package game-sound-effects
+- recordings by authors on OpenGameArt (opengameart.org) and Freesound (freesound.org)
+all as collected in the npm package game-sound-effects 0.2.5
 
 Other sound effects (sfx.mp3, jingles.mp3, intro.mp3): synthesised for this game. Some jingles and a few effects
 are played on instruments from the FluidR3 soundfont.
