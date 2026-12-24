@@ -18,8 +18,10 @@ What is changed on the way, and why: models whose collision box sits off centre 
 one millimetre apart, all lie on one level (they only meet under the plazas), and the plazas are a little flatter, so nothing
 flickers and the contact shadows of the characters stay on top. Everything else is the package's own.
 
-The add-on brings nine tall towers without places of their own. SKY below gives each one the lot of an existing tower building in its own
-district (the building it stands in for goes), so the streets, the starts and the number of things to smash stay as they are.
+The tall buildings stand together, as in Suburban City's Skyline (the package spreads them one by one over the island, and the nine
+towers of the add-on come without places): TOWN below names the middle of each group, and `town` lays its towers out in rows along the
+streets there. The landmarks and houses that stood on those lots move to where the towers came from; streets, plazas, starts and the
+ground stay as they are.
 """
 import gzip, json, math, os, re, struct, sys
 import numpy as np
@@ -113,25 +115,179 @@ maps = json.load(open(os.path.join(SRC, 'maps.json')))
 MODES = {'solo': 'Solo', 'classic': 'Classic', 'royale': 'BattleRoyale'}
 ROLE = {'target': 0, 'bridge': 1, 'vista': 2}
 
-# the new towers: tower -> key of the placement whose lot it takes. Solo has all nine in a ring around the middle, the tallest beside the
-# central plaza; Classic and Battle Royale six each, so that every design is somewhere in Multiplayer. In Battle Royale none stands south
-# of the final circle, where the camera of a giant is
-SKY = {'solo': {'ck_sky_01': 1298, 'ck_sky_02': 1309, 'ck_sky_03': 1377, 'ck_sky_04': 1328, 'ck_sky_05': 1229, 'ck_sky_06': 1786, 'ck_sky_07': 1352, 'ck_sky_08': 1363, 'ck_sky_09': 1342},
-       'classic': {'ck_sky_01': 1055, 'ck_sky_02': 1060, 'ck_sky_03': 1082, 'ck_sky_05': 1014, 'ck_sky_06': 1084, 'ck_sky_09': 1069},
-       'royale': {'ck_sky_02': 1645, 'ck_sky_04': 1509, 'ck_sky_05': 1387, 'ck_sky_06': 1518, 'ck_sky_07': 1508, 'ck_sky_08': 1513}}
-def skyline(key, rows):
-    by = {r['key']: r for r in rows}
-    for sid, k in SKY[key].items():
-        r = by[k]; old = A[r['id']]; u, v = old['collision']['centerXZ']; s, a = r['scale'], r['yaw']; x, y, z = r['position']
-        assert old['category'] == 'Towers' and r['role'] == 'target' and A[sid]['collision']['centerXZ'] == [0, 0], (key, sid)
-        r.update(id=sid, position=[x + s * (math.cos(a) * u + math.sin(a) * v), y, z + s * (math.cos(a) * v - math.sin(a) * u)], scale=1)
+def discs(m):
+    """the separate pieces of a layer: their vertices, middle and radius"""
+    T = m['I'].reshape(-1, 3); par = np.arange(len(m['P']))
+    def f(x):
+        while par[x] != x: par[x] = par[par[x]]; x = par[x]
+        return x
+    for a, b, c in T: par[f(b)] = f(a); par[f(c)] = f(a)
+    g = {}
+    for v in range(len(par)): g.setdefault(f(v), []).append(v)
+    out = []
+    for v in g.values():
+        a, b = m['P'][v].min(0), m['P'][v].max(0); c = (a + b) / 2; out.append((np.array(v), c[0], c[2], float((b - a)[[0, 2]].max() / 2), float(a[1])))
+    return out
+def plazas(L):
+    """the round plazas: middle and radius, from the discs they are made of"""
+    global MAT
+    keep, MAT = MAT, {}   # reading a file fills the table of materials: these must not end up among the models'
+    ms = [m for t in L['terrain'] for m in read_glb(os.path.join(SRC, t['file'])) if m['name'] == 'Rosettes']; out = []
+    MAT = keep
+    for m in ms:
+        d = [(r, x, z) for _, x, z, r, _ in discs(m)]
+        for r, x, z in sorted(d, reverse=True):
+            if not any(math.hypot(x - o[0], z - o[1]) < o[2] for o in out): out.append([round(float(x), 2), round(float(z), 2), round(r, 2)])
+    return out
+# ---------------------------------------------------------------- the towers stand together
+# each group: its middle, how far around it landmarks make room, and how many lots of each kind (with how far from the middle they may be):
+# sky, for the nine tall towers, which keep their slim shape; huge and big, for the others, which are enlarged to the width of the city's
+# office towers. Solo: a downtown in the middle and four groups around it; Classic: a downtown and one group on either side; Battle
+# Royale: a ring of groups around the middle, the same for every start
+LOT = {'sky': 10.9, 'huge': 17.5, 'big': 14.5}; GAP, SET = 2.6, 1.5   # the width of a lot; the alley between two towers; from a tower to the street
+TOWN = {'solo': [dict(at=(0, -6), clear=88, sky=(9, 56), huge=(10, 88), big=(26, 94))]
+                + [dict(at=p, clear=32, huge=(3, 30), big=(7, 42)) for p in ((-99, -154), (194, -82), (-222, 52), (62, 186))],
+        'classic': [dict(at=(0, 0), clear=74, sky=(9, 60), huge=(5, 74), big=(14, 80)), dict(at=(-112, -34), clear=28, huge=(2, 30), big=(5, 36)), dict(at=(152, 22), clear=28, huge=(2, 30), big=(5, 36))],
+        'royale': [dict(at=(x, z), clear=22, big=(4, 30)) for x, z in ((-30, -74), (30, -74), (74, -30), (74, 30), (30, 74), (-30, 74), (-74, 30), (-74, -30))]
+                + [dict(at=(0, 0), clear=0, sky=(9, 104))]}
+class Box:
+    """a yawed box on the ground: its middle, half sizes and axes"""
+    __slots__ = ('x', 'z', 'a', 'b', 'c', 's', 'yaw')
+    def __init__(o, x, z, a, b, yaw): o.x, o.z, o.a, o.b, o.c, o.s, o.yaw = x, z, a, b, math.cos(yaw), math.sin(yaw), yaw
+    def outline(o, n=7):
+        t = [-1 + 2 * i / (n - 1) for i in range(n)]; e = [(q, s) for q in t for s in (-1, 1)]
+        return np.array([(o.x + u * o.a * o.c + v * o.b * o.s, o.z - u * o.a * o.s + v * o.b * o.c) for u, v in e + [(v, u) for u, v in e]])
+    def gap(o, q):
+        """how far apart two boxes are along the best of their four axes (below zero they overlap)"""
+        dx, dz = q.x - o.x, q.z - o.z; best = -1e9
+        for A_, B_ in ((o, q), (q, o)):
+            for ax, az, h in ((A_.c, -A_.s, A_.a), (A_.s, A_.c, A_.b)):
+                r = B_.a * abs(B_.c * ax - B_.s * az) + B_.b * abs(B_.s * ax + B_.c * az); best = max(best, abs(dx * ax + dz * az) - h - r)
+        return best
+    def near(o, q, m):
+        """closer than m to each other"""
+        return math.hypot(o.x - q.x, o.z - q.z) < math.hypot(o.a, o.b) + math.hypot(q.a, q.b) + m and o.gap(q) < m
+class Bins:
+    """boxes by the 32-metre square they stand in, to ask quickly what is close by"""
+    def __init__(o, bs=()):
+        o.g = {}
+        for b in bs: o.add(b)
+    def add(o, b, tag=None): o.g.setdefault((int(b.x // 32), int(b.z // 32)), []).append((b, tag))
+    def hits(o, b, m):
+        i, j = int(b.x // 32), int(b.z // 32)
+        return (t for u in (i - 1, i, i + 1) for v in (j - 1, j, j + 1) for q, t in o.g.get((u, v), ()) if b.near(q, m))
+    def any(o, b, m): return next((True for _ in o.hits(b, m)), False)
+def boxof(r):
+    c = A[r['id']]['collision']; u, v = c['centerXZ']; k, a = r['scale'], r['yaw']; x, _, z = r['position']
+    return Box(x + k * (math.cos(a) * u + math.sin(a) * v), z + k * (math.cos(a) * v - math.sin(a) * u), c['hx'] * k, c['hz'] * k, a)
+def place(r, b):
+    """put a row's model on a lot: its box in the middle of it, its front to the street"""
+    u, v = A[r['id']]['collision']['centerXZ']; k, a = r['scale'], b.yaw
+    r.update(yaw=a, position=[b.x - k * (math.cos(a) * u + math.sin(a) * v), 0, b.z - k * (math.cos(a) * v - math.sin(a) * u)])
+class Field:
+    """a square window of the map: how far every spot is from the nearest street, plaza or shore, and the way to the nearest street"""
+    def __init__(F, L, pl, c, R, step=.5):
+        F.st, F.x0, F.z0 = step, c[0] - R - 14, c[1] - R - 14; F.n = n = int((2 * R + 28) / step) + 1
+        X, Z = np.meshgrid(F.x0 + np.arange(n) * step, F.z0 + np.arange(n) * step); d = np.full(X.shape, 1e9); F.wx = np.zeros(X.shape); F.wz = np.zeros(X.shape)
+        out = lambda ax, az, bx, bz, m: min(ax, bx) > c[0] + R + m or max(ax, bx) < c[0] - R - m or min(az, bz) > c[1] + R + m or max(az, bz) < c[1] - R - m
+        for r in L['roads']:
+            P = r['pointsXZ']; Q = P + [P[0]] if r['closed'] else P; keep = [Q[0]]
+            for p in Q[1:]:
+                if math.dist(p, keep[-1]) > 2.5 or p is Q[-1]: keep.append(p)
+            for (ax, az), (bx, bz) in zip(keep, keep[1:]):
+                dx, dz = bx - ax, bz - az; l = dx * dx + dz * dz
+                if l < 1e-6 or out(ax, az, bx, bz, 60): continue
+                w = np.s_[max(0, int((min(az, bz) - 70 - F.z0) / step)):max(0, int((max(az, bz) + 70 - F.z0) / step)), max(0, int((min(ax, bx) - 70 - F.x0) / step)):max(0, int((max(ax, bx) + 70 - F.x0) / step))]   # nobody stands further than that from a street
+                x, z = X[w], Z[w]; t = np.clip(((x - ax) * dx + (z - az) * dz) / l, 0, 1); px = ax + t * dx - x; pz = az + t * dz - z; e = np.hypot(px, pz) - r['halfWidth']; m = e < d[w]
+                d[w][m] = e[m]; F.wx[w][m] = px[m]; F.wz[w][m] = pz[m]
+        for x, z, r in pl: d = np.minimum(d, np.hypot(X - x, Z - z) - r)
+        sh = np.array(L['shorelineXZ'], float); land = np.zeros(X.shape, bool); sd = np.full(X.shape, 1e9)
+        for (ax, az), (bx, bz) in zip(sh, np.roll(sh, -1, 0)):
+            if az != bz: land ^= ((az > Z) != (bz > Z)) & (X < (bx - ax) * (Z - az) / (bz - az) + ax)
+            if not out(ax, az, ax, az, 40): sd = np.minimum(sd, np.hypot(X - ax, Z - az))
+        F.free = np.where(land, np.minimum(d, sd - 12), -9.); F.X, F.Z = X, Z
+    def ok(F, b, m):
+        """the whole outline of the box keeps m from streets, plazas and shore"""
+        p = b.outline(); i = np.rint((p[:, 1] - F.z0) / F.st).astype(int); j = np.rint((p[:, 0] - F.x0) / F.st).astype(int)
+        return i.min() >= 0 and j.min() >= 0 and i.max() < F.n and j.max() < F.n and F.free[i, j].min() >= m
+def lots(F, fixed, done, c, n, R, half):
+    """up to n square lots around the middle c: a row along the streets, each lot facing its street, then a second row behind the first"""
+    d = np.hypot(F.X - c[0], F.Z - c[1]); f = F.free; m = (d <= R) & (f >= half + SET - .4); m[1::2] = False; m[:, 1::2] = False   # every metre
+    cost = np.where(np.abs(f - half - SET) < .75, d, np.where(np.abs(f - 3 * half - SET - GAP) < 1.25, d + 14, d + 40))[m]; I = np.argwhere(m); new = []; T = Bins(done)
+    for i, j in I[np.argsort(cost, kind='stable')]:
+        if len(new) >= n: break
+        b = Box(float(F.X[i, j]), float(F.Z[i, j]), half, half, math.atan2(F.wx[i, j], F.wz[i, j]))
+        if not T.any(b, GAP) and not fixed.any(b, 2) and F.ok(b, SET - .35): new.append(b); T.add(b)
+    return new
+def town(key, L, rows):
+    """regroup the towers of a layout: returns the rows that stay, changed where something moved"""
+    pl = plazas(L); cat = lambda r: A[r['id']]['category']; tgt = [r for r in rows if r['role'] == 'target' and A[r['id']].get('collision')]; G = TOWN[key]
+    own = [(boxof(r), r['district']) for r in tgt if cat(r) in ('Cottages', 'Shops', 'Towers', 'Landmarks')]   # which district a spot is in: the nearest building's
+    dis = lambda b: min(own, key=lambda o: math.hypot(o[0].x - b.x, o[0].z - b.z))[1]
+    starts = [Box(s['position'][0], s['position'][2], 9, 9, 0) for s in L['spawns']]
+    move = [r for r in tgt if cat(r) == 'Landmarks' and r['id'] != 'ck_crown_01' and any(math.hypot(r['position'][0] - g['at'][0], r['position'][2] - g['at'][1]) < g['clear'] for g in G)]
+    mk = {r['key'] for r in move}; fixed = Bins([boxof(r) for r in tgt if cat(r) == 'Landmarks' and r['key'] not in mk] + starts)
+    # the lots, and what goes where: in every group the tallest stand in the middle; the towers are dealt out in turns, no design twice in a group if it can be helped
+    slim, wide, done = [], [], []
+    for n, g in enumerate(G):
+        F = Field(L, pl, g['at'], max(g[k][1] for k in LOT if k in g))
+        for k in LOT:
+            if k in g: new = lots(F, fixed, done, g['at'], *g[k], LOT[k] / 2); done += new; (slim if k == 'sky' else wide).extend((n, b) for b in new)
+    sky = sorted((i for i in A if i.startswith('ck_sky_')), key=lambda i: -A[i]['collision']['h'])
+    pool = sorted((r for r in tgt if cat(r) == 'Towers'), key=lambda r: (-A[r['id']]['collision']['h'] / max(A[r['id']]['collision']['hx'], A[r['id']]['collision']['hz']), r['key']))
+    left = [boxof(r) for r in pool]; new = []; key1 = max(r['key'] for r in rows) + 1
+    mid = lambda t: math.hypot(t[1].x - G[t[0]]['at'][0], t[1].z - G[t[0]]['at'][1]) + .25 * (t[1].z - G[t[0]]['at'][1])   # the lower ones in front
+    for n, (i, (g, b)) in enumerate(zip(sky, sorted(slim, key=mid))):
+        r = dict(key=key1 + n, id=i, role='target', scale=round(b.a / max(A[i]['collision']['hx'], A[i]['collision']['hz']), 4), district=dis(b)); place(r, b); new.append(r)
+    turn = {}; order = []
+    for g, b in sorted(wide, key=lambda t: (-t[1].a, mid(t))): turn[g] = turn.get(g, 0) + 1; order.append((turn[g] / sum(1 for t in wide if t[0] == g), g, b))
+    order.sort(key=lambda t: (-t[2].a, t[0])); seen = {}; taken = set()   # the widest lots get the tallest designs
+    for _, g, b in order:
+        r = next((r for r in pool if r['key'] not in taken and r['id'] not in seen.setdefault(g, set())), None) or next(r for r in pool if r['key'] not in taken)
+        taken.add(r['key']); seen[g].add(r['id']); c = A[r['id']]['collision']; free = boxof(r); r['scale'] = round(b.a / max(c['hx'], c['hz']), 4); r['district'] = dis(b); place(r, b); new.append(r)
+    old = [b for r, b in zip(pool, left) if r['key'] in taken]   # the lots the towers came from
+    # whatever stands where a tower stands now has to go: houses to the old lots, small things altogether
+    stay, houses, gone = [], [], 0; moved = {r['key'] for r in new} | mk; T = Bins(done)
+    for r in rows:
+        if r['key'] in moved: continue
+        if r['role'] != 'target' or not A[r['id']].get('collision'): stay.append(r); continue
+        b = boxof(r); house = cat(r) in ('Cottages', 'Shops', 'Towers')
+        if T.any(b, 1.2 if house else .3): (houses.append(r) if house else None); gone += not house
+        else: stay.append(r)
+    solid = Bins([boxof(r) for r in stay if r['role'] == 'target' and cat(r) in ('Cottages', 'Shops', 'Towers', 'Landmarks')] + done + starts)
+    lo, hi = np.min(L['shorelineXZ'], 0), np.max(L['shorelineXZ'], 0); F = Field(L, pl, (lo + hi) / 2, float((hi - lo).max() / 2), 1.)
+    small = Bins(); out = set(); lost = []
+    for r in stay:
+        if r['role'] == 'target' and A[r['id']].get('collision') and cat(r) not in ('Cottages', 'Shops', 'Towers', 'Landmarks'): small.add(boxof(r), r['key'])
+    def settle(r, spots, m, far):
+        """the first spot with room for r between the buildings (small things there make way)"""
+        c = A[r['id']]['collision']; best = None
+        for x, z, yaw in spots:
+            b = Box(x, z, c['hx'] * r['scale'], c['hz'] * r['scale'], yaw)
+            if not F.ok(b, 1.5) or solid.any(b, m): continue
+            hit = [k for k in small.hits(b, .3) if k not in out]
+            if best is None or len(hit) < best[0]: best = (len(hit), b, hit)
+            if best[0] <= far: break
+        if not best: lost.append(r['id']); return False
+        _, b, hit = best; out.update(hit); r['district'] = dis(b); place(r, b); solid.add(b); stay.append(r); return True
+    way = lambda x, z: math.atan2(F.wx[int(round(z - F.z0)), int(round(x - F.x0))], F.wz[int(round(z - F.z0)), int(round(x - F.x0))])
+    for r in sorted(move, key=lambda r: (-A[r['id']]['collision']['hx'] * A[r['id']]['collision']['hz'], r['key'])):
+        # near an old lot, up to twelve metres to the side; the nearest old lots first
+        sp = [(b.x + i, b.z + j) for b in sorted(old, key=lambda b: math.hypot(b.x - r['position'][0], b.z - r['position'][2])) for i in range(-12, 13, 3) for j in range(-12, 13, 3)]
+        settle(r, [(x, z, way(x, z)) for x, z in sp], 1., 12)
+    for r in sorted(houses, key=lambda r: (-A[r['id']]['collision']['hx'] * A[r['id']]['collision']['hz'], r['key'])):
+        settle(r, [(b.x, b.z, b.yaw) for b in sorted(old, key=lambda b: math.hypot(b.x - r['position'][0], b.z - r['position'][2]))], .8, 2)
+    stay = [r for r in stay if r['key'] not in out] + new; hs = sorted(A[r['id']]['collision']['h'] * r['scale'] for r in new)
+    print(' ', key, 'towers in', len(G), 'groups:', [sum(1 for t in slim + wide if t[0] == n) for n in range(len(G))], 'heights %.0f to %.0f m, %d of them over 40;' % (hs[0], hs[-1], sum(h > 40 for h in hs)),
+          len(move), 'landmarks and', len(houses), 'houses moved,', len(lost), 'left out', sorted(lost), 'and', gone + len(out), 'small things made way')
+    return stay
 
 # ---------------------------------------------------------------- layouts
 layouts, used = {}, set()
 for key, mid in MODES.items():
     L = json.load(open(os.path.join(SRC, 'Maps', mid, 'placements.json'))); rows = []
     for c in L['chunks']: rows += json.load(open(os.path.join(SRC, c['file'])))
-    if ADD: skyline(key, rows)
+    if ADD: rows = town(key, L, rows)
     rows.sort(key=lambda r: r['key']); layouts[key] = (L, rows); used |= {r['id'] for r in rows}
 used = sorted(used)
 
@@ -207,19 +363,6 @@ def relevel(name, P):
         lo = P[:, 1].min()
         if lo > .05: P[:, 1] += .060 - lo
     return P
-def discs(m):
-    """the separate pieces of a layer: their vertices, middle and radius"""
-    T = m['I'].reshape(-1, 3); par = np.arange(len(m['P']))
-    def f(x):
-        while par[x] != x: par[x] = par[par[x]]; x = par[x]
-        return x
-    for a, b, c in T: par[f(b)] = f(a); par[f(c)] = f(a)
-    g = {}
-    for v in range(len(par)): g.setdefault(f(v), []).append(v)
-    out = []
-    for v in g.values():
-        a, b = m['P'][v].min(0), m['P'][v].max(0); c = (a + b) / 2; out.append((np.array(v), c[0], c[2], float((b - a)[[0, 2]].max() / 2), float(a[1])))
-    return out
 def rosettes(m):
     """the star plazas are discs on discs, one to three millimetres apart: too close for a phone's depth buffer from high up. The layers of plazas
     that touch each other get even steps of four and a half millimetres, in the same order"""
@@ -290,14 +433,6 @@ def simplify(P, closed, eps):
         i = int(e.argmax())
         if e[i] > eps: keep[a + 1 + i] = True; st += [(a, a + 1 + i), (a + 1 + i, b)]
     return P[keep]
-def plazas(L):
-    """the round plazas: middle and radius, from the discs they are made of"""
-    ms = [m for t in L['terrain'] for m in read_glb(os.path.join(SRC, t['file'])) if m['name'] == 'Rosettes']; out = []
-    for m in ms:
-        d = [(r, x, z) for _, x, z, r, _ in discs(m)]
-        for r, x, z in sorted(d, reverse=True):
-            if not any(math.hypot(x - o[0], z - o[1]) < o[2] for o in out): out.append([round(float(x), 2), round(float(z), 2), round(r, 2)])
-    return out
 SURF = ['milkChocolate', 'wafer', 'caramel', 'vanilla']
 for key, (L, rows) in layouts.items():
     sec, gnd = ground(key, L)
