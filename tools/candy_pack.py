@@ -148,10 +148,16 @@ def plazas(L):
 # around it; Classic: a downtown and one group on either side; Battle Royale: a ring of groups around the middle, the same for every start
 LOT = {'g1': (26.6, 7, .93), 'g2': (22.4, 6, .78), 'g3': (17.8, 4.5, .62), 'sky': (10.9, 3.5, 0), 'huge': (17.5, 2.6, 0), 'big': (14.5, 2.6, 0)}   # the width of a lot, the alley to the next tower, a grand tower's scale
 SET = 1.5   # from a tower to the street
-TOWN = {'solo': [dict(at=(0, -6), clear=108, g1=(7, 90), g2=(6, 100), g3=(4, 100), sky=(9, 90), big=(24, 112))]
-                + [dict(at=p, clear=36, g2=(1, 30), g3=(2, 36), big=(6, 46)) for p in ((-99, -154), (194, -82), (-222, 52), (62, 186))],
-        'classic': [dict(at=(0, 0), clear=84, g1=(4, 76), g2=(3, 84), g3=(2, 84), sky=(9, 74), big=(12, 88)), dict(at=(-112, -34), clear=32, g2=(1, 32), g3=(1, 36), big=(4, 40)), dict(at=(152, 22), clear=32, g2=(1, 32), g3=(1, 36), big=(4, 40))],
-        'royale': [dict(at=(x, z), clear=26, g2=(1, 18), sky=(1, 32), big=(2, 44)) for x, z in ((-39, -68), (39, -68), (68, -39), (68, 39), (39, 68), (-39, 68), (-68, 39), (-68, -39))]}
+TALL = {'g1': 102, 'g2': 86, 'g3': 68, 'sky': 74, 'huge': 56, 'big': 50}; VIEW = .08   # how high each kind is, about; what a square metre of hidden street costs, in metres from the middle
+# at: the middle of a group; clear: landmarks this close to it move away; thin: the share of the houses in there that goes (all its other small
+# towers do), so that the big ones have air between them; then for each kind: how many lots, and how far from the middle. The numbers are tuned with
+# pictures cast from hundreds of places: buildings fill no more of the screen than they did when the towers stood scattered
+TOWN = {'solo': [dict(at=(0, -6), clear=104, thin=.7, g1=(2, 90), g2=(3, 100), g3=(3, 100), sky=(4, 90), big=(2, 112))]
+                + [dict(at=p, clear=54, thin=.75, g2=(1, 30), g3=(1, 36), sky=(1, 34), big=(2, 46)) for p in ((-99, -154), (194, -82), (-222, 52), (62, 186))],
+        'classic': [dict(at=(0, 0), clear=80, thin=.8, g1=(1, 70), g2=(1, 80), g3=(3, 80), sky=(3, 74), big=(1, 88))]
+                   + [dict(at=p, clear=46, thin=.75, g2=(1, 32), g3=(1, 36), big=(1, 40)) for p in ((-112, -34), (152, 22))],
+        'royale': [dict(at=(x, z), clear=34, thin=.8, g3=(1, 18), **(dict(sky=(1, 32)) if n % 2 else {}))
+                   for n, (x, z) in enumerate(((-39, -68), (39, -68), (68, -39), (68, 39), (39, 68), (-39, 68), (-68, 39), (-68, -39)))]}
 class Box:
     """a yawed box on the ground: its middle, half sizes and axes"""
     __slots__ = ('x', 'z', 'a', 'b', 'c', 's', 'yaw')
@@ -207,22 +213,32 @@ class Field:
         for (ax, az), (bx, bz) in zip(sh, np.roll(sh, -1, 0)):
             if az != bz: land ^= ((az > Z) != (bz > Z)) & (X < (bx - ax) * (Z - az) / (bz - az) + ax)
             if not out(ax, az, ax, az, 40): sd = np.minimum(sd, np.hypot(X - ax, Z - az))
-        F.free = np.where(land, np.minimum(d, sd - 12), -9.); F.X, F.Z = X, Z
+        F.free = np.where(land, np.minimum(d, sd - 12), -9.); F.X, F.Z = X, Z; F.open = np.where(land, np.where(d <= 0, 1., .4), 0.)   # what a player wants to see: the streets most of all
+    def shade(F, b, tall):
+        """behind a tower a player is hidden from the camera (it looks north, 46 degrees down, 95 m away for a giant): that strip is lost, once"""
+        e = abs(b.a * b.c) + abs(b.b * b.s); i = int(round((b.z - F.z0) / F.st)); j = (b.x - F.x0) / F.st; n = int(min(95, (tall - 13) / 1.03) / F.st)
+        F.open[max(0, i - n):max(0, i), max(0, int(j - e / F.st)):max(0, int(j + e / F.st) + 1)] = 0
     def ok(F, b, m):
         """the whole outline of the box keeps m from streets, plazas and shore"""
         p = b.outline(); i = np.rint((p[:, 1] - F.z0) / F.st).astype(int); j = np.rint((p[:, 0] - F.x0) / F.st).astype(int)
         return i.min() >= 0 and j.min() >= 0 and i.max() < F.n and j.max() < F.n and F.free[i, j].min() >= m
-def lots(F, fixed, done, c, n, R, half, gap, free):
+def lots(F, fixed, done, c, n, R, half, gap, free, tall):
     """up to n square lots around the middle c: a row along the streets, each lot facing its street, then a second row behind the first
-    (free: the lot may also stand at another angle, for the round towers)"""
+    (free: the lot may also stand at another angle, for the round towers). A tower costs what it hides of the open ground behind it, so they
+    stand behind each other and the streets stay in view: big buildings together, but no wall of them"""
     d = np.hypot(F.X - c[0], F.Z - c[1]); f = F.free; m = (d <= R) & (f >= half + SET - .4); m[1::2] = False; m[:, 1::2] = False   # every metre
-    cost = np.where(np.abs(f - half - SET) < .75, d, np.where(np.abs(f - 3 * half - SET - gap) < 1.25, d + 14, d + 40))[m]; I = np.argwhere(m); new = []; T = Bins(done)
-    for i, j in I[np.argsort(cost, kind='stable')]:
-        if len(new) >= n: break
-        x, z = float(F.X[i, j]), float(F.Z[i, j]); w = math.atan2(F.wx[i, j], F.wz[i, j])
-        for yaw in (w, 0, .26, -.26, .52, -.52, .785) if free else (w,):
-            b = Box(x, z, half, half, yaw)
-            if F.ok(b, SET - .35) and not T.any(b, gap) and not fixed.any(b, 2): new.append(b); T.add(b); break
+    base = np.where(np.abs(f - half - SET) < .75, d, np.where(np.abs(f - 3 * half - SET - gap) < 1.25, d + 14, d + 40))[m]; I = np.argwhere(m); live = np.ones(len(I), bool); new = []; T = Bins(done)
+    e = int(half / F.st); r = int(min(95, (tall - 13) / 1.03) / F.st); n1 = F.n; i0, i1, j0, j1 = np.clip(I[:, 0] - r, 0, n1), I[:, 0], np.clip(I[:, 1] - e, 0, n1), np.clip(I[:, 1] + e + 1, 0, n1)
+    while len(new) < n and live.any():
+        Q = np.zeros((n1 + 1, n1 + 1)); Q[1:, 1:] = F.open.cumsum(0).cumsum(1); cost = base + VIEW * F.st ** 2 * (Q[i1, j1] - Q[i0, j1] - Q[i1, j0] + Q[i0, j0]); cost[~live] = 1e9; hit = None
+        for k in np.argsort(cost, kind='stable')[:int(live.sum())]:
+            i, j = I[k]; x, z = float(F.X[i, j]), float(F.Z[i, j]); w = math.atan2(F.wx[i, j], F.wz[i, j]); live[k] = False
+            for yaw in (w, 0, .26, -.26, .52, -.52, .785) if free else (w,):
+                b = Box(x, z, half, half, yaw)
+                if F.ok(b, SET - .35) and not T.any(b, gap) and not fixed.any(b, 2): hit = b; break
+            if hit: break
+        if not hit: break
+        new.append(hit); T.add(hit); F.shade(hit, tall)
     return new
 def town(key, L, rows):
     """regroup the towers of a layout: returns the rows that stay, changed where something moved"""
@@ -238,7 +254,7 @@ def town(key, L, rows):
     for k, (w, gap, sc) in LOT.items():   # the widest first in every group, so that no group takes its neighbour's room
         for n, g in enumerate(G):
             if k not in g: continue
-            new = lots(FS[n], fixed, done, g['at'], *g[k], w / 2, gap, sc > 0); done += new
+            new = lots(FS[n], fixed, done, g['at'], *g[k], w / 2, gap, sc > 0, TALL[k]); done += new
             if sc: grand += [(n, b, sc) for b in new]
             else: (slim if k == 'sky' else wide).extend((n, b) for b in new)
     sky = sorted((i for i in A if i.startswith('ck_sky_')), key=lambda i: -A[i]['collision']['h'])
@@ -262,9 +278,10 @@ def town(key, L, rows):
         taken.add(r['key']); seen[g].add(r['id']); c = A[r['id']]['collision']; free = boxof(r); r['scale'] = round(b.a / max(c['hx'], c['hz']), 4); r['district'] = dis(b); place(r, b); new.append(r)
     old = [b for r, b in zip(pool, left) if r['key'] in taken]   # the lots the towers came from
     # whatever stands where a tower stands now has to go: houses to the old lots, small things altogether
-    stay, houses, gone = [], [], 0; moved = {r['key'] for r in new} | mk; T = Bins(done)
+    stay, houses, gone, thin = [], [], 0, 0; moved = {r['key'] for r in new} | mk; T = Bins(done)
     for r in rows:
         if r['key'] in moved: continue
+        if cat(r) in ('Cottages', 'Shops', 'Towers') and r['role'] == 'target' and any('thin' in g and math.hypot(r['position'][0] - g['at'][0], r['position'][2] - g['at'][1]) < g['clear'] and (cat(r) == 'Towers' or r['key'] * 37 % 100 < g['thin'] * 100) for g in G): thin += 1; continue   # air between the big ones
         if r['role'] != 'target' or not A[r['id']].get('collision'): stay.append(r); continue
         b = boxof(r); house = cat(r) in ('Cottages', 'Shops', 'Towers')
         if T.any(b, 1.2 if house else .3): (houses.append(r) if house else None); gone += not house
@@ -294,7 +311,7 @@ def town(key, L, rows):
         settle(r, [(b.x, b.z, b.yaw) for b in sorted(old, key=lambda b: math.hypot(b.x - r['position'][0], b.z - r['position'][2]))], .8, 2)
     stay = [r for r in stay if r['key'] not in out] + new; hs = sorted(A[r['id']]['collision']['h'] * r['scale'] for r in new)
     print(' ', key, 'towers in', len(G), 'groups:', [sum(1 for t in grand + slim + wide if t[0] == n) for n in range(len(G))], 'grand', [sum(1 for t in grand if t[2] == LOT[k][2]) for k in ('g1', 'g2', 'g3')], 'heights %.0f to %.0f m, %d of them over 40;' % (hs[0], hs[-1], sum(h > 40 for h in hs)),
-          len(move), 'landmarks and', len(houses), 'houses moved,', len(lost), 'left out', sorted(lost), 'and', gone + len(out), 'small things made way')
+          len(move), 'landmarks and', len(houses), 'houses moved,', len(lost), 'left out', thin, 'more taken out between the big ones, and', gone + len(out), 'small things made way')
     return stay
 
 # ---------------------------------------------------------------- layouts

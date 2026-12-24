@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
 <link rel="icon" type="image/png" href="icon-192.png?v=3">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'];if(localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world')==='candy'){PRE.d='candy';PRE.v='1.3.0';F.push('solo.bin.gz')}for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
+<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'];if(localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world')==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
@@ -3503,7 +3503,7 @@ function resetWorld(){dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;f
    Sugartrail Valley, Crownwheel and Sherbet Sprint in the kingdom. The other worlds keep the procedural town. Models keep their authored
    paint and are drawn through the same per-template instance sets as everything else. A pack is about 30 MB once unpacked, so only the
    one on screen is kept: on the way to the other world its files are fetched first, then the old pack goes, then the new one is unpacked. */
-const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.3.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
+const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.4.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
 const subNew=m=>({m,v:PACKS[m][1],base:new URL('assets/'+PACKS[m][0]+'/',document.baseURI).href,kit:null,raw:null,bin:null,kp:null,op:null,lay:{},lp:{},g:[],tp:{},mat:CM.n,err:''});
 const SUBS={};for(const m in PACKS)SUBS[m]=subNew(m);
 let SUB=SUBS.city,subWant='city',SUBM=null,DECO=[];   // SUB: the pack in use; subWant: the world last asked for; SUBM: the layout being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
@@ -6797,7 +6797,7 @@ function hudReset(){HUD.sc=player?player.score:0;HUD.shown=-1;HUD.len=0;HUD.bump
   clearTimeout(HUD.ft);HUD.ft=0;$('scoreCard').classList.remove('lvl');pwShow(HUD.best);$('tm').classList.remove('hot')}
 function hudScore(dt){const sc=player.score;if(sc!==HUD.sc){const d=sc-HUD.sc;HUD.sc=d<1.5?sc:HUD.sc+d*Math.min(1,dt*9)}
   const v=Math.round(HUD.sc);if(v!==HUD.shown){const up=v>HUD.shown&&HUD.shown>=0,t=v.toLocaleString();HUD.shown=v;$('sc').textContent=t;if(t.length!==HUD.len){HUD.len=t.length;fitFont($('sc'),31,13)}
-    if(up&&HUD.bumpT<=0){HUD.bumpT=.28;anim($('sc'),[{transform:'scale(1)'},{transform:'scale(1.16)',color:'#ffe27a',offset:.3},{transform:'scale(1)'}],300)}}
+    if(up&&HUD.bumpT<=0){HUD.bumpT=.28;anim($('sc'),[{transform:'scale(1)'},{transform:HUD.len>5?'scale(1.06)':'scale(1.16)',color:'#ffe27a',offset:.3},{transform:'scale(1)'}],300)}}
   HUD.bumpT-=dt}
 function lbRow(h){const el=document.createElement('div');el.className='row'+(h===player?' me':h.pal?' pal':'');el.innerHTML='<span class="rk"></span><span class="av"><img alt=""></span><span class="nm"></span><span class="pt">0</span>';
   el.querySelector('.nm').textContent=h.name;const img=el.querySelector('img');el.style.opacity=0;$('lb').appendChild(el);

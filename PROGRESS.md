@@ -3,15 +3,40 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Paused: Candy Kingdom downtown (build 2026-12-24b, not tested in full, not published)
-- The owner found too few big buildings in Candy Kingdom and the towers too scattered. `tools/candy_pack.py` (`TOWN`, `LOT`, `town()`) now groups
-  them: a downtown in the middle of Solo and Classic with groups around it, a ring in Battle Royale. Over 40 m high: Solo 60 (was 9), Classic 28 (6),
-  Battle Royale 26 (6). A simulated giant breaks 6 to 12 of them per 30 s (was 2 to 4; the city 7 to 14). The minimap marks them while they stand.
-- Waiting for ten thick towers from Codex (`ck_big_01` to `ck_big_10`, 17 to 22 m wide, 45 to 115 m high). They go on the wide lots (`huge`) in the
-  middle first; smaller things make room. Lots for the two giants must become 22 m wide.
-- Then: look at the start film (the logo lands in the downtown), `PRG.bar.candy`, all suites, speed, memory, test copy. Live game: 2026-12-23c.
+## Where things stand (24 December 2026, later: build 2026-12-24b, on the test copy)
 
-## Where things stand (24 December 2026: build 2026-12-24a, on the test copy)
+**A downtown in Candy Kingdom.** The owner tried 2026-12-24a: packed enough, but "there isn't a lot of big stuff to break when we get big", and
+the towers stood "too scattered", where the city has many big buildings together. They had Codex build seven thick towers ("Candy Grand
+Towers": strawberry cake, lollipop, wafer, ice cream, sour rings, macarons, bubble tea). The live game is still 2026-12-23c.
+
+- **The towers stand together now.** `tools/candy_pack.py` (`TOWN`, `LOT`, `town()`) puts them on lots along the streets: a downtown in the middle of
+  Solo with four smaller groups further out, a downtown and two groups in Classic, a ring of eight groups in Battle Royale. The streets, plazas
+  and starting places are as Codex delivered them.
+
+  | Layout | Towers over 40 m (2026-12-24a) | Thick ones among them | Things in the layout (2026-12-24a) |
+  |---|---|---|---|
+  | Solo | 65 (9) | 27 | 9,355 (10,596) |
+  | Classic | 31 (6) | 10 | 4,846 (5,469) |
+  | Battle Royale | 22 (6) | 8 | 6,071 (6,579) |
+
+  What made room in Solo: 121 houses and about 1,100 small things and plants; 126 houses and 15 landmarks moved to free places nearby.
+
+- **The thick towers** come in three sizes (.93, .78 and .62 of the model): 13 to 27 m wide at the foot, up to 35 m further up, 61 to 134 m high. They break
+  from size 6.9 to 10.2 on (Smash Power tiers 9 to 11), a little earlier than other towers of their size (`nk` in kit.json). Only the lighter of the
+  two delivered models is in the pack: the camera is never close enough to tell them apart, and it breaks three times as fast. Their 84
+  colours became 36 new places in the colour table (difference on average 0.5 of 255).
+- **What a giant breaks** (`skill .7`, the last minute of a round): 19 things over 40 m high per 30 s; it was 2 to 4 in 2026-12-24a, the city has 7 to 14.
+- **In the game:** a wide tower between the camera and the player turns see-through with its overhangs counted (`ov`), and fades further than others;
+  round towers have a round shadow. Checked with rays against the real models from 200 places: every tower that hid the player (79) was see-through.
+  No tower grows into another one, at any height.
+- **The minimap marks the towers of 40 m and more** while they stand (`miniTowers`).
+- **The start film** in Candy Kingdom flies between the thick towers now, and the letters land in the middle of the downtown.
+- **"MAX" at the highest Smash Power tier** hung over the edge of the panel; it stands inside the full golden bar now. "Tier 11" and long scores shrink to
+  the panel's width, which is smallest in Battle Royale (`tests/hudfit.js`, three modes, six phone sizes).
+- **How long the bar takes** (75,000 points, unchanged; whole rounds with a bot brain in the player's place): new players 7 and 4 rounds, typical ones 5, 3, 4 and
+  4, strong ones 2. Suburban City: 5, 3 and 2. Battle Royale: 4.0 to 5.0 minutes, 4.6 on average.
+
+## Before that (24 December 2026: build 2026-12-24a, only ever on the test copy)
 
 **Candy Kingdom**, the owner's second Codex map (with the nine candy skyscrapers from their second file), is the second world of the
 World Journey, right after Suburban City, and one of the two worlds of Multiplayer. **Suburban City's Solo bar fills 30 percent
