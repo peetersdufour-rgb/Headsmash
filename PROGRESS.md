@@ -3,7 +3,36 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (24 December 2026, evening: build 2026-12-24c, only on the test copy)
+## Where things stand (24 December 2026, night: build 2026-12-24d, only on the test copy)
+
+**The owner's song without the voice stays, and it now plays through the start too.** Their words: "Can you actually keep the house music song that I had gave you and you
+put it with no lyrics" and "I want it to be playing during the intro as well". None of the seven samples made for them is used.
+
+- **"Tap to start".** An iPhone keeps a page silent until its first touch, so the tap has to come before the film. The start now opens with a picture: the giant from the
+  app cover over the Suburban City, for a tall screen, in three layers (`assets/ui/title_sky|hero|city.webp`, 174 KB together, made by `tools/title_picture.py` from the
+  cover's own layers; each only as high as what is on it, since an unpacked picture costs 4 bytes a pixel), so he rises behind the town and sways. It is also the loading screen (three dots). No name on it, as on the cover: the film brings the name.
+- **Behind the picture** everything for the film gets ready (`introTitle`): the models that will burst are cut, the city and the logo are built, the song and the film's
+  sounds are unpacked (`audLoad(n,true)`: also before an iPhone has a sound engine, through an offline one). So the film starts at once and runs through. After 4.5 seconds the text shows
+  anyway, and what is missing is made during the film as before.
+- **The tap** dives into the giant's visor and starts song and film together. The song starts two bars before its beat comes in (bar 8 of the loop, `MUSBEAT`), the
+  studio's plate lands on the fourth beat and the HEAD SMASH logo on the moment the beat comes in: the flight is made as long as that needs (`introAim`, 1.15 to 2.3 s)
+  and follows the sound clock. If the song comes late, the logo lands on a later beat. From the tap to the lobby: 4.8 s. The song is not started again in the lobby.
+- **In tune:** the studio's giggle and the logo's glint are in C, the song is in C sharp minor. With the song they play a half step lower (and 6 percent slower, picture
+  too), where every note of theirs belongs to the song's key, and all film sounds are quieter than before (`INXV`).
+- **When it does not wait** (`TTL`): music off, or a browser that lets sound play at once: the film starts by itself. Without a film (less motion, a start that did not finish,
+  an automatic update) the picture waits too and the tap opens the lobby. An early tap, while still loading, counts. A double tap does not skip the film.
+- A newer version that is found before the tap takes over at once, with the same picture (the check runs 1.2 s after the start now, 2.5 s before).
+- **Memory** (Safari's engine on this machine, next to 2026-12-24c): about 30 to 40 MB more in the lobby and in a match (of about 500 and 580). The start stays
+  below what a match needs.
+- **Tests on this build:** solotest, tuttest, audtest, audloop, audgiant, brtest, hometest, smoke, settest, pgtest, pftest, restest, worldtest, ptmatch, ptmatch2, veiltest,
+  whtest, ptoffline and introtest (now seven parts, 5 to 7 are new) pass. Parts 1 and 4 of introtest failed once with three suites at a time on the machine (the film's
+  16-second limit, a fixed pause in the test) and passed without the crowd. In Safari's engine the picture waits in silence, and a tap starts song and film together. The picture was looked
+  at on nine screens, 320x568 to 1280x800. Measured at full speed: the song starts 8 to 38 ms after the tap, the logo lands within 10 ms of the beat. **Not tested: a real iPhone.**
+- **Published test copy** (main 8a4fcc7) checked from its own address: its 53 files equal the tested ones, the picture waits in silence, the tap starts the song with the film and
+  it goes on in the lobby; a save of an older build keeps everything. The live game is still 2026-12-24b, with its old lobby track: it waits for the owner's word.
+- **Next, not started:** a theme of its own for each map (Suburban City, Candy Kingdom), the owner's idea.
+
+## Before that (24 December 2026, evening: build 2026-12-24c, only ever on the test copy)
 
 **The lobby has its signature music.** The owner wants one piece that is always the same in the lobby, and later a theme for each map. They
 turned down four new pieces made for it and gave their own song. Of two one-minute loops cut from it they chose A (with the beat and the riff from the
