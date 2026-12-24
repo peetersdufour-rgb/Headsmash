@@ -17,7 +17,7 @@ await E(`(()=>{window.__noAdapt=1;const gl=renderer.getContext(),W=195,H=422;win
    // the player put there, the camera behind it as in the game, what is in the way turned see-through
    player.gp=lo;player.rs=sz;player.x=x;player.z=z;player.vx=player.vz=0;player.prot=99;player.alive=true;player.stun=0;for(const o of FADE){o.fa=1;o.inF=false}FADE.length=0;for(const h of heads)if(h!==player){h.x=B*3;h.z=B*3}timeLeft=170;
    player.g.position.set(x,0,z);camPos.set(x,sz*6+4,z+sz*6+8);camLook.set(x,sz,z);for(let i=0;i<50;i++){T+=1/30;NOW=T;updateCamera(1/30,T);camera.updateMatrixWorld();occUpdate(1/30)}
-   if(!FADE.length)continue;for(const o of FADE)o.fa=.25;k++;renderObjs();scene.updateMatrixWorld(true);
+   if(!FADE.length)continue;for(const o of FADE)o.fa=occTo(o);k++;renderObjs();scene.updateMatrixWorld(true);
    const v=player.g.position.clone(),u=v.clone();v.y+=sz*1.1;u.y+=sz*2.2;v.project(camera);u.project(camera);const cx=(v.x*.5+.5)*W,cy=(v.y*.5+.5)*H,hh=Math.max(4,Math.abs((u.y-v.y)*.5*H));
    const vis=[],F=new Set();scene.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine||o.isSprite)vis.push([o,o.layers.mask])});for(const st of ISL)if(st.fim&&st.fim.visible&&st.fim.count){F.add(st.fim);if(st.fz)F.add(st.fz)}
    for(const [o] of vis)if(!F.has(o))o.layers.mask=0;const bg=scene.background,cc=renderer.getClearColor(new THREE.Color()).clone(),ca=renderer.getClearAlpha(),sm=renderer.shadowMap.autoUpdate;scene.background=null;renderer.shadowMap.autoUpdate=false;

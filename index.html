@@ -2235,7 +2235,7 @@ function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multi
   for(let i=0;i<ISL.length;i++){const s=ISL[i],im=s.im;im.count=s.n;im.visible=s.n>0;im.castShadow=s.cast&&s.sh;if(s.fim)s.fim.visible=s.fn>0;if(s.fz){s.fz.visible=s.fn>0;s.fz.count=s.fn}if(s.n){upd(im.instanceMatrix,s.n*16);if(s.ca)upd(im.instanceColor,s.n*3);if(s.sa)upd(im.geometry.attributes.bsty,s.n*4);if(s.s2a)upd(im.geometry.attributes.bst2,s.n*4)}
     if(s.fim){const f=s.fim;f.count=s.fn;if(s.fn){upd(f.instanceMatrix,s.fn*16);if(s.fca)upd(f.instanceColor,s.fn*3);if(s.fsa)upd(f.geometry.attributes.bsty,s.fn*4);upd(f.geometry.attributes.ialpha,s.fn)}}}}
 /* ---- camera obstruction: fade whatever stands between the camera and the player ---- */
-const FADE=[];let occT=0;
+const FADE=[];let occT=0;const occTo=o=>o.hx>8?.14:.22;   // how much of a building in the way stays; a very wide one veils half the picture, so it goes fainter
 function occTest(o,ax,ay,az,bx,by,bz,m){if(o.gone||o.h<1.6||o.br<.7&&o.h<3)return false;const c=o.cc,s=o.cs,hx=o.vx||o.hx,hz=o.vz||o.hz;let x0=(ax-o.x)*c-(az-o.z)*s,z0=(ax-o.x)*s+(az-o.z)*c,x1=(bx-o.x)*c-(bz-o.z)*s,z1=(bx-o.x)*s+(bz-o.z)*c;
   let t0=0,t1=.96;const sl=(p0,p1,lo,hi)=>{const d=p1-p0;if(Math.abs(d)<1e-6)return p0>=lo&&p0<=hi;let a=(lo-p0)/d,b=(hi-p0)/d;if(a>b){const t=a;a=b;b=t}t0=Math.max(t0,a);t1=Math.min(t1,b);return t0<=t1};
   return sl(x0,x1,-hx-m,hx+m)&&sl(z0,z1,-hz-m,hz+m)&&sl(ay,by,0,o.h)}
@@ -2252,7 +2252,7 @@ function occUpdate(dt){if(player&&state==='play'&&!player.out){const C=camera.po
   else for(const h of heads)if(h.faded){h.fa=1;rivFade(h,1)}
   if(player&&state==='play'&&(occT-=dt)<=0){occT=.1;const ax=camera.position.x,ay=camera.position.y,az=camera.position.z,bx=player.x,by=player.rs*1.2,bz=player.z,L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/14));
     for(let i=0;i<=n;i++){const u=i/n,x=ax+(bx-ax)*u,z=az+(bz-az)*u;const m=.5+player.rs*.35;gEach(x,z,9+m,o=>{if(o.occT>NOW+.15)return;if(occTest(o,ax,ay,az,bx,by,bz,m)||occTest(o,ax,ay,az,bx,.2,bz,m)){o.occT=NOW+.3;if(!o.inF){o.inF=true;FADE.push(o)}}})}}
-  for(let i=FADE.length-1;i>=0;i--){const o=FADE[i],tg=o.occT>NOW?(o.hx>8?.14:.25):1;   // a very wide one veils half the picture: fainter
+  for(let i=FADE.length-1;i>=0;i--){const o=FADE[i],tg=o.occT>NOW?occTo(o):1;
     o.fa+=(tg-o.fa)*Math.min(1,dt*7);if(tg===1&&o.fa>.99){o.fa=1;o.inF=false;FADE[i]=FADE[FADE.length-1];FADE.pop()}}}
 
 /* ---- destructible objects ---- */

@@ -40,7 +40,7 @@ Towers": strawberry cake, lollipop, wafer, ice cream, sour rings, macarons, bubb
   colours became 36 new places in the colour table (difference on average 0.5 of 255).
 - **What a giant breaks** (a strong player, the last minute and a half of a round): 10 to 12 things over 40 m high per 30 s; it was 2 to 4 in
   2026-12-24a, the city has 7 to 14.
-- **In the game:** a wide tower between the camera and the player turns see-through with its overhangs counted (`ov`), and fades further than others;
+- **In the game:** a wide tower between the camera and the player turns see-through with its overhangs counted (`ov`), and fades further than others (14% stays, 22% of any other building; it was 25%);
   round towers have a round shadow. Checked with rays against the real models from 180 places: every tower that hid the player (46) was see-through.
   No tower grows into another one, at any height.
 - **The minimap marks the towers of 40 m and more** while they stand (`miniTowers`).
