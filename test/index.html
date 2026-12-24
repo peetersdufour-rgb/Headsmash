@@ -61,12 +61,22 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <style>
 /*INTRO-CSS*/
 /* ---- the start (see "the start" in the script): a cover in the studio's purple until the first picture is drawn, then only a flash and the last fade ---- */
-#intro{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;touch-action:none;-webkit-user-select:none;user-select:none;background:radial-gradient(150vmin 150vmin at 50% 47%,#4f24b4,#2c1080 55%,#170749)}
+#intro{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:radial-gradient(150vmin 150vmin at 50% 47%,#4f24b4,#2c1080 55%,#170749)}
+/* the start picture: the giant of the app's cover looms over the town and sways (tools/title_picture.py); a tap dives into his visor */
+#intro .tp{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;transform-origin:53% 38%;background:linear-gradient(#1452c6,#2f86ea 22%,#6fbcfb 45%,#c4e6ff 62%,#d9f0ff 80%,#3f9ff2 83%,#1557b4)}
+#intro .tb{position:absolute}#intro .tp img{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;-webkit-user-drag:none}#intro .tp .th{top:13.1771%;bottom:auto;height:53.6979%}#intro .tp .tc{height:44.7917%}
+#intro .tp.in img{opacity:1;transition:opacity .25s}#intro .tp .th{transform-origin:52% 87%}#intro .tp.in .th{animation:tppop .8s both,tpsway 3.4s .8s ease-in-out infinite alternate}
+@keyframes tppop{0%{transform:translateY(78%);animation-timing-function:cubic-bezier(.15,.7,.35,1)}62%{transform:translateY(-3%);animation-timing-function:ease-in-out}100%{transform:none}}
+@keyframes tpsway{0%{transform:none}100%{transform:rotate(1.7deg) translateY(-.93%) scale(1.022)}}
+#intro .tt{position:absolute;left:0;right:0;top:90%;height:0;display:flex;align-items:center;justify-content:center;font:400 2.375rem/1 'Lilita One',Nunito,sans-serif;letter-spacing:.03125rem;color:#fff;white-space:nowrap;visibility:hidden}
+#intro.rdy .tt{visibility:visible}#intro.rdy .tt b{font-weight:400;animation:ttin .3s cubic-bezier(.2,1.5,.4,1) both,ttpl .75s .3s ease-in-out infinite alternate}#intro.rdy.pr .tt b{animation:none;transform:scale(.93)}
+@keyframes ttin{from{transform:scale(.4);opacity:0}}@keyframes ttpl{to{transform:scale(1.075)}}@keyframes ttgo{to{transform:scale(1.35);opacity:0}}
+#intro.go .tp{transform:scale(3.3);opacity:0;transition:transform .42s cubic-bezier(.5,0,.8,.45),opacity .15s .26s}#intro.go .tt{visibility:visible}#intro.go .tt b{font-weight:400;animation:ttgo .18s ease-in both}
 #intro.run{background:none}#intro.dark{background:none;background-color:#0d0326}#intro.fly{background:none;background-color:#0d032600;transition:background-color .2s}
-#intro .ld{position:absolute;left:50%;top:50%;display:flex;gap:.625rem;transform:translate(-50%,-50%);opacity:0;animation:inon .3s 1s forwards}#intro .ld i{width:.8125rem;height:.8125rem;border-radius:50%;background:#fff;animation:indot .9s ease-in-out infinite}#intro .ld i:nth-child(2){background:#ffbe0a;animation-delay:.12s}#intro .ld i:nth-child(3){background:#ff4f8b;animation-delay:.24s}
-#intro.run .ld,#intro.dark .ld,#intro.fly .ld,#intro.out .ld,#intro.quit .ld{display:none}
-#intro.hold .ld{display:flex;top:68%}
-#intro .sk{position:absolute;left:0;right:0;bottom:calc(var(--sb) + 1.625rem);text-align:center;font:800 .875rem Nunito,sans-serif;letter-spacing:.025rem;color:#fff;text-shadow:0 .0625rem .1875rem #0d0326cc;opacity:0;animation:insk .4s .7s forwards}#intro.bye .sk,#intro.out .sk,#intro.quit .sk,#intro.wait .sk{display:none}@keyframes insk{to{opacity:.75}}
+#intro .ld{position:absolute;left:50%;top:90%;display:flex;gap:.625rem;transform:translate(-50%,-50%);opacity:0;animation:inon .3s 1s forwards}#intro .ld i{width:.8125rem;height:.8125rem;border-radius:50%;background:#fff;animation:indot .9s ease-in-out infinite}#intro .ld i:nth-child(2){background:#ffbe0a;animation-delay:.12s}#intro .ld i:nth-child(3){background:#ff4f8b;animation-delay:.24s}
+#intro.rdy .ld,#intro.run .ld,#intro.dark .ld,#intro.fly .ld,#intro.out .ld,#intro.quit .ld{display:none}
+#intro.hold .ld{display:flex;top:68%}#intro.wait .ld{top:50%}
+#intro .sk{display:none;position:absolute;left:0;right:0;bottom:calc(var(--sb) + 1.625rem);text-align:center;font:800 .875rem Nunito,sans-serif;letter-spacing:.025rem;color:#fff;text-shadow:0 .0625rem .1875rem #0d0326cc;opacity:0;animation:insk .4s .7s forwards}#intro.run .sk,#intro.dark .sk,#intro.fly .sk{display:block}#intro.bye .sk,#intro.out .sk,#intro.quit .sk,#intro.wait .sk{display:none}@keyframes insk{to{opacity:.75}}
 #intro .fl{position:absolute;top:0;right:0;bottom:0;left:0;opacity:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fff,#fff7d8 45%,#ffe596)}
 #intro.hit .fl{animation:inhit .24s ease-out}#intro.bye .fl{animation:none;opacity:1;transition:opacity .12s ease-in}#intro.out{background:none;pointer-events:none}#intro.out .fl{opacity:0;transition:opacity .4s ease-out}
 #intro.quit{opacity:0;pointer-events:none;transition:opacity .25s}
@@ -79,7 +89,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 @keyframes ispin{to{transform:rotate(360deg)}}   /* the rays behind the level-up and new-world screens */
 /*INTRO-CSS-END*/
 </style>
-<div id="intro"><div class="ld"><i></i><i></i><i></i></div><div class="fl"></div><div class="sk">Tap to skip</div></div>
+<div id="intro"><div class="tp"><div class="tb"><img src="assets/ui/title_sky.webp?v=1" alt=""><img class="th" src="assets/ui/title_hero.webp?v=1" alt=""><img class="tc" src="assets/ui/title_city.webp?v=1" alt=""></div></div><div class="ld"><i></i><i></i><i></i></div><div class="tt out" role="button" aria-label="Tap to start"><b>Tap to start</b></div><div class="fl"></div><div class="sk">Tap to skip</div></div>
+  <script>/* the start picture (9:16) fills the screen, and shows as soon as all three layers are there */(()=>{const t=document.querySelector('#intro .tp'),b=t.firstChild;
+  t.z=()=>{const w=t.clientWidth,h=t.clientHeight,W=Math.max(w,h*.5625)+2,H=W/.5625;b.style.cssText='left:'+(w-W)/2+'px;top:'+(h-H)*.7+'px;width:'+W+'px;height:'+H+'px'};t.z();addEventListener('resize',t.z);
+  Promise.all([...t.querySelectorAll('img')].map(i=>i.decode?i.decode():new Promise((a,b)=>{i.onload=a;i.onerror=b}))).then(()=>t.classList.add('in'),()=>{})})()</script>
 
 <style>
 #mini{position:absolute;left:.625rem;bottom:max(.75rem,var(--sb));width:7rem;height:7rem;border-radius:1.125rem;border:.1875rem solid #fff;box-shadow:0 .3125rem 0 #1d234055,0 .625rem 1.25rem #1d234044;pointer-events:none;transition:opacity .3s;background:#1d2340}
@@ -1898,7 +1911,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-24c';
+const BUILD='2026-12-24d';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -5602,7 +5615,7 @@ let shake=0,punch=0;
    switch and a volume in Settings (kept on this device). Everything is quiet until the files arrive, and the game never waits for them. */
 const AUD={ac:null,ok:false,mst:null,mb:null,dk:null,jd:null,sb:null,spr:{},raw:{},song:{},ld:{},bad:{},vo:[],jv:null,mus:null,want:undefined,pend:null,gate:0,st:null,
   endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a4'};   // q: change it whenever the files in audio/ change
-const MUSIC=['lobby','solo','classic','royale'],MUSF={lobby:'theme'},AUDMAX=14;   // MUSF: tracks that are a finished recording, and their file
+const MUSIC=['lobby','solo','classic','royale'],MUSF={lobby:'theme'},MUSBEAT=8,AUDMAX=14;   // MUSF: tracks that are a finished recording, and their file; MUSBEAT: the bar of the theme where its beat comes in
 const audV=(k,d)=>typeof save[k]==='number'&&isFinite(save[k])?clamp(save[k],0,1):d;
 const audOn=()=>{const A=AUD;return !!(A.ac&&A.ac.state==='running')};
 function audVol(){const A=AUD;if(!A.ac)return;const t=A.ac.currentTime;
@@ -5626,9 +5639,11 @@ addEventListener('pagehide',()=>{try{if(AUD.ac)AUD.ac.suspend()}catch(e){}});
 // files: each sprite holds many clips; the compressed file is kept, and only the music track in use stays decoded
 function audRaw(n){const A=AUD;return A.raw[n]||(A.raw[n]=fetch(A.dir+(MUSF[n]||n)+'.json'+A.q).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const L=j.spr||j;if(j.song)A.song[n]=j.song;
     return fetch(A.dir+L.file+A.q).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>({L,b}))}).catch(()=>{delete A.raw[n];A.err++;return null}))}
-function audLoad(n){const A=AUD;if(!A.ac)return Promise.resolve(null);
+function audLoad(n,early){const A=AUD;if(!A.ac&&!early)return Promise.resolve(null);
   return A.ld[n]||(A.ld[n]=audRaw(n).then(r=>r?audDec(r.b.slice(0)).then(buf=>A.spr[n]={buf,c:r.L.clips,o:sprOff(buf,r.L.mark)}):null).then(x=>{if(!x)delete A.ld[n];return x},()=>{delete A.ld[n];A.err++;return null}))}
-function audDec(b){return new Promise((ok,no)=>{try{const p=AUD.ac.decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
+// early: an iPhone gets its sound engine with the first touch, but files can be unpacked before it (at 48 kHz, the rate phones play at)
+let audOC=null;const audOff=()=>audOC||(audOC=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,4800,48000));
+function audDec(b){return new Promise((ok,no)=>{try{const p=(AUD.ac||audOff()).decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
 function audDrop(n){delete AUD.spr[n];delete AUD.ld[n]}
 // a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens
 function audWorld(){if(SUB===SUBS.candy)audLoad('candy');else audDrop('candy')}
@@ -5749,7 +5764,8 @@ function musMake(n,t0){const A=AUD,ac=A.ac,S=A.song[n],sp=A.spr[n],kit=A.spr.kit
 function musLoop(n,t0,S,sp){const A=AUD,ac=A.ac,cl=sp.c[S.loop];if(!cl)return null;const at=(x,r)=>{let k=Math.round(x*r);while(k/r*r!==k)k++;return k/r},q=sp.buf.sampleRate;
   const s=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();s.buffer=sp.buf;s.loop=true;s.loopStart=at(cl.o+sp.o,q);s.loopEnd=at(cl.o+sp.o+cl.d,q);
   f.type='highshelf';f.frequency.value=2600;f.gain.value=-3;   // the music bus lifts the highs for the sequencer's samples: this takes it back, so the song sounds as it was mixed
-  g.gain.value=S.gain||1;s.connect(g);g.connect(f);f.connect(A.mb);t0=at(t0,ac.sampleRate);s.start(t0,s.loopStart);return {n,S,g,t0,src:s,len:cl.d}}
+  g.gain.value=S.gain||1;s.connect(g);g.connect(f);f.connect(A.mb);t0=at(t0,ac.sampleRate);
+  const w=introBeat(t0);s.start(t0,w?at(s.loopStart+Math.max(0,MUSBEAT*240/S.bpm-w),q):s.loopStart);return {n,S,g,t0,src:s,len:cl.d,beat:w?t0+w:0}}   // beat: when the beat comes in, for the start film
 function musNote(T,c,n,l,v,t){const ac=AUD.ac,I=c.I,sp=c.sp;let key=I.c,rate=1;
   if(I.t!=='d'){let r=I.r[0];for(const x of I.r)if(Math.abs(x[0]-n)<Math.abs(r[0]-n))r=x;key=r[1];rate=Math.pow(2,(n-r[0])/12)}
   const cl=sp.c[key];if(!cl)return;const s=ac.createBufferSource(),g=ac.createGain(),vg=Math.pow(v/127,1.6),t1=Math.max(ac.currentTime,t-(I.pre||0)),dur=l*T.sec+(t-t1),r=c.C.r||.06;
@@ -7645,7 +7661,7 @@ function pgCelebrate(){if(RV.on||!$('lvup').classList.contains('hide')||!$('unlo
   {const m=s.pendMaps.find(mapLive);if(m){CEL='m';ulShow(m);return true}}
   if(s.rv.length){CEL='r';if(rvOpen(s.rv.slice(),pgCelebrateNext))return true;s.rv=[]}
   CEL=false;return false}
-function pgCelebrateSoon(n){n=n||0;if(n>120)return;if(introGone&&state==='menu'&&!coverOpen()&&!$('start').classList.contains('hide')){pgCelebrate();return}setTimeout(()=>pgCelebrateSoon(n+1),500)}
+function pgCelebrateSoon(n){n=n||0;if(n>120)return;if(!introGone)n=0;if(introGone&&state==='menu'&&!coverOpen()&&!$('start').classList.contains('hide')){pgCelebrate();return}setTimeout(()=>pgCelebrateSoon(n+1),500)}
 // after one celebration the next waiting one follows on the same screen (lobby, results, missions). If the player has moved on in
 // the meantime (opened another page, started a match), it waits for the lobby instead of popping up over what they opened
 const pgScreen=()=>state+[...document.querySelectorAll('#whs:not(.hide),#whx:not(.hide),#buyDlg:not(.hide),#rvl:not(.hide),.sheet:not(.hide)')].map(e=>e.id).join();
@@ -8668,8 +8684,16 @@ function gigglerLogo(THREE,o){
   return {scene:S,cam,fit,update,len:LEN,hold:HOLD,COLOR:C,size:[W,3.2],dispose(){for(const g of G)g.dispose();for(const m of M)m.dispose();if(key.shadow.map)key.shadow.map.dispose()}}}
 const intro=$('intro'),introT0=performance.now();let introGone=false,introTap=false,lobA=2.6;
 const introUpd=(()=>{try{const u=sessionStorage.getItem('hs-upd');sessionStorage.removeItem('hs-upd');return !!u}catch(e){return false}})();   // the page has just replaced itself with a newer version: the start was shown a moment ago
-const INT={on:!BOOT.light&&!introUpd&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),ph:0,t:0,l:0,h:0,n:0,q:[],S:null,L:null,brk:[],cand:[],tri:0,cut:false,skip:false,ms:0};
-const INX={x:0,z:24,dive:1.3,flash:2.16,end:2.3};   // where the logo lands; when it lands, when the flash starts, when the lobby takes over
+// the start picture ("Tap to start"): a phone stays silent until it is touched, so the start waits for a tap, and the theme then plays from the
+// studio's logo on, through the flight and into the lobby. Where sound may play at once, or the music is off, it does not wait
+const TTL={on:save.mus!==false&&audV('musV',.8)>0&&!!(window.AudioContext||window.webkitAudioContext),w:false,tap:false,n:0,s:false};
+const INT={on:!BOOT.light&&!introUpd&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),ph:0,t:0,l:0,h:0,n:0,q:[],S:null,L:null,brk:[],cand:[],tri:0,cut:false,skip:false,ms:0,wait:false,go:0,ct:0,pre:false,k:1,at:0};
+const INX={x:0,z:24,dive:1.3,flash:2.16,end:2.3,plan:8*60/127,lead:.336,key:Math.pow(2,-1/12)};   // where the logo lands; when it lands, when the flash starts, when the lobby takes over
+// with the theme: the logo lands eight beats after the tap, when the song's beat comes in, and the studio's plate on the fourth beat (its logo
+// starts .336 s after the tap). The studio's giggle and the logo's glint play a half step lower (and as much slower), in the song's key
+const introBeat=t=>{const I=INT;if(!I.on||I.wait)return 0;const w=(I.ph===3?INX.dive-I.t:INX.plan-(performance.now()-I.go)/1000)-(t-AUD.ac.currentTime);return w>.25?w:0};   // from the audio time t to the blow
+// the flight takes as long as the blow needs to fall on that moment, or on a beat after it
+function introAim(){const A=AUD,M=A.mus;let d=1.3;INT.at=0;if(audOn()&&M&&M.beat){const now=A.ac.currentTime,b=60/M.S.bpm;d=M.beat-now;while(d<1.15)d+=b;while(d>2.3)d-=b;INT.at=now+d}INX.dive=d;INX.flash=d+.86;INX.end=d+1}
 // the start flies over the player's own world: in Candy Kingdom the logo lands on the star plaza in the middle
 const inWld=()=>PACKS[save.map]?save.map:'city',inRdy=()=>subReady('solo',inWld());
 const inEz=u=>{u=clamp(u,0,1);return u*u*(3-2*u)},inRing=(t,k,w)=>t<0?0:Math.exp(-k*t)*Math.cos(w*t);
@@ -8701,8 +8725,9 @@ function introRoad(){const ck=inWld()==='candy',g=new THREE.Group(),R=srand(7),q
   const o=new THREE.Object3D();o.rotation.order='YXZ';g.position.set(INX.x,0,INX.z);g.scale.set(1.62,1.35,1.62);g.visible=false;scene.add(g);
   return {g,set(t){g.visible=t>0;if(t<=0)return;const u=Math.min(1,t/.13),k=1-(1-u)*(1-u);M[0].scale.set(k,1,k);M[1].scale.set(k,1,k);S.forEach((s,i)=>{const p=Math.min(1,t/.2),b=Math.sin(p*PI)*.55+p;o.position.set(s.x,(s.y+.75)*b-.6+Math.sin(p*PI)*.5,s.z);o.rotation.set(-s.t*b,s.a,s.r*b);o.scale.set(s.w,s.h,s.d);o.updateMatrix();sl.setMatrixAt(i,o.matrix)});sl.instanceMatrix.needsUpdate=true},
     dispose(){scene.remove(g);for(const m of[...M,sl]){m.geometry.dispose();m.material.dispose()}}}}
-// the sounds: their own small file, dropped afterwards. Phones keep a page silent until its first touch, so there they are often not heard
-function introPlay(k,off){const A=AUD,sp=A.spr.intro,c=sp&&sp.c[k];if(!c||!audOn()||save.sfx===false)return false;off=Math.max(0,off||0);if(off>=c.d)return false;const s=A.ac.createBufferSource();s.buffer=sp.buf;s.connect(A.sb);s.start(A.ac.currentTime,c.o+(sp.o||0)+off,c.d-off);INT.v=s;return true}
+// the sounds: their own small file, dropped afterwards. Under the theme they stay behind it (how loud each is then)
+const INXV={gig:.5,dive:.5,slam:.8,glint:.42};
+function introPlay(k,off,rate){const A=AUD,sp=A.spr.intro,c=sp&&sp.c[k];if(!c||!audOn()||save.sfx===false)return false;off=Math.max(0,off||0);if(off>=c.d)return false;const s=A.ac.createBufferSource();s.buffer=sp.buf;if(rate)s.playbackRate.value=rate;const g=A.ac.createGain();g.gain.value=TTL.on?INXV[k]:1;s.connect(g);g.connect(A.sb);s.start(A.ac.currentTime,c.o+(sp.o||0)+off,c.d-off);INT.v=s;return true}
 function introDraw(sc,cam){renderer.setRenderTarget(null);renderer.shadowMap.needsUpdate=true;renderer.render(sc,cam)}
 // the models that will burst are cut as soon as the city's pack is here: the towers around the crossing first, then what stands in the street
 // Candy Kingdom's skyline towers fall too when the logo lands, from further away
@@ -8715,8 +8740,8 @@ function introWarm(n){const I=INT;for(let i=0;i<I.cand.length&&n>0;i++){const q=
 const inD=()=>(INT.L?INT.L.w:22)*1.1/(2*Math.tan(26*PI/180)*Math.min(camera.aspect,1));
 // between the camera and the logo
 const inWay=o=>{const D=inD(),z=o.z-INX.z;return z>-4&&z<D+1&&Math.abs(o.x-INX.x)<2.6+9*Math.max(0,1-z/D)};
-// behind the dark picture: the city is built, the logo made, and everything the flight and the lobby will show is drawn once
-function introCity(){const I=INT,t0=performance.now();if(I.S){I.S.dispose();I.S=null}const iw=inWld();INX.z=iw==='candy'?4:24;if(MAPK!==iw+':solo'){buildWorld(iw,'solo');clearHeads()}
+// behind the start picture (or the dark one, if the city came late): the city is built, the logo made, and everything the flight and the lobby will show is drawn once
+function introCity(){const I=INT,t0=performance.now();const iw=inWld();INX.z=iw==='candy'?4:24;if(MAPK!==iw+':solo'){buildWorld(iw,'solo');clearHeads()}
   I.L=introLogo();I.L.g.position.set(INX.x,0,INX.z);scene.add(I.L.g);I.rd=introRoad();I.rd.set(1);I.brk=[];I.cand=[];I.tri=0;
   for(const o of objs){if(!o.alive||o.deco)continue;const d=Math.hypot(o.x-INX.x,o.z-INX.z);const tl=inTall(o.h,d);if(d>42&&!tl)continue;if(!tl&&inWay(o)){o.alive=false;o.ax=o.ay=o.az=.001;o.dirty=true;continue}if(d>33&&!tl)continue;const m=fbModel(o);if(m&&!m.bad)I.cand.push({o,m,d,t:Math.max(0,d-9)/150})}
   I.cand.sort((a,b)=>a.d-b.d);fbPrime();introWarm(99);
@@ -8731,19 +8756,29 @@ function introCam(t){const C=camera,hit=t-INX.dive,F=52,D=inD(),u=clamp(t/INX.di
   setShadow(INX.x,INX.z+(hit<0?D*.45:4),hit<0?74:46)}
 function introHit(){introPlay('slam');buzz([35,30,60]);intro.classList.add('hit');ring(INX.x,INX.z,40,.7);ring(INX.x,INX.z,22,.5);for(let i=0;i<46;i++){const a=i/46*TAU+rnd(-.05,.05),c=Math.cos(a),n=Math.sin(a),v=rnd(9,17);pEmit(INX.x+c*11,rnd(.3,1.2),INX.z+n*4,c*v,rnd(1,4.5),n*v*1.3,DUSTC,rnd(.9,1.5),rnd(3,6),i%2)}dxFlash(INX.x,3,INX.z+3,9)}
 function introBreak(q){const o=q.o,e=FB.G.get(q.m.key),dx=o.x-INX.x,l=Math.hypot(dx,14)||1;q.done=true;o.alive=false;if(e)fbLaunch(e,o,dx/l,14/l,o.h>20?.95:1.2,NOW);o.ax=o.ay=o.az=.001;o.dirty=true;if(o.br>1.5)dust(o.x,o.z,o.hx,o.hz,Math.min(o.h,14),Math.min(9,o.s),6)}
-function introFly(dt){const I=INT,L=I.L;I.t+=dt;const t=I.t,hit=t-INX.dive,gd=dt*(hit<.08?1:1+(.4-1)*inEz((hit-.08)/.22));
-  if(!I.sd&&t<.9)I.sd=introPlay('dive',t+.2);if(hit<0)introWarm(1);else if(!I.hit){I.hit=true;introHit()}if(hit>.42&&!I.gl){I.gl=true;introPlay('glint')}if(hit>=0)for(const q of I.brk)if(!q.done&&hit>=q.t)introBreak(q);
+function introFly(dt){const I=INT,L=I.L;I.t+=dt;if(I.at&&!I.hit&&audOn())I.t+=clamp((INX.dive-I.at+AUD.ac.currentTime-I.t)*.25,-.3*dt,.5*dt);const t=I.t,hit=t-INX.dive,gd=dt*(hit<.08?1:1+(.4-1)*inEz((hit-.08)/.22));
+  const sd=1.5-INX.dive+t;if(!I.sd&&sd>=0&&hit<-.4)I.sd=introPlay('dive',sd);if(hit<0)introWarm(1);else if(!I.hit){I.hit=true;introHit()}if(hit>.42&&!I.gl){I.gl=true;introPlay('glint',0,I.k)}if(hit>=0)for(const q of I.brk)if(!q.done&&hit>=q.t)introBreak(q);
   // the logo: falls in a quarter of a second, squashes, and every letter answers a moment later than its neighbour
   if(hit<.3)I.rd.set(hit);const f=(hit+.26)/.26;L.g.visible=f>0;if(f>0){L.g.position.y=hit<0?58*(1-f*f):0;const s=inRing(hit,8,25);L.g.scale.set(1+.1*s,hit<0?1.18:1-.2*s,1+.1*s);for(const l of L.lets){const r=inRing(hit-.03-.022*l.i,6.5,21);l.o.position.y=l.y+(hit>0?.42*Math.abs(r)*(l.y>3?1.5:.5):0);l.o.rotation.z=(l.i%2?1:-1)*.05*r}L.uG.value=-13+30*inEz((hit-.36)/.5)}
   T+=gd;update(gd,T);introCam(t);cloudIM.position.x=((T*2.5)%300)-150;renderObjs();pFlush(T);dbFlush(T);fbFlush(T);FINT.value=performance.now()/1000%3600;introDraw(scene,camera)}
+// while the start picture shows: the things that will burst are cut, the city and the logo are built behind it and the song is unpacked, so
+// the film starts with the tap and runs through. A tap that comes early counts; what is not ready in time is made during the film
+function introTitle(){const I=INT,now=performance.now(),t=now-introT0;
+  if(TTL.w&&TTL.tap);   // the tap goes first: nothing big is started now
+  else if(!I.cut){if(inRdy()){I.cut=true;I.ct=now;introCut()}}else if(I.pre)introWarm(1);else if(now-I.ct>300&&(figLobbyOk()||now-I.ct>1500)){introCity();I.pre=true}
+  if(TTL.on&&(I.cut||t>2500))ttlSong();
+  if((I.pre&&(!TTL.on||AUD.spr.lobby))||t>4500){if(ttlWait())return;I.wait=false;I.go=I.l=performance.now();I.k=TTL.on?INX.key:1;I.t=-INX.lead*I.k;intro.className='run go';setTimeout(ttlDrop,520);
+    setTimeout(()=>{if(!introGone){BOOT.mark('intro too slow');introLobby(true)}},16000)}}
 // one frame of the start; false once the lobby has the picture
 function introFrame(now){const I=INT;if(!I.on)return false;const dt=clamp((now-I.l)/1000,0,.1);I.l=now;
   try{const S=I.S;
-    if(I.ph===0){I.S=gigglerLogo(THREE,{env:envTex});I.S.fit(camera.aspect);I.S.update(0);introDraw(I.S.scene,I.S.cam);intro.classList.add('run');I.ph=1;I.l=performance.now();BOOT.mark('studio');return true}
-    if(I.ph===1){I.t+=dt;if(!I.cut&&inRdy()){I.cut=true;introCut()}if(!I.sg&&I.t<.8)I.sg=introPlay('gig',I.t);
+    if(I.ph===0){I.S=gigglerLogo(THREE,{env:envTex});I.S.fit(camera.aspect);I.S.update(0);introDraw(I.S.scene,I.S.cam);I.ph=1;I.wait=true;BOOT.mark('studio');return true}
+    if(I.wait){introTitle();return true}
+    if(TTL.on)musWant('lobby');
+    if(I.ph===1){I.t+=dt*I.k;if(!I.cut&&inRdy()){I.cut=true;introCut()}if(!I.sg&&I.t>=0&&I.t<.8)I.sg=introPlay('gig',I.t,I.k);
       // the city's pack is still on its way: the logo waits a little, blinking
-      if(I.t>=S.hold&&!inRdy()&&I.h<3){I.h+=dt;I.t=S.hold;S.update(S.hold,I.h);if(I.h>.35)intro.classList.add('hold')}else S.update(Math.min(I.t,S.len));S.fit(camera.aspect);introDraw(S.scene,S.cam);if(I.t>=S.hold&&inRdy())intro.classList.remove('hold');if(I.t>=S.len){if(!inRdy()){introLobby(true);return false}I.ph=2;I.n=0;intro.className='dark'}return true}
-    if(I.ph===2){if(++I.n<2)return true;introCity();I.ph=3;I.t=0;I.l=performance.now();intro.className='fly';return true}
+      if(I.t>=S.hold&&!inRdy()&&I.h<3){I.h+=dt;I.t=S.hold;S.update(S.hold,I.h);if(I.h>.35)intro.classList.add('hold')}else S.update(clamp(I.t,0,S.len));S.fit(camera.aspect);introDraw(S.scene,S.cam);if(I.t>=S.hold&&inRdy())intro.classList.remove('hold');if(I.t>=S.len){if(!inRdy()){introLobby(true);return false}I.ph=2;I.n=0;intro.className='dark'}return true}
+    if(I.ph===2){if(++I.n<2)return true;I.S.dispose();I.S=null;if(!I.pre)introCity();introAim();I.ph=3;I.t=0;I.l=performance.now();intro.className='fly';return true}
     if(I.ph===3){introFly(dt);if(I.t>=INX.flash&&!I.bye&&(figLobbyOk()||I.t>4.5)){I.bye=I.t;intro.classList.add('bye')}if(I.bye&&I.t>=I.bye+INX.end-INX.flash)introLobby(false);return true}
   }catch(e){BOOT.mark('intro: '+String(e&&e.message||e).slice(0,80));introLobby(true);return false}
   return true}
@@ -8751,17 +8786,27 @@ function introFrame(now){const I=INT;if(!I.on)return false;const dt=clamp((now-I
 function introLobby(quick){const I=INT;if(introGone)return;introGone=true;I.on=false;I.ph=9;if(I.S){I.S.dispose();I.S=null}if(I.L){I.L.dispose();I.L=null}if(I.rd){I.rd.dispose();I.rd=null}I.brk=[];I.cand=[];camera.up.set(0,1,0);camera.near=.1;
   try{fbClear();if(objs.length)resetWorld();else menuWorld(save.map);for(const r of RG){r.l=0;r.m.visible=false}lobA=PI-T*.05;updateCamera(9,T);LOB.pop=0}catch(e){showErr(e,'intro')}
   // the cover goes once the lobby's first picture is on the canvas (the loop draws it before this runs)
-  requestAnimationFrame(()=>{intro.className=quick?'quit':'out';app.classList.remove('itro');app.classList.add(quick?'itq':'itin');setTimeout(()=>{intro.remove();app.classList.remove('itin','itq')},1000)});
+  requestAnimationFrame(()=>{intro.className=quick?'quit':'out';app.classList.remove('itro');app.classList.add(quick?'itq':'itin');setTimeout(()=>{ttlDrop();intro.remove();app.classList.remove('itin','itq')},1000)});
   if(quick&&I.v)try{I.v.stop()}catch(e){}setTimeout(()=>audDrop('intro'),2600);
   if(save.mus!==false)setTimeout(()=>audRaw('lobby'),900);   // the theme is on the phone before the first touch, which is when sound may start
   BOOT.mark('lobby');I.q.splice(0).forEach((id,i)=>setTimeout(()=>figOnReady(id),650+i*90))}
+// the start picture waits: "Tap to start" shows until the tap (or until sound runs)
+function ttlWait(){if(!TTL.on||TTL.tap||audOn()){TTL.w=false;return false}if(!TTL.w){TTL.w=true;intro.className='rdy';BOOT.mark('title')}return true}
+const ttlOpen=()=>TTL.on&&!TTL.tap&&!introGone&&!INT.go&&!audOn();   // the picture is up and nobody has tapped yet
+function ttlSong(){if(TTL.s)return;TTL.s=true;audLoad('lobby',true).then(()=>audRaw('sfx'))}
+function ttlDrop(){const p=intro.querySelector('.tp');if(p){removeEventListener('resize',p.z);p.remove()}}
+function ttlTap(){if(introGone||TTL.tap||INT.on&&!INT.wait&&INT.ph>0)return;TTL.tap=true;intro.classList.remove('pr');BOOT.mark('tap')}
 // a tap ends the start (it must not also press the Play button underneath). While the player's character is still loading, the cover waits for it
 addEventListener('pointerdown',e=>{introTap=e.target===intro||intro.contains(e.target)},true);
 addEventListener('click',e=>{if(introTap){introTap=false;e.stopPropagation();e.preventDefault()}},true);
-function introSkip(){const I=INT;if(introGone||I.skip)return;if(performance.now()-introT0<250)return;if(figLobbyOk()){introLobby(true);return}I.skip=true;I.on=false;intro.className='wait';const t0=performance.now(),k=setInterval(()=>{if(figLobbyOk()||performance.now()-t0>7000){clearInterval(k);introLobby(true)}},60)}
-intro.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();introSkip()});
-if(INT.on){app.classList.add('itro');if(!/iP(hone|ad|od)/.test(navigator.userAgent))try{initAudio();audLoad('intro')}catch(e){}setTimeout(()=>{if(!introGone){BOOT.mark('intro too slow');introLobby(true)}},16000)}
-else{const k=setInterval(()=>{const t=performance.now()-introT0;if((figLobbyOk()&&t>600)||t>11000){clearInterval(k);introLobby(true)}},100)}
+function introSkip(){const I=INT;if(introGone||I.skip||!I.on||!I.go||performance.now()-I.go<600)return;if(figLobbyOk()){introLobby(true);return}I.skip=true;I.on=false;intro.className='wait';const t0=performance.now(),k=setInterval(()=>{if(figLobbyOk()||performance.now()-t0>7000){clearInterval(k);introLobby(true)}},60)}
+intro.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(TTL.w)intro.classList.add('pr');introSkip()});
+// the start picture reacts when the finger lifts: that is when a phone lets sound begin
+intro.addEventListener('pointerup',ttlTap);intro.addEventListener('click',ttlTap);intro.addEventListener('pointercancel',()=>intro.classList.remove('pr'));
+addEventListener('keydown',e=>{if(TTL.w&&(e.key==='Enter'||e.key===' '))ttlTap()});
+if((INT.on||TTL.on)&&!/iP(hone|ad|od)/.test(navigator.userAgent))initAudio();   // there it may be allowed to play at once; an iPhone never does
+if(INT.on){app.classList.add('itro');audLoad('intro',true)}
+else{if(TTL.on)setTimeout(ttlSong,300);const k=setInterval(()=>{const t=performance.now()-introT0;if((figLobbyOk()&&t>600)||t>11000){if(ttlWait())return;clearInterval(k);introLobby(true)}},50)}
 /*INTRO-JS-END*/
 figOnReady=id=>{if(INT.on){INT.q.push(id);return}const sk=SK.filter(k=>k.id===id);if(sk.length)makeThumbs(sk);heroUI();if(id.endsWith('~lo')&&figLoAll())setTimeout(()=>{try{makeAvatars()}catch(e){}},400);
   if(!id.endsWith('~lo')){if(!$('stats').classList.contains('hide'))try{renderStats()}catch(e){}if(!$('party').classList.contains('hide')&&NET.code)try{ptRoomRender()}catch(e){}}};
@@ -8779,11 +8824,11 @@ for(const el of document.querySelectorAll('#app>*,#app .sheet,#pzConfirm,#ptBusy
 let last=performance.now(),T=0,fc=0;
 function loop(now){requestAnimationFrame(loop);if(!BOOT.cur.ok)bootTick(now);try{loopBody(now)}catch(e){showErr(e,'loop')}}
 // the start counts as fine once the page has been on screen for 20 seconds (lobby or match)
-let bootVis=0,bootLast=0,boot1=false;function bootTick(now){if(!boot1){boot1=true;BOOT.mark('first frame')}if(document.hidden){bootLast=0;return}if(bootLast)bootVis+=Math.min(.25,(now-bootLast)/1000);bootLast=now;if(bootVis>20)BOOT.okay('settled')}
+let bootVis=0,bootLast=0,boot1=false;function bootTick(now){if(!boot1){boot1=true;BOOT.mark('first frame')}if(document.hidden||!introGone){bootLast=0;return}if(bootLast)bootVis+=Math.min(.25,(now-bootLast)/1000);bootLast=now;if(bootVis>20)BOOT.okay('settled')}
 let pfN=0,pfT=0,pfW=0;function perfTick(rdt){if(!save.perf)return;pfN++;pfT+=rdt;pfW=Math.max(pfW,rdt);if(pfT<.5)return;const i=renderer.info.render;
   $('perf').textContent=Math.round(pfN/pfT)+' fps  '+(pfT/pfN*1000).toFixed(1)+' ms  (worst '+Math.round(pfW*1000)+')\n'+i.calls+' draws  '+Math.round(i.triangles/1000)+'k tris\n'+prCur.toFixed(2)+'x  '+cv.width+'×'+cv.height+'  '+GQ[gqK].n;pfN=0;pfT=0;pfW=0}
 function glCheck(){try{for(const p of renderer.info.programs){if(p.diagnostics&&p.diagnostics.runnable===false){showErr(new Error('shader '+p.name+': '+(p.diagnostics.fragmentShader.log||p.diagnostics.vertexShader.log||p.diagnostics.programLog).slice(0,160)),'gl');if(bMat.onBeforeCompile){bMat.onBeforeCompile=()=>{};bMat.customProgramCacheKey=()=>'plain';bMat.needsUpdate=true}}}}catch(e){}}
-function loopBody(now){if(INT.on&&introFrame(now)){last=now;return}const c0=performance.now(),rdt=(now-last)/1000;const dt=Math.min(.05,rdt)*LAB.ts;last=now;if(paused){if(pauseDraw>0){pauseDraw--;renderFrame(T)}return}T+=dt;update(dt,T);audFrame();updateCamera(dt,T);lobbyUpdate(dt);occUpdate(dt);renderObjs();pFlush(T);dbFlush(T);fbFlush(T);updateOverlay(dt);if(TUT.on)tutFrame(dt);fc++;if(fc===20||fc===200)glCheck();
+function loopBody(now){if(INT.on&&introFrame(now)||TTL.w&&!introGone&&++TTL.n%20){last=now;return}const c0=performance.now(),rdt=(now-last)/1000;const dt=Math.min(.05,rdt)*LAB.ts;last=now;if(paused){if(pauseDraw>0){pauseDraw--;renderFrame(T)}return}T+=dt;update(dt,T);audFrame();updateCamera(dt,T);lobbyUpdate(dt);occUpdate(dt);renderObjs();pFlush(T);dbFlush(T);fbFlush(T);updateOverlay(dt);if(TUT.on)tutFrame(dt);fc++;if(fc===20||fc===200)glCheck();
   renderer.shadowMap.autoUpdate=state!=='menu';if(state==='menu'&&fc%15===0)renderer.shadowMap.needsUpdate=true;cloudIM.position.x=((T*2.5)%300)-150;renderFrame(T);if(rdt>0&&rdt<.5)adaptRes(rdt,(performance.now()-c0)/1000);perfTick(rdt)}
 // a Home Screen copy can keep running an old cached page: on launch and whenever the app comes back, fetch the page fresh and,
 // if it has changed, reload (only from the lobby, never mid-match; at most once a minute so a stale cache can never loop)
@@ -8792,8 +8837,9 @@ let updAt=0;function checkUpdate(force){const now=Date.now();if(state!=='menu'||
     if([...document.querySelectorAll('script:not([src])')].every(sc=>t.includes(sc.textContent)))return;
     let last=0;try{last=+localStorage.getItem('headsmash-upd')||0;localStorage.setItem('headsmash-upd',String(now))}catch(e){}if(now-last<60000)return;
     // not in the middle of the start, and the new page then goes straight to the lobby
-    const go=()=>{if(!introGone){setTimeout(go,300);return}if(state!=='menu'||NET.code)return;try{sessionStorage.setItem('hs-upd','1')}catch(e){}location.replace(location.pathname+'?v='+now)};go()}).catch(()=>{})}
-setTimeout(()=>checkUpdate(true),2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkUpdate,600)});addEventListener('pageshow',e=>{if(e.persisted)setTimeout(()=>checkUpdate(true),600)});
+    // (before the tap on the start picture the new page simply takes over, with the same picture)
+    const go=()=>{const p=ttlOpen();if(!introGone&&!p){setTimeout(go,300);return}if(state!=='menu'||NET.code)return;if(!p)try{sessionStorage.setItem('hs-upd','1')}catch(e){}location.replace(location.pathname+'?v='+now)};go()}).catch(()=>{})}
+setTimeout(()=>checkUpdate(true),1200);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(checkUpdate,600)});addEventListener('pageshow',e=>{if(e.persisted)setTimeout(()=>checkUpdate(true),600)});
 // the test copy: a badge, and a report of the last starts that opens by itself when the previous start did not finish
 function diagText(){let gpu='?',mts='?';try{const g=renderer.getContext(),d=g.getExtension('WEBGL_debug_renderer_info');gpu=d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);mts=g.getParameter(g.MAX_TEXTURE_SIZE)}catch(e){}
   const L=['Head Smash test build '+BUILD,navigator.userAgent,'screen '+screen.width+'x'+screen.height+' @'+devicePixelRatio+'  view '+innerWidth+'x'+innerHeight+'  canvas '+cv.width+'x'+cv.height,
