@@ -3,7 +3,7 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (24 December 2026, night: build 2026-12-24d, only on the test copy)
+## Where things stand (24 December 2026, night: build 2026-12-24d, released to the live game)
 
 **The owner's song without the voice stays, and it now plays through the start too.** Their words: "Can you actually keep the house music song that I had gave you and you
 put it with no lyrics" and "I want it to be playing during the intro as well". None of the seven samples made for them is used.
@@ -29,7 +29,9 @@ put it with no lyrics" and "I want it to be playing during the intro as well". N
   16-second limit, a fixed pause in the test) and passed without the crowd. In Safari's engine the picture waits in silence, and a tap starts song and film together. The picture was looked
   at on nine screens, 320x568 to 1280x800. Measured at full speed: the song starts 8 to 38 ms after the tap, the logo lands within 10 ms of the beat. **Not tested: a real iPhone.**
 - **Published test copy** (main 8a4fcc7) checked from its own address: its 53 files equal the tested ones, the picture waits in silence, the tap starts the song with the film and
-  it goes on in the lobby; a save of an older build keeps everything. The live game is still 2026-12-24b, with its old lobby track: it waits for the owner's word.
+  it goes on in the lobby; a save of an older build keeps everything.
+- **Released to the live game** on the owner's word ("You can push that to main"). The way back to the version before it (2026-12-24b): `git checkout 56069be -- index.html` on
+  main. `audio/lobby.mp3` and `audio/lobby.json` (the old lobby track) are still there for that, and for pages opened before the release; the next release can remove them.
 - **Next, not started:** a theme of its own for each map (Suburban City, Candy Kingdom), the owner's idea.
 
 ## Before that (24 December 2026, evening: build 2026-12-24c, only ever on the test copy)
