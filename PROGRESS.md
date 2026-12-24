@@ -50,6 +50,11 @@ Towers": strawberry cake, lollipop, wafer, ice cream, sour rings, macarons, bubb
 - **How long the bar takes** (75,000 points, unchanged; whole rounds with a bot brain in the player's place): a new player 7 rounds, typical ones 3, 4 and 5, a
   strong one 2. Suburban City: 5, 3 and 2. Battle Royale: 4.4 to 5.2 minutes, 4.8 on average.
 
+- **Tests:** all suites pass on this build, the four party suites with Candy Kingdom as the map; the published test copy was played in both worlds (28 and
+  26 bursts in 20 s, none late, no errors) and its 48 files equal the tested ones. Two things to know about the suites: `introtest.js` and
+  `hostcheck2.js` report the start film as cut short when the machine is slow (it ends by itself after 16 s, and software drawing needs 15 to 17 s for
+  it; the live build takes as long); `dxtest.js` used to pick other things to break when something had already broken before its pause.
+
 ## Before that (24 December 2026: build 2026-12-24a, only ever on the test copy)
 
 **Candy Kingdom**, the owner's second Codex map (with the nine candy skyscrapers from their second file), is the second world of the
