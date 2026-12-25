@@ -6,8 +6,8 @@ const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/',MAP=process.env.MAP||'
 const J=async(P,e)=>JSON.parse(await P.E('JSON.stringify('+e+')'));
 try{
   const H=await player(b,{name:'Ana',skin:'robot',xp:9000,extra:{lvClaim:17}});
-  const G=await player(b,{name:'Ben',skin:'ninja',xp:3000,extra:{lvClaim:8}});
-  const C=await player(b,{name:'Cara',skin:'pumpkin',xp:4000,extra:{lvClaim:9}});
+  const G=await player(b,{name:'Ben',skin:'panda',xp:3000,extra:{lvClaim:8}});
+  const C=await player(b,{name:'Cara',skin:'frog',xp:4000,extra:{lvClaim:9}});
   const ALL=[H,G,C];
   for(const P of ALL)await P.E("window.__R0=renderer.render;renderer.render=function(){};0");
   const shot=async(P,f)=>{await P.E("renderer.render=__R0;0");await sleep(2500);await P.p.screenshot({path:SH+(MAP==='city'?'':MAP+'_')+f});await P.E("renderer.render=function(){};0")};

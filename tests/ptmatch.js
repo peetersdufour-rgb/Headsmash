@@ -5,7 +5,7 @@ const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/',MAP=process.env.MAP||'
 (async()=>{const b=await browser();let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++};
 try{
   const H=await player(b,{name:'Ana',skin:'robot',xp:9000});
-  const G=await player(b,{name:'Ben',skin:'ninja',xp:3000});
+  const G=await player(b,{name:'Ben',skin:'panda',xp:3000});
   // the software renderer here draws about 2 frames a second and the game clock follows frames, so the logic tests run with
   // drawing switched off (the game's own logic and networking then run at full speed); screenshots switch it back on briefly
   for(const P of[H,G])await P.E("window.__R0=renderer.render;renderer.render=function(){};0");
@@ -31,8 +31,8 @@ try{
   const rH=JSON.parse(await H.E("JSON.stringify(heads.map(h=>h.skin+'|'+(h.bot?'b':'p')))")),rG=JSON.parse(await G.E("JSON.stringify(heads.map(h=>h.skin+'|'+(h.bot?'b':'p')))"));
   ok(rH.length===16&&rG.length===16,'16 characters on both ('+rH.length+', '+rG.length+')');
   ok(rH.map(x=>x.split('|')[0]).join()===rG.map(x=>x.split('|')[0]).join(),'same characters in the same order');
-  ok(await H.E("player.skin==='robot'&&heads[0]===player")&&await G.E("player.skin==='ninja'&&player.hi===1"),'each player controls their own character');
-  ok(await H.E(`(()=>{const h=heads.find(h=>h.net==='${gp}');return !!h&&h.skin==='ninja'&&!h.bot})()`),'host runs the guest as a remote player, not a bot');
+  ok(await H.E("player.skin==='robot'&&heads[0]===player")&&await G.E("player.skin==='panda'&&player.hi===1"),'each player controls their own character');
+  ok(await H.E(`(()=>{const h=heads.find(h=>h.net==='${gp}');return !!h&&h.skin==='panda'&&!h.bot})()`),'host runs the guest as a remote player, not a bot');
   // rivals, party friends included, use the light character; your own is the full one, its shadow cast by the light one
   const figOk=e=>`(()=>{const hu=c=>{const f=lkFin(c|0),k=FINK_()[f];return k&&FINH[k]!=null?FINH[k]:f};   // a look's colour, taken from its code as makeFig does
     const lo=(h)=>h.c.fig&&h.c.torso.children.some(m=>m.userData.figPart&&m.geometry===figVar(h.skin+'~lo',hu(h.hue)).geo.torso);

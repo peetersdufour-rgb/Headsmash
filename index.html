@@ -6309,14 +6309,16 @@ function lkPut(y){const p=$('lkP');LKS.y=y;p.style.setProperty('--ly',y.toFixed(
 function lkSheet(up){LKS.up=!!up;const y=up?0:lkLow();$('lkP').classList.remove('drag');lkPut(y);$('lkP').style.setProperty('--lp',y+'px');$('lkGr').setAttribute('aria-expanded',!!up);if(!up&&LK.sc!==0)$('lkBody').scrollTop=0}
 const lkGrab=(y,t)=>{LKS.d={y0:y,s:LKS.y,ly:y,lt:t,v:0,mv:false}};
 function lkMove(y,t){const d=LKS.d;if(!d)return;const dy=y-d.y0,low=lkLow();if(Math.abs(dy)>5)d.mv=true;if(!d.mv)return;$('lkP').classList.add('drag');let v=d.s+dy;if(v<0)v*=.2;else if(v>low)v=low+(v-low)*.25;lkPut(v);const h=Math.max(1,t-d.lt);d.v=d.v*.5+(y-d.ly)/h*.5;d.ly=y;d.lt=t}
-function lkDrop(){const d=LKS.d;LKS.d=null;if(!d||!d.mv)return false;const low=lkLow();lkSheet(Math.abs(d.v)>.35?d.v<0:LKS.y<low*.5);buzz(6);return true}
+function lkDrop(){const d=LKS.d;LKS.d=null;if(!d||!d.mv)return false;const m=LKS.y-d.s;lkSheet(Math.abs(d.v)>.35?d.v<0:Math.abs(m)>lkLow()*.14?m<0:LKS.up);buzz(6);return true}   // a flick, or a seventh of the way, takes it there
 for(const id of['lkGr','lkTabs','lkRar']){const e=$(id);let drg=false;e.addEventListener('pointerdown',ev=>{if(ev.button)return;drg=false;lkGrab(ev.clientY,ev.timeStamp)});e.addEventListener('pointermove',ev=>{if(!LKS.d)return;lkMove(ev.clientY,ev.timeStamp);if(LKS.d.mv&&!drg){drg=true;try{e.setPointerCapture(ev.pointerId)}catch(_){}}});
   const up=()=>{lkDrop()};e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up);e.addEventListener('click',ev=>{if(drg){drg=false;ev.stopPropagation();ev.preventDefault();return}if(id==='lkGr'){tick();lkSheet(!LKS.up)}},true)}
 {const b=$('lkBody');let m=0;b.addEventListener('touchstart',e=>{m=0;if(e.touches.length===1)lkGrab(e.touches[0].clientY,e.timeStamp);else LKS.d=null},{passive:true});
   b.addEventListener('touchmove',e=>{const d=LKS.d;if(!d)return;const y=e.touches[0].clientY;if(!m){const dy=y-d.y0;if(Math.abs(dy)<3)return;m=(!LKS.up&&dy<0)||(LKS.up&&dy>0&&b.scrollTop<=0)?1:2;if(m===1)d.y0=y}if(m===2){if(LKS.up&&b.scrollTop<=0&&y>d.ly+1){m=1;d.y0=y;d.s=LKS.y}else{d.ly=y;return}}if(e.cancelable)e.preventDefault();lkMove(y,e.timeStamp)},{passive:false});
   const up=()=>{if(m===1)lkDrop();else LKS.d=null;m=0};b.addEventListener('touchend',up);b.addEventListener('touchcancel',up);b.addEventListener('wheel',e=>{if(!LKS.up&&e.deltaY>4)lkSheet(true)},{passive:true})}
-addEventListener('resize',()=>{if(!$('locker').classList.contains('hide'))requestAnimationFrame(()=>lkSheet(LKS.up))});
-function lockerOpen(tab){LK.tab=LKK.includes(tab)?tab:'char';LK.r=-1;cardsLoad();hintShow('lkHint');lkTabs();lkBody();lkPlate();lkShow();sheet('locker',true);$('lkP').classList.add('drag');lkSheet(false);initAudio()}
+// the place of the menu follows the stage above it: when the Locker comes on screen, when the phone turns
+const lkFit=()=>{if(LKS.d||$('locker').classList.contains('hide'))return;const p=$('lkP');p.classList.add('drag');lkPut(LKS.up?0:lkLow());p.style.setProperty('--lp',LKS.y+'px');void p.offsetHeight;p.classList.remove('drag')};
+if(window.ResizeObserver)new ResizeObserver(lkFit).observe($('lkStage'));addEventListener('resize',lkFit);
+function lockerOpen(tab){LK.tab=LKK.includes(tab)?tab:'char';LK.r=-1;cardsLoad();hintShow('lkHint');lkTabs();lkBody();lkPlate();lkShow();sheet('locker',true);LKS.up=false;$('lkBody').scrollTop=0;lkFit();$('lkGr').setAttribute('aria-expanded',false);initAudio()}
 function lockerClose(){lkSeen();sheet('locker',false);stageOff();heroUI()}
 document.querySelector('[data-close="locker"]').addEventListener('click',lockerClose);
 $('lkTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b||b.dataset.tb===LK.tab)return;const i0=LKK.indexOf(LK.tab),i1=LKK.indexOf(b.dataset.tb);lkSeen();LK.tab=b.dataset.tb;LK.r=-1;lkTabs();lkBody(i1>i0?26:-26);lkPlate();lkShow();tick()});
@@ -6350,7 +6352,7 @@ function cosRefresh(){if(!$('locker').classList.contains('hide')){lkTabs();lkBod
    An entry with look:'…' is only a closer look at something (a prize on a wheel): nothing is given, saved or put on. */
 const RV={on:false,q:[],i:0,t:0,st:0,done:null};
 const RVT={char:'New character!',trail:'New trail!',emote:'New emote!',icon:'New icon!',frame:'New frame!',banner:'New banner!',title:'New title!',coins:'Coins!',xp:'Experience!'};
-const RVN=['coins','xp'],rvOk=x=>!!x&&typeof x==='object'&&(RVN.includes(x.t)?x.n>0:!!cosItem(x.t,x.id));
+function rvOk(x){return !!x&&typeof x==='object'&&(x.t==='coins'||x.t==='xp'?x.n>0:!!cosItem(x.t,x.id))}
 const rvRar=x=>x.t==='coins'?(x.n>=400?3:x.n>=200?2:1):x.t==='xp'?(x.n>=100?2:1):rarOf(x.t,x.id);
 // quick: the build-up is left out (a wheel has already done that part)
 function rvOpen(list,done,quick){const L=list.filter(rvOk);if(!L.length){if(done)done();return false}Object.assign(RV,{on:true,q:L,i:0,done:done||null,back:LOB.stage,quick:!!quick});cardsLoad();app.classList.add('rv');$('rvl').classList.remove('hide');initAudio();rvShow();return true}
@@ -6469,6 +6471,8 @@ const whGeo=(cx,ty,s,x0,x1,y1)=>({cx,ty,cy:ty+(WHR+WHM)*s,s,x0,x1,y1}),whFullS=(
 function whTxt(x,s,cx,cy,px,mw,fill,edge,lw){let f=px;x.font=`400 ${f}px "Lilita One",Nunito,sans-serif`;const w=x.measureText(s).width;if(w>mw){f=Math.max(7,px*mw/w);x.font=`400 ${f}px "Lilita One",Nunito,sans-serif`}x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.strokeStyle=edge;x.lineWidth=lw;x.strokeText(s,cx,cy+f*.09);x.strokeText(s,cx,cy);x.fillStyle=fill;x.fillText(s,cx,cy)}
 const whSect=(x,r0,r1,h)=>{x.beginPath();x.arc(0,0,r1,-PI/2-h,-PI/2+h);x.arc(0,0,r0,-PI/2+h,-PI/2-h,true);x.closePath()};
 // one card, drawn around the middle of the wheel it belongs to: the rarity on top, the prize in front of a burst of light, its name below
+// how far a picture reaches from its middle to the side (part of its width): a wide character is drawn smaller, so its ears or wings stay on the card
+const whHalf=im=>{if(im.hw)return im.hw;im.hw=.4;try{const c=whHalf.c||(whHalf.c=document.createElement('canvas'));c.width=c.height=40;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0,40,40);const d=q.getImageData(0,0,40,40).data;let m=8;for(let i=0;i<1600;i++)if(d[i*4+3]>200)m=Math.max(m,Math.abs(i%40-19.5)+.5);im.hw=m/40}catch(e){}return im.hw};
 function whCard(x,key,im){const p=whP(key),it=p.id?cosItem(p.t,p.id):null,C=it?WHC[it.r]:WHCX[p.t],h=WHA/2,r0=WHR-WHH,yc=-(WHR-88);
   x.save();whSect(x,r0,WHR,h);x.clip();let g=x.createLinearGradient(0,-WHR,0,-r0);g.addColorStop(0,C[0]);g.addColorStop(.62,C[1]);g.addColorStop(1,C[2]);x.fillStyle=g;x.fillRect(-60,-650,120,190);
   x.fillStyle='rgba(255,255,255,.17)';for(let i=0;i<13;i++){const a=(i+.25)/13*TAU,b=a+TAU/27;x.beginPath();x.moveTo(0,yc);x.lineTo(Math.cos(a)*150,yc+Math.sin(a)*150);x.lineTo(Math.cos(b)*150,yc+Math.sin(b)*150);x.fill()}
@@ -6479,7 +6483,7 @@ function whCard(x,key,im){const p=whP(key),it=p.id?cosItem(p.t,p.id):null,C=it?W
   // a soft shine across the card, and its bright inner edge
   x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.moveTo(-60,-612);x.lineTo(2,-612);x.lineTo(-34,-470);x.lineTo(-60,-470);x.fill();
   x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=2;for(const s of[-1,1]){x.beginPath();x.moveTo(Math.sin(h*s)*WHR-s*4.4,-Math.cos(h)*WHR);x.lineTo(Math.sin(h*s)*r0-s*4.4,-Math.cos(h)*r0);x.stroke()}
-  if(im){const w=p.id?(p.t==='char'||p.t==='emote'?112:98):88;x.shadowColor='rgba(14,8,48,.5)';x.shadowBlur=10;x.shadowOffsetY=6;x.drawImage(im,-w/2,yc-w/2+(p.id?2:-4),w,w);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0}
+  if(im){const w=p.id?(p.t==='char'||p.t==='emote'?clamp(42/whHalf(im),88,112):98):88;x.shadowColor='rgba(14,8,48,.5)';x.shadowBlur=10;x.shadowOffsetY=6;x.drawImage(im,-w/2,yc-w/2+(p.id?2:-4),w,w);x.shadowColor='transparent';x.shadowBlur=0;x.shadowOffsetY=0}
   x.restore();const E='#1b1048';whTxt(x,it?RAR[it.r].n:p.t==='coins'?'Coins':'XP',0,-(WHR-17),16.5,82,'#fff',C[2],4);
   if(!it)whTxt(x,(p.t==='xp'?'+':'')+p.n,0,-(r0+24),27,64,'#fff',E,6);
   else{const w=it.n.split(' ');x.font='400 14.5px "Lilita One",Nunito,sans-serif';if(w.length>1&&x.measureText(it.n).width>62){let b=1,d=99;for(let i=1;i<w.length;i++){const q=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(q<d){d=q;b=i}}whTxt(x,w.slice(0,b).join(' '),0,-(r0+30),14.5,66,'#fff',E,4.5);whTxt(x,w.slice(b).join(' '),0,-(r0+14.5),14.5,63,'#fff',E,4.5)}else whTxt(x,it.n,0,-(r0+20),16,66,'#fff',E,4.5)}

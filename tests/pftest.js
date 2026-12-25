@@ -4,10 +4,10 @@ const {chromium}=require('playwright');
 const ctx=await b.newContext({viewport:{width:390,height:844}});
 // an existing player's save from before profiles existed (seeded once, not on reloads)
 await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
-  localStorage.setItem('headsmash-save',JSON.stringify({coins:1234,owned:['robot','classic','ninja'],skin:'ninja',fx:'classic',best:4321,map:'city',life:0,wins:5,matches:9,gq:'med',abil:['magnet','double']}))});
+  localStorage.setItem('headsmash-save',JSON.stringify({coins:1234,owned:['robot','classic','panda'],skin:'panda',fx:'classic',best:4321,map:'city',life:0,wins:5,matches:9,gq:'med',abil:['magnet','double']}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
-const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()'),null,{timeout:100000});
+const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()'),null,{timeout:100000});
   await p.evaluate(()=>{const i=document.getElementById('intro');if(i)i.remove()});await p.waitForTimeout(300);await calm()};
 // the welcome / level-up / new-map celebrations come first for a player with progress: tap through them like a player would
 const calm=async()=>{for(let k=0;k<8;k++){await p.waitForTimeout(600);const st=await p.evaluate(()=>({lv:!document.getElementById('lvup').classList.contains('hide'),ul:!document.getElementById('unlock').classList.contains('hide')}));
@@ -20,7 +20,7 @@ await load();const c1=await E('save.coins');
 // 1. migration
 ok(await txt('profNm')==='Player 1'&&(await p.evaluate(()=>__ev('save.wins')))===5&&(await txt('profTt')).length>0&&(await p.evaluate(()=>__ev('save.coins')))>=1234,'existing progress becomes "Player 1" (5 wins, coins kept plus level rewards)');
 ok(!(await vis('prof')),'one player: no picker at launch');
-ok((await E('save.skin'))==='ninja'&&JSON.stringify(await E('save.abil'))==='["magnet","double"]','existing character and abilities kept');
+ok((await E('save.skin'))==='panda'&&JSON.stringify(await E('save.abil'))==='["magnet","double"]','existing character and abilities kept');
 // 2. add a player through the UI
 await calm();await p.click('#profBtn');await p.waitForTimeout(300);ok(await vis('me'),'player pill opens the Profile page');await p.click('#meSw');await p.waitForTimeout(300);ok(await vis('prof'),'Switch player opens "Who\'s playing?"');
 ok((await p.$$('#pfList .pfc')).length===1&&!!(await p.$('#pfList .pfadd')),'list shows 1 player and "Add player"');
@@ -38,7 +38,7 @@ const L1=await LS('headsmash-profiles');ok(L1&&L1.list.length===2&&L1.cur===L1.l
 await E("save.coins+=500;save.wins=1;save.gq='low';persist();menuUI();coinsUI()");
 await openPicker();ok((await p.evaluate(()=>document.querySelector('#pfList .pfc.cur small').textContent)).endsWith(' 1 win'),'"1 win" in the singular');await E("sheet('prof',false)");
 await openPicker();await p.click('#pfList .pfc[data-p="a"]');
-ok(await txt('profNm')==='Player 1'&&(await E('save.coins'))===c1&&(await E('save.skin'))==='ninja','switching back restores Player 1');
+ok(await txt('profNm')==='Player 1'&&(await E('save.coins'))===c1&&(await E('save.skin'))==='panda','switching back restores Player 1');
 ok((await E('save.gq'))==='low','device settings (graphics) are shared');
 const sam=L1.list[1].id;await openPicker();await p.click(`#pfList .pfc[data-p="${sam}"]`);
 ok((await E('save.coins'))===800&&(await E('save.wins'))===1,'Sam\'s coins and wins kept separately');

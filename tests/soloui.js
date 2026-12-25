@@ -7,7 +7,7 @@ await ctx.addInitScript(s=>{if(sessionStorage.getItem('seeded'))return;sessionSt
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)+' '+(e.stack||'').split('\n').slice(0,3).join(' | ')));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
 const S=__dirname+'/shots/so_'+W+'_';const ev=x=>p.evaluate(x=>__ev(x),x);
 await p.goto('http://localhost:8765/index.html');
-await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});await p.waitForTimeout(1500);
+await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&introGone'),null,{timeout:120000});await p.waitForTimeout(1500);
 console.log('home',await ev("({wbar:save.wbar,wp:save.wp,maps:save.maps,front:wbFront(),wj:$('play').getAttribute('aria-label'),full:$('wjWp').textContent})"));
 await p.screenshot({path:S+'home.png'});
 let bad=0;const T=(c,m)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+m)};

@@ -13,7 +13,7 @@ async function page(url){const ctx=await b.newContext({viewport:{width:390,heigh
   await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
     localStorage.setItem('headsmash-save',JSON.stringify({v:4,tut:1,cbt:1,coins:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city'],abil:['shield','jump'],gq:'high'}))});
   const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push('PE '+String(e.stack||e).slice(0,400)));p.on('console',m=>{if(m.type()==='error'&&!/favicon|net::ERR/.test(m.text()))p.errs.push(m.text().slice(0,300))});
-  await p.goto(url);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:240000,polling:500});
+  await p.goto(url);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:240000,polling:500});
   p.E=s=>p.evaluate(s=>__ev(s),s);return p}
 // helpers in the page: step the world (drawing every few steps), size the player, find things, count pieces in flight
 const HELP=`window.gpFor=r=>{let lo=0,hi=1e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Rof(m)<r)lo=m;else hi=m}return lo};

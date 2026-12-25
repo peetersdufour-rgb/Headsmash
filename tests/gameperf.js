@@ -22,7 +22,7 @@ const SC=process.env.SCENES?ALL.filter(s=>process.env.SCENES.split(',').some(k=>
     await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
       localStorage.setItem('headsmash-save',JSON.stringify({v:4,tut:1,cbt:1,coins:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city','candy','tropical','frozen','neon','royal'],abil:['shield','jump'],gq:'high'}))});
     const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-    await p.goto(BASE+PAGE);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:240000,polling:500});
+    await p.goto(BASE+PAGE);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:240000,polling:500});
     const E=s=>p.evaluate(s=>__ev(s),s);
     await E(`(()=>{for(const id of['lvup','unlock'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];if('${mode}'==='solo'){save.map='${map}';playSolo()}else{if(typeof MPN!=='undefined'){MPN='${map}';MATCH.lastMp=''}playMP('${mode}')}return 0})()`);   // (playMP loads the layout of that world first; without it the match runs in the stand-in town)
     await p.waitForFunction(()=>__ev("state==='play'&&objs.length>0"),null,{timeout:240000,polling:500});

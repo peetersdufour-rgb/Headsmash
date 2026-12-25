@@ -18,7 +18,7 @@ for(const sc of SC){
     localStorage.setItem('headsmash-save',JSON.stringify({v:4,coins:0,tut:1,cbt:1,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city','tropical','frozen','neon','royal'],wp:2e6,abil:['shield','jump'],gq:'high'}))});
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());   // no network wait: the measurements do not depend on the web fonts
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-  await p.goto(URL,{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
+  await p.goto(URL,{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:180000});
   const E=s=>p.evaluate(s=>__ev(s),s);
   // the Suburban City layouts load before a match (playSolo and the Multiplayer buttons wait for them too)
   await E("window.subLoad?Promise.all([subLoad('solo'),subLoad('classic'),subLoad('royale')]).then(()=>1):1");

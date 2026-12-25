@@ -8,7 +8,7 @@ async function page(save,vp){const ctx=await b.newContext({viewport:vp||{width:3
   await ctx.addInitScript(s=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
     if(s)localStorage.setItem('headsmash-save',JSON.stringify(s))},save);
   const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text().slice(0,200))});
-  p.load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000})};
+  p.load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:120000})};
   await p.load();p.E=s=>p.evaluate(s=>__ev(s),s);p.ctx=ctx;return p}
 
 // what the live game (save version 3) stores for a player who reached level 18 and opened three worlds by level

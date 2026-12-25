@@ -7,7 +7,7 @@ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader',
 const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
 await p.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
   localStorage.setItem('headsmash-save',JSON.stringify({v:3,coins:0,tut:1,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',abil:['shield','jump'],gq:'high'}))});
-await p.goto(URL);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
+await p.goto(URL);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:180000});
 const r=await p.evaluate(([GP,MODE,SEC])=>__ev(`(()=>{Math.random=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(77);
   save.map='city';MATCH={mode:${JSON.stringify(MODE)},map:save.map};save.tut=1;startGame();if(typeof BRI!=='undefined'&&BRI.on)briEnd();
   player.bot=true;botProfile(player,{s:.5,tier:'me',p:'explorer'});let i=0;for(const h of heads){h.gp=${GP};h.rs=typeof RofH==='function'?RofH(h.gp):Rof(h.gp);const a=i*2.4,d=20+(i%4)*14;h.x=Math.cos(a)*d;h.z=Math.sin(a)*d;h.prot=999;i++}

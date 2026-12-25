@@ -16,7 +16,7 @@ await ctx.addInitScript(s=>{if(sessionStorage.getItem('seeded'))return;sessionSt
   localStorage.setItem('headsmash-save',JSON.stringify(s))},old);
 const p=await ctx.newPage();let errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error'&&!/WebSocket|favicon|Failed to load resource/.test(m.text()))errs.push(m.text().slice(0,200))});
 const E=s=>p.evaluate(s=>__ev(s),s);
-const load=async u=>{await p.goto('http://localhost:8765/'+u);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:150000})};
+const load=async u=>{await p.goto('http://localhost:8765/'+u);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:150000})};
 const snap=()=>E('JSON.parse(JSON.stringify(save))');
 const finish=async()=>{await E('timeLeft=0.4;0');await p.waitForFunction(()=>__ev("state!=='play'"),null,{timeout:60000});await p.waitForTimeout(1500)};
 // 1. this build: the upgrade, then one Solo match
