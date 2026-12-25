@@ -1826,7 +1826,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <div id="evs" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="evT"><div class="ph"><button class="gback press" data-close="evs" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="evT">Events</h2></div><div id="evBody" class="sbody"></div></div>
 <div id="me" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="meT"><div class="ph"><button class="gback press" data-close="me" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="meT">Profile</h2></div><div id="meBody" class="sbody"></div></div>
 <div id="prof" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="pfTitle"><div class="ph"><button class="gback press" data-close="prof" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="pfTitle">Who's playing?</h2></div><p class="pfhint">Everyone keeps their own coins, characters, maps and abilities.</p><div id="pfList" class="mlist"></div></div>
-<div id="pedit" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="peTitle"><div class="ph"><button class="gback press" data-close="pedit" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="peTitle">New player</h2></div><div class="pebody"><span class="pav big" id="peAv" aria-hidden="true">?</span><input id="peName" class="pein" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name" enterkeyhint="done" aria-label="Player name"><div class="pecols" id="peCols" role="radiogroup" aria-label="Colour"></div><button class="gb green pesave" id="peSave">Save</button><button class="pedel" id="peDel">Delete player</button></div></div>
+<div id="pedit" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="peTitle"><div class="ph"><button class="gback press" data-close="pedit" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="peTitle">New player</h2></div><div class="pebody"><span class="pav big" id="peAv" aria-hidden="true">?</span><input id="peName" class="pein" maxlength="12" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Your name" enterkeyhint="done" aria-label="Player name"><div class="pecols" id="peCols" role="radiogroup" aria-label="Colour"></div><button class="gb green pesave" id="peSave">Save</button><button class="pedel" id="peDel">Delete player</button></div></div>
 <div id="abil" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="abTitle"><div class="ph"><button class="gback press" data-close="abil" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="abTitle">Abilities</h2></div>
   <div class="abwrap"><div class="abload"><div id="abSlots"></div><p id="abHint">Tap an ability to put it in slot 1</p></div><div id="abGrid"></div>
   <p class="abnote">You take two abilities into every match. Pick them here before you play: they stay locked in until the match ends.</p></div></div>
@@ -1911,7 +1911,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-25a';
+const BUILD='2026-12-25b';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -4903,7 +4903,7 @@ const ACH=[
 const achSoon=a=>!!a.w&&!save.achD.includes(a.id)&&MAPORDER.filter(mapLive).length<a.w;
 const achRw=a=>{const o=[];if(a.rw.xp)o.push({t:'xp',n:a.rw.xp});if(a.rw.coins)o.push({t:'coins',n:a.rw.coins});for(const k of['title','icon','char','acc','emote','trail','frame','banner'])if(a.rw[k])o.push({t:k,id:a.rw[k]});return o};
 // newly met achievements are recorded and paid straight away (and listed on the results screen); XP from one can complete another
-function pgAchCheck(){const out=[];for(let k=0;k<4;k++){let more=false;for(const a of ACH){if(save.achD.includes(a.id))continue;if(a.v()>=a.g){save.achD.push(a.id);achRw(a).forEach(pgGive);out.push(a.id);more=true}}if(!more)break}return out}
+function pgAchCheck(){const out=[];for(let k=0;k<4;k++){let more=false;for(const a of ACH){if(save.achD.includes(a.id))continue;if(a.v()>=a.g){save.achD.push(a.id);achRw(a).forEach(r=>pgGive(r,a.n));out.push(a.id);more=true}}if(!more)break}return out}
 
 /* ---- map mastery: stars for objectives on each map ---- */
 // (Solo has no winners: the second star, once 'Win a match here', is knocking down buildings; a star already earned stays)
@@ -7032,7 +7032,7 @@ const PROF_T=['icon','frame','banner','title'];
 // "Drag to spin": shown for a moment when a stage opens
 function hintShow(id){const h=$(id);h.classList.remove('gone');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.add('gone'),2600)}
 // a short confirmation in the middle of a screen
-function toastPop(t){const e=$('czPop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1400)}
+function toastPop(t,ms){const e=$('czPop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),ms||1400)}
 
 /* ---- paying with coins: one question, with the balance before and after. Coins are earned by playing and cannot be bought ---- */
 let BUY=null;
@@ -8005,23 +8005,37 @@ $('profBtn').addEventListener('click',()=>{if(state==='menu')meOpen()});
 $('pfList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.add)return peOpen(null);if(b.dataset.e)return peOpen(b.dataset.e);
   const p=PROF.list.find(q=>q.id===b.dataset.p);if(!p)return;if(p.id!==PROF.cur)pfLoad(p);sheet('prof',false);pfHello()});
-let peId=null,peC=0;
+/* ---- a private code for the owner of the game, for filming: typed in place of a player's name it fills that player's collection and coins. The codes
+   are not in the repository, only a slow hash of each (PBKDF2), so reading this page does not give them away. How to make a new one: tests/README.md ---- */
+const GIFT={n:6e5,s:'headsmash-film',c:1e6,h:{'91fc409794e19be7f3f9fca22e3d73f3':'all','febe261833b433b97de78a578c2b59d4':'coins'}};
+async function giftOf(w){if(!/^[a-z]{12}$/i.test(w)||!(window.crypto&&crypto.subtle))return '';try{const E=new TextEncoder(),k=await crypto.subtle.importKey('raw',E.encode(w.toLowerCase()),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:E.encode(GIFT.s),iterations:GIFT.n},k,128);return GIFT.h[Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')]||''}catch(e){return ''}}
+// all: every character, all equipment, everything for the profile, every released world and the coins. coins: the coins only, so the wheels still have
+// something to win. Looks only, like the whole collection; what the player has done (level, wins, bars) stays as it is
+function giftGive(g){const s=save;if(g==='all')for(const t in pgList)for(const id of t==='map'?MAPORDER.filter(mapLive):ownAll(t))if(!s[pgList[t]].includes(id))s[pgList[t]].push(id);
+  s.coins=Math.max(s.coins,GIFT.c);persist();coinsUI();heroUI();menuUI();nwDots()}
+let peId=null,peC=0,peGift='';
 const pfFreeCol=()=>{for(let i=0;i<PCOL.length;i++)if(!PROF.list.some(p=>(p.c|0)===i))return i;return PROF.list.length%PCOL.length};
 function peCols(){$('peCols').innerHTML=PCOL.map((C,i)=>`<button class="pecol" role="radio" aria-checked="${i===peC}" aria-label="Colour ${i+1}" data-c="${i}" style="${pfSty(i)}"></button>`).join('')}
 function pePrev(){const a=$('peAv'),n=$('peName').value.trim();a.textContent=n?pfIni(n):'?';a.style.cssText=pfSty(peC)}
-function peOpen(id){const p=id?PROF.list.find(q=>q.id===id):null;peId=p?p.id:null;peC=p?p.c|0:pfFreeCol();
-  $('peTitle').textContent=p?'Edit player':'New player';$('peName').value=p?p.n:'';$('peSave').textContent=p?'Save':'Start playing';
+function peOpen(id){const p=id?PROF.list.find(q=>q.id===id):null;peId=p?p.id:null;peGift='';$('peSave').disabled=false;peC=p?p.c|0:pfFreeCol();
+  $('peTitle').textContent=p?'Edit player':'New player';$('peName').value=p?p.n:'';$('peName').placeholder='Your name';$('peSave').textContent=p?'Save':'Start playing';
   const d=$('peDel');d.hidden=!p||PROF.list.length<2;d.classList.remove('armed');d.textContent='Delete player';
   peCols();pePrev();sheet('pedit',true);if(!p)setTimeout(()=>{try{$('peName').focus()}catch(e){}},80)}
 $('peCols').addEventListener('click',e=>{const b=e.target.closest('.pecol');if(!b)return;peC=+b.dataset.c;peCols();pePrev()});
 $('peName').addEventListener('input',pePrev);
 $('peName').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('peSave').click()}});
 $('peName').addEventListener('keyup',e=>e.stopPropagation());
-$('peSave').addEventListener('click',()=>{const inp=$('peName'),n=inp.value.replace(/\s+/g,' ').trim().slice(0,12);
-  if(!n){inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.focus();return}inp.blur();
+$('peSave').addEventListener('click',async()=>{const inp=$('peName'),n=inp.value.replace(/\s+/g,' ').trim().slice(0,12);
+  if(!n){inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.focus();return}
+  if(/^[a-z]{12}$/i.test(n)){const b=$('peSave'),id=peId;if(b.disabled)return;b.disabled=true;const g=await giftOf(n);if(peId!==id||$('pedit').classList.contains('hide'))return;b.disabled=false;
+    if(g){initAudio();sfx('claim');buzz(40);const p=id&&PROF.list.find(q=>q.id===id);
+      if(!p){peGift=g;inp.value='';inp.placeholder='Now type a name';$('peTitle').textContent='Code accepted!';pePrev();return}   // a new player still needs a name
+      if(p.id!==PROF.cur)pfLoad(p);giftGive(g);sheet('pedit',false);pfRender();profUI();if(!$('me').classList.contains('hide'))meRender();toastPop(g==='all'?'Everything unlocked!':'1,000,000 coins!',2600);return}}
+  inp.blur();
   if(peId){const p=PROF.list.find(q=>q.id===peId);if(p){p.n=n;p.c=peC}pfPersist();sheet('pedit',false);pfRender();profUI();if(!$('me').classList.contains('hide'))meRender();return}
   if(PROF.list.length>=PF_MAX)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),p={id,n,c:peC,k:'headsmash-save-'+id};
-  PROF.list.push(p);pfLoad(p);sheet('pedit',false);sheet('prof',false);pfHello()});
+  PROF.list.push(p);pfLoad(p);if(peGift){giftGive(peGift);profUI();toastPop(peGift==='all'?'Everything unlocked!':'1,000,000 coins!',2600);peGift=''}sheet('pedit',false);sheet('prof',false);pfHello()});
 $('peDel').addEventListener('click',()=>{const b=$('peDel');
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Tap again to delete';clearTimeout(b.tm);b.tm=setTimeout(()=>{b.classList.remove('armed');b.textContent='Delete player'},3000);return}
   clearTimeout(b.tm);const i=PROF.list.findIndex(q=>q.id===peId);if(i<0||PROF.list.length<2)return;const p=PROF.list[i];
