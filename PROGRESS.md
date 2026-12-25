@@ -13,7 +13,9 @@ The owner films a video: "is there anyway you can give me all the skins and equi
 - **The codes are not in the repository** (it is public), only a slow hash of each (PBKDF2, 600,000 rounds). The owner has them. If one gets out: replace its hash, see `tests/README.md`.
 - Level, wins, statistics, world bars and the other players on the device stay as they are. Typed again, a code fills the coins up to 1,000,000.
 - **Small fix:** the reveal of a reward from an achievement showed a number under it ("2") instead of the achievement's name.
-- **New test:** `gifttest.js`.
+- **New test:** `gifttest.js` (two phone sizes). All suites pass on this build; `ptmatch2.js` missed its timing once (three phones start within 450 ms, it was 556) while another browser
+  ran beside it, and passes by itself (33 ms). On the published test copy both real codes were typed in step by step and kept after closing the game; in Safari's engine the check
+  of a code takes 0.2 s. Not tested: a real iPhone.
 
 ## Before that (25 December 2026: build 2026-12-25a, released to the live game)
 
