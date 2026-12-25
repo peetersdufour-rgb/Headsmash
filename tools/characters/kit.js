@@ -73,7 +73,8 @@ const skull=(x,y,z,o)=>{const ax=ab(x);let d=ell(x,y-.1,z,o.w||.86,.82,.83);d=sm
 const nose=(f,x,y,z,o)=>{if(z<.3)return f;const s=o.s||1,Y=y-(o.y==null?-.12:o.y),Z=z-(o.z||.9),ax=ab(x);let d=ell(x,Y,Z,.15*s,.125*s,.15*s);d=smin(d,ell(ax-.125*s,Y+.03*s,Z+.05,.08*s,.07*s,.1*s),.05);d=smin(d,cap(x,Y,Z,0,.24*s,-.12,0,.02,.0,.055*s,.085*s),.08);f=UB(f,O(d,o.c),.05,.09);return SG(f,ell(ax-.075*s,Y+.105*s,Z-.05*s,.034*s,.04*s,.06),.02)};
 const ear=(f,x,y,z,c,c2,X)=>{const ax=ab(x)-(X||.9);if(ax<-.4||ax>.5)return f;let e=ell(ax,y+.02,z+.02,.12,.23,.17);e=smax(e,-ell(ax-.09,y-.0,z-.07,.07,.16,.11),.03);f=U(f,O(e,c),.05);f=PT(f,ell(ax-.09,y-.0,z-.07,.075,.165,.115),c2,.03);return U(f,O(cap(ax,y,z,.04,.05,.0,.06,-.1,.03,.028,.035),c),.03)};
 // soft change of colour where two shapes meet (U keeps colours crisp)
-function UB(a,b,k,w){if(!PM)return smin(a,b,k);const h=clamp(.5+.5*(b[0]-a[0])/k,0,1),t=clamp(.5+.5*(b[0]-a[0])/w,0,1),r=[mix(b[0],a[0],h)-k*h*(1-h)];for(let i=1;i<9;i++)r.push(mix(b[i],a[i],t));return r}
+let SP=0;   // 1: colours change at once instead of over a hair's breadth (used to find the exact colour lines)
+function UB(a,b,k,w){if(!PM)return smin(a,b,k);const h=clamp(.5+.5*(b[0]-a[0])/k,0,1),t=SP&&w<=.035?(a[0]<b[0]?1:0):clamp(.5+.5*(b[0]-a[0])/w,0,1),r=[mix(b[0],a[0],h)-k*h*(1-h)];for(let i=1;i<9;i++)r.push(mix(b[i],a[i],t));return r}
 // ---- bodies: clothes are shells around the body they sit on ----
 const PIV={legL:[-.23,.42,0],legR:[.23,.42,0],torso:[0,.38,0],armL:[-.52,.72,0],armR:[.52,.72,0],headP:[0,.74,0]};
 const trunk=(x,y,z,o)=>{o=o||{};const c=o.cw||.44,h=o.hw||.44,b=o.bl||0;return smin(ell(x,y-.36,z,c,.29,c*.86),ell(x,y-.1-b*.25,z-b*.1,h+b*.25,.27+b*.2,(h+b*.25)*.88),.14)};
@@ -144,21 +145,38 @@ const bead=(d,x,y,z,r)=>{const q=len3(x,y,z)-r;if(q>.15)return d;d=U(d,O(q,EYK),
 function bnd(p,k){const hd=k==='headP',g=hd?.14:.1,X=hd?2.4:k==='torso'?2:1.3,y0=hd?-.9:-.9,y1=hd?3.6:1.3,Z=hd?2:1.6,a=[9,9,9],b=[-9,-9,-9];for(let x=-X;x<=X;x+=g)for(let y=y0;y<=y1;y+=g)for(let z=-Z;z<=Z;z+=g)if(p.ev(x,y,z)<g*.95){if(x<a[0])a[0]=x;if(y<a[1])a[1]=y;if(z<a[2])a[2]=z;if(x>b[0])b[0]=x;if(y>b[1])b[1]=y;if(z>b[2])b[2]=z}p.min=a.map(v=>v-g*.7);p.max=b.map(v=>v+g*.7)}
 // ---- one part of a figure: mesh, crisp colour edges, baked shade in the creases and light on the edges, material per point ----
 let NANS=0,NANP='';
-function part2(def,all,off,ref){NANS=0;NANP='';PM=0;const ev=def.ev,f=(x,y,z)=>ev(x,y,z);const M0=mesh(f,def.min,def.max,def.cs),P=M0.P;let I=M0.I;const N=[],Cc=[],E=[],K=[],Mt=[],Xf=[];
-  const vx=(x,y,z,it)=>{for(let k=0;k<it;k++){const g=grad(f,x,y,z,.002),l=hy(g[0],g[1],g[2])||1,d=clamp(f(x,y,z)*mn(1.6,.008/l),-.02,.02);x-=g[0]/l*d;y-=g[1]/l*d;z-=g[2]/l*d}
-    const g=grad(f,x,y,z,.005),l=hy(g[0],g[1],g[2])||1,nx=g[0]/l,ny=g[1]/l,nz=g[2]/l;PM=1;const pc=ev(x,y,z);PM=0;const wx=x+off[0],wy=y+off[1],wz=z+off[2];let occ=0,wgt=1;for(const h of[.04,.1,.2,.34]){occ+=wgt*Mx(0,h-all(wx+nx*h,wy+ny*h,wz+nz*h,h));wgt*=.6}
-    let ao=clamp(1-occ*2.1,0,1);ao=.44+.56*ao*ao;ao*=.82+.18*clamp((wy+.05)/.5,0,1);const em=pc[4]||0,gl=pc[6];if(em>0)ao=mix(ao,1,clamp(em*2,0,1));if(gl>.9)ao=mix(ao,1,.35);
-    const h=.026,ed=clamp((h+f(x-nx*h,y-ny*h,z-nz*h))/h,0,1)*(gl>.9||em>0?0:1),mxc=Mx(pc[1],pc[2],pc[3],1e-4),sh=(1-ao)*.75,li=1+.32*ed*ed,o=[];for(let i=1;i<4;i++)o.push(pc[i]*ao*(1-sh*(1-pc[i]/mxc))*li+.012*ed*ed);if(!(o[0]+o[1]+o[2]+nx+ny+nz+gl===o[0]+o[1]+o[2]+nx+ny+nz+gl)){NANS++;if(!NANP)NANP=[x,y,z].map(v=>+v.toFixed(2)).join(' ')}
+// one part: the surface, its colours and shades. cut: the mesh is also cut exactly along every colour line (each side keeps its own points there)
+function part2(def,all,off,ref,cut){NANS=0;NANP='';PM=0;SP=0;const ev=def.ev,f=(x,y,z)=>ev(x,y,z);const M0=mesh(f,def.min,def.max,def.cs),P=M0.P;let I=M0.I;const N=[],Cc=[],E=[],K=[],Mt=[],Xf=[],Q=[],Oc=[];
+  const paint=(x,y,z)=>{PM=1;SP=cut?1:0;const r=ev(x,y,z);PM=0;SP=0;return r};
+  const vg=(x,y,z,it)=>{for(let k=0;k<it;k++){const g=grad(f,x,y,z,.002),l=hy(g[0],g[1],g[2])||1,d=clamp(f(x,y,z)*mn(1.6,.008/l),-.02,.02);x-=g[0]/l*d;y-=g[1]/l*d;z-=g[2]/l*d}
+    const g=grad(f,x,y,z,.005),l=hy(g[0],g[1],g[2])||1,nx=g[0]/l,ny=g[1]/l,nz=g[2]/l,wx=x+off[0],wy=y+off[1],wz=z+off[2];let occ=0,wgt=1;for(const h of[.04,.1,.2,.34]){occ+=wgt*Mx(0,h-all(wx+nx*h,wy+ny*h,wz+nz*h,h));wgt*=.6}
+    const h=.026;return [x,y,z,nx,ny,nz,clamp(1-occ*2.1,0,1),wy,clamp((h+f(x-nx*h,y-ny*h,z-nz*h))/h,0,1)]};
+  const vs=(G,pc)=>{const [x,y,z,nx,ny,nz,a0,wy,e0]=G;let ao=.44+.56*a0*a0;ao*=.82+.18*clamp((wy+.05)/.5,0,1);const em=pc[4]||0,gl=pc[6];if(em>0)ao=mix(ao,1,clamp(em*2,0,1));if(gl>.9)ao=mix(ao,1,.35);
+    const ed=e0*(gl>.9||em>0?0:1),mxc=Mx(pc[1],pc[2],pc[3],1e-4),sh=(1-ao)*.75,li=1+.32*ed*ed,o=[];for(let i=1;i<4;i++)o.push(pc[i]*ao*(1-sh*(1-pc[i]/mxc))*li+.012*ed*ed);if(!(o[0]+o[1]+o[2]+nx+ny+nz+gl===o[0]+o[1]+o[2]+nx+ny+nz+gl)){NANS++;if(!NANP)NANP=[x,y,z].map(v=>+v.toFixed(2)).join(' ')}
     return [x,y,z,nx,ny,nz,o[0],o[1],o[2],em,sq(pc[1]),sq(pc[2]),sq(pc[3]),pc[5],gl,pc[7]||0,pc[8]||0]};
-  const put=(a,v)=>{for(let i=0;i<3;i++){P[v*3+i]=a[i];N[v*3+i]=a[3+i];Cc[v*3+i]=a[6+i];K[v*4+i]=a[10+i]}E[v]=a[9];K[v*4+3]=a[9]*.5+a[13]*.3;Mt[v*2]=a[13];Mt[v*2+1]=a[14];Xf[v*2]=a[15];Xf[v*2+1]=a[16]};
-  const n0=P.length/3;for(let v=0;v<n0;v++)put(vx(P[v*3],P[v*3+1],P[v*3+2],1),v);
+  const put=(G,pc,v)=>{const a=vs(G,pc);for(let i=0;i<3;i++){P[v*3+i]=a[i];N[v*3+i]=a[3+i];Cc[v*3+i]=a[6+i];K[v*4+i]=a[10+i]}E[v]=a[9];K[v*4+3]=a[9]*.5+a[13]*.3;Mt[v*2]=a[13];Mt[v*2+1]=a[14];Xf[v*2]=a[15];Xf[v*2+1]=a[16];if(cut){Q[v]=pc;Oc[v]=G[6]}},vx=(x,y,z,it,v)=>{const G=vg(x,y,z,it);put(G,paint(G[0],G[1],G[2]),v)};
+  const n0=P.length/3;for(let v=0;v<n0;v++)vx(P[v*3],P[v*3+1],P[v*3+2],1,v);
   const dif=(a,b)=>{for(let i=0;i<4;i++)if(ab(K[a*4+i]-K[b*4+i])>.11)return true;return N[a*3]*N[b*3]+N[a*3+1]*N[b*3+1]+N[a*3+2]*N[b*3+2]<.84},key=(a,b)=>a<b?a*4194304+b:b*4194304+a;
-  for(let L=0;L<ref;L++){const nT=I.length/3,em=new Map(),mid=(a,b)=>{const k=key(a,b);if(em.has(k))return;const v=P.length/3;put(vx((P[a*3]+P[b*3])/2,(P[a*3+1]+P[b*3+1])/2,(P[a*3+2]+P[b*3+2])/2,2),v);em.set(k,v)};
+  for(let L=0;L<ref;L++){const nT=I.length/3,em=new Map(),mid=(a,b)=>{const k=key(a,b);if(em.has(k))return;const v=P.length/3;vx((P[a*3]+P[b*3])/2,(P[a*3+1]+P[b*3+1])/2,(P[a*3+2]+P[b*3+2])/2,2,v);em.set(k,v)};
     for(let t=0;t<nT;t++){const a=I[t*3],b=I[t*3+1],c=I[t*3+2];if(dif(a,b)||dif(b,c)||dif(c,a)){mid(a,b);mid(b,c);mid(c,a)}}if(!em.size)break;const NI=[];
     for(let t=0;t<nT;t++){const a=I[t*3],b=I[t*3+1],c=I[t*3+2],A=em.get(key(a,b)),B=em.get(key(b,c)),G=em.get(key(c,a));
       switch((A!==undefined?1:0)|(B!==undefined?2:0)|(G!==undefined?4:0)){case 0:NI.push(a,b,c);break;case 7:NI.push(a,A,G,A,b,B,G,B,c,A,B,G);break;case 1:NI.push(a,A,c,A,b,c);break;case 2:NI.push(a,b,B,a,B,c);break;case 4:NI.push(a,b,G,G,b,c);break;case 3:NI.push(A,b,B,a,A,B,a,B,c);break;case 5:NI.push(a,A,G,A,b,c,A,c,G);break;case 6:NI.push(G,B,c,a,b,B,a,B,G)}}I=NI}
   for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2],wx=P[c*3]-P[a*3],wy=P[c*3+1]-P[a*3+1],wz=P[c*3+2]-P[a*3+2];if((uy*wz-uz*wy)*N[a*3]+(uz*wx-ux*wz)*N[a*3+1]+(ux*wy-uy*wx)*N[a*3+2]<0){I[t+1]=c;I[t+2]=b}}
-  return {P:new Float32Array(P),N:new Float32Array(N),C:new Float32Array(Cc),E:new Float32Array(E),M:new Float32Array(Mt),X:new Float32Array(Xf),I:new Uint32Array(I),bad:NANS?NANS+' at '+NANP:''}}
+  let W=null;if(cut){
+    // how different two paints are (1: clearly another material), and the place on an edge where one changes into the other
+    const far=(p,q)=>Mx(ab(sq(Mx(0,p[1]))-sq(Mx(0,q[1]))),ab(sq(Mx(0,p[2]))-sq(Mx(0,q[2]))),ab(sq(Mx(0,p[3]))-sq(Mx(0,q[3]))))/.09+ab((p[4]||0)-(q[4]||0))/.08+ab(p[5]-q[5])/.2+ab(p[6]-q[6])/.25+(ab((p[7]||0)-(q[7]||0))+ab((p[8]||0)-(q[8]||0)))/.15;
+    W=[];for(let i=0;i<P.length/3;i++)W[i]=i;const CE2=new Map(),NI=[];
+    const cutE=(a,b)=>{const k=key(a,b);if(CE2.has(k))return CE2.get(k);let r=null;const A=a<b?a:b,B=a<b?b:a;if(far(Q[A],Q[B])>1){let t0=0,t1=1,p0=Q[A],p1=Q[B];const at3=t=>[P[A*3]+(P[B*3]-P[A*3])*t,P[A*3+1]+(P[B*3+1]-P[A*3+1])*t,P[A*3+2]+(P[B*3+2]-P[A*3+2])*t];
+        for(let i=0;i<6;i++){const t=(t0+t1)/2,q=at3(t),p=paint(q[0],q[1],q[2]);if(far(p,p0)<=far(p,p1)){t0=t;p0=p}else{t1=t;p1=p}}
+        if(far(p0,p1)>.8){const t=clamp((t0+t1)/2,.04,.96),q=at3(t),G=vg(q[0],q[1],q[2],1),v=P.length/3;put(G,p0,v);put(G,p1,v+1);W[v]=W[v+1]=v;r=[A,v,v+1]}}CE2.set(k,r);return r};
+    const sd=(e,a)=>e[0]===a?e[1]:e[2];   // the copy on a's side
+    for(let t=0;t<I.length;t+=3){let a=I[t],b=I[t+1],c=I[t+2],X=cutE(a,b),Y=cutE(b,c),Z=cutE(c,a);const n=(X?1:0)+(Y?1:0)+(Z?1:0);if(!n){NI.push(a,b,c);continue}
+      if(n===1){while(!X){const q=a;a=b;b=c;c=q;X=cutE(a,b)}NI.push(a,sd(X,a),c,sd(X,b),b,c);continue}
+      if(n===2){while(cutE(b,c)){const q=a;a=b;b=c;c=q}X=cutE(a,b);Z=cutE(c,a);NI.push(a,sd(X,a),sd(Z,a),sd(X,b),b,c,sd(X,b),c,sd(Z,c));continue}
+      const G=vg((P[X[1]*3]+P[Y[1]*3]+P[Z[1]*3])/3,(P[X[1]*3+1]+P[Y[1]*3+1]+P[Z[1]*3+1])/3,(P[X[1]*3+2]+P[Y[1]*3+2]+P[Z[1]*3+2])/3,1),g=P.length/3;[a,b,c].forEach((v,i)=>{put(G,Q[v],g+i);W[g+i]=g});
+      NI.push(a,sd(X,a),g,a,g,sd(Z,a),b,sd(Y,b),g+1,b,g+1,sd(X,b),c,sd(Z,c),g+2,c,g+2,sd(Y,c))}
+    I=NI}
+  return {P:new Float32Array(P),N:new Float32Array(N),C:new Float32Array(Cc),E:new Float32Array(E),M:new Float32Array(Mt),X:new Float32Array(Xf),I:new Uint32Array(I),W:W&&new Uint32Array(W),A:W&&new Float32Array(Oc),bad:NANS?NANS+' at '+NANP:''}}
 // a ring of petals around the face (manes, collars): n petals, ring radius R, half width r, half length l, middle zc and half depth zr, turn ph
 const petals=(x,y,z,n,R,r,l,zc,zr,ph,k)=>{const s=2*PI/n,i0=Math.round((at(x,y)+(ph||0))/s);let d=1e9;for(let j=-1;j<=1;j++){const t=(i0+j)*s-(ph||0),c=cos(t),n1=sin(t),q=ell(x*n1+y*c-R,x*c-y*n1,z-zc,l,r,zr);d=d>1e8?q:smin(d,q,k||.03)}return d};
 // closed jacket around the body b, hem at h; and the usual hair region (m<0 = hair): front height y, curve c, back edge z, bottom b
