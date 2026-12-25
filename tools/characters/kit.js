@@ -172,6 +172,12 @@ const DIA=[[0,1],[.8,0],[0,-1],[-.8,0]];
 // a line through points (cracks), and a tile line pattern for feathers
 const crk=(u,v,L)=>{let d=1e9;for(let i=0;i+1<L.length;i++)d=mn(d,seg2(u,v,L[i][0],L[i][1],L[i+1][0],L[i+1][1]));return d};
 const fea=(u,v)=>{const t=tile(u,v);return Mx(ab(hy(t[0],t[1]-.22)-.5)-.07,t[1]-.2)};
+// a cut stone: planes [nx,ny,nz,distance]; gem(n,a,b,c,seed) makes them from a stretched ball
+const facet=(x,y,z,L)=>{let d=-9;for(const p of L){const q=x*p[0]+y*p[1]+z*p[2]-p[3];if(q>d)d=q}return d};
+const gem=(n,a,b,c,s)=>fib(n).map((p,i)=>{const l=hy(p[0]*a,p[1]*b,p[2]*c);return [p[0],p[1],p[2],l*(.93+.09*hs(i,s||1))]});
+// a crystal: six-sided stick from o along d, length l, half width r, pointed
+const shd=(x,y,z,o,d,l,r)=>{const L=hy(d[0],d[1],d[2]),a=d[0]/L,b=d[1]/L,c=d[2]/L,X=x-o[0],Y=y-o[1],Z=z-o[2],t=X*a+Y*b+Z*c;let ux,uy,uz;if(ab(b)<.9){const q=hy(a,c)||1;ux=c/q;uy=0;uz=-a/q}else{const q=hy(b,c)||1;ux=0;uy=c/q;uz=-b/q}const wx=b*uz-c*uy,wy=c*ux-a*uz,wz=a*uy-b*ux,u=X*ux+Y*uy+Z*uz,v=X*wx+Y*wy+Z*wz,h=Mx(ab(u),ab(u*.5+v*.866),ab(v*.866-u*.5));return Mx(h-r,h*.78+(t-l)*.62,-t-.1)};
+const BOLT=[[.12,1],[-.58,-.08],[-.1,-.08],[-.3,-1],[.58,.22],[.1,.22],[.44,1]];
 const NAMES={};
 // a character: head (own coordinates, centre 0, about .9 in radius, face towards +z), torso, arm(s), leg(s)
 function MK(id,name,head,b,cs){NAMES[id]=name;F[id]=()=>{const parts={headP:{ev:(x,y,z)=>head(x,y-HY,z),cs:cs||.024},torso:{ev:b.torso,cs:.019}};for(const s of[-1,1]){const A=b.arm(s),L=b.leg(s);parts[s<0?'armL':'armR']={ev:(x,y,z)=>A(x*s,y,z),cs:.015};parts[s<0?'legL':'legR']={ev:(x,y,z)=>L(x*s,y,z),cs:.016}}for(const k in parts)bnd(parts[k],k);return {piv:PIV,parts}}}
