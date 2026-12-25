@@ -169,6 +169,9 @@ const HEART=round([[0,-.95],[.8,-.1],[1,.45],[.6,.85],[.2,.75],[0,.42],[-.2,.75]
 const FLG=round([[-.17,.13],[.2,.0],[-.17,-.13]],1);
 const hs=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5453;return v-Math.floor(v)};
 const DIA=[[0,1],[.8,0],[0,-1],[-.8,0]];
+// a line through points (cracks), and a tile line pattern for feathers
+const crk=(u,v,L)=>{let d=1e9;for(let i=0;i+1<L.length;i++)d=mn(d,seg2(u,v,L[i][0],L[i][1],L[i+1][0],L[i+1][1]));return d};
+const fea=(u,v)=>{const t=tile(u,v);return Mx(ab(hy(t[0],t[1]-.22)-.5)-.07,t[1]-.2)};
 const NAMES={};
 // a character: head (own coordinates, centre 0, about .9 in radius, face towards +z), torso, arm(s), leg(s)
 function MK(id,name,head,b,cs){NAMES[id]=name;F[id]=()=>{const parts={headP:{ev:(x,y,z)=>head(x,y-HY,z),cs:cs||.024},torso:{ev:b.torso,cs:.019}};for(const s of[-1,1]){const A=b.arm(s),L=b.leg(s);parts[s<0?'armL':'armR']={ev:(x,y,z)=>A(x*s,y,z),cs:.015};parts[s<0?'legL':'legR']={ev:(x,y,z)=>L(x*s,y,z),cs:.016}}for(const k in parts)bnd(parts[k],k);return {piv:PIV,parts}}}
