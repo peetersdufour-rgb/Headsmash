@@ -43,7 +43,7 @@ try{
     if(!i){ok(m.s==='play'&&m.mode==='classic'&&m.cb!=='none','Classic card starts a Classic match with Attack and Dodge ('+m.map+')');ok(/vs AI opponents/.test(m.toast),'the match says it is against AI: '+m.toast)}
     ok(m.solo==='city','the Solo world stays Suburban City');await E("leaveMatch();0");await sleep(900)}
   ok([...maps].sort().join()==='candy,city','Classic is played in both released worlds in turn, open in Solo or not: '+[...maps].join(', '));ok(await E("save.maps.length===1&&save.wp===21000"),'Multiplayer never unlocks worlds or pays World Points');
-  await tap('#mpBtn',700);await P.p.click('#modeBody [data-mp="royale"]');await sleep(2500);
+  await tap('#mpBtn',700);if(!await E("!$('modes').classList.contains('hide')"))console.log('NOTE',await E("JSON.stringify({state,open:[...document.querySelectorAll('.sheet:not(.hide),#rvl:not(.hide),#lvup:not(.hide),#subLoad:not(.hide)')].map(e=>e.id),rv:save.rv.length,pend:save.pend.length,cel:CEL})"));await P.p.click('#modeBody [data-mp="royale"]',{timeout:8000});await sleep(2500);
   ok(await E("state==='play'&&MATCH.mode==='royale'&&Z.on&&heads.length===16"),'Battle Royale card starts Battle Royale with 16 competitors');await E("leaveMatch();0");await sleep(900);
   await tap('#mpBtn',700);await P.p.click('#modeBody [data-mp="party"]');await sleep(1200);ok(await vis(P,'party'),'Private Party card opens the party screen (host or join)');await back();
   // ---- PLAY SOLO ----

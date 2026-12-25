@@ -1,0 +1,5 @@
+// node one.js <geo folder> <id> <out.bin.gz> <triangles>: one figure into the game's format, with as many triangles as wanted (for the start picture)
+const S=require('./simp.js'),F=require('./chfile.js'),fs=require('fs'),zlib=require('zlib');(async()=>{await S.ready;const [dir,id,out,n]=process.argv.slice(2),o=S.load(dir,id),a=S.first(o,.0008),f=S.figure(a,+n,{c:1,e:.8});console.log('error',f.e.toFixed(4),'triangles',f.t);
+const M=fs.readFileSync(__dirname+'/make.js','utf8'),g=n=>{const i=M.indexOf('function '+n+'(');return M.slice(i,M.indexOf('\n',M.indexOf('{',i)))};
+module.exports=0;const src=fs.readFileSync(__dirname+'/make.js','utf8').split('// the file back into')[0];const fn=new Function('require','__dirname',src.replace("const IN='../ch3/geoc';for(const d of['files','geoF','geoL','inf'])fs.mkdirSync(d,{recursive:true});",'')+';return {look,plain}');const {look,plain}=fn(p=>require(p),__dirname);
+const X=look(f.R);fs.writeFileSync(out,zlib.gzipSync(F.pack(plain(f.R),X),{level:9}));console.log(out,fs.statSync(out).size)})().catch(e=>console.log(String(e.stack).slice(0,400)));

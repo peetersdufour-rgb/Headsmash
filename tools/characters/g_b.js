@@ -5,11 +5,12 @@ const ROB=P=>[(()=>{
     const cy=.42-.1*z-.05*clamp(.5-z*2.5,0,1),cp=cy-y;h=U(h,O(smax(b-.055,cp,.06),TL),.006);if(z<.86||y>.6)h=SG(h,smax(ab(x)-.012,smax(cp-.0,-(b-.02),.01),.01),.025);
     // the screen
     const sl=rr2(x,y+.03,.72,.45,.3);if(z>0){h=U(h,O(smax(b-.075,sl-.075,.06),OR),.006);let s=O(smax(b-.1,sl,.055),SC);
-      for(const g of[-1,1]){const m=e2(x-.3*g,y-.07,.145,.235);s=PT(s,m-.03,HL,.13,.35);s=PT(s,m,EY,.012,.85);s=PT(s,e2(x-.56*g,y+.21,.085,.05),CK,.03,.55)}
-      {const u=x-.02,v=y+.235-1.35*u*u;s=PT(s,smax(ab(v)/hy(1,2.7*u)-.03,ab(u)-.155,.02),EY,.012,.85)}h=U(h,s,.004)}
+      if(P.grin){}   // the start picture's giant: tools/studio/cover.js draws his mean grin on the empty screen, sharper than points of a mesh could be
+      else{for(const g of[-1,1]){const m=e2(x-.3*g,y-.07,.145,.235);s=PT(s,m-.03,HL,.13,.35);s=PT(s,m,EY,.012,.85);s=PT(s,e2(x-.56*g,y+.21,.085,.05),CK,.03,.55)}
+      {const u=x-.02,v=y+.235-1.35*u*u;s=PT(s,smax(ab(v)/hy(1,2.7*u)-.03,ab(u)-.155,.02),EY,.012,.85)}}h=U(h,s,.004)}
     // ears, antenna
     h=U(h,O(cylX(ax-1.02,y-.0,z+.04,.27,.1,.075),OR),.01);h=U(h,O(cylX(ax-1.1,y-.0,z+.04,.165,.07,.05),WH),.006);h=U(h,O(cylX(ax-1.16,y-.0,z+.04,.075,.05,.035),DK),.004);
-    h=U(h,O(cylY(x,y-.92,z,.2,.07,.05),TL),.015);h=U(h,O(cap(x,y,z,0,.9,0,0,1.3,0,.055,.05),DK),.02);h=U(h,O(sph(x,y-1.42,z,.165),P.AN||OR,P.ae==null?.12:P.ae),.006);h=PT(h,len3(x+.06,y-1.5,z-.12)-.045,WHT,.02,.3);
+    h=U(h,O(cylY(x,y-.92,z,.2,.07,.05),TL),.015);const an=P.grin?.27:0;h=U(h,O(cap(x,y,z,0,.9,0,0,1.3-an,0,.055,.05),DK),.02);h=U(h,O(sph(x,y-1.42+an,z,.165-an*.12),P.AN||OR,P.ae==null?.12:P.ae),.006);h=PT(h,len3(x+.06,y-1.5+an,z-.12)-.045,WHT,.02,.3);
     // a key to wind it up
     if(z<-.7){h=U(h,O(cylZ(x,y-.08,z+1.0,.15,.06,.04),DK),.01);h=U(h,O(cylZ(x,y-.08,z+1.16,.055,.16,.02),GD),.01);const [u,v]=R2(x,y-.08,.5);let k=smax(poly(u,v,KEY)-.05,ab(z+1.33)-.055,.05);k=smax(k,-(hy(ab(u)-.31,v)-.085),.03);h=U(h,O(k,GD),.02)}
     // two rivets in the shell
@@ -22,5 +23,6 @@ const ROB=P=>[(()=>{
 {const V={WH:VIN('#fbf4e6',.55),TL:VIN('#139aa4',.55),OR:VIN('#ff6f12',.55),DK:VIN('#38404f',.5),SC:C('#0d0f1a',0,1),EY:C('#eafff9',0,.6),HL:C('#0fb7c4',0,.9),CK:C('#ff5f8d',0,.8),GD:TGOLD};
 const WHG=C('#ffffff',0,.95),CY=FX(C('#35e6ff',0,.9),0,.4),GA={WH:FX(WHG,1),TL:FX(C('#8f6bff',0,.95),1),OR:FX(C('#ff4fd0',0,.9),0,.35),DK:C('#1d1450',0,.8),SC:C('#090618',0,1),EY:C('#eafff9',0,.6),HL:C('#8a4bff',0,.9),CK:C('#ff5fd0',0,.8),GD:TGOLD,AN:C('#7ff3ff'),ae:.9};
 MK('robonew','Robo-Bonk',...ROB(V));
+MK('robogrin','Robo-Bonk, the giant of the start picture',...ROB(Object.assign({grin:1},V)));
 MK('roboga','Galaxy Bonk',...ROB(GA));
 }

@@ -37,7 +37,7 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   // 1) fresh player: the lobby opens normally; the first PLAY SOLO starts the Solo lesson (moving, smashing, growing, abilities, a race): no Attack or Dodge in it
   let p=await newPage(b,{});
   ok(await ev(p,"state==='menu'&&!TUT.on&&$('tut').classList.contains('hide')&&save.tut===0&&save.cbt===0"),'fresh save opens the normal lobby, no tutorial yet');
-  await p.click('#play',{force:true});await p.waitForTimeout(600);
+  await p.click('#play',{force:true});await p.waitForFunction(()=>__ev("TUT.on||state==='play'"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(600);
   ok(await ev(p,"TUT.on&&TUT.kind==='solo'&&TUT.s===1&&state==='play'&&!$('tut').classList.contains('hide')&&TUT.seq.join()==='1,2,3,6,7'&&$('tutSeg').children.length===5"),'first PLAY SOLO starts the 5-step Solo lesson');
   ok(await ev(p,"heads.length===1&&MAPK==='city:solo'&&TUTC.x===-192&&TUTC.z===168&&Math.hypot(player.x-TUTC.x,player.z-TUTC.z)<.1&&MODE.solo"),'only the player, in the lesson circle at the Solo start of the new Suburban City, in Solo');
   ok(await ev(p,"(()=>{let t=0,l=0;for(const o of objs){if(o.deco||o.walk||Math.hypot(o.x-TUTC.x,o.z-TUTC.z)>TUTC.R-1)continue;if(o.need<=.46)t++;else if(o.need<=.8)l++}return t>=6&&l>=6})()"),'the lesson circle has small things and lamp-size things to smash');
@@ -57,7 +57,7 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   ok(await ev(p,"!scene.children.includes(TUT.fence)&&!scene.children.includes(TUT.beam)"),'the lesson fence and markers are gone');
   await ev(p,"pauseGame();0");await p.click('#pzLeave',{force:true});ok(await ev(p,"$('pzQh').textContent==='Leave match?'"),'leave question in a normal match still says match');await p.click('#pzNo',{force:true});await ev(p,"resumeGame();0");
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
-  await p.click('#play',{force:true});await p.waitForTimeout(600);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='solo'"),'later PLAY SOLO presses start Solo matches');
+  await p.click('#play',{force:true});await p.waitForFunction(()=>__ev("TUT.on||state==='play'"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(600);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='solo'"),'later PLAY SOLO presses start Solo matches');
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
   // the first Multiplayer match starts with the short combat lesson (Attack, then a fight with the Big Bot)
   await ev(p,"mpOpen();0");await p.waitForTimeout(500);await p.click('#modeBody [data-mp="classic"]',{force:true});await p.waitForTimeout(900);

@@ -3,7 +3,28 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (25 December 2026: build 2026-12-25b, for the test copy)
+## Where things stand (25 December 2026: build 2026-12-25c, for the test copy)
+
+The owner: "remove all the old characters. Implement all of the new characters and replace the old robot with the new one … drag the menu up so I can have almost the full screen of the
+characters … hard to get rare characters and I dont want to be giving them away for free all the time … I also want the wheels to have duplicates … Make the percentages actually accurate. Add a
+bunch of wheels … packs in the shop that are super expensive like 2 character deals. Remove the accessories and just keep the trails and emotes", and "make sure the characters are centered in the
+locker square and the wheel square".
+
+- **119 new characters, the 41 old ones and all accessories are gone.** Their models are files now (`assets/chars/<id>.f.bin.gz` full, `.l.bin.gz` light: about 20,000 and 6,500 triangles) instead of
+  being sculpted on the phone: the menus use the full one, rivals in a match the light one. One material for all (`chMat`): metal, gloss and glow per point, a second version moves the galaxies.
+  Sources: `tools/characters/` (kit, figures, `pack/` makes the files, `cards.py` the cards and portraits, `merge.py` the card file). A new character: README there, then a row in `CHARS`.
+- **Rarity:** Common 30, Uncommon 22, Rare 16, Epic 28, Legendary 18, Mythic 5. Looks only, no advantages.
+- **Nothing gives characters for free any more:** no level, mission, achievement, world or event does. They come from the wheels and packs. Saves go to version 7 (`pgMigrate7`): old
+  characters, accessories and saved free spins are paid back in coins once, everything else stays.
+- **Nine wheels** (`WHTH`, `whRoll`): Daily (free, no characters), Starter 1,000 (Common to Rare), Super 3,000 (everybody), Elite 10,000 (Rare or better), Legend 40,000 (Epic or better), Animal 3,500,
+  Snack 3,500, Monster 4,500, Style 800 (trails and emotes). The chances are fixed numbers in one table and the same ones the page shows; what a player owns changes nothing. A duplicate turns into a few
+  coins (`DUP`). The turning wheel is an endless strip drawn from the same table. `whtest.js` compares 200,000 draws of every wheel with what is shown.
+- **Fourteen packs** (`PACKL`): two characters, 120,000 to 2,000,000 coins, the sum of 60,000 Epic, 250,000 Legendary, 1,000,000 Mythic. Whoever owns one pays for the other only. No made-up discounts, no real money.
+- **Locker:** the menu is a sheet: down, the character stands above it; up, the cards have three quarters of the screen. By handle, tabs or the cards themselves (`lktest.js`, three sizes).
+- **Every character stands in the middle of its card** (the middle of the body, not of the picture: tails, wings and shadows do not pull it aside); wide ones are drawn smaller on the wheel.
+- The two filming codes work as before; for the new characters the first one has to be typed once more.
+
+## Build 2026-12-25b (25 December 2026, test copy): the filming account
 
 The owner films a video: "is there anyway you can give me all the skins and equipment on one of the accounts and a lot of coins. I don't want random people have all of this but just me".
 

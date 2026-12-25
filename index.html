@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Head Smash">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon-180.png?v=3">
-<link rel="icon" type="image/png" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=4">
+<link rel="icon" type="image/png" href="icon-192.png?v=4">
 <link rel="manifest" href="manifest.webmanifest">
 <script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'];if(localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world')==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else F.push('far.json','far.bin.gz');for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
@@ -64,7 +64,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #intro{position:fixed;top:0;right:0;bottom:0;left:0;z-index:90;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:radial-gradient(150vmin 150vmin at 50% 47%,#4f24b4,#2c1080 55%,#170749)}
 /* the start picture: the giant of the app's cover looms over the town and sways (tools/title_picture.py); a tap dives into his visor */
 #intro .tp{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;transform-origin:53% 38%;background:linear-gradient(#1452c6,#2f86ea 22%,#6fbcfb 45%,#c4e6ff 62%,#d9f0ff 80%,#3f9ff2 83%,#1557b4)}
-#intro .tb{position:absolute}#intro .tp img{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;-webkit-user-drag:none}#intro .tp .th{top:13.1771%;bottom:auto;height:53.6979%}#intro .tp .tc{height:44.7917%}
+#intro .tb{position:absolute}#intro .tp img{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;-webkit-user-drag:none}#intro .tp .th{top:12.4479%;bottom:auto;height:61.0417%}#intro .tp .tc{height:44.7917%}
 #intro .tp.in img{opacity:1;transition:opacity .25s}#intro .tp .th{transform-origin:52% 87%}#intro .tp.in .th{animation:tppop .8s both,tpsway 3.4s .8s ease-in-out infinite alternate}
 @keyframes tppop{0%{transform:translateY(78%);animation-timing-function:cubic-bezier(.15,.7,.35,1)}62%{transform:translateY(-3%);animation-timing-function:ease-in-out}100%{transform:none}}
 @keyframes tpsway{0%{transform:none}100%{transform:rotate(1.7deg) translateY(-.93%) scale(1.022)}}
@@ -89,7 +89,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 @keyframes ispin{to{transform:rotate(360deg)}}   /* the rays behind the level-up and new-world screens */
 /*INTRO-CSS-END*/
 </style>
-<div id="intro"><div class="tp"><div class="tb"><img src="assets/ui/title_sky.webp?v=1" alt=""><img class="th" src="assets/ui/title_hero.webp?v=1" alt=""><img class="tc" src="assets/ui/title_city.webp?v=1" alt=""></div></div><div class="ld"><i></i><i></i><i></i></div><div class="tt out" role="button" aria-label="Tap to start"><b>Tap to start</b></div><div class="fl"></div><div class="sk">Tap to skip</div></div>
+<div id="intro"><div class="tp"><div class="tb"><img src="assets/ui/title_sky.webp?v=1" alt=""><img class="th" src="assets/ui/title_hero.webp?v=2" alt=""><img class="tc" src="assets/ui/title_city.webp?v=1" alt=""></div></div><div class="ld"><i></i><i></i><i></i></div><div class="tt out" role="button" aria-label="Tap to start"><b>Tap to start</b></div><div class="fl"></div><div class="sk">Tap to skip</div></div>
   <script>/* the start picture (9:16) fills the screen, and shows as soon as all three layers are there */(()=>{const t=document.querySelector('#intro .tp'),b=t.firstChild;
   t.z=()=>{const w=t.clientWidth,h=t.clientHeight,W=Math.max(w,h*.5625)+2,H=W/.5625;b.style.cssText='left:'+(w-W)/2+'px;top:'+(h-H)*.7+'px;width:'+W+'px;height:'+H+'px'};t.z();addEventListener('resize',t.z);
   Promise.all([...t.querySelectorAll('img')].map(i=>i.decode?i.decode():new Promise((a,b)=>{i.onload=a;i.onerror=b}))).then(()=>t.classList.add('in'),()=>{})})()</script>
@@ -1921,7 +1921,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-25b';
+const BUILD='2026-12-25c';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -7731,7 +7731,7 @@ const TUTHUD=['scoreCard','pauseBtn','tm','lb','wpt','mini','cbAtk','cbDg','ab0'
 const TPRAISE=['Nice!','Great!','Awesome!','Perfect!','Smashing!'],TUT_RACE=20;
 const me0=h=>h===player;
 // the lesson waits for the Suburban City (a short loading card the first time; the lobby has usually loaded it already)
-function tutStart(kind,next){initAudio();subEnsure('city',MODES.solo,()=>{if(state==='menu'||state==='end'||state==='tdone')tutBegin(kind,next)})}
+function tutStart(kind,next){initAudio();subEnsure('city',MODES.solo,()=>{if(state==='menu'||state==='end'||state==='tdone')tutBegin(kind,next)},null,[curChar(),...tutSkins()])}
 function tutBegin(kind,next){kind=TSEQ[kind]?kind:'solo';initAudio();paused=false;rsStop();MODE=kind==='solo'?MODES.solo:MODES.classic;MATCH={mode:MODE.id,map:'city',lastMp:MATCH.lastMp};$('tags').style.visibility='';$('pause').classList.add('hide');$('pzConfirm').classList.add('hide');
   worldUp('city',MODES.solo);
   {const sp=TUTC.spot[MAPK==='city:solo'?'sub':'old'];TUTC.x=sp[0];TUTC.z=sp[1];TUTC.goal=[sp[2],sp[3]]}

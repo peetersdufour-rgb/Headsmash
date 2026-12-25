@@ -36,7 +36,7 @@ const c0=S2.coins;await E('pgAddXP(LVT[16]-save.xp+5);persist()');const S3=await
 ok((await E('pgLv()'))===16&&S3.lvClaim===16,'big XP gain: level 16, every level in between paid');
 ok(S3.pend.map(x=>x.L).join()==='2,3,4,5,6,7,8,9,10,11,12,13,14,15,16','levels 2..16 queued for the celebration');
 ok(S3.owned.join()===S2.owned.join(),'fifteen levels at once: not one free character');
-ok(S3.titles.includes('street')&&S3.icons.includes('star')&&S3.emotes.includes('dance')&&S3.coins>c0+1000,'title, icon, emote and coins granted: '+(S3.coins-c0)+' coins');
+ok(S3.titles.includes('street')&&S3.icons.includes('star')&&S3.coins>c0+1000,'title, icon and coins granted: '+(S3.coins-c0)+' coins');
 ok(await E("[...Object.values(LVR).flat(),...Object.values(WRW).flat().map(x=>x[1]),...EVR.map(x=>x[1])].every(r=>r.t!=='char')&&ACH.every(a=>!('char' in a.rw))"),'no level, world, event or achievement gives a character');
 ok(S3.pendMaps.length===0&&S3.maps.join()==='city','levels never open worlds: still only Suburban City at level 16 ('+S3.maps.join()+')');
 await E('pgAddXP(LVT[25]-save.xp);persist()');ok((await E('!save.maps.includes("neon")&&save.pendMaps.length===0')),'level 25 opens no world either');

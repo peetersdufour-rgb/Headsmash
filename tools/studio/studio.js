@@ -83,7 +83,7 @@ ST.room=(id,W,n)=>{const {SETC,RM,RL}=window.__RM,H=Math.round(W*SETC.ty/SETC.tx
 ST.tweak=tweak;ST.S=S;ST.cam=cam;ST.env=env;window.__ST=ST;return true})()`;
 
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
-  const open=async()=>{const p=await b.newPage({viewport:{width:420,height:420}});p.on('pageerror',e=>console.log('PAGE ERROR',String(e).slice(0,400)));p.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,600))});
+  const open=async()=>{const p=await b.newPage({viewport:{width:420,height:420}});if(kind==='cover')await p.route('**/chars/robot.f.bin.gz*',r=>r.fulfill({body:fs.readFileSync(path.join(__dirname,'../characters/pack/robogrin.f.bin.gz')),contentType:'application/gzip'}));p.on('pageerror',e=>console.log('PAGE ERROR',String(e).slice(0,400)));p.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,600))});
     await p.addInitScript(()=>{localStorage.clear();localStorage.setItem('headsmash-reset','2');localStorage.setItem('headsmash-save',JSON.stringify({v:7,tut:1,cbt:1,coins:0,owned:['robot'],skin:'robot',map:'city',maps:['city']}))});
     await p.goto(BASE);await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&introGone'),null,{timeout:180000});
     await p.evaluate(()=>__ev('paused=true;pauseDraw=0;0'));   // the game stands still while the studio works
@@ -93,6 +93,6 @@ ST.tweak=tweak;ST.S=S;ST.cam=cam;ST.env=env;window.__ST=ST;return true})()`;
     await run(ids=>which==='all'?ids:which.split(','),{setup:code,shot:([id,n])=>{window.__a=[id,n];return __ev('(()=>{const [id,n]=__a,V=__ICV[id]||[],g=__ST.model(q=>__IC[id](q));__ST.aim(g,V[0]==null?.3:V[0],V[1]==null?.18:V[1],V[2]);return __ST.shoot(g,n)})()')},file:id=>id})}
   else if(kind==='rooms')await run(()=>which==='all'?['locker','shop']:which.split(','),{setup:'window.__RM=(()=>{'+src('rooms.js')+'\nreturn {SETC,RM,RL,FL}})();0',shot:([id,n])=>{window.__a=[id,n];return __ev('__ST.room(__a[0],__RW,__a[1])')},file:id=>'room_'+id});
   else if(kind==='cover'){const code='(()=>{'+src('icons.js')+'\nconst ST=window.__ST;'+src('items.js')+'\n'+src('cover.js')+'\nwindow.__CV=CV;window.__FIGS=()=>FULL.every(k=>FIGC[k]);return Object.keys(CV.L)})()';
-    await run(ids=>which==='all'?ids:which.split(','),{setup:code,shot:async([id,n])=>{window.__a=[id,n];for(let i=0;i<900&&!__ev('__FIGS()');i++)await new Promise(r=>setTimeout(r,100));await __ev('subKit()');return __ev('__CV.snap(__a[0],__a[1],__RW)')},file:id=>'cover_'+id})}
+    await run(ids=>which==='all'?ids:which.split(','),{setup:code,shot:async([id,n])=>{window.__a=[id,n];for(let i=0;i<900&&!__ev('__FIGS()');i++)await new Promise(r=>setTimeout(r,100));await __ev("new Promise(r=>subEnsure('city',MODES.solo,r,r,[]))");return __ev('__CV.snap(__a[0],__a[1],__RW)')},file:id=>'cover_'+id})}
   else{const code='(()=>{'+src('icons.js')+'\nconst ST=window.__ST;'+src('items.js')+'\nwindow.__IT=IT;return IT.list()})()';await run(ids=>which==='all'?ids:ids.filter(i=>which.split(',').some(w=>i===w||i.startsWith(w+':'))),{setup:code,shot:([id,n])=>{window.__a=[id,n];return __ev('__IT.shot(__a[0],__a[1])')},file:id=>id.replace(/:/g,'__')})}
   await b.close()})();

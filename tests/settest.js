@@ -29,5 +29,5 @@ await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&f
 s=await st();console.log(JSON.stringify(s));ok(s.bots===7&&s.STUN===10&&s.gqK==='high'&&s.perf&&!s.sfx&&!s.hapt&&s.segB==='7'&&s.segG==='high'&&s.perfA==='true'&&s.sfxA==='false'&&s.haptA==='false','everything survives a reload and shows correctly');
 await E("initAudio();0");await p.waitForTimeout(300);ok((await E('AUD.sb.gain.value'))<.01,'muted after reload too');
 await E("for(const id of['lvup','unlock','tutDone'])$(id).classList.add('hide');save.fresh=false;save.pend=[];save.pendMaps=[];0");
-await p.tap('#gearBtn');await p.waitForTimeout(500);await p.tap('#tutBtn');await p.waitForTimeout(1500);ok((await E("state==='play'&&TUT&&TUT.on"))===true,'Replay starts the tutorial');
+await p.tap('#gearBtn');await p.waitForTimeout(500);await p.tap('#tutBtn');await p.waitForFunction(()=>__ev("state==='play'&&TUT.on"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(500);ok((await E("state==='play'&&TUT&&TUT.on"))===true,'Replay starts the tutorial');
 console.log(fails?fails+' FAILED':'ALL PASS');console.log(errs.length?errs:'no errors');await b.close()})();

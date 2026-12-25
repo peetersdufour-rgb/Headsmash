@@ -14,7 +14,7 @@ const base={coins:0,owned:['robot','classic'],skin:'robot',fx:'classic',abil:['s
 
 // ---- 1. Solo
 let p=await page(Object.assign({v:4,tut:1,cbt:1,map:'tropical',maps:['city','tropical'],bots:7},base));const E=p.E;
-await E("playSolo()");await p.waitForTimeout(400);
+await E("playSolo()");await p.waitForFunction(()=>__ev('state==="play"||TUT.on'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(400);
 const s1=await E("({mode:MODE.id,solo:!!MODE.solo,map:MAPID,mm:MATCH.map,n:heads.length,st:state,cls:$('abBar').className,cbVis:!!$('cbAtk').offsetParent,abVis:!!$('ab0').offsetParent})");
 ok(s1.mode==='solo'&&s1.solo&&s1.st==='play','PLAY SOLO starts a Solo match ('+s1.mode+')');
 ok(s1.map==='city'&&s1.mm==='city','a save that had chosen Tropical Paradise plays Suburban City while that world is being rebuilt ('+s1.map+')');
@@ -64,13 +64,13 @@ ok(p.errs.length===0,'no page errors ('+p.errs.slice(0,3).join(' | ')+')');await
 
 // ---- 3. the lessons
 p=await page(Object.assign({v:4,tut:0,cbt:0,map:'city'},base));
-await p.E("playSolo()");await p.waitForTimeout(400);
+await p.E("playSolo()");await p.waitForFunction(()=>__ev('state==="play"||TUT.on'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(400);
 let t=await p.E("({on:TUT.on,kind:TUT.kind,n:$('tutN').textContent,seg:$('tutSeg').children.length,mode:MODE.id,cb:!!$('cbAtk').offsetParent})");
 ok(t.on&&t.kind==='solo'&&t.n==='STEP 1 OF 5'&&t.seg===5,'the first PLAY SOLO starts the basics lesson ('+t.n+')');ok(t.mode==='solo'&&!t.cb,'the basics lesson plays by Solo rules (no Attack or Dodge)');
 await p.E("$('tutSkip').click()");await p.waitForTimeout(300);
 t=await p.E("({tut:save.tut,cbt:save.cbt,mode:MODE.id,st:state,on:TUT.on})");ok(t.tut===2&&t.cbt===0&&t.mode==='solo'&&t.st==='play'&&!t.on,'skipping it goes straight into a Solo match; the combat lesson is still to come');
 await p.E("leaveMatch()");await p.waitForTimeout(200);
-await p.E("playMP('royale')");await p.waitForTimeout(400);
+await p.E("playMP('royale')");await p.waitForFunction(()=>__ev('state==="play"||TUT.on'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(400);
 t=await p.E("({on:TUT.on,kind:TUT.kind,n:$('tutN').textContent,next:TUT.next,s:TUT.s})");ok(t.on&&t.kind==='combat'&&t.n==='STEP 1 OF 2'&&t.s===4&&t.next==='royale','the first Multiplayer match starts with the combat lesson ('+t.n+')');
 await p.E("tutGo(8)");await p.waitForTimeout(1900);
 t=await p.E("({cbt:save.cbt,c:save.coins,t:$('tdT').textContent,b:$('tdPlayT').textContent,vis:!$('tutDone').classList.contains('hide')})");
@@ -80,7 +80,7 @@ await p.E("briEnd&&briEnd();leaveMatch()");await p.waitForTimeout(200);await p.E
 ok(await p.E("save.coins===100"),'replaying the combat lesson pays nothing again');await p.E("$('tdHome').click()");
 ok(p.errs.length===0,'no page errors ('+p.errs.slice(0,3).join(' | ')+')');await p.context().close();
 // first match is Multiplayer and no basics yet: the whole lesson
-p=await page(Object.assign({v:4,tut:0,cbt:0,map:'city'},base));await p.E("playMP('classic')");await p.waitForTimeout(400);
+p=await page(Object.assign({v:4,tut:0,cbt:0,map:'city'},base));await p.E("playMP('classic')");await p.waitForFunction(()=>__ev('state==="play"||TUT.on'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(400);
 t=await p.E("({kind:TUT.kind,n:$('tutN').textContent})");ok(t.kind==='full'&&t.n==='STEP 1 OF 7','someone whose first match is Multiplayer gets the whole lesson ('+t.n+')');
 await p.E("tutGo(8)");await p.waitForTimeout(1900);t=await p.E("({tut:save.tut,cbt:save.cbt,c:save.coins,r:save.cbtR})");ok(t.tut===1&&t.cbt===1&&t.c===250&&t.r===1,'it counts for both lessons and pays the tutorial reward once ('+t.c+')');
 await p.context().close();

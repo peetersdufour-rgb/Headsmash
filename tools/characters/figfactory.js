@@ -211,4 +211,4 @@ function build(id,q){const fd=F[id]();if(q)for(const k in fd.parts)fd.parts[k].c
   const out={piv:fd.piv,mat:fd.mat,parts:{}};for(const k in fd.parts)out.parts[k]=part(fd.parts[k],all,fd.piv[k],q&&q>1.6?1:2);return out}
 return {build,has:id=>!!F[id],F}}
 // the builder reads the library up to here:
-// const FIGLIB=FIGFACTORY();
+const FIGLIB=FIGFACTORY();
