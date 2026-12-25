@@ -29,7 +29,7 @@ locker square and the wheel square".
 - **Stats, World high scores:** the stars stood on top of each other and the locked world was squeezed to a narrow column on every phone (an older bug); fixed.
 - **Tests:** all suites pass on this build, the ones about the Shop, the Locker, saves and phone sizes rewritten or extended (`lktest`, `chtest`, `whtest`, `cztest`, `migtest`, `fittest` with 16 screen sizes).
   Side by side in Safari's engine with the live 2026-12-25a (lobby, Locker, Classic match): the peak is about 110 MB lower, a match draws 125,000 instead of 259,000 triangles, no crash. A match waits up
-  to 8 seconds for its characters when the connection is slow. The published test copy (main 5966bcf) equals the tested files; both filming codes and an old save were tried there. **Not tested: a real iPhone.**
+  to 8 seconds for its characters when the connection is slow. The published test copy (main 360fef3) equals the tested files; both filming codes and an old save were tried there. **Not tested: a real iPhone.**
 - **Going back is safe:** an older build throws the characters it does not know out of `owned`; a copy it leaves alone (`ownk`) brings them back afterwards (`rbtest.js`, now against 2026-12-25a).
 - **To release it** (only after the owner's yes): merge this branch into main, root equals `test/`. The way back on main: `git checkout ee2a030 -- index.html` (2026-12-25a), and the icons and manifest from the same commit.
 
