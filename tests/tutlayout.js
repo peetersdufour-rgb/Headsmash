@@ -13,7 +13,7 @@ const VP=[{n:'phone',w:390,h:844,t:1},{n:'small',w:360,h:640,t:1},{n:'shortdesk'
     await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:120000});
     await p.evaluate(()=>__ev("for(const id of['lvup','unlock'])$(id).classList.add('hide');save.pend=[];save.pendMaps=[];0"));await p.waitForTimeout(300);
     const ev=s=>p.evaluate(s=>__ev(s),s);
-    await ev("tutStart('full','classic');0");await p.waitForTimeout(500);   // every step, with Attack and Dodge on screen (the Solo lesson shows a subset of these controls)
+    await ev("tutStart('full','classic');0");await p.waitForFunction(()=>window.__ev('TUT.on&&!!TUT.mk'),null,{timeout:20000});await p.waitForTimeout(500);   // every step, with Attack and Dodge on screen (the Solo lesson shows a subset of these controls)
     await ev("paused=true;window.__run=function(sec){const dt=1/30;for(let t=0;t<sec;t+=dt){T+=dt;update(dt,T);updateCamera(dt,T);updateOverlay(dt);tutFrame(dt)}tutLayout();return 0};0");
     for(const s of[1,2,3,4,5,6,7]){
       if(s>1)await ev(`tutGo(${s});0`);
@@ -51,7 +51,7 @@ const VP=[{n:'phone',w:390,h:844,t:1},{n:'small',w:360,h:640,t:1},{n:'shortdesk'
     await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:120000});
     await p.evaluate(()=>__ev("for(const id of['lvup','unlock'])$(id).classList.add('hide');save.pend=[];save.pendMaps=[];0"));
     ok(await p.evaluate(()=>getComputedStyle(document.getElementById('rotOv')).display==='none'),'portrait phone: no rotate card');
-    await p.click('#play',{force:true});await p.waitForTimeout(600);
+    await p.click('#play',{force:true});await p.waitForFunction(()=>window.__ev("TUT.on||state==='play'"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(600);
     await p.setViewportSize({width:844,height:390});await p.waitForTimeout(500);
     ok(await p.evaluate(()=>getComputedStyle(document.getElementById('rotOv')).display==='flex'),'sideways phone: rotate card covers the screen');
     ok(await p.evaluate(()=>__ev("state==='play'&&paused&&!$('pause').classList.contains('hide')")),'sideways phone: the match pauses under it');
