@@ -8,17 +8,18 @@ const CV=(()=>{
   const WIDE=1.3,CZ=5.4,HALF=Math.tan(20*PI/180),C=new THREE.PerspectiveCamera(2*Math.atan(HALF*WIDE)*180/PI,1,.1,60);C.position.set(0,0,CZ);C.lookAt(0,0,0);C.updateMatrixWorld(true);
   // at: a point given in icon coordinates (-1..1 across the icon) at a depth z
   const at=(u,v,z)=>[u*HALF*(CZ-z),v*HALF*(CZ-z),z];
-  // the giant's face, drawn on the empty screen of his head for every pixel: slanted eyes and a wide grin full of teeth, glowing. y = 0 is the middle of the head
-  const grin=sh=>{sh.vertexShader='varying vec3 vHd;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHd=position;');
-    sh.fragmentShader='varying vec3 vHd;\nfloat eyD(vec2 p,vec2 c,vec2 r,float t,float k){vec2 q=p-c;float e=(length(q/r)-1.)*min(r.x,r.y);return max(e,(q.y-t-abs(q.x+sign(c.x)*.0)*0.-q.x*sign(c.x)*k)/sqrt(1.+k*k));}\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>','#include <lights_fragment_begin>\nif(vHd.z>.3&&max(abs(vHd.x)-.7,abs(vHd.y-.99)-.43)<0.)reflectedLight.directSpecular=vec3(0.);').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  // the giant's face, drawn on the empty screen of his head for every pixel: big round eyes, a wide happy smile and rosy cheeks, glowing. y = 0 is the middle of the head
+  const smile=sh=>{sh.vertexShader='varying vec3 vHd;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvHd=position;');
+    sh.fragmentShader='varying vec3 vHd;\nfloat elD(vec2 p,vec2 c,vec2 r){return (length((p-c)/r)-1.)*min(r.x,r.y);}\n'+sh.fragmentShader.replace('#include <lights_fragment_begin>','#include <lights_fragment_begin>\nif(vHd.z>.3&&max(abs(vHd.x)-.7,abs(vHd.y-.99)-.43)<0.)reflectedLight.directSpecular=vec3(0.);').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
       {vec2 p=vec2(vHd.x,vHd.y-1.02);vec2 q=abs(p+vec2(0.,.03))-vec2(.72,.45)+.3;float sc=length(max(q,0.))+min(max(q.x,q.y),0.)-.3;
-      float on=smoothstep(-.012,-.03,sc)*step(.3,vHd.z);
-      float d=min(eyD(p,vec2(-.315,.12),vec2(.225,.27),.13,.6),eyD(p,vec2(.315,.105),vec2(.215,.255),.09,.5));
-      float u=p.x-.03,tp=(p.y+.235-.24*u*u-.03*u)/1.05,bt=-(p.y+.455-.92*u*u-.05*u)/1.15,m=max(max(tp,bt),abs(u)-.49);
-      float lines=min(abs(mod(u+.07,.14)-.07),abs(p.y+.35-.6*u*u-.04*u));
-      float px=fwidth(p.x)+fwidth(p.y),eye=smoothstep(px*.6,-px*.6,d),mo=smoothstep(px*.6,-px*.6,m)*smoothstep(.006-px*.5,.006+px*.5,lines);
-      float gl=exp(-max(d,0.)*26.)*.62+exp(-max(m,0.)*34.)*.3*(1.-smoothstep(px*.6,-px*.6,m));
-      totalEmissiveRadiance+=on*(vec3(.02,.55,.8)*gl*(1.-eye)*1.1+eye*mix(vec3(.62,1.,1.),vec3(.1,.82,1.),smoothstep(-.07,.0,d))*1.25+mo*vec3(.86,1.,1.)*1.05);}`)};
+      float on=smoothstep(-.012,-.03,sc)*step(.3,vHd.z),px=fwidth(p.x)+fwidth(p.y);
+      float d=min(elD(p,vec2(-.3,.105),vec2(.165,.245)),elD(p,vec2(.3,.105),vec2(.165,.245))),eye=smoothstep(px*.6,-px*.6,d);
+      float hi=min(min(elD(p,vec2(-.345,.205),vec2(.05,.062)),elD(p,vec2(.255,.205),vec2(.05,.062))),min(elD(p,vec2(-.245,.0),vec2(.024,.03)),elD(p,vec2(.355,.0),vec2(.024,.03))));
+      float u=p.x,m=max((p.y+.205-.42*u*u)/1.1,elD(p,vec2(0.,-.2),vec2(.27,.215))),mo=smoothstep(px*.6,-px*.6,m),to=smoothstep(px*.6,-px*.6,max(elD(p,vec2(0.,-.42),vec2(.15,.105)),m+.022));
+      float ck=min(elD(p,vec2(-.565,-.2),vec2(.088,.055)),elD(p,vec2(.565,-.2),vec2(.088,.055)));
+      float gl=(exp(-max(d,0.)*24.)*.6+exp(-max(m,0.)*30.)*.34)*(1.-eye)*(1.-mo);
+      vec3 core=mix(vec3(.55,1.,1.),vec3(.06,.74,.95),smoothstep(-.075,.0,d));
+      totalEmissiveRadiance+=on*(vec3(.02,.55,.8)*gl*1.1+eye*mix(core*1.15,vec3(1.25),smoothstep(px*.6,-px*.6,hi))+mo*mix(vec3(.8,1.,1.)*1.08,vec3(1.,.3,.42),to)+vec3(1.,.27,.5)*(smoothstep(px*.6,-px*.6,ck)*.85+exp(-max(ck,0.)*40.)*.12)*(1.-mo));}`)};
   // a building or tree of the Suburban City, standing on the ground
   const kit=(g,id,x,z,yaw,k,y)=>{const a=SUB.kit.assets[id],r=SUB.kit.geoms[a.g],h=new THREE.Group(),m=new THREE.Mesh(subGeo(a.g),ST.paint);m.position.set(...r.c);m.scale.setScalar(r.s);m.castShadow=m.receiveShadow=true;h.add(m);h.position.set(x,y||0,z);h.rotation.y=yaw||0;h.scale.setScalar(k||1);g.add(h);return h};
   // the town's camera: level, so every tower stands upright; the picture is shifted up instead. 50 m to each side of the icon at z = 0
@@ -43,8 +44,8 @@ const CV=(()=>{
     clouds(){sd=77;const g=ST.model(q=>{const puff=(u,v,z,s)=>{for(let k=0;k<70;k++){const a=rr(-1,1),h=Math.pow(Math.max(0,1-a*a),.55)*(.75+.25*Math.sin(a*7+u*9)),b=Math.pow(rn(),.7)*h,r=s*(.09+.15*rn())*(.55+.6*h),[x,y]=at(u+a*s*.95,v+b*s*.42,z);P(q,G.sph,'#ffffff',x,y,z+rr(-.5,.5)*s,r*3,r*2.7,r*3)}};
         puff(-.98,.1,-3,.52);puff(1.02,.02,-3.2,.6);puff(.78,.72,-4,.3);puff(-.72,.86,-4,.36);puff(-1.25,.55,-3.6,.3);puff(.16,-.12,-3.5,.62);puff(1.3,.42,-3.6,.3)});
       return {g,cam:C,size:9,sun:0xfff3dc,key:1.5,dir:[.75,.78,.55],soft:.5,sky:'#d6e6ff',low:'#b9d2ff',dome:1.25,sat:1,ex:1.0}},
-    // the giant: the game's own robot with a mean grin (tools/characters/pack/robogrin.f.bin.gz: studio.js hands it out in place of his usual model), its body and arms made stronger for this close view
-    hero(){const g=ST.model(q=>{const c=makeChar('robot',false),W=new THREE.Group();q.add(W);W.add(c.g);c.g.updateMatrixWorld(true);const plain=c.headP.children.find(m=>m.userData.figPart).material,own=face=>{const m=plain.clone();m.envMap=plain.envMap;m.envMapIntensity=.32;m.clearcoat=.55;m.onBeforeCompile=sh=>{plain.onBeforeCompile(sh);if(face)grin(sh)};m.customProgramCacheKey=()=>'giant'+(face?1:0);return m},M0=own(false),M1=own(true);
+    // the giant: the game's own robot with a happy face of his own (tools/characters/pack/robogrin.f.bin.gz: studio.js hands it out in place of his usual model), its body and arms made stronger for this close view
+    hero(){const g=ST.model(q=>{const c=makeChar('robot',false),W=new THREE.Group();q.add(W);W.add(c.g);c.g.updateMatrixWorld(true);const plain=c.headP.children.find(m=>m.userData.figPart).material,own=face=>{const m=plain.clone();m.envMap=plain.envMap;m.envMapIntensity=.32;m.clearcoat=.55;m.onBeforeCompile=sh=>{plain.onBeforeCompile(sh);if(face)smile(sh)};m.customProgramCacheKey=()=>'giant'+(face?1:0);return m},M0=own(false),M1=own(true);
         for(const k of['headP','torso','armL','armR'])c[k].traverse(m=>{if(m.userData.figPart)m.material=k==='headP'?M1:M0});
         const put=(k,p,r,s)=>{const m=c[k];W.add(m);m.position.set(...at(...p));m.rotation.set(r[0],r[1],r[2],'YXZ');m.scale.setScalar(s);return m};
         const h=put('headP',[0,0,0],CV.head,CV.size),o=new THREE.Vector3(0,1.02,0).applyEuler(h.rotation).multiplyScalar(CV.size);h.position.set(...at(CV.pos[0],CV.pos[1],.2)).sub(o);

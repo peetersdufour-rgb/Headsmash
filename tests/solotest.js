@@ -72,7 +72,7 @@ t=await p.E("({tut:save.tut,cbt:save.cbt,mode:MODE.id,st:state,on:TUT.on})");ok(
 await p.E("leaveMatch()");await p.waitForTimeout(200);
 await p.E("playMP('royale')");await p.waitForFunction(()=>__ev('state==="play"||TUT.on'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(400);
 t=await p.E("({on:TUT.on,kind:TUT.kind,n:$('tutN').textContent,next:TUT.next,s:TUT.s})");ok(t.on&&t.kind==='combat'&&t.n==='STEP 1 OF 2'&&t.s===4&&t.next==='royale','the first Multiplayer match starts with the combat lesson ('+t.n+')');
-await p.E("tutGo(8)");await p.waitForTimeout(1900);
+await p.E("tutGo(8)");await p.waitForFunction(()=>__ev("!$('tutDone').classList.contains('hide')"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(500);
 t=await p.E("({cbt:save.cbt,c:save.coins,t:$('tdT').textContent,b:$('tdPlayT').textContent,vis:!$('tutDone').classList.contains('hide')})");
 ok(t.cbt===1&&t.c===100&&t.vis,'finishing it pays the lesson reward once (+'+t.c+')');ok(/COMBAT LESSON/.test(t.t)&&t.b==='Play Battle Royale','the end card offers the mode that was chosen ('+t.b+')');
 await p.E("$('tdPlay').click()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(400);ok(await p.E("MODE.id==='royale'&&state==='play'&&!TUT.on"),'and starts it');
@@ -87,7 +87,7 @@ await p.context().close();
 
 // ---- 4. the version 4 migration of an old save
 p=await page(Object.assign({v:3,tut:1,tutR:1,map:'city'},base));t=await p.E("({v:save.v,cbt:save.cbt,r:save.cbtR})");
-ok(t.v===6&&t.cbt===1&&t.r===1,'an old save that finished the tutorial has had the combat lesson (and its reward): no lesson, nothing paid twice');await p.context().close();
+ok(t.v===7&&t.cbt===1&&t.r===1,'an old save that finished the tutorial has had the combat lesson (and its reward): no lesson, nothing paid twice');await p.context().close();
 p=await page(Object.assign({v:3,tut:2,map:'city'},base));t=await p.E("({cbt:save.cbt,r:save.cbtR})");ok(t.cbt===2&&!t.r,'an old save that skipped the tutorial is not asked again');await p.context().close();
 p=await page(Object.assign({v:4,tut:1,cbt:0,map:'city'},base));t=await p.E("({cbt:save.cbt})");ok(t.cbt===0,'the migration runs once: a new player who only did the basics still gets the combat lesson after a reload');await p.context().close();
 

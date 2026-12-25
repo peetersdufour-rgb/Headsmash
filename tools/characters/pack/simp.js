@@ -18,9 +18,9 @@ function clean(p){const n=p.E.length,W=p.W||new Uint32Array(n).map((_,i)=>i),T=[
   return {P:Q,A,I,nm}}
 // colour lines: points that share their place with another one. 2: a clear line in plain sight, points move along it only. 1: the same in the
 // face (eyes, mouth, visor), where the second pass leaves it as it is. Faint ones and those deep in a crease are free (0)
-function lines(P,A,k,face){const n=P.length/3,H=new Map(),L=new Uint8Array(n);let c=0,fc=0;for(let i=0;i<n;i++){const q=P[i*3]+','+P[i*3+1]+','+P[i*3+2],l=H.get(q);if(l)l.push(i);else H.set(q,[i])}
+function lines(P,A,k,face,box){const n=P.length/3,H=new Map(),L=new Uint8Array(n);let c=0,fc=0;for(let i=0;i<n;i++){const q=P[i*3]+','+P[i*3+1]+','+P[i*3+2],l=H.get(q);if(l)l.push(i);else H.set(q,[i])}
   for(const l of H.values()){if(l.length<2)continue;let d=0;const o=A[l[0]*NA+11];for(let x=1;x<l.length;x++){const i=l[0]*NA,j=l[x]*NA;d=Math.max(d,Math.abs(A[i+3]-A[j+3])/.2,Math.abs(A[i+4]-A[j+4])/.2,Math.abs(A[i+5]-A[j+5])/.2,Math.abs(A[i+6]-A[j+6])/.2,Math.abs(A[i+7]-A[j+7])/.4,Math.abs(A[i+8]-A[j+8])/.5,Math.abs(A[i+9]-A[j+9])/.3,Math.abs(A[i+10]-A[j+10])/.3)}
-    if(d<1||o<.22)continue;const p=l[0]*3,f=face&&k==='headP'&&P[p+2]>.3&&Math.abs(P[p])<1&&P[p+1]>.3&&P[p+1]<1.9;for(const i of l){L[i]=f?1:2;c++;if(f)fc++}}return [L,c,fc]}
+    if(d<1||o<.22)continue;const p=l[0]*3,f=face&&k==='headP'&&P[p+2]>.3&&(box?Math.abs(P[p])<box[0]&&P[p+1]>box[1]&&P[p+1]<box[2]:Math.abs(P[p])<1&&P[p+1]>.3&&P[p+1]<1.9);for(const i of l){L[i]=f?1:2;c++;if(f)fc++}}return [L,c,fc]}
 // only the points in use
 function used(r){const [m,n]=MS.compactMesh(r.I),P=new Float32Array(n*3),A=new Float32Array(n*NA);for(let i=0;i<m.length;i++){const j=m[i];if(j===0xffffffff)continue;for(let a=0;a<3;a++)P[j*3+a]=r.P[i*3+a];for(let a=0;a<NA;a++)A[j*NA+a]=r.A[i*NA+a]}return {P,A,I:r.I}}
 // W: how far (in figure units) a full change of the attribute counts as a shift of the surface
@@ -42,7 +42,7 @@ function seen(p){const P=p.P,I=p.I,n=P.length/3,nt=I.length/3,X=new Float32Array
   const v2=vis.slice();for(let t=0;t<nt;t++){const a=pl[I[t*3]],b=pl[I[t*3+1]],d=pl[I[t*3+2]];if(vis[a]||vis[b]||vis[d])v2[a]=v2[b]=v2[d]=1}
   const J=[];for(let t=0;t<nt;t++)if(v2[pl[I[t*3]]]&&v2[pl[I[t*3+1]]]&&v2[pl[I[t*3+2]]])J.push(I[t*3],I[t*3+1],I[t*3+2]);p.hid=nt-J.length/3;p.I=new Uint32Array(J);return p}
 // first pass: takes away what cannot be noticed and what cannot be seen. e: how far the surface and the colour lines may move
-function first(o,e){const F={};let t=0,l=0,h=0,fc=0;for(const k of K){let p=o.parts[k];p=used(run(p,e,W1,lines(p.P,p.A,k)[0]));const n0=p.I.length;p=used(seen(p));h+=(n0-p.I.length)/3;const [L,c,f]=lines(p.P,p.A,k,1);F[k]={P:p.P,A:p.A,I:p.I,L};t+=p.I.length/3;l+=c;fc+=f}return {F,t,l,h,fc}}
+function first(o,e,box,free){const F={};let t=0,l=0,h=0,fc=0;for(const k of K){let p=o.parts[k];p=used(run(p,e,W1,free>1||free&&k==='headP'?null:lines(p.P,p.A,k)[0]));const n0=p.I.length;p=used(seen(p));h+=(n0-p.I.length)/3;const [L,c,f]=lines(p.P,p.A,k,1,box);if(free>1||free&&k==='headP')for(let i=0;i<L.length;i++)if(L[i]===2)L[i]=0;F[k]={P:p.P,A:p.A,I:p.I,L};t+=p.I.length/3;l+=c;fc+=f}return {F,t,l,h,fc}}
 // then the same error for every part, searched until the whole figure has about T triangles
 function figure(F1,T,w){let lo=3e-4,hi=.12,best=null;const F=F1.F;
   for(let i=0;i<9;i++){const e=Math.sqrt(lo*hi),R={};let t=0;for(const k of K){R[k]=run(F[k],e,Object.assign({},W2,w||{}),F[k].L);t+=R[k].I.length/3}if(!best||Math.abs(t-T)<Math.abs(best.t-T))best={R,t,e};if(Math.abs(t-T)<T*.04)break;if(t>T)lo=e;else hi=e}return best}

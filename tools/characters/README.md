@@ -22,6 +22,15 @@
 - `node lint.js pirate`: looks for places that make holes.
 - Needs Playwright, `three.min.js` (r128) next to `studio.html` and a font (`FONT=/path/font.ttf`).
 
-## Before one of them goes into the game
+## Into the game
 
-Build a light mesh ahead of time (building in the browser would be slow), check the speed of the galaxy effect on phones, then add name, rarity, card picture, accessory fit and tests. Test copy first.
+All 119 are in the game since build 2026-12-25c. For a new one:
+
+1. `CUT=1 node build.js 1 <id>` (fine model into `geoc/`), then `cd pack && node make.js <id>`: `files/<id>.f.bin.gz` (full, 12,000 to 30,000 triangles) and `.l.bin.gz` (light, about 6,500).
+   `cmp.js` puts both next to the original. Copy the two files to `assets/chars/` (the robot's id here is `robonew`, in the game `robot`).
+2. A row in `CHARS` in `index.html` (`id:Name` in the list of its rarity), and in `WHSET` or `PACKL` if it belongs on a theme wheel or in a pack.
+3. The picture `out/f_<id>.png` (`final.sh`), then `python3 cards.py ../../index.html out <cards folder> ../../assets/ui/heads.webp` and `python3 merge.py <old cards.bin> <old cards.json> <cards folder> - ../../assets/ui/cards`.
+   Raise `UIQ` (cards, portraits) and `CHQ` (models) in `index.html` when files change.
+4. `tests/chtest.js` opens every character, `tests/whtest.js` counts the chances again.
+
+`figfactory.js` is the sculpting library the game itself used until build 2026-12-25b. `pack/robogrin.f.bin.gz` (`pack/one.js`) is the giant of the app cover and the start picture.

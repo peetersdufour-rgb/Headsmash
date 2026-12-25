@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Head Smash">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon-180.png?v=4">
-<link rel="icon" type="image/png" href="icon-192.png?v=4">
+<link rel="apple-touch-icon" href="icon-180.png?v=5">
+<link rel="icon" type="image/png" href="icon-192.png?v=5">
 <link rel="manifest" href="manifest.webmanifest">
 <script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'];if(localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world')==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else F.push('far.json','far.bin.gz');for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
@@ -89,7 +89,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 @keyframes ispin{to{transform:rotate(360deg)}}   /* the rays behind the level-up and new-world screens */
 /*INTRO-CSS-END*/
 </style>
-<div id="intro"><div class="tp"><div class="tb"><img src="assets/ui/title_sky.webp?v=1" alt=""><img class="th" src="assets/ui/title_hero.webp?v=2" alt=""><img class="tc" src="assets/ui/title_city.webp?v=1" alt=""></div></div><div class="ld"><i></i><i></i><i></i></div><div class="tt out" role="button" aria-label="Tap to start"><b>Tap to start</b></div><div class="fl"></div><div class="sk">Tap to skip</div></div>
+<div id="intro"><div class="tp"><div class="tb"><img src="assets/ui/title_sky.webp?v=1" alt=""><img class="th" src="assets/ui/title_hero.webp?v=3" alt=""><img class="tc" src="assets/ui/title_city.webp?v=1" alt=""></div></div><div class="ld"><i></i><i></i><i></i></div><div class="tt out" role="button" aria-label="Tap to start"><b>Tap to start</b></div><div class="fl"></div><div class="sk">Tap to skip</div></div>
   <script>/* the start picture (9:16) fills the screen, and shows as soon as all three layers are there */(()=>{const t=document.querySelector('#intro .tp'),b=t.firstChild;
   t.z=()=>{const w=t.clientWidth,h=t.clientHeight,W=Math.max(w,h*.5625)+2,H=W/.5625;b.style.cssText='left:'+(w-W)/2+'px;top:'+(h-H)*.7+'px;width:'+W+'px;height:'+H+'px'};t.z();addEventListener('resize',t.z);
   Promise.all([...t.querySelectorAll('img')].map(i=>i.decode?i.decode():new Promise((a,b)=>{i.onload=a;i.onerror=b}))).then(()=>t.classList.add('in'),()=>{})})()</script>

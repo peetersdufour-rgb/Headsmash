@@ -9,6 +9,8 @@ async function newPage(b,save){const ctx=await b.newContext({viewport:{width:390
   await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:120000});
   await p.evaluate(()=>__ev("for(const id of['lvup','unlock'])$(id).classList.add('hide');save.pend=[];save.pendMaps=[];0"));await p.waitForTimeout(400);return p}
 const ev=(p,s)=>p.evaluate(s=>__ev(s),s);
+// waits for something the game has to load first (the characters' models), at most 15 s
+const till=(p,x,ms=15000)=>p.waitForFunction(x=>{try{return !!window.__ev(x)}catch(e){return false}},x,{timeout:ms}).then(()=>1,()=>0);
 // a scripted player: steer with the virtual stick toward the current target, attack, dodge and use abilities when asked
 const DRIVER=`window.__tutDrive=function(until,maxT){const dt=1/30;let t=0;const log=[];let last=TUT.s;
   const press=f=>{paused=false;f();paused=true};
@@ -72,13 +74,13 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   await ev(p,"mpOpen();0");await p.waitForTimeout(500);await p.click('#modeBody [data-mp="royale"]',{force:true});await p.waitForFunction(()=>__ev("state==='play'&&MATCH.mode==='royale'"),null,{timeout:60000}).catch(()=>{});await p.waitForTimeout(300);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='royale'"),'after the lesson, Multiplayer cards start matches straight away');
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
   // replays from Settings: no second reward
-  const c1=await ev(p,"save.coins");await ev(p,"sheet('settings',true);0");await p.waitForTimeout(300);await p.click('#tutBtn',{force:true});await p.waitForTimeout(500);
+  const c1=await ev(p,"save.coins");await ev(p,"sheet('settings',true);0");await p.waitForTimeout(300);await p.click('#tutBtn',{force:true});await till(p,'TUT.on');await p.waitForTimeout(300);
   ok(await ev(p,"TUT.on&&TUT.kind==='solo'&&TUT.s===1"),'Replay Tutorial in Settings starts the Solo lesson');
   await ev(p,DRIVER);await ev(p,"paused=true;0");let rr=JSON.parse(await ev(p,"__tutDrive(8,200)"));ok(rr.s===8,'replay completes ('+rr.t+'s)');
   await ev(p,"paused=false;0");await p.waitForFunction(()=>__ev("state==='tdone'&&!$('tutDone').classList.contains('hide')"),null,{timeout:10000}).catch(()=>{});
   ok(await ev(p,`save.coins===${c1}&&/already/.test($('tdRw').textContent)`),'replay pays no second reward');
   await p.click('#tdHome',{force:true});await p.waitForTimeout(600);ok(await ev(p,"state==='menu'&&!$('start').classList.contains('hide')&&!TUT.on&&heads.length===0"),'Return to Lobby goes back to the lobby');
-  await ev(p,"sheet('settings',true);0");await p.waitForTimeout(300);await p.click('#cbtBtn',{force:true});await p.waitForTimeout(500);ok(await ev(p,"TUT.on&&TUT.kind==='combat'&&TUT.s===4"),'Combat lesson in Settings starts the combat lesson');
+  await ev(p,"sheet('settings',true);0");await p.waitForTimeout(300);await p.click('#cbtBtn',{force:true});await till(p,'TUT.on');await p.waitForTimeout(300);ok(await ev(p,"TUT.on&&TUT.kind==='combat'&&TUT.s===4"),'Combat lesson in Settings starts the combat lesson');
   await ev(p,DRIVER);await ev(p,"paused=true;0");rr=JSON.parse(await ev(p,"__tutDrive(8,200)"));ok(rr.s===8,'combat replay completes ('+rr.t+'s)');
   await ev(p,"paused=false;0");await p.waitForFunction(()=>__ev("state==='tdone'&&!$('tutDone').classList.contains('hide')"),null,{timeout:10000}).catch(()=>{});
   ok(await ev(p,`save.coins===${c1}&&/already/.test($('tdRw').textContent)`),'combat replay pays no second reward');
@@ -86,28 +88,28 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
   await p.context().close();
   // 2) skips: each lesson's Skip starts the match it was in front of and is remembered; a first Multiplayer match on a fresh save offers the whole tutorial
-  p=await newPage(b,{});await p.click('#play',{force:true});await p.waitForTimeout(500);await p.click('#tutSkip',{force:true});await p.waitForTimeout(800);
+  p=await newPage(b,{});await p.click('#play',{force:true});await till(p,'TUT.on');await p.waitForTimeout(300);await p.click('#tutSkip',{force:true});await till(p,"!TUT.on&&state==='play'");
   ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='solo'&&save.tut===2&&save.cbt===0"),'Skip in the Solo lesson starts Solo and saves the skip');
-  await ev(p,"leaveMatch();0");await p.click('#play',{force:true});await p.waitForTimeout(500);ok(await ev(p,"state==='play'&&!TUT.on"),'after skipping, PLAY SOLO starts Solo matches');
-  await ev(p,"leaveMatch();0");await p.waitForTimeout(300);await ev(p,"playMP('speed');0");await p.waitForTimeout(500);
+  await ev(p,"leaveMatch();0");await p.click('#play',{force:true});await till(p,"state==='play'");ok(await ev(p,"state==='play'&&!TUT.on"),'after skipping, PLAY SOLO starts Solo matches');
+  await ev(p,"leaveMatch();0");await p.waitForTimeout(300);await ev(p,"playMP('speed');0");await till(p,'TUT.on');await p.waitForTimeout(300);
   ok(await ev(p,"TUT.on&&TUT.kind==='combat'&&TUT.next==='speed'"),'the first Multiplayer match still offers the combat lesson');
-  await p.click('#tutSkip',{force:true});await p.waitForTimeout(800);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='speed'&&save.cbt===2"),'Skip Lesson starts that match (Speed Madness) and saves the skip');
+  await p.click('#tutSkip',{force:true});await till(p,"!TUT.on&&state==='play'");ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='speed'&&save.cbt===2"),'Skip Lesson starts that match (Speed Madness) and saves the skip');
   ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));await p.context().close();
-  p=await newPage(b,{});await ev(p,"playMP('royale');0");await p.waitForTimeout(500);
+  p=await newPage(b,{});await ev(p,"playMP('royale');0");await till(p,'TUT.on');await p.waitForTimeout(300);
   ok(await ev(p,"TUT.on&&TUT.kind==='full'&&TUT.seq.length===7&&TUT.next==='royale'"),'a fresh save whose first match is Multiplayer gets the full 7-step tutorial');
-  await p.click('#tutSkip',{force:true});await p.waitForTimeout(900);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='royale'&&save.tut===2&&save.cbt===2"),'skipping it starts Battle Royale and marks both lessons');
+  await p.click('#tutSkip',{force:true});await till(p,"!TUT.on&&state==='play'");ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='royale'&&save.tut===2&&save.cbt===2"),'skipping it starts Battle Royale and marks both lessons');
   ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));await p.context().close();
   // 3) leaving mid-tutorial from the pause menu: back to the lobby, nothing saved, Play offers the tutorial again
-  p=await newPage(b,{});await p.click('#play',{force:true});await p.waitForTimeout(500);
+  p=await newPage(b,{});await p.click('#play',{force:true});await till(p,'TUT.on');await p.waitForTimeout(500);
   ok(await ev(p,"$('pauseBtn').classList.contains('tuth')&&getComputedStyle($('tutPz')).display!=='none'"),'the pause button sits in the tutorial card');
   await p.click('#tutPz',{force:true});await p.waitForTimeout(200);ok(await ev(p,"paused&&!$('pause').classList.contains('hide')"),'card pause button pauses');
   await p.click('#pzLeave',{force:true});ok(await ev(p,"$('pzQh').textContent==='Leave tutorial?'"),'leave question names the tutorial');await p.click('#pzYes',{force:true});await p.waitForTimeout(500);
   ok(await ev(p,"state==='menu'&&!TUT.on&&save.tut===0&&$('tut').classList.contains('hide')&&!$('tm').classList.contains('tuth')"),'leaving mid-tutorial returns to the lobby and keeps the tutorial for next time');
-  await p.click('#play',{force:true});await p.waitForTimeout(500);ok(await ev(p,"TUT.on&&TUT.s===1"),'Play offers the tutorial again');
+  await p.click('#play',{force:true});await till(p,"state==='play'");ok(await ev(p,"TUT.on&&TUT.s===1"),'Play offers the tutorial again');
   ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));
   await p.context().close();
   // 4) nothing advances without the action; a practice bot never squashes the player; the race adds time when the player is not #1 at 0:00
-  p=await newPage(b,{});await ev(p,"tutStart('full','classic');0");await p.waitForTimeout(400);
+  p=await newPage(b,{});await ev(p,"tutStart('full','classic');0");await till(p,"TUT.on&&TUT.mk");await p.waitForTimeout(300);
   await ev(p,"paused=true;window.__idle=function(sec){const dt=1/30;for(let t=0;t<sec;t+=dt){T+=dt;joy.on=false;update(dt,T);updateCamera(dt,T);tutFrame(dt)}return TUT.s};0");
   for(const s of[1,2,3,4,5,6]){if(s===4)await ev(p,"player.gp=6;0");
     if(s>1)await ev(p,`tutGo(${s});0`);const r=await ev(p,"__idle(14)");ok(r===s,`step ${s}: 14 s without the action does not advance (still step ${r})`);
@@ -122,7 +124,7 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   await p.context().close();
   // 4b) the Solo lesson ends with a practice round: the timer and the world tracker with a practice bar (no rivals, no ranks); it ends
   //     at 0:00 or when the bar is full, and nothing of it is saved
-  for(const fill of[false,true]){p=await newPage(b,{});const wb0=await ev(p,"JSON.stringify(save.wbar)");await ev(p,"tutStart('solo');0");await p.waitForTimeout(400);
+  for(const fill of[false,true]){p=await newPage(b,{});const wb0=await ev(p,"JSON.stringify(save.wbar)");await ev(p,"tutStart('solo');0");await till(p,"TUT.on&&TUT.mk");await p.waitForTimeout(300);
     await ev(p,"paused=true;window.__idle=function(sec){const dt=1/30;for(let t=0;t<sec;t+=dt){T+=dt;joy.on=false;update(dt,T);updateCamera(dt,T);tutFrame(dt)}return TUT.s};tutGo(7);__idle(.2);0");
     const q=JSON.parse(await ev(p,"JSON.stringify({solo:$('hud').classList.contains('solo'),spc:getComputedStyle($('wpt')).display,lb:getComputedStyle($('lb')).display,bots:TUT.bots.length,t:Math.abs(timeLeft-TUT_RACE)<.5,tm:!$('tm').classList.contains('tuth'),card:$('tutT').textContent,cnt:$('tutC').textContent,foot:$('wpN').textContent,pct:$('wpP').textContent})"));
     if(!fill)ok(q.solo&&q.spc!=='none'&&q.lb==='none'&&/practice/i.test(q.foot)&&q.bots===0&&q.t&&q.tm&&q.cnt==='0%'&&q.pct==='0%','Solo practice round: timer and tracker, no leaderboard or rivals ('+q.card+' / '+q.foot+')');
@@ -133,7 +135,7 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
     ok(await ev(p,"JSON.stringify(save.wbar)")===wb0,'no world bar progress from the lesson');
     ok(!p.errs.length,'no page errors '+(p.errs.length?JSON.stringify(p.errs.slice(0,3)):''));await p.context().close()}
   // 5) the fight lesson in detail: a slow first red circle, a perfect dodge, the dazed Big Bot waits for the counter, the usual squish
-  p=await newPage(b,{tut:1});await ev(p,"tutStart('combat','classic');0");await p.waitForTimeout(400);
+  p=await newPage(b,{tut:1});await ev(p,"tutStart('combat','classic');0");await till(p,"TUT.on&&TUT.mk");await p.waitForTimeout(300);
   await ev(p,"paused=true;window.__idle=function(sec){const dt=1/30;for(let t=0;t<sec;t+=dt){T+=dt;joy.on=false;update(dt,T);updateCamera(dt,T);tutFrame(dt)}return TUT.s};player.gp=14;player.rs=Rof(14);tutGo(5);0");
   const f0=JSON.parse(await ev(p,"const b=TUT.bots[0];JSON.stringify({n:TUT.bots.length,big:b.rs/player.rs,name:b.name,card:$('tutT').textContent})"));
   ok(f0.n===1&&f0.big>2&&f0.name==='Big Bot','a Big Bot '+f0.big.toFixed(2)+'x your size drops in ('+f0.card+')');
@@ -155,7 +157,7 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   await p.context().close();
   // 6) a building at your back: coming straight at you would leave no room to dash out of its circle, so the Big Bot first walks
   //    round you; a Dodge with the stick untouched then gets you out on the first try
-  p=await newPage(b,{tut:1});await ev(p,"tutStart('combat','classic');0");await p.waitForTimeout(400);
+  p=await newPage(b,{tut:1});await ev(p,"tutStart('combat','classic');0");await till(p,"TUT.on&&TUT.mk");await p.waitForTimeout(300);
   await ev(p,DRIVER);await ev(p,"paused=true;player.gp=14;player.rs=Rof(14);tutGo(5);0");
   const w0=JSON.parse(await ev(p,`(()=>{const P=player,b=TUT.bots[0];const c=objs.filter(o=>o.alive&&!o.gone&&!o.walk&&!o.drive&&!o.path&&o.need>P.rs+.05&&Math.hypot(o.x-TUTC.x,o.z-TUTC.z)<TUTC.R-2);
     const o=c[0];if(!o)return JSON.stringify({none:1});const d=Math.hypot(TUTC.x-o.x,TUTC.z-o.z)||1,nx=(TUTC.x-o.x)/d,nz=(TUTC.z-o.z)/d,e=Math.hypot(o.hx,o.hz)+P.rs+.3;

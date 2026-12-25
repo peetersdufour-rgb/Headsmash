@@ -5,7 +5,7 @@ const ROB=P=>[(()=>{
     const cy=.42-.1*z-.05*clamp(.5-z*2.5,0,1),cp=cy-y;h=U(h,O(smax(b-.055,cp,.06),TL),.006);if(z<.86||y>.6)h=SG(h,smax(ab(x)-.012,smax(cp-.0,-(b-.02),.01),.01),.025);
     // the screen
     const sl=rr2(x,y+.03,.72,.45,.3);if(z>0){h=U(h,O(smax(b-.075,sl-.075,.06),OR),.006);let s=O(smax(b-.1,sl,.055),SC);
-      if(P.grin){}   // the start picture's giant: tools/studio/cover.js draws his mean grin on the empty screen, sharper than points of a mesh could be
+      if(P.grin){}   // the start picture's giant: tools/studio/cover.js draws his face on the empty screen, sharper than points of a mesh could be
       else{for(const g of[-1,1]){const m=e2(x-.3*g,y-.07,.145,.235);s=PT(s,m-.03,HL,.13,.35);s=PT(s,m,EY,.012,.85);s=PT(s,e2(x-.56*g,y+.21,.085,.05),CK,.03,.55)}
       {const u=x-.02,v=y+.235-1.35*u*u;s=PT(s,smax(ab(v)/hy(1,2.7*u)-.03,ab(u)-.155,.02),EY,.012,.85)}}h=U(h,s,.004)}
     // ears, antenna

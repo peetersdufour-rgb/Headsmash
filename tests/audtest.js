@@ -92,7 +92,7 @@ try{
   await E("AUD.maps=true;save.map='city';renderer.render=__R0;0");
   // Solo: its own track, never two tracks at once
   await sleep(500);let mem0=await E("JSON.stringify(Object.keys(AUD.spr).sort())");
-  await E("playSolo();0");await sleep(300);
+  await E("playSolo();0");for(let i=0;i<60&&!await E("state==='play'");i++)await sleep(250);await sleep(300);
   ok(await E("state==='play'&&AUD.want==='city'"),'PLAY SOLO asks for the theme of Suburban City');ok(await E("!AUD.spr.lobby&&!AUD.ld.lobby"),'the decoded theme (the biggest sound in the game) is let go right away');
   await waitE(P,"AUD.mus&&AUD.mus.n==='city'",20000,'the map\'s theme');
   ok(await E("AUD.mus.t0>=AUD.gate-.001"),'the city theme starts only after the lobby track has faded (no overlap)');

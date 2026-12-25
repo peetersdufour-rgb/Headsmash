@@ -15,6 +15,12 @@ function back(id,buf,dir){const H=F.chUnpack(new Uint8Array(buf)),J={id,q:1,piv:
 function save(id,v,R,X){const b=F.pack(plain(R),X),z=zlib.gzipSync(b,{level:9});fs.writeFileSync('files/'+id+'.'+v+'.bin.gz',z);back(id,b,v==='f'?'geoF':'geoL');return z.length}
 (async()=>{await S.ready;const A=process.argv.slice(2);for(const id of A){const t0=Date.now(),o=S.load(IN,id),a=S.first(o,.0012);
     // full: as fine as an error of .0042 asks for, but 12,000 to 26,000 triangles; light: about 6,500, up to 9,500 for figures with much detail
-    const rb=/^robo/.test(id),w=rb?{c:.8,e:.5}:/cyborg|holo/.test(id)?{c:.35,e:.2}:{c:.16};let f=S.figure(a,rb?30000:20000,w);if(f.e<.0036&&!w.e)f=S.figure(a,Math.max(12000,20000*f.e/.0042),w);else if(f.e>.0055)f=S.figure(a,26000,w);
+    const rb=/^robo/.test(id),w=rb?{c:.8,e:.5}:/cyborg|holo/.test(id)?{c:.35,e:.2}:{c:.16};let f=process.env.ONLY==='l'?{e:.005}:S.figure(a,rb?30000:20000,w);if(process.env.ONLY==='l');else if(f.e<.0036&&!w.e)f=S.figure(a,Math.max(12000,20000*f.e/.0042),w);else if(f.e>.0055)f=S.figure(a,26000,w);
     const b=S.first(o,w.e?.003:.004);const v=w.e?{c:.3,e:.15}:{c:.12};let l=S.figure(b,6500,v);if(w.e&&l.t<8500)l=S.figure(b,9000,v);else if(l.e>.016)l=S.figure(b,9500,v);else if(l.e<.009)l=S.figure(b,5200,v);
+    // stripes, jewels, scales and tiles: where the lines between colours stand in the way of a small mesh (big error), only those of the face are kept exactly
+    if(l.e>.0145)l=S.figure(S.first(o,.004,null,2),9500,{c:.12});
+    // the Disco Ball's many mirror tiles: its light version comes from a figure with bigger tiles (LOWTILES=1 GEO=geoc/low CUT=1 node build.js 1 disco), and only the lines of its face are kept exactly
+    if(id==='disco')f=S.figure(S.first(o,.0016,[.6,.6,1.4],1),25000,{c:.2});
+    if(id==='disco'&&fs.existsSync(IN+'/low/disco.json'))l=S.figure(S.first(S.load(IN+'/low',id),.004,[.6,.6,1.4],1),9500,{c:.12});
+    if(process.env.ONLY==='l'){const I=JSON.parse(fs.readFileSync('inf/'+id+'.json')),zl=save(id,'l',l.R,{c:I.c,h:I.h,fx:I.fx});Object.assign(I,{light:l.t,el:+l.e.toFixed(4),kl:Math.round(zl/1024),ph:Math.round(l.R.headP.I.length/3)});fs.writeFileSync('inf/'+id+'.json',JSON.stringify(I));console.log(id,l.t,l.e.toFixed(4),((Date.now()-t0)/1000).toFixed(0)+'s');continue}
     const X=look(f.R),zf=save(id,'f',f.R,X),zl=save(id,'l',l.R,X),I={id,full:f.t,ef:+f.e.toFixed(4),light:l.t,el:+l.e.toFixed(4),kf:Math.round(zf/1024),kl:Math.round(zl/1024),ph:Math.round(l.R.headP.I.length/3),s:+((Date.now()-t0)/1000).toFixed(1),...X};fs.writeFileSync('inf/'+id+'.json',JSON.stringify(I));console.log(JSON.stringify(I))}})().catch(e=>{console.log('ERR '+process.argv.slice(2)+' '+e.stack);process.exit(1)});
