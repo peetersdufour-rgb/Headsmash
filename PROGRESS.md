@@ -3,7 +3,7 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (25 December 2026: build 2026-12-25a, for the test copy)
+## Where things stand (25 December 2026: build 2026-12-25a, released to the live game)
 
 The owner: "I want you to remove the music from the maps for now but keep all of the sound effects like walking and the winning and the timer and squashing and everything
 just remove the music. [...] Keep the music for the lobby though."
@@ -16,11 +16,12 @@ just remove the music. [...] Keep the music for the lobby though."
   the effects' switch and volume now. The pause stops the roll, and it comes back in step with the clock.
 - **There is no footstep sound** in the game and there was none before (the owner named "walking"): what is heard on the way are the small things that break.
 - Everything else is 2026-12-24e, below, which went to the test copy only.
+- **Released** after the owner tried the test copy: "Yeah it's super good. You can put it on the main game." **The way back** to 2026-12-24d on main: `git checkout 7c6d097 -- index.html audio assets`.
 - **Tests on this build:** all suites and the seven parts of introtest pass. ptmatch2 ran into its time limit once while the guests joined the room (four suites at a time on the machine) and
   passed without the crowd. The published test copy (main ed0b1ef) was checked from its own address: files equal, no music in a match on either map, a smash is heard, the lobby's song comes back,
   an older save keeps everything. **Not tested: a real iPhone.**
 
-## Before that (24 December 2026, late: build 2026-12-24e, test copy only)
+## Before that (24 December 2026, late: build 2026-12-24e, live as part of 2026-12-25a)
 
 The owner: "On the suburban city you get too big that the map doesn't load very well in the distance. In the candy kingdom it's perfectly fine [...] I'm not saying it
 should be harder to get big but the loading thing needs to be fixed. The minimap needs to be updated to look better like candy kingdom as well and change the music in game to
