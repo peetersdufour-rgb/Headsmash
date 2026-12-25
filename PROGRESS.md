@@ -16,6 +16,9 @@ just remove the music. [...] Keep the music for the lobby though."
   the effects' switch and volume now. The pause stops the roll, and it comes back in step with the clock.
 - **There is no footstep sound** in the game and there was none before (the owner named "walking"): what is heard on the way are the small things that break.
 - Everything else is 2026-12-24e, below, which went to the test copy only.
+- **Tests on this build:** all suites and the seven parts of introtest pass. ptmatch2 ran into its time limit once while the guests joined the room (four suites at a time on the machine) and
+  passed without the crowd. The published test copy (main ed0b1ef) was checked from its own address: files equal, no music in a match on either map, a smash is heard, the lobby's song comes back,
+  an older save keeps everything. **Not tested: a real iPhone.**
 
 ## Before that (24 December 2026, late: build 2026-12-24e, test copy only)
 
