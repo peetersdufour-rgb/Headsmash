@@ -161,6 +161,10 @@ function part2(def,all,off,ref){NANS=0;NANP='';PM=0;const ev=def.ev,f=(x,y,z)=>e
   return {P:new Float32Array(P),N:new Float32Array(N),C:new Float32Array(Cc),E:new Float32Array(E),M:new Float32Array(Mt),X:new Float32Array(Xf),I:new Uint32Array(I),bad:NANS?NANS+' at '+NANP:''}}
 // a ring of petals around the face (manes, collars): n petals, ring radius R, half width r, half length l, middle zc and half depth zr, turn ph
 const petals=(x,y,z,n,R,r,l,zc,zr,ph,k)=>{const s=2*PI/n,i0=Math.round((at(x,y)+(ph||0))/s);let d=1e9;for(let j=-1;j<=1;j++){const t=(i0+j)*s-(ph||0),c=cos(t),n1=sin(t),q=ell(x*n1+y*c-R,x*c-y*n1,z-zc,l,r,zr);d=d>1e8?q:smin(d,q,k||.03)}return d};
+// closed jacket around the body b, hem at h; and the usual hair region (m<0 = hair): front height y, curve c, back edge z, bottom b
+const jak=(b,x,y,z,h,o)=>smax(smin(b-.045,smax(hy(x,z*1.06)-(.5+(o||.2)*Mx(0,.15-y)),y-.2,.12),.06),h-y,.04);
+const hairm=(x,y,z,o)=>smin(o.y-(o.c||0)*x*x-y,smax(z-(o.z==null?.25:o.z)-.25*y,(o.b==null?-.45:o.b)-y,.08),o.k||.12);
+const HEART=round([[0,-.95],[.8,-.1],[1,.45],[.6,.85],[.2,.75],[0,.42],[-.2,.75],[-.6,.85],[-1,.45],[-.8,-.1]],3);
 const NAMES={};
 // a character: head (own coordinates, centre 0, about .9 in radius, face towards +z), torso, arm(s), leg(s)
 function MK(id,name,head,b,cs){NAMES[id]=name;F[id]=()=>{const parts={headP:{ev:(x,y,z)=>head(x,y-HY,z),cs:cs||.024},torso:{ev:b.torso,cs:.019}};for(const s of[-1,1]){const A=b.arm(s),L=b.leg(s);parts[s<0?'armL':'armR']={ev:(x,y,z)=>A(x*s,y,z),cs:.015};parts[s<0?'legL':'legR']={ev:(x,y,z)=>L(x*s,y,z),cs:.016}}for(const k in parts)bnd(parts[k],k);return {piv:PIV,parts}}}
