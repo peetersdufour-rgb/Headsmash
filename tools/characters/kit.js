@@ -1,8 +1,10 @@
 // ---- kit 2: the parts every new character is put together from. A colour carries its material: [r,g,b,metal,gloss] ----
 const HY=1.02,ab=Math.abs,hy=Math.hypot,at=Math.atan2,sin=Math.sin,cos=Math.cos,sq=Math.sqrt,mn=Math.min,Mx=Math.max,D=v=>PM?v[0]:v;
-const C=(k,m,g)=>{const c=hex(k).slice(0,3);c.push(m||0,g==null?.5:g);return c};
+let SWAP=null;const C=(k,m,g)=>{if(SWAP&&SWAP[k])return SWAP[k];const c=hex(k).slice(0,3);c.push(m||0,g==null?.5:g);return SWAP&&SWAP['*']?SWAP['*'](c,k):c};
 const SKN=k=>C(k,0,.3),CLO=k=>C(k,0,.08),LEA=k=>C(k,0,.42),HAR=k=>C(k,0,.36),MET=(k,g)=>C(k,1,g||.8),GLS=k=>C(k,0,1);
-const dk=(c,k)=>[c[0]*k,c[1]*k,c[2]*k,c[3],c[4]],mx=(a,b,t)=>{t=clamp(t,0,1);const r=[];for(let i=0;i<5;i++)r.push(mix(a[i],b[i],t));return r};
+const dk=(c,k)=>[c[0]*k,c[1]*k,c[2]*k,c[3],c[4],c[5]||0,c[6]||0,c[7]||0],mx=(a,b,t)=>{t=clamp(t,0,1);const r=[];for(let i=0;i<8;i++)r.push(mix(a[i]||0,b[i]||0,t));return r};
+// a colour with a moving effect (fx 1 galaxy, -1 lava; fy 1 rainbow shine, -1 ice; both 1 = hologram) or with light of its own (em)
+const FX=(c,fx,em,fy)=>[c[0],c[1],c[2],c[3],c[4],fx||0,em||0,fy||0];
 const GOLD=MET('#ffbe45'),SILV=MET('#e2e8f2'),STEEL=MET('#b4c0d6'),IRON=MET('#6d7689',.62),WHT=C('#ffffff'),INK=C('#08060b',0,.8),TOOTH=C('#fff4dc',0,.8),MOU=C('#350613',0,.6),TNG=C('#e23f62',0,.85),BLK=LEA('#17151d');
 // geometry without a change of colour: carve, add, displace
 const SG=(a,b,k)=>{if(!PM)return k?smax(a,-b,k):Mx(a,-b);const r=a.slice();r[0]=k?smax(a[0],-b,k):Mx(a[0],-b);return r},UG=(a,b,k)=>{if(!PM)return smin(a,b,k||1e-4);const r=a.slice();r[0]=smin(a[0],b,k||1e-4);return r},DG=(a,v)=>{if(!PM)return a+v;const r=a.slice();r[0]+=v;return r},MG=(a,b,k)=>{if(!PM)return k?smax(a,b,k):Mx(a,b);const r=a.slice();r[0]=k?smax(a[0],b,k):Mx(a[0],b);return r};
@@ -71,7 +73,7 @@ const skull=(x,y,z,o)=>{const ax=ab(x);let d=ell(x,y-.1,z,o.w||.86,.82,.83);d=sm
 const nose=(f,x,y,z,o)=>{if(z<.3)return f;const s=o.s||1,Y=y-(o.y==null?-.12:o.y),Z=z-(o.z||.9),ax=ab(x);let d=ell(x,Y,Z,.15*s,.125*s,.15*s);d=smin(d,ell(ax-.125*s,Y+.03*s,Z+.05,.08*s,.07*s,.1*s),.05);d=smin(d,cap(x,Y,Z,0,.24*s,-.12,0,.02,.0,.055*s,.085*s),.08);f=UB(f,O(d,o.c),.05,.09);return SG(f,ell(ax-.075*s,Y+.105*s,Z-.05*s,.034*s,.04*s,.06),.02)};
 const ear=(f,x,y,z,c,c2,X)=>{const ax=ab(x)-(X||.9);if(ax<-.4||ax>.5)return f;let e=ell(ax,y+.02,z+.02,.12,.23,.17);e=smax(e,-ell(ax-.09,y-.0,z-.07,.07,.16,.11),.03);f=U(f,O(e,c),.05);f=PT(f,ell(ax-.09,y-.0,z-.07,.075,.165,.115),c2,.03);return U(f,O(cap(ax,y,z,.04,.05,.0,.06,-.1,.03,.028,.035),c),.03)};
 // soft change of colour where two shapes meet (U keeps colours crisp)
-function UB(a,b,k,w){if(!PM)return smin(a,b,k);const h=clamp(.5+.5*(b[0]-a[0])/k,0,1),t=clamp(.5+.5*(b[0]-a[0])/w,0,1),r=[mix(b[0],a[0],h)-k*h*(1-h)];for(let i=1;i<7;i++)r.push(mix(b[i],a[i],t));return r}
+function UB(a,b,k,w){if(!PM)return smin(a,b,k);const h=clamp(.5+.5*(b[0]-a[0])/k,0,1),t=clamp(.5+.5*(b[0]-a[0])/w,0,1),r=[mix(b[0],a[0],h)-k*h*(1-h)];for(let i=1;i<9;i++)r.push(mix(b[i],a[i],t));return r}
 // ---- bodies: clothes are shells around the body they sit on ----
 const PIV={legL:[-.23,.42,0],legR:[.23,.42,0],torso:[0,.38,0],armL:[-.52,.72,0],armR:[.52,.72,0],headP:[0,.74,0]};
 const trunk=(x,y,z,o)=>{o=o||{};const c=o.cw||.44,h=o.hw||.44,b=o.bl||0;return smin(ell(x,y-.36,z,c,.29,c*.86),ell(x,y-.1-b*.25,z-b*.1,h+b*.25,.27+b*.2,(h+b*.25)*.88),.14)};
@@ -113,7 +115,7 @@ function toy(f,x,y,z,o){if(z<(o.z0||0))return f;const F=D(f);if(F>.3||F<-.4)retu
     let e=O(smax(F-.014-dm,m,.02)*.92,o.c||EYK,o.em);
     if(o.g)e=PT(e,Mx(e2(u,v,A*.76,B*.8),v+B*.12),o.g,.17*K,o.ge);
     if(o.iris){e=O(D(e),TTH);const q=e2(u+(o.lk?-o.lk[0]:.0)+.03*s,v-(o.lk?o.lk[1]:-.01),A*.62,B*.66);e=PT(e,q,EYK,.012)}
-    if(!o.nh){const [p,q]=R2(u+.05*K+(o.iris?.0:0),v-.095*K,-.35);e=PT(e,e2(p,q,.05*K,.07*K),WHT,.012,.55);e=PT(e,hy(u-.055*K,v+.1*K)-.026*K,WHT,.012,.35)}
+    if(!o.nh){const [p,q]=R2(u+.05*K+(o.iris?.0:0),v-.095*K,-.35);e=PT(e,o.st?poly((u+.04*K)/(.088*K),(v-.085*K)/(.088*K),STAR5)*.088*K:e2(p,q,.05*K,.07*K),WHT,.012,.55);e=PT(e,hy(u-.055*K,v+.1*K)-.026*K,WHT,.012,.35)}
     f=U(f,e,.006);
     if(o.lid){const L=o.lid,q=-(v-B*L[1]-L[2]*u*s);f=U(f,O(smax(F-.035-dm,smax(m-.035,q,.03),.03),L[0]),.006)}}return f}
 // chunky eyebrows: x,y middle, w half length, r thickness, t slope, c colour, cv bend
@@ -142,13 +144,13 @@ const bead=(d,x,y,z,r)=>{const q=len3(x,y,z)-r;if(q>.15)return d;d=U(d,O(q,EYK),
 function bnd(p,k){const hd=k==='headP',g=hd?.14:.1,X=hd?2.4:k==='torso'?2:1.3,y0=hd?-.9:-.9,y1=hd?3.6:1.3,Z=hd?2:1.6,a=[9,9,9],b=[-9,-9,-9];for(let x=-X;x<=X;x+=g)for(let y=y0;y<=y1;y+=g)for(let z=-Z;z<=Z;z+=g)if(p.ev(x,y,z)<g*.95){if(x<a[0])a[0]=x;if(y<a[1])a[1]=y;if(z<a[2])a[2]=z;if(x>b[0])b[0]=x;if(y>b[1])b[1]=y;if(z>b[2])b[2]=z}p.min=a.map(v=>v-g*.7);p.max=b.map(v=>v+g*.7)}
 // ---- one part of a figure: mesh, crisp colour edges, baked shade in the creases and light on the edges, material per point ----
 let NANS=0,NANP='';
-function part2(def,all,off,ref){NANS=0;NANP='';PM=0;const ev=def.ev,f=(x,y,z)=>ev(x,y,z);const M0=mesh(f,def.min,def.max,def.cs),P=M0.P;let I=M0.I;const N=[],Cc=[],E=[],K=[],Mt=[];
+function part2(def,all,off,ref){NANS=0;NANP='';PM=0;const ev=def.ev,f=(x,y,z)=>ev(x,y,z);const M0=mesh(f,def.min,def.max,def.cs),P=M0.P;let I=M0.I;const N=[],Cc=[],E=[],K=[],Mt=[],Xf=[];
   const vx=(x,y,z,it)=>{for(let k=0;k<it;k++){const g=grad(f,x,y,z,.002),l=hy(g[0],g[1],g[2])||1,d=clamp(f(x,y,z)*mn(1.6,.008/l),-.02,.02);x-=g[0]/l*d;y-=g[1]/l*d;z-=g[2]/l*d}
     const g=grad(f,x,y,z,.005),l=hy(g[0],g[1],g[2])||1,nx=g[0]/l,ny=g[1]/l,nz=g[2]/l;PM=1;const pc=ev(x,y,z);PM=0;const wx=x+off[0],wy=y+off[1],wz=z+off[2];let occ=0,wgt=1;for(const h of[.04,.1,.2,.34]){occ+=wgt*Mx(0,h-all(wx+nx*h,wy+ny*h,wz+nz*h,h));wgt*=.6}
     let ao=clamp(1-occ*2.1,0,1);ao=.44+.56*ao*ao;ao*=.82+.18*clamp((wy+.05)/.5,0,1);const em=pc[4]||0,gl=pc[6];if(em>0)ao=mix(ao,1,clamp(em*2,0,1));if(gl>.9)ao=mix(ao,1,.35);
     const h=.026,ed=clamp((h+f(x-nx*h,y-ny*h,z-nz*h))/h,0,1)*(gl>.9||em>0?0:1),mxc=Mx(pc[1],pc[2],pc[3],1e-4),sh=(1-ao)*.75,li=1+.32*ed*ed,o=[];for(let i=1;i<4;i++)o.push(pc[i]*ao*(1-sh*(1-pc[i]/mxc))*li+.012*ed*ed);if(!(o[0]+o[1]+o[2]+nx+ny+nz+gl===o[0]+o[1]+o[2]+nx+ny+nz+gl)){NANS++;if(!NANP)NANP=[x,y,z].map(v=>+v.toFixed(2)).join(' ')}
-    return [x,y,z,nx,ny,nz,o[0],o[1],o[2],em,sq(pc[1]),sq(pc[2]),sq(pc[3]),pc[5],gl]};
-  const put=(a,v)=>{for(let i=0;i<3;i++){P[v*3+i]=a[i];N[v*3+i]=a[3+i];Cc[v*3+i]=a[6+i];K[v*4+i]=a[10+i]}E[v]=a[9];K[v*4+3]=a[9]*.5+a[13]*.3;Mt[v*2]=a[13];Mt[v*2+1]=a[14]};
+    return [x,y,z,nx,ny,nz,o[0],o[1],o[2],em,sq(pc[1]),sq(pc[2]),sq(pc[3]),pc[5],gl,pc[7]||0,pc[8]||0]};
+  const put=(a,v)=>{for(let i=0;i<3;i++){P[v*3+i]=a[i];N[v*3+i]=a[3+i];Cc[v*3+i]=a[6+i];K[v*4+i]=a[10+i]}E[v]=a[9];K[v*4+3]=a[9]*.5+a[13]*.3;Mt[v*2]=a[13];Mt[v*2+1]=a[14];Xf[v*2]=a[15];Xf[v*2+1]=a[16]};
   const n0=P.length/3;for(let v=0;v<n0;v++)put(vx(P[v*3],P[v*3+1],P[v*3+2],1),v);
   const dif=(a,b)=>{for(let i=0;i<4;i++)if(ab(K[a*4+i]-K[b*4+i])>.11)return true;return N[a*3]*N[b*3]+N[a*3+1]*N[b*3+1]+N[a*3+2]*N[b*3+2]<.84},key=(a,b)=>a<b?a*4194304+b:b*4194304+a;
   for(let L=0;L<ref;L++){const nT=I.length/3,em=new Map(),mid=(a,b)=>{const k=key(a,b);if(em.has(k))return;const v=P.length/3;put(vx((P[a*3]+P[b*3])/2,(P[a*3+1]+P[b*3+1])/2,(P[a*3+2]+P[b*3+2])/2,2),v);em.set(k,v)};
@@ -156,7 +158,14 @@ function part2(def,all,off,ref){NANS=0;NANP='';PM=0;const ev=def.ev,f=(x,y,z)=>e
     for(let t=0;t<nT;t++){const a=I[t*3],b=I[t*3+1],c=I[t*3+2],A=em.get(key(a,b)),B=em.get(key(b,c)),G=em.get(key(c,a));
       switch((A!==undefined?1:0)|(B!==undefined?2:0)|(G!==undefined?4:0)){case 0:NI.push(a,b,c);break;case 7:NI.push(a,A,G,A,b,B,G,B,c,A,B,G);break;case 1:NI.push(a,A,c,A,b,c);break;case 2:NI.push(a,b,B,a,B,c);break;case 4:NI.push(a,b,G,G,b,c);break;case 3:NI.push(A,b,B,a,A,B,a,B,c);break;case 5:NI.push(a,A,G,A,b,c,A,c,G);break;case 6:NI.push(G,B,c,a,b,B,a,B,G)}}I=NI}
   for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],ux=P[b*3]-P[a*3],uy=P[b*3+1]-P[a*3+1],uz=P[b*3+2]-P[a*3+2],wx=P[c*3]-P[a*3],wy=P[c*3+1]-P[a*3+1],wz=P[c*3+2]-P[a*3+2];if((uy*wz-uz*wy)*N[a*3]+(uz*wx-ux*wz)*N[a*3+1]+(ux*wy-uy*wx)*N[a*3+2]<0){I[t+1]=c;I[t+2]=b}}
-  return {P:new Float32Array(P),N:new Float32Array(N),C:new Float32Array(Cc),E:new Float32Array(E),M:new Float32Array(Mt),I:new Uint32Array(I),bad:NANS?NANS+' at '+NANP:''}}
+  return {P:new Float32Array(P),N:new Float32Array(N),C:new Float32Array(Cc),E:new Float32Array(E),M:new Float32Array(Mt),X:new Float32Array(Xf),I:new Uint32Array(I),bad:NANS?NANS+' at '+NANP:''}}
 const NAMES={};
 // a character: head (own coordinates, centre 0, about .9 in radius, face towards +z), torso, arm(s), leg(s)
 function MK(id,name,head,b,cs){NAMES[id]=name;F[id]=()=>{const parts={headP:{ev:(x,y,z)=>head(x,y-HY,z),cs:cs||.024},torso:{ev:b.torso,cs:.019}};for(const s of[-1,1]){const A=b.arm(s),L=b.leg(s);parts[s<0?'armL':'armR']={ev:(x,y,z)=>A(x*s,y,z),cs:.015};parts[s<0?'legL':'legR']={ev:(x,y,z)=>L(x*s,y,z),cs:.016}}for(const k in parts)bnd(parts[k],k);return {piv:PIV,parts}}}
+// a rare version: the same sculpture in other materials. map: colour as written in the source (or TGOLD, TSILV …) to the new one, '*' for all others; rep: changes in the source; ex: extra things around the head
+function RARE(id,name,base,map,o){o=o||{};const a=SRCS.indexOf("\nMK('"+base+"'"),b=SRCS.indexOf('\n\n',a+5);if(a<0)throw new Error('no '+base);let s=SRCS.slice(a+1,b).replace(/^MK\('\w+','[^']*'/,"MK('"+id+"','"+name+"'");for(const r of o.rep||[]){if(!s.includes(r[0]))throw new Error(id+': '+r[0]);s=s.split(r[0]).join(r[1])}
+  SWAP=map;try{eval('{const {'+['TGOLD','TSILV','EYK','GOLD','SILV','WHT','INK','MTH','TNG2','TTH','SOLE'].filter(k=>map[k]).join(',')+'}=SWAP;'+s+'}')}finally{SWAP=null}
+  if(o.ex){const f=F[id];F[id]=()=>{const r=f(),e=r.parts.headP.ev;r.parts.headP.ev=(x,y,z)=>o.ex(e(x,y,z),x,y-HY,z);bnd(r.parts.headP,'headP');return r}}}
+// small stars and a planet that travel with a galaxy character: [x,y,z,r], the first one is the planet
+const ORBS=(L,c)=>(h,x,y,z)=>{const q=L[0],X=x-q[0],Y=y-q[1],Z=z-q[2];if(len3(X,Y,Z)<q[3]*3.6){let p=O(sph(X,Y,Z,q[3]),c.p);p=PT(p,ab(Y-.03-.2*X)-.028,c.p2,.02);p=PT(p,ab(Y+.085-.2*X)-.02,c.p3,.02);const [u,v]=R2(X,Y,.38);const [v2,w]=R2(v,Z,.32),r=hy(u,w);p=U(p,O(smax(ab(v2)-.03,ab(r-q[3]*1.82)-q[3]*.35,.03),c.r),.002);h=U(h,p)}
+  for(let i=1;i<L.length;i++){const q=L[i],X=x-q[0],Y=y-q[1],Z=z-q[2];if(len3(X,Y,Z)<q[3]*4){const [u,v]=R2(X,Y,.3*i);h=U(h,O(smax(poly(u/q[3],v/q[3],STARR)*q[3]-.02,ab(Z)-.035,.03),c.s))}}return h};

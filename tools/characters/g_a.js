@@ -94,21 +94,34 @@ MK('burger','Hamburger',(()=>{
     arm:s=>(x,y,z)=>{let d=O(nub(x,y,z),YL);d=tcuff(d,x,y,z,RD,{h:.05});return U(d,O(mitt(x,y,z),WT),.01)},
     leg:s=>(x,y,z)=>shoe(O(stub(x,y,z,.17),YL),x,y,z,{c:RD,tp:WT,cf:WT,so:WT})}})());
 
-MK('dragon','Dragon',(()=>{
-  const RD=VIN('#ea1c2b',.5),RD2=VIN('#ad0f28',.5),BE=VIN('#ffdc96',.45),OR=VIN('#ff8f1a',.45),YL=VIN('#ffd23a',.45),HN=VIN('#fff0cf',.5),PK=VIN('#ff8a5c',.5);
+const DRG=P=>[(()=>{
+  const {RD,RD2,BE,OR,YL,HN,PK,H2,FI,FM,CW}=P;
   const HO=tube([[.44,.6,-.05,.19],[.66,.92,-.12,.18],[.84,1.22,-.26,.13],[.8,1.5,-.42,.045]],20),FF=round([[-.05,.24],[.28,.46],[.52,.42],[.46,.16],[.62,-.02],[.42,-.14],[.38,-.36],[.1,-.28],[-.05,-.2]],3),CR=[[.18,.98,.32],[-.18,.98,.36],[-.52,.8,.34],[-.8,.5,.3],[-.93,.14,.26]];
   return (x,y,z)=>{const ax=ab(x);let b=smin(pop(x,y,z,{h:.86}),ell(x,y+.33,z-.7,.54,.31,.42),.2);b=smin(b,ell(ax-.17,y+.1,z-1.0,.13,.1,.12),.09);let h=O(b,RD);h=PT(h,y+.5-.12*Mx(0,ax-.1)*(z>0?1:0),BE,.02);h=PT(h,Mx(e2(ax-.68,y+.24,.13,.09),-z),PK,.13);
-    h=PT(h,Mx(e2(ax-.17,y+.1,.045,.038),-(z-.8)),RD2,.014);h=grin(h,x,y,z,{y:-.42,w:.33,c:.55,ln:.022,fg:[[.22,.15,.06,1]],z0:.3});h=toy(h,x,y,z,{x:.45,y:.23,b:.255});h=brw(h,x,y,z,{x:.46,y:.57,w:.14,r:.065,t:.28,c:RD2});
+    h=PT(h,Mx(e2(ax-.17,y+.1,.045,.038),-(z-.8)),RD2,.014);h=grin(h,x,y,z,{y:-.42,w:.33,c:.55,ln:.022,fg:[[.22,.15,.06,1]],z0:.3});h=toy(h,x,y,z,{x:.45,y:.23,b:.255,st:P.st});h=brw(h,x,y,z,{x:.46,y:.57,w:.14,r:.065,t:.28,c:RD2});
     for(const c of CR){const n=hy(c[0],c[1]);h=U(h,O(cap(x,y,z,0,c[1]*.82,c[0]*.8,0,c[1]*.82+c[1]/n*c[2]+.02,c[0]*.8+c[0]/n*c[2]-.08,.16,.045),mx(OR,YL,(hy(y,z)-.95)*3)),.025)}
-    {const [u,w]=R2(ax-.86,z+.1,-.55);if(u>-.3&&ab(w)<.35){let f=O(smax(poly(u,y-.02,FF)-.03,ab(w)-.06,.05),OR);f=PT(f,.12-u,RD,.12);for(const t of[[.5,.42],[.6,-.02],[.38,-.34]])f=SG(f,smax(seg2(u,y-.02,.1,t[1]*.25,t[0],t[1])-.012,.03-w,.01),.03);h=U(h,f,.03)}}
-    const o=HO(ax,y,z);h=U(h,O(o[0]+gro(o[1]*5.2,.022,2)*(1-o[1]*.7),mx(HN,YL,(o[1]-.55)*1.6)),.03);
+    {const [u,w]=R2(ax-.86,z+.1,-.55);if(u>-.3&&ab(w)<.35){let f=O(smax(poly(u,y-.02,FF)-.03,ab(w)-.06,.05),OR);f=PT(f,.12-u,FI,.12);for(const t of[[.5,.42],[.6,-.02],[.38,-.34]])f=SG(f,smax(seg2(u,y-.02,.1,t[1]*.25,t[0],t[1])-.012,.03-w,.01),.03);h=U(h,f,.03)}}
+    const o=HO(ax,y,z);h=U(h,O(o[0]+gro(o[1]*5.2,.022,2)*(1-o[1]*.7),mx(HN,H2,(o[1]-.35)*1.6)),.03);
     // a crown it found somewhere
-    {const X=x-.74,Y=y-1.08,Z=z+.2;if(len3(X,Y,Z)<.7){const [v,u]=R2(X,Y,.55),q=hy(u,Z),t=at(u,Z);let c=smax(ab(q-.25-.14*v)-.035,ab(v-.02)-.1-.1*Math.pow(ab(cos(t*2.5)),2)*(v>0?1:0),.03);let k=O(c,TGOLD);for(let i=0;i<5;i++){const g=i*PI*2/5;k=U(k,O(len3(u-sin(g)*.285,v-.25,Z-cos(g)*.285)-.05,TGOLD),.01);k=U(k,O(len3(u-sin(g+.63)*.26,v+.02,Z-cos(g+.63)*.26)-.045,i%2?C('#ff2b47',0,1):C('#2aa8ff',0,1)),.004)}h=U(h,k,.004)}}
-    return h}})(),(()=>{
-  const RD=VIN('#ea1c2b',.5),RD2=VIN('#ad0f28',.5),BE=VIN('#ffdc96',.45),OR=VIN('#ff8f1a',.45),YL=VIN('#ffd23a',.45),HN=VIN('#fff0cf',.5);
+    {const X=x-.74,Y=y-1.08,Z=z+.2;if(len3(X,Y,Z)<.7){const [v,u]=R2(X,Y,.55),q=hy(u,Z),t=at(u,Z);let c=smax(ab(q-.25-.14*v)-.035,ab(v-.02)-.1-.1*Math.pow(ab(cos(t*2.5)),2)*(v>0?1:0),.03);let k=O(c,CW);for(let i=0;i<5;i++){const g=i*PI*2/5;k=U(k,O(len3(u-sin(g)*.285,v-.25,Z-cos(g)*.285)-.05,CW),.01);k=U(k,O(len3(u-sin(g+.63)*.26,v+.02,Z-cos(g+.63)*.26)-.045,i%2?C('#ff2b47',0,1):C('#2aa8ff',0,1)),.004)}h=U(h,k,.004)}}
+    return P.ex?P.ex(h,x,y,z):h}})(),(()=>{
+  const {RD,RD2,BE,OR,YL,HN,FI,FM,F1,F2}=P;
   const WG=round([[-.05,.12],[.25,.62],[.62,.86],[1.0,.86],[.98,.5],[.78,.42],[.72,.14],[.5,.14],[.38,-.12],[.18,.0],[-.05,-.14]],3),TA=tube([[0,.02,-.3,.26],[.1,-.12,-.68,.2],[.48,-.16,-.92,.14],[.84,.0,-.82,.09],[.98,.2,-.7,.06]],20);
   return {torso:(x,y,z)=>{const b=bean(x,y,z),ax=ab(x);let d=O(b,RD);if(z>0)d=U(d,O(lay(b,e2(x,y-.16,.32,.42),.025,.04)+gro(y*6.4+.2,.024,2),BE),.008);const t=TA(x,y,z);d=U(d,O(t[0],RD),.06);
-      {const X=x-1.02,Y=y-.42,Z=z+.66;d=U(d,O(smin(sph(X,Y+.06,Z,.16),cap(X,Y,Z,0,.0,0,.03,.26,0,.12,.03),.06),mx(YL,OR,(.12-Y)*3),.18),.02)}
-      {const [u,w]=R2(ax-.14,z+.36,-.4),Y=y-.32;if(u>-.25&&ab(w)<.4){let f=O(smax(poly(u,Y,WG)-.03,ab(w)-.05,.045),OR);f=U(f,O(hy(Mx(0,smin(seg2(u,Y,0,0,.25,.62),seg2(u,Y,.25,.62,1.0,.86),.05)-.03),w)-.055,RD),.02);for(const q of[[.78,.42],[.5,.14]])f=U(f,O(hy(seg2(u,Y,.25,.6,q[0],q[1]),w)-.045,RD),.02);d=U(d,f,.03)}}return d},
+      {const X=x-1.02,Y=y-.42,Z=z+.66;d=U(d,O(smin(sph(X,Y+.06,Z,.16),cap(X,Y,Z,0,.0,0,.03,.26,0,.12,.03),.06),mx(F1,F2,(.12-Y)*3),P.fe||.18),.02)}
+      {const [u,w]=R2(ax-.14,z+.36,-.4),Y=y-.32;if(u>-.25&&ab(w)<.4){let f=O(smax(poly(u,Y,WG)-.03,ab(w)-.05,.045),FM);f=U(f,O(hy(Mx(0,smin(seg2(u,Y,0,0,.25,.62),seg2(u,Y,.25,.62,1.0,.86),.05)-.03),w)-.055,RD),.02);for(const q of[[.78,.42],[.5,.14]])f=U(f,O(hy(seg2(u,Y,.25,.6,q[0],q[1]),w)-.045,RD),.02);d=U(d,f,.03)}}return d},
     arm:s=>(x,y,z)=>{let d=U(O(nub(x,y,z),RD),O(mitt(x,y,z),RD),.04);for(const q of[-.1,0,.1])d=U(d,O(ell(x-.105-q,y+.55-ab(q)*.25,z-.15,.045,.06,.05),HN),.012);return d},
-    leg:s=>(x,y,z)=>{let d=U(O(stub(x,y,z),RD),O(smax(ell(x-.01,y+.31,z-.07,.225,.17,.28),-(y+.42),.03),RD),.05);for(const q of[-.12,0,.12])d=U(d,O(smax(ell(x-.01-q,y+.37,z-.32+ab(q)*.35,.055,.055,.065),-(y+.42),.02),HN),.012);return d}}})());
+    leg:s=>(x,y,z)=>{let d=U(O(stub(x,y,z),RD),O(smax(ell(x-.01,y+.31,z-.07,.225,.17,.28),-(y+.42),.03),RD),.05);for(const q of[-.12,0,.12])d=U(d,O(smax(ell(x-.01-q,y+.37,z-.32+ab(q)*.35,.055,.055,.065),-(y+.42),.02),HN),.012);return d}}})()];
+{const V={RD:VIN('#ea1c2b',.5),RD2:VIN('#ad0f28',.5),BE:VIN('#ffdc96',.45),OR:VIN('#ff8f1a',.45),YL:VIN('#ffd23a',.45),HN:VIN('#fff0cf',.5),PK:VIN('#ff8a5c',.5),CW:TGOLD};Object.assign(V,{H2:V.YL,FI:V.RD,FM:V.OR,F1:V.YL,F2:V.OR});
+const G1=C('#ffc02e',.86,.84),G2=C('#d98612',.86,.8),G3=C('#ffe796',.8,.86),AU={RD:G1,RD2:G2,BE:MET('#fff0b8',.8),OR:G3,YL:G3,HN:C('#fffaf0',0,.95),H2:C('#ffe9b0',0,.95),FI:G1,FM:G3,PK:G3,F1:FX(C('#fff3b0',0,.8),0,.5),F2:FX(C('#ffb52a',0,.8),0,.4),CW:C('#e8102e',.25,1),st:1};
+const RK=C('#4a3238',0,.35),LA={RD:FX(RK,-1),RD2:C('#1c1014',0,.4),BE:FX(C('#ff8a1a',0,.6),0,.5),OR:FX(C('#ff5a0a',0,.6),0,.45),YL:FX(C('#ffc22e',0,.6),0,.6),HN:C('#2a181c',0,.6),H2:FX(C('#ff7a14',0,.6),0,.9),FI:C('#4a1a18',0,.5),FM:FX(C('#ff5a0a',0,.6),0,.45),PK:FX(RK,-1),F1:FX(C('#ffe46a'),0,1),F2:FX(C('#ff5a0a'),0,1),CW:C('#3a2a30',.8,.7),st:0};
+const WHG=C('#ffffff',0,.95),CY=FX(C('#35e6ff',0,.9),0,.38),MA=FX(C('#ff4fd0',0,.9),0,.32),ORB=[[-1.28,.98,.38,.17],[1.3,.62,.62,.1],[-1.05,.35,.75,.075],[.2,1.72,.3,.1]];
+const GA={RD:FX(WHG,1),RD2:C('#2a1470',0,.8),BE:FX(C('#c9b6ff',0,.8),0,.12),OR:CY,YL:MA,HN:FX(C('#dff6ff',0,1),0,.12),H2:CY,FI:FX(WHG,1),FM:FX(C('#d77bff',0,.9),1,0),PK:FX(C('#ff62d6',0,.9),.55,.1),F1:FX(C('#d8fbff'),0,1),F2:FX(C('#2ab8ff'),0,1),CW:TGOLD,st:1,
+  // a small planet and stars that travel with it
+  ex:(h,x,y,z)=>{const q=ORB[0],X=x-q[0],Y=y-q[1],Z=z-q[2];if(len3(X,Y,Z)<.6){let p=O(sph(X,Y,Z,q[3]),C('#ff9a3c',0,.8));p=PT(p,ab(Y-.03-.2*X)-.028,C('#ffe0a0',0,.8),.02);p=PT(p,ab(Y+.085-.2*X)-.02,C('#e0552a',0,.8),.02);const [u,v]=R2(X,Y,.38);const [v2,w]=R2(v,Z,.32),r=hy(u,w);p=U(p,O(smax(ab(v2)-.03,ab(r-.31)-.06,.03),CY),.002);h=U(h,p)}
+    for(let i=1;i<4;i++){const q=ORB[i],X=x-q[0],Y=y-q[1],Z=z-q[2];if(len3(X,Y,Z)<.4){const [u,v]=R2(X,Y,.3*i);h=U(h,O(smax(poly(u/q[3],v/q[3],STARR)*q[3]-.02,ab(Z)-.035,.03),FX(C('#ffe23a',0,.9),0,.45)))}}return h}};
+MK('dragon','Dragon',...DRG(V));
+MK('dragonau','Golden',...DRG(AU));
+MK('dragonla','Lava',...DRG(LA));
+MK('dragonga','Galaxy',...DRG(GA));
+}
