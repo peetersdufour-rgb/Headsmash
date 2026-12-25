@@ -4008,7 +4008,7 @@ function isChar(id){return !!chOf(id)}
 function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(1,s.lvClaim|0);s.coins=Math.max(0,Math.floor(+s.coins||0));
   for(const k of PG_LISTS)if(!Array.isArray(s[k]))s[k]=[];
   for(const k of['owned','maps','titles','icons','emotes','trails','frames','banners','achD','nw'])s[k]=[...new Set(s[k].filter(x=>typeof x==='string'))];
-  if((s.v|0)>=7){s.owned=s.owned.filter(isChar);for(const k of['fx','acc','accs','skv','tk'])delete s[k]}   // an older build adds its own things again
+  if((s.v|0)>=7){if(Array.isArray(s.ownk))s.owned.push(...s.ownk.filter(id=>!s.owned.includes(id)));s.owned=s.owned.filter(isChar);for(const k of['fx','acc','accs','skv','tk'])delete s[k]}   // an older build adds its own things again
   if(!s.owned.includes('robot'))s.owned.unshift('robot');
   if(!s.maps.includes('city'))s.maps.unshift('city');if(!s.titles.includes('rookie'))s.titles.unshift('rookie');
   if(!s.icons.includes('pc_robot'))s.icons.push('pc_robot');s.icons=s.icons.filter(i=>ICONS[i]);
@@ -4043,6 +4043,7 @@ function pgBarMigrate(s){const open=m=>(s.maps||[]).includes(m);for(let i=0;i<MA
 // each save remembers the totals its bars were counted against (wbT). When a world is rebalanced nobody loses by it: a bar that takes less now keeps
 // its points (30,000 of 50,000 becomes 30,000 of 35,000), one that takes more keeps its share (60% stays 60%), and full stays full
 function pgBarScale(s){const W=s.wbT&&typeof s.wbT==='object'?s.wbT:PRG.barWas;for(const m in s.wbar){const T=PRG.bar[m],T0=+W[m]||PRG.barWas[m]||T,b=+s.wbar[m]||0;if(T&&T0>0&&T0!==T&&b>0)s.wbar[m]=b>=T0?T:T<T0?Math.min(T,Math.round(b)):Math.min(T-1,Math.round(b/T0*T))}}
+// s.ownk: the same characters as s.owned. A build from before 2026-12-25c takes the ones it does not know out of s.owned and leaves this copy alone
 // s.wbk: how full each bar has ever been (0 to 1). A build from before a world existed empties the bar of that world; it leaves this copy alone
 function pgBarKeep(s){if(!s.wbar)return;if(!s.wbk||typeof s.wbk!=='object')s.wbk={};for(const m in PRG.bar){const T=PRG.bar[m],b=s.wbar[m]|0,k=clamp(+s.wbk[m]||0,0,1);if(k*T>b+.5)s.wbar[m]=k>=1?T:Math.min(T-1,Math.round(k*T));else if(b/T>k)s.wbk[m]=b/T}}
 function pgWpFloor(s){const w=s.maps.reduce((a,m)=>Math.max(a,PRG.wp[m]||0),0);if(w>s.wp){s.wp=w;return true}return false}
@@ -5187,7 +5188,7 @@ $('musBtn').addEventListener('click',()=>{save.mus=save.mus===false;persist();au
 for(const [id,k] of [['musVol','musV'],['sfxVol','sfxV']]){const el=$(id),set=()=>{save[k]=clamp((+el.value||0)/100,0,1);audUI()};
   el.addEventListener('input',set);el.addEventListener('change',()=>{set();persist();if(k==='sfxV')sfx('coin')})}
 // headsmash-world: the world chosen for Solo, for the page's head start on the next visit
-function persist(){try{pgBarKeep(save);localStorage.setItem(saveKey(),JSON.stringify(save));if(persist.w!==save.map)localStorage.setItem('headsmash-world',persist.w=save.map)}catch(e){}}
+function persist(){try{pgBarKeep(save);save.ownk=save.owned.slice();localStorage.setItem(saveKey(),JSON.stringify(save));if(persist.w!==save.map)localStorage.setItem('headsmash-world',persist.w=save.map)}catch(e){}}
 
 /* ================= game logic ================= */
 let state='menu',timeLeft=120,earned=0,paused=false,pauseDraw=0;
