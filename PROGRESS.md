@@ -3,7 +3,7 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (25 December 2026: build 2026-12-25c, for the test copy)
+## Where things stand (25 December 2026: build 2026-12-25c, released to the live game)
 
 The owner: "remove all the old characters. Implement all of the new characters and replace the old robot with the new one … drag the menu up so I can have almost the full screen of the
 characters … hard to get rare characters and I dont want to be giving them away for free all the time … I also want the wheels to have duplicates … Make the percentages actually accurate. Add a
@@ -31,7 +31,7 @@ locker square and the wheel square".
   Side by side in Safari's engine with the live 2026-12-25a (lobby, Locker, Classic match): the peak is about 110 MB lower, a match draws 125,000 instead of 259,000 triangles, no crash. A match waits up
   to 8 seconds for its characters when the connection is slow. The published test copy (main 360fef3) equals the tested files; both filming codes and an old save were tried there. **Not tested: a real iPhone.**
 - **Going back is safe:** an older build throws the characters it does not know out of `owned`; a copy it leaves alone (`ownk`) brings them back afterwards (`rbtest.js`, now against 2026-12-25a).
-- **To release it** (only after the owner's yes): merge this branch into main, root equals `test/`. The way back on main: `git checkout ee2a030 -- index.html` (2026-12-25a), and the icons and manifest from the same commit.
+- **Released** after the owner's "Push it to main". It brings the filming account of 2026-12-25b to the live game too. **The way back** to 2026-12-25a on main: `git checkout ee2a030 -- index.html manifest.webmanifest icon-180.png icon-192.png icon-512.png icon-1024.png icon-maskable-512.png assets/ui`; the new files in `assets/chars` do no harm.
 
 ## Build 2026-12-25b (25 December 2026, test copy): the filming account
 
