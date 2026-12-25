@@ -63,6 +63,9 @@ the song's key).
 
 ## The themes of the maps (24 December 2026)
 
+**Switched off since 25 December 2026** ("remove the music from the maps for now but keep all of the sound effects"): only the lobby has music. `AUD.maps=true` in `index.html` brings them back.
+The files stay in `audio/`; the two build-ups are used as sound effects.
+
 "Change the music in game to something that fits the theme." The lobby keeps the owner's song; in a match the map plays its own theme, in every mode:
 
 | Script | File in the game | What it is |

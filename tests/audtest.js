@@ -1,10 +1,10 @@
-// the audio manager: starts on the first tap, loads the sprites, one music track at a time (the lobby's theme -> the map's theme, in
-// Solo, Classic and Battle Royale), the lift near the end, build-ups, pause ducking, hidden-page suspend, settings saved, smash materials, voice limits, no clipping, no errors
+// the audio manager: starts on the first tap, loads the sprites, music in the lobby only: a match has its sounds and no music (AUD.maps off), also
+// with the build-ups as sound effects; with AUD.maps on the maps play their themes in Solo, Classic and Battle Royale, one track at a time, the lift near the end, build-ups, pause ducking, hidden-page suspend, settings saved, smash materials, voice limits, no clipping, no errors
 const {browser,player,sleep,waitE}=require('./ptlib');
 (async()=>{const b=await browser();let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 const SAVE={v:4,coins:1936,xp:3300,lvClaim:8,wp:45210,maps:['city'],bestW:{city:9800},cbt:1,tut:1};
 try{
-  const P=await player(b,{name:'NoahPD',vp:{width:390,height:844},extra:SAVE});const E=P.E;await sleep(800);
+  const P=await player(b,{name:'NoahPD',vp:{width:390,height:844},extra:SAVE});const E=P.E,req=[];P.p.on('request',r=>req.push(r.url()));await sleep(800);
   ok(await E("AUD.ac===null"),'no audio before the first touch');
   // a meter on the master output: peak and level over the last moment
   const meter=`(()=>{if(!AUD.an){AUD.an=AUD.ac.createAnalyser();AUD.an.fftSize=2048;AUD.out.connect(AUD.an)}const d=new Float32Array(2048);AUD.an.getFloatTimeDomainData(d);let pk=0,s=0;for(const v of d){pk=Math.max(pk,Math.abs(v));s+=v*v}return JSON.stringify({pk,rms:Math.sqrt(s/d.length)})})()`;
@@ -62,6 +62,34 @@ try{
   // the same sound twice in a moment plays once
   await sleep(2500);const g=await E("(()=>{const a=sfx('bonk'),b=sfx('bonk');return a===b})()");ok(g,'the same sound twice within 40 ms is one voice');
 
+  // matches have no music, only their sounds; the lobby's song comes back after them
+  const noMus=async(l,ms=2500)=>{await E("if(!AUD.am){AUD.am=AUD.ac.createAnalyser();AUD.am.fftSize=2048;AUD.jd.connect(AUD.am)}0");await sleep(ms);
+    const q=JSON.parse(await E("(()=>{const d=new Float32Array(2048);AUD.am.getFloatTimeDomainData(d);let s=0;for(const v of d)s+=v*v;return JSON.stringify({r:Math.sqrt(s/2048),m:!AUD.mus,w:AUD.want,k:Object.keys(AUD.spr).filter(k=>MUSIC.includes(k)).join()})})()"));
+    ok(q.m&&q.w===null&&q.r<1e-5&&!q.k,l+': no music, the music bus is silent (level '+q.r.toExponential(1)+') and no track is kept in memory')};
+  ok(await E("AUD.maps===false&&mapMus()===null"),'music in the matches is switched off');
+  await E("window.__R0=renderer.render;renderer.render=function(){};{const f=musRise;musRise=()=>{const t=timeLeft;f();window.__rs=AUD.st?AUD.st.end-AUD.st.t0-.4-t:9}}0");   // no drawing here: the game runs at its real speed
+  await E("playSolo();0");await waitE(P,"state==='play'",60000,'a Solo round');await noMus('Solo');
+  {const v=await E("(()=>{for(const v of AUD.vo.slice())vStop(v,AUD.ac.currentTime);let o=null,bd=1e9;for(const x of objs)if(x.alive&&dxKind(x)==='tree'&&!x.gone&&x.die<0){const d=Math.hypot(x.x-player.x,x.z-player.z);if(d<bd){bd=d;o=x}}breakObj(o,player,true);flushBatch(player,0,true);return AUD.vo.map(v=>v.k).join()})()");await sleep(120);
+    let pk=0;for(let i=0;i<8;i++){pk=Math.max(pk,JSON.parse(await E(meter)).pk);await sleep(40)}ok(/wood|veg/.test(v)&&pk>.02,'a smash is heard as before ('+v+', peak '+pk.toFixed(2)+')')}
+  await E("timeLeft=6.6;0");await sleep(500);ok(await E("!AUD.st&&!AUD.rise"),'a Solo round ends without a drum roll');
+  await E("timeLeft=4.5;0");await sleep(400);ok(await E("AUD.clk===5||AUD.clk===4"),'the clock ticks in the last five seconds');
+  await E("timeLeft=.05;0");await waitE(P,"state==='end'",8000,'match end');ok(await E("AUD.vo.some(v=>v.k==='whistle')"),'the whistle blows');await sleep(1300);ok(await E("!!AUD.jv"),'a result tune plays');
+  await waitE(P,"AUD.mus&&AUD.mus.n==='lobby'",15000,'lobby after results');ok(true,'then the lobby music comes back');
+  await E("for(const id of['lvup','unlock'])$(id).classList.add('hide');$('home').click();0");await sleep(600);
+  await E("MATCH.lastMp='';MPN='city';playMP('classic');0");await waitE(P,"state==='play'",60000,'Classic');await noMus('Classic');
+  await E("window.__q0=save.sfx;timeLeft=6.9;0");await sleep(400);ok(await E("AUD.rise===1&&AUD.st&&AUD.st.k==='rise'"),'with 7 seconds left the drum roll plays, as a sound effect');
+  {let r=0,x=0;await E("if(!AUD.ax){AUD.ax=AUD.ac.createAnalyser();AUD.ax.fftSize=2048;AUD.st.g.connect(AUD.ax)}0");for(let i=0;i<14;i++){await sleep(100);const q=JSON.parse(await E("(()=>{const f=a=>{const d=new Float32Array(2048);a.getFloatTimeDomainData(d);let s=0;for(const v of d)s+=v*v;return Math.sqrt(s/2048)};return JSON.stringify([f(AUD.ax),f(AUD.am)])})()"));r=Math.max(r,q[0]);x=Math.max(x,q[1])}ok(r>.002&&x<1e-5,'it is heard on the effects, nothing on the music ('+r.toFixed(3)+', '+x.toExponential(1)+')')}
+  await E("timeLeft=6.4;pauseGame();0");await sleep(700);ok(await E("paused&&!AUD.st&&AUD.rise===0&&timeLeft>6"),'the pause stops the roll, and none starts while it lasts');await E("timeLeft=5.8;resumeGame();0");await sleep(350);ok(await E("!!AUD.st&&AUD.st.k==='rise'&&Math.abs(__rs)<.05"),'and it comes back in step with the clock ('+(await E('__rs')).toFixed(3)+' s apart)');
+  await E("leaveMatch();0");await sleep(900);ok(await E("state==='menu'&&AUD.want==='lobby'&&!AUD.st"),'leaving: the roll stops, the lobby music comes');await waitE(P,"AUD.mus&&AUD.mus.n==='lobby'",15000,'lobby music');
+  await E("MATCH.lastMp='';MPN='candy';playMP('royale');0");await waitE(P,"state==='play'&&BRI.on",60000,'BR intro');await waitE(P,"AUD.st&&AUD.st.k==='intro'",8000,'intro build');ok(true,'Battle Royale opens with its wind and drums');
+  await waitE(P,"!BRI.on&&AUD.hitAt>0",20000,'SMASH');ok(await E("AUD.st&&AUD.st.k==='hit'"),'and the big hit on SMASH');await noMus('Battle Royale in Candy Kingdom',4500);
+  await E("leaveMatch();0");await sleep(1200);await E("tutStart('full');0");await waitE(P,"TUT.on&&state==='play'",60000,'the lesson');await noMus('the lesson');await E("leaveMatch();0");await waitE(P,"state==='menu'&&AUD.mus&&AUD.mus.n==='lobby'",60000,'the lobby music after the lesson');
+  ok(!req.some(u=>/audio\/(city|sweet)\./.test(u)),'the maps\' themes were never asked for ('+[...new Set(req.filter(u=>/\/audio\//.test(u)).map(u=>u.replace(/.*\//,'').replace(/\?.*/,'')))].join(' ')+')');
+  // sound effects off, music on: a match is silent, no lone drum roll
+  await E("save.sfx=false;audVol();MATCH.lastMp='';MPN='city';playMP('classic');0");await waitE(P,"state==='play'",60000,'Classic with the effects off');await E("timeLeft=6.9;0");await sleep(600);ok(await E("!AUD.st"),'effects off in Settings: no drum roll either');await E("save.sfx=true;audVol();leaveMatch();0");await waitE(P,"state==='menu'&&AUD.mus&&AUD.mus.n==='lobby'",60000,'the lobby music');
+
+  // the maps' own themes are kept for later: with the switch on everything below works as it did
+  await E("AUD.maps=true;save.map='city';renderer.render=__R0;0");
   // Solo: its own track, never two tracks at once
   await sleep(500);let mem0=await E("JSON.stringify(Object.keys(AUD.spr).sort())");
   await E("playSolo();0");await sleep(300);
@@ -104,7 +132,7 @@ try{
   await E("MATCH.lastMp='';MPN='city';playMP('classic');0");await waitE(P,"state==='play'&&AUD.mus&&AUD.mus.n==='city'",25000,'the map\'s theme in Classic');ok(true,'Classic plays the map\'s theme too');
   ok(await E("AUD.mus.lift===0&&AUD.mus.src.playbackRate.value===1"),'Classic starts at the normal speed');
   await E("timeLeft=29;0");await sleep(1800);ok(await E("AUD.mus.lift===3&&Math.abs(AUD.mus.src.playbackRate.value-1.0595)<.005"),'with 30 seconds left the music lifts: '+await E("AUD.mus.src.playbackRate.value.toFixed(3)")+' times as fast');
-  await E("{const f=musRise;musRise=()=>{const t=timeLeft;f();window.__rs=AUD.st?AUD.st.end-AUD.st.t0-.4-t:9}}timeLeft=6.9;0");await sleep(400);ok(await E("AUD.rise===1&&AUD.st&&AUD.st.k==='rise'"),'with 7 seconds left the drum roll starts');
+  await E("timeLeft=6.9;0");await sleep(400);ok(await E("AUD.rise===1&&AUD.st&&AUD.st.k==='rise'"),'with 7 seconds left the drum roll starts');
   const top=await E("__rs");ok(Math.abs(top)<.05,'it is loudest when the whistle blows ('+top.toFixed(3)+' s apart; the roll\'s last .4 s ring on after it)');
   await E("leaveMatch();0");await sleep(1500);ok(await E("state==='menu'&&AUD.want==='lobby'&&!AUD.st"),'leaving the match: back to the lobby music, the rise stops');
 
@@ -124,7 +152,7 @@ try{
   await E("leaveMatch();0");await sleep(1500);
   // music off from the start: the theme is neither fetched nor decoded; switched on, it comes
   const Q=await player(b,{name:'Quiet',vp:{width:390,height:844},extra:{...SAVE,mus:false}});const get=[];Q.p.on('request',r=>get.push(r.url()));await sleep(600);await Q.p.mouse.click(195,300);
-  await waitE(Q,"!!(AUD.spr.sfx&&AUD.spr.smash)",30000,'effects without music');await sleep(9000);
+  await Q.E("AUD.maps=true;0");await waitE(Q,"!!(AUD.spr.sfx&&AUD.spr.smash)",30000,'effects without music');await sleep(9000);
   ok(await Q.E("!AUD.mus&&!AUD.spr.lobby&&!AUD.raw.lobby&&save.mus===false")&&!get.some(u=>/theme/.test(u)),'music off: the lobby theme is not loaded at all');
   await Q.E("playSolo();0");await waitE(Q,"state==='play'&&AUD.want===null",60000,'a match without music');await sleep(1500);ok(await Q.E("!AUD.mus&&!AUD.spr.city&&!AUD.raw.city")&&!get.some(u=>/city\.(mp3|json)/.test(u)),'a match without music does not load the map\'s theme either');await Q.E("leaveMatch();0");await sleep(2500);ok(await Q.E("state==='menu'&&!AUD.mus&&!AUD.spr.lobby")&&!get.some(u=>/theme/.test(u)),'nor after a match');
   await Q.p.click('#gearBtn',{force:true});await sleep(600);await Q.p.click('#musBtn',{force:true});await waitE(Q,"AUD.mus&&AUD.mus.n==='lobby'&&AUD.mb.gain.value>.1",15000,'theme after switching music on');ok(true,'switched on in Settings: the theme comes');

@@ -3,7 +3,21 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (24 December 2026, late: build 2026-12-24e, for the test copy)
+## Where things stand (25 December 2026: build 2026-12-25a, for the test copy)
+
+The owner: "I want you to remove the music from the maps for now but keep all of the sound effects like walking and the winning and the timer and squashing and everything
+just remove the music. [...] Keep the music for the lobby though."
+
+- **No music in the matches**, in every mode and in the lesson. The lobby, the start and the menus keep the owner's song; it fades out when a match starts and comes back after the
+  tune for the result, as before. Every sound effect is as it was, just as loud: smashes, squashing, abilities, the clock in the last five seconds, the whistle, the tunes for winning.
+- **One switch** brings the maps' themes back: `AUD.maps` in `index.html` (false now). The themes stay in `audio/` (`city`, `sweet`) but no phone downloads them, and a match holds
+  about 24 MB less than in 2026-12-24e.
+- **The two build-ups without notes stay as sound effects**: wind, drums and the hit on SMASH in Battle Royale's opening, and the drum roll in the last seven seconds of Classic. They follow
+  the effects' switch and volume now. The pause stops the roll, and it comes back in step with the clock.
+- **There is no footstep sound** in the game and there was none before (the owner named "walking"): what is heard on the way are the small things that break.
+- Everything else is 2026-12-24e, below, which went to the test copy only.
+
+## Before that (24 December 2026, late: build 2026-12-24e, test copy only)
 
 The owner: "On the suburban city you get too big that the map doesn't load very well in the distance. In the candy kingdom it's perfectly fine [...] I'm not saying it
 should be harder to get big but the loading thing needs to be fixed. The minimap needs to be updated to look better like candy kingdom as well and change the music in game to
