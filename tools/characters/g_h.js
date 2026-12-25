@@ -24,7 +24,7 @@ MK('banana','Banana',(()=>{
   return (x,y,z)=>{const s0=y+.25,X=x+.14-.17*s0*s0*(s0>0?.62:.2),ax=ab(X);let b=sup(X,y-.24,z,.84,1.24,.8,2.25);let h=O(b,FR);h=PT(h,Mx(ab(fr(at(X,z)*6/(2*PI))-.5)*.9-.02,.5-y),FR2,.03);h=PT(h,1.36-y-.05*sin(X*20),BR,.05);
     h=blush(h,X,y,z,PK,{x:.56,y:.22,a:.12});h=toy(h,X,y,z,{x:.32,y:.07});h=grin(h,X,y,z,{k:'open',y:-.22,w:.24,h:.17,c:.5});
     // cool shades pushed up
-    if(z>-.3){const F=b,u=ax-.33,v=y-.7+.12*(ax-.33);const m=rr2(u,v,.25,.155,.12);let q=O(lay(F,m-.045,.09,.04),FM);q=U(q,O(lay(F,m,.125,.04),SG),.004);q=PT(q,Mx(rr2(...R2(X+.33*(X<0?1:-1)+.05,v,-.5),.025,.1,.02),.1-F),WHT,.012,.35);q=U(q,O(lay(F,seg2(X,y-.75,-.1,0,.1,0)-.04,.1,.03),FM),.01);h=U(h,q,.006)}else h=U(h,O(lay(b,ab(y-.74)-.045,.06,.03),FM),.006);if(z<=.35)h=U(h,O(lay(b,Mx(ab(y-.73)-.05,z-.36),.07,.03),FM),.006);
+    if(z>-.3){const F=b,u=ax-.33,v=y-.7+.12*(ax-.33);const m=rr2(u,v,.25,.155,.12);let q=O(lay(F,m-.045,.09,.04),FM);q=U(q,O(lay(F,m,.125,.04),SG),.004);q=PT(q,Mx(rr2(...R2(X+.33*(X<0?1:-1)+.05,v,-.5),.025,.1,.02),.1-F),WHT,.012,.35);q=U(q,O(lay(F,seg2(X,y-.75,-.1,0,.1,0)-.04,.1,.03),FM),.01);h=U(h,q,.006)}else h=U(h,O(lay(b,ab(y-.74)-.045,.06,.03),FM),.006);if(z<=.62)h=U(h,O(lay(b,Mx(ab(y-.73)-.05,z-.62),.07,.03),FM),.006);
     // the peel, folded down like a collar
     {const r=hy(x,z),a=at(x,z),n=5,st=2*PI/n,k=Math.floor(a/st),d=a-(k+.5)*st,t=PL(r,y,0),w=mix(.56,.05,Math.pow(clamp(t[1],0,1),1.25));let p=smax(t[0],ab(d)*mn(r,1.3)-w,.05);let P=O(p,YE);P=PT(P,Mx(ab(d)*r-.018,.12-t[1]),YE2,.02);P=PT(P,.94-t[1],BR,.03);let c=O(smax(b-.055,y+.7-.05*cos(a*n+PI),.05),YE);h=U(h,U(c,P,.05),.01)}
     return h}})(),(()=>{
