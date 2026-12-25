@@ -3,7 +3,19 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (25 December 2026: build 2026-12-25a, released to the live game)
+## Where things stand (25 December 2026: build 2026-12-25b, for the test copy)
+
+The owner films a video: "is there anyway you can give me all the skins and equipment on one of the accounts and a lot of coins. I don't want random people have all of this but just me".
+
+- **A private code** (`GIFT` in `index.html`), typed in place of a player's name (Profile, Edit, or Switch player, Add player). There are two: one gives that player every character, all
+  equipment, everything for the profile, both worlds and 1,000,000 coins; the other only the coins, because with everything owned the Skin and Equipment Wheels have nothing left to win.
+  A new player is asked for a name after the code. Nothing on the screens hints at it, and any other name is just a name.
+- **The codes are not in the repository** (it is public), only a slow hash of each (PBKDF2, 600,000 rounds). The owner has them. If one gets out: replace its hash, see `tests/README.md`.
+- Level, wins, statistics, world bars and the other players on the device stay as they are. Typed again, a code fills the coins up to 1,000,000.
+- **Small fix:** the reveal of a reward from an achievement showed a number under it ("2") instead of the achievement's name.
+- **New test:** `gifttest.js`.
+
+## Before that (25 December 2026: build 2026-12-25a, released to the live game)
 
 The owner: "I want you to remove the music from the maps for now but keep all of the sound effects like walking and the winning and the timer and squashing and everything
 just remove the music. [...] Keep the music for the lobby though."
