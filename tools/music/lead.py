@@ -2,7 +2,7 @@
 import os,sys,re;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from engine import *
 n,bpm,sw=sys.argv[1],float(sys.argv[2]),float(sys.argv[3]);src=open(sys.argv[5] if len(sys.argv)>5 else S+f'music/{n}.py').read();ns={}
-exec('\n'.join(l for l in re.split(r'\n(?=\S)',src) if re.match(r"([A-G][bs]?4s?,|r1, r2|r = |RF|RD|MB)",l)),globals(),ns);y,_=sf.read(S+f'music/out/{n}.wav');x=flt(y.mean(1),200,5000);spb=60/bpm*SR
+exec('\n'.join(l for l in re.split(r'\n(?=\S)',src) if re.match(r"([A-G][bs]?4s?,|r1, r2|r = |up = |sk = |RF|RD|RE|MB)",l)),globals(),ns);y,_=sf.read(S+f'music/out/{n}.wav');x=flt(y.mean(1),200,5000);spb=60/bpm*SR
 for sec in sys.argv[4].split(','):
     ab,k=sec.split(':');a,b_=map(int,ab.split('-'));M=ns[k];Q=[]
     for b in range(a,b_):

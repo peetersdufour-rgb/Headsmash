@@ -69,7 +69,8 @@ const stages=async(lim)=>{let cont=true,radii=[],holds=0;for(let s=0;s<lim;s++){
   if(r.end)break;if(r.hold){if(++holds>=2)break;continue}if('r' in r){radii.push(r.r.toFixed(0));if(!r.inside||!r.ok||!r.lim)cont=false}}return {cont,radii,holds}};
 let sg=await stages(30);
 ok(sg.cont&&sg.radii.length>=3,'every stage ends at its circle, the next one is inside it, never below the room needed: '+sg.radii.join(' > '));
-ok(sg.holds>=1&&await E('Z.hold&&Z.ph===0&&brPlan()>=Z.r-Math.max(3,Z.r*.04)'),'sixteen survivors early on: the zone holds at '+(await E('Z.r')).toFixed(0)+' (room needed now '+(await E('brRoom()')).toFixed(0)+')');
+// (it also holds where water would take the last of that room: then the need is a little under the circle, but more than the stage's own size)
+ok(sg.holds>=1&&await E('Z.hold&&Z.ph===0&&(brPlan()>=Z.r-Math.max(3,Z.r*.04)||brRoom()>B*BR.st[Z.st].f)'),'sixteen survivors early on: the zone holds at '+(await E('Z.r')).toFixed(0)+' (room needed now '+(await E('brRoom()')).toFixed(0)+')');
 await E('hudTick()');ok(await E("$('tmL').textContent==='ZONE HOLDS'&&!$('tm').classList.contains('hot')"),'pill says ZONE HOLDS');
 // late in a match the room fades away, so the zone always closes in the end (no stalls)
 await E('Z.T=BR.late[1]+1');ok(await E('brRoom()===0'),'after '+await E('BR.late[1]')+' s the room needed is gone');

@@ -60,3 +60,22 @@ Three small checks: `soft.py` (how tiring a track is: sharpness, attacks a secon
 is used. Since build 2026-12-24d the song also plays under the start film: it starts two bars before bar 8 of the loop, where the beat comes in, and the logo lands on
 that moment. Whoever changes the loop has to look at `MUSBEAT` (that bar), `INX.plan` (eight beats at 127 BPM) and `INX.key` (the half step that puts the film's sounds in
 the song's key).
+
+## The themes of the maps (24 December 2026)
+
+**Switched off since 25 December 2026** ("remove the music from the maps for now but keep all of the sound effects"): only the lobby has music. `AUD.maps=true` in `index.html` brings them back.
+The files stay in `audio/`; the two build-ups are used as sound effects.
+
+"Change the music in game to something that fits the theme." The lobby keeps the owner's song; in a match the map plays its own theme, in every mode:
+
+| Script | File in the game | What it is |
+|---|---|---|
+| `city.py` | `audio/city.mp3` | Suburban City: a sunny drive through town. 118 BPM, F major, 32 bars (65.1 s). Soft house beat, round disco bass, clean guitar and electric piano; bars 17-24 open up (D flat, E flat, F) with the piano |
+| `sweet.py` | `audio/sweet.mp3` | Candy Kingdom: sweet and dreamy. 108 BPM, G major, 28 bars (62.2 s). Warm breathing chords, a skipping beat, a soft plucked tune with a little celesta; bars 9-16 float (piano, harp) |
+| `cues.py` | `audio/cues.mp3` | Two build-ups without notes, so they fit both: the drum roll before SMASH in Battle Royale, and the one in the last 7 seconds of Classic |
+
+Each script writes `music/out/<name>.wav` in `HS_WORK` in under a minute; `music_file.py city audio 118 32 1.3`, `music_file.py sweet audio 108 28 1.32` and `music_file.py cues audio`
+make the game's files (128 kbit/s; the last number is the volume in the game: about -23 dBFS on the music bus, a little below the smashes). When a file changes, raise `AUD.q` in `index.html`.
+Checks: `soft.py` (both are softer than the owner's song: 2-5 kHz 22-41 % and 13-18 % against 47 %), `lead.py` (the tune is the strongest pitch for 90 % of its notes), `tests/audloop.js`.
+In the last 30 seconds of Classic and near the end of Battle Royale the game plays the theme up to a semitone faster (`musLift`); a Solo round stays relaxed.
+The four older match tracks and the note player for them are gone (last in build 2026-12-24d).
