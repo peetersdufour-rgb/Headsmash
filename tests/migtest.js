@@ -20,13 +20,12 @@ const old={v:3,coins:1234,xp:L18,lvClaim:LV,tut:1,tutR:1,owned:['robot','classic
     mp:{city:25,tropical:10,frozen:5},abu:{magnet:20},rc:{objs:400,sq:4,atk:6,elim:3},br:{n:4,pl:30,t3:1,best:2,sv:600,svx:250}}};
 p=await page(old);let E=p.E;
 const S=await E('JSON.parse(JSON.stringify(save))');
-ok(S.v===6&&!('dc' in S)&&!('fx' in S),'old save upgraded to version 6 (got '+S.v+'), nothing left of the daily chest and the smash effects');
+ok(S.v===7&&!('dc' in S)&&!('fx' in S)&&!('accs' in S)&&!('tk' in S),'old save upgraded to version 7 (got '+S.v+'), nothing left of the daily chest, smash effects, accessories and free spins');
 ok(S.xp===old.xp&&S.lvClaim===old.lvClaim&&S.pend.length===0,'XP and level kept, no level reward paid again (level '+LV+')');
-const fxp=await E('FXPAID.confetti');ok(fxp>0&&S.coins===old.coins+750+fxp,'coins kept, plus the two coin rewards of the full Suburban City bar and what the smash effect cost, '+fxp+' ('+S.coins+')');
+const fxp=await E('FXPAID.confetti'),oldP=S.rv.filter(x=>x.t==='coins'&&/old characters/.test(x.src)).reduce((a,x)=>a+x.n,0),rvC=S.rv.filter(x=>x.t==='coins').reduce((a,x)=>a+x.n,0);
+ok(fxp>0&&oldP>0&&S.coins===old.coins+rvC,'coins kept, plus what is shown to the player: the smash effect ('+fxp+'), old characters, accessories and free spins ('+oldP+') and the rewards of the full bar ('+(rvC-fxp-oldP)+'): '+S.coins);
 ok(S.rv.some(x=>x.t==='coins'&&x.n===fxp&&/paid back/.test(x.src)),'the refund is shown among the rewards');
-const tkL=JSON.parse(await E(`JSON.stringify(['s','e'].map(k=>LVR.slice(2,${LV}+1).flat().filter(r=>r.t==='tk'&&r.k===k).length))`));ok(tkL[0]>0&&S.tk.s===tkL[0]&&S.tk.e===tkL[1],'free spins for the levels already reached: '+S.tk.s+' Skin Wheel, '+S.tk.e+' Equipment Wheel');
-ok(S.accs.includes('ac_cone')&&S.owned.includes('robot~brick')&&S.accs.includes('ac_party')&&S.rv.length>4&&S.rv.length<20,'cosmetics added to earlier levels and to the world bar are given, once ('+S.rv.length+' to reveal)');
-ok(old.owned.filter(x=>x!=='classic'&&x!=='confetti').every(x=>S.owned.includes(x))&&S.skin==='ninja'&&S.owned.every(x=>!/^(classic|confetti)$/.test(x)),'every character kept, still equipped ('+S.owned.length+' now)');
+ok(!S.rv.some(x=>['char','acc','tk'].includes(x.t))&&S.owned.join()==='robot'&&S.skin==='robot','the old characters are gone, nobody gets a new one for nothing: '+S.owned.join()+', worn: '+S.skin);
 ok(JSON.stringify(S.abil)==='["magnet","double"]','equipped abilities kept');
 ok(JSON.stringify(S.achD.slice().sort())===JSON.stringify(old.achD.slice().sort()),'achievements kept, none paid twice ('+S.achD.length+')');
 ok(S.maps.join()==='city,tropical,frozen,candy'&&S.pendMaps.join()==='candy','unlocked worlds kept, no unlock celebration for worlds already open; Candy Kingdom, which came later, is open and is celebrated');
@@ -34,9 +33,9 @@ ok(S.wp===wpF,'World Points start at the threshold of the furthest open world ('
 ok(Object.keys(S.bestW||{}).length===0&&S.st.so.m===0,'no invented Solo scores or Solo matches');
 ok(S.st.objs===5000&&S.st.md.classic===30&&S.st.wm.royale===2&&S.bestM.classic===15000&&S.matches===40&&S.wins===9,'statistics and best scores kept');
 ok(S.cbt===1&&S.tut===1,'a finished tutorial counts for both lessons (tut '+S.tut+', cbt '+S.cbt+')');
-const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===6&&raw.wp===wpF,'the upgraded save is written to storage');
+const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===7&&raw.wp===wpF,'the upgraded save is written to storage');
 await p.load();const S2=await E('JSON.parse(JSON.stringify(save))');
-ok(S2.tk.s===S.tk.s&&S2.tk.e===S.tk.e&&S2.wp===S.wp&&S2.coins===S.coins&&S2.xp===S.xp&&S2.achD.length===S.achD.length&&S2.rv.length===S.rv.length&&S2.pend.length===0&&S2.maps.join()===S.maps.join()&&S2.pendMaps.join()===S.pendMaps.join()&&JSON.stringify(S2.wbar)===JSON.stringify(S.wbar),'reloading changes nothing (the upgrade runs once)');
+ok(S2.v===7&&S2.owned.join()===S.owned.join()&&S2.wp===S.wp&&S2.coins===S.coins&&S2.xp===S.xp&&S2.achD.length===S.achD.length&&S2.rv.length===S.rv.length&&S2.pend.length===0&&S2.maps.join()===S.maps.join()&&S2.pendMaps.join()===S.pendMaps.join()&&JSON.stringify(S2.wbar)===JSON.stringify(S.wbar),'reloading changes nothing (the upgrade runs once)');
 ok((await E("$('wjWp').textContent"))==='Complete'&&(await E("$('wjWn').textContent"))==='Suburban City'&&parseFloat(await E("$('wjBar').style.width"))===100&&(await E('save.map'))==='city','home: Suburban City complete, its bar full');
 
 // ---- Stats tabs
@@ -50,7 +49,7 @@ if(SH)await p.screenshot({path:SH+'/st_solo.png'});
 await E("document.querySelector('#stats [data-st=cl]').click()");await p.waitForTimeout(200);t=await E("$('statGrid').innerText");
 ok(/30\s*Matches/.test(t)&&/7\s*Wins/.test(t)&&/23%\s*Win rate/.test(t)&&/15,000/.test(t),'Classic tab: matches, wins, win rate, best score');
 // a Classic match records its world's best score, and pays no World Points
-await E("PGT.on=true;LASTR=pgMatchEnd({rank:2,n:16,score:7777,mode:'classic',map:'city',char:'ninja',atk:1,atkT:2,dg:0,elim:0});renderStats()");
+await E("PGT.on=true;LASTR=pgMatchEnd({rank:2,n:16,score:7777,mode:'classic',map:'city',char:'panda',atk:1,atkT:2,dg:0,elim:0});renderStats()");
 t=await E("$('statGrid').innerText");ok(/15,000/.test(t)&&(await E('save.bestW.city|0'))>=0&&(await E('save.wp'))===wpF,'a Classic match keeps the best score and pays no World Points');
 if(SH)await p.screenshot({path:SH+'/st_classic.png'});
 await E("document.querySelector('#stats [data-st=br]').click()");await p.waitForTimeout(200);t=await E("$('statGrid').innerText");
