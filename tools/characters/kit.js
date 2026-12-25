@@ -110,7 +110,7 @@ const pop=(x,y,z,o)=>{o=o||{};const k=1-(o.ck==null?.1:o.ck)*clamp(y,-1,1);retur
 const lay=(F,m,h,r)=>smax(F-h,m,r||.03);
 // big shiny eyes: x,y place, a,b half width and height, t tilt, g glow low in the eye, lid [colour,height,slope], rg ring, c colour, st stars
 function toy(f,x,y,z,o){if(z<(o.z0||0))return f;const F=D(f);if(F>.3||F<-.4)return f;const X=o.x||.37,Y=o.y==null?-.05:o.y,A=o.a||.172,B=o.b||.27;
-  for(const s of[-1,1]){if((o.only&&o.only!==s)||x*s<-.12)continue;const [u,v]=R2(x-X*s,y-Y,(o.t||0)*s),m=e2(u,v,A,B);if(m>.2)continue;const dm=.06*sq(Mx(0,1-u*u/(A*A)-v*v/(B*B))),K=B/.25;
+  for(const s of[-1,1]){if((o.only&&o.only!==s)||(!o.mid&&x*s<-.12))continue;const [u,v]=R2(x-X*s,y-Y,(o.t||0)*s),m=e2(u,v,A,B);if(m>.2)continue;const dm=.06*sq(Mx(0,1-u*u/(A*A)-v*v/(B*B))),K=B/.25;
     if(o.rg)f=U(f,O(lay(F,m-(o.rw||.04),.012,.02),o.rg),.004);
     let e=O(smax(F-.014-dm,m,.02)*.92,o.c||EYK,o.em);
     if(o.g)e=PT(e,Mx(e2(u,v,A*.76,B*.8),v+B*.12),o.g,.17*K,o.ge);
