@@ -8,5 +8,5 @@ await p.goto(URL);const t0=Date.now(),seen=new Set();for(;;){const s=await p.eva
 ok(seen.has('run')&&seen.has('fly')&&seen.has('hit')&&seen.has('out'),`the start plays to its end (${[...seen]}, ${((Date.now()-t0)/1000).toFixed(1)} s here)`);await p.waitForTimeout(1500);
 const click=s=>p.evaluate(s=>document.querySelector(s).click(),s),hid=id=>p.evaluate(i=>document.getElementById(i).classList.contains('hide'),id);
 await click('.dock [data-open="locker"]');await p.waitForTimeout(2000);ok(!await hid('locker'),'the Locker opens');await click('#locker .gback');await p.waitForTimeout(500);
-await click('.dock [data-open="shop"]');await p.waitForTimeout(3000);ok(!await hid('shop'),'the Shop opens');ok(await p.evaluate(()=>document.querySelectorAll('#shBody .whcv').length===3),'with its three wheels');await click('#shop .gback');await p.waitForTimeout(500);
+await click('.dock [data-open="shop"]');await p.waitForTimeout(3000);ok(!await hid('shop'),'the Shop opens');ok(await p.evaluate(()=>document.querySelectorAll('#shBody .whcv').length===9),'with its nine wheels');await click('#shop .gback');await p.waitForTimeout(500);
 ok(!er.length,'no page errors '+er);ok(!miss.length,'no missing files '+miss);console.log(bad?bad+' FAILED':'ALL PASS');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',String(e).slice(0,400));process.exit(1)});
