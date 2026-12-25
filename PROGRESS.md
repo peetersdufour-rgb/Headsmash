@@ -23,6 +23,14 @@ locker square and the wheel square".
 - **Locker:** the menu is a sheet: down, the character stands above it; up, the cards have three quarters of the screen. By handle, tabs or the cards themselves (`lktest.js`, three sizes).
 - **Every character stands in the middle of its card** (the middle of the body, not of the picture: tails, wings and shadows do not pull it aside); wide ones are drawn smaller on the wheel.
 - The two filming codes work as before; for the new characters the first one has to be typed once more.
+- **App cover and start picture** with the new robot, and with a happy face: the owner about the first, mean one: "You can make it less evil". The face is drawn per pixel in `tools/studio/cover.js` (`smile`).
+- **Light models rebuilt for 23 characters:** stripes, scales, jewels and tiles had kept the simplifier from working, so hands and hair came out crumpled (the Disco Ball even in full size). `make.js` now frees the
+  lines between colours outside the face when the error is large. `chtest.js` opens all 119, both models, and compares them.
+- **Stats, World high scores:** the stars stood on top of each other and the locked world was squeezed to a narrow column on every phone (an older bug); fixed.
+- **Tests:** all suites pass on this build, the ones about the Shop, the Locker, saves and phone sizes rewritten or extended (`lktest`, `chtest`, `whtest`, `cztest`, `migtest`, `fittest` with 16 screen sizes).
+  Side by side in Safari's engine with the live 2026-12-25a (lobby, Locker, Classic match): the peak is about 110 MB lower, a match draws 125,000 instead of 259,000 triangles, no crash. A match waits up
+  to 8 seconds for its characters when the connection is slow. The published test copy (main 5966bcf) equals the tested files; both filming codes and an old save were tried there. **Not tested: a real iPhone.**
+- **To release it** (only after the owner's yes): merge this branch into main, root equals `test/`. The way back on main: `git checkout ee2a030 -- index.html` (2026-12-25a), and the icons and manifest from the same commit.
 
 ## Build 2026-12-25b (25 December 2026, test copy): the filming account
 
