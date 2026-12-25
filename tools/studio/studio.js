@@ -84,8 +84,8 @@ ST.tweak=tweak;ST.S=S;ST.cam=cam;ST.env=env;window.__ST=ST;return true})()`;
 
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const open=async()=>{const p=await b.newPage({viewport:{width:420,height:420}});p.on('pageerror',e=>console.log('PAGE ERROR',String(e).slice(0,400)));p.on('console',m=>{if(m.type()==='error')console.log('console',m.text().slice(0,600))});
-    await p.addInitScript(()=>{localStorage.clear();localStorage.setItem('headsmash-reset','2');localStorage.setItem('headsmash-save',JSON.stringify({v:6,tut:1,cbt:1,coins:0,owned:['robot'],skin:'robot',map:'city',maps:['city']}))});
-    await p.goto(BASE);await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&introGone&&figLoAll()'),null,{timeout:180000});
+    await p.addInitScript(()=>{localStorage.clear();localStorage.setItem('headsmash-reset','2');localStorage.setItem('headsmash-save',JSON.stringify({v:7,tut:1,cbt:1,coins:0,owned:['robot'],skin:'robot',map:'city',maps:['city']}))});
+    await p.goto(BASE);await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&introGone'),null,{timeout:180000});
     await p.evaluate(()=>__ev('paused=true;pauseDraw=0;0'));   // the game stands still while the studio works
     await p.evaluate(s=>__ev(s),STUDIO);return p};
   const run=async(pick,body)=>{let k=0,jobs=null,ms=0;const t0=Date.now();await Promise.all([...Array(LANES)].map(async()=>{const p=await open(),ids=await p.evaluate(c=>__ev(c),body.setup);if(!jobs)jobs=pick(ids);while(k<jobs.length){const id=jobs[k++],t1=Date.now();try{const u=await p.evaluate(body.shot,[id,N]);fs.writeFileSync(path.join(out,body.file(id)+'.png'),Buffer.from(u.split(',')[1],'base64'))}catch(e){console.log('FAILED',id,String(e).slice(0,500))}ms+=Date.now()-t1}await p.close()}));console.log(jobs.length+' pictures in '+((Date.now()-t0)/1000).toFixed(1)+' s, '+(ms/jobs.length/1000).toFixed(2)+' s each')};

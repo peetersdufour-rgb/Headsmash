@@ -60,7 +60,7 @@ const CV=(()=>{
         puff(-.98,.1,-3,.52);puff(1.02,.02,-3.2,.6);puff(.78,.72,-4,.3);puff(-.72,.86,-4,.36);puff(-1.25,.55,-3.6,.3);puff(.16,-.12,-3.5,.62);puff(1.3,.42,-3.6,.3)});
       return {g,cam:C,size:9,sun:0xfff3dc,key:1.5,dir:[.75,.78,.55],soft:.5,sky:'#d6e6ff',low:'#b9d2ff',dome:1.25,sat:1,ex:1.0}},
     // the giant: the game's own robot, its body and arms made stronger for this close view
-    hero(){const g=ST.model(q=>{const c=makeChar('robot',false,0),W=new THREE.Group();q.add(W);W.add(c.g);c.g.updateMatrixWorld(true);
+    hero(){const g=ST.model(q=>{const c=makeChar('robot',false),W=new THREE.Group();q.add(W);W.add(c.g);c.g.updateMatrixWorld(true);
         const put=(k,p,r,s)=>{const m=c[k];W.add(m);m.position.set(...at(...p));m.rotation.set(r[0],r[1],r[2],'YXZ');m.scale.setScalar(s);return m};
         for(const m of c.headP.children)if(m.userData.figPart)short(m,.17);c.headP.add(screen());rims(c.headP);seams(c.torso);const h=put('headP',[0,0,0],CV.head,CV.size),o=new THREE.Vector3(0,1.02,0).applyEuler(h.rotation).multiplyScalar(CV.size);h.position.set(...at(CV.pos[0],CV.pos[1],.2)).sub(o);
         for(const [k,p,r,s] of CV.body)put(k,p,r,s);for(const k of['legL','legR'])c[k].visible=false;c.legL.parent.remove(c.legL);c.legR.parent.remove(c.legR)});
