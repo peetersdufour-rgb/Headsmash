@@ -8,13 +8,13 @@ async function page(save){const ctx=await b.newContext({viewport:{width:390,heig
   await ctx.addInitScript(s=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
     localStorage.setItem('headsmash-save',JSON.stringify(s))},save);
   const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')p.errs.push(m.text().slice(0,200))});
-  await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
+  await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:120000});
   p.E=s=>p.evaluate(s=>__ev(s),s);return p}
 const base={coins:0,owned:['robot','classic'],skin:'robot',fx:'classic',abil:['shield','jump']};
 
 // ---- 1. Solo
 let p=await page(Object.assign({v:4,tut:1,cbt:1,map:'tropical',maps:['city','tropical'],bots:7},base));const E=p.E;
-await E("playSolo()");await p.waitForTimeout(400);
+await E("playSolo()");await p.waitForFunction(()=>__ev('state==="play"||TUT.on'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(400);
 const s1=await E("({mode:MODE.id,solo:!!MODE.solo,map:MAPID,mm:MATCH.map,n:heads.length,st:state,cls:$('abBar').className,cbVis:!!$('cbAtk').offsetParent,abVis:!!$('ab0').offsetParent})");
 ok(s1.mode==='solo'&&s1.solo&&s1.st==='play','PLAY SOLO starts a Solo match ('+s1.mode+')');
 ok(s1.map==='city'&&s1.mm==='city','a save that had chosen Tropical Paradise plays Suburban City while that world is being rebuilt ('+s1.map+')');
@@ -64,15 +64,15 @@ ok(p.errs.length===0,'no page errors ('+p.errs.slice(0,3).join(' | ')+')');await
 
 // ---- 3. the lessons
 p=await page(Object.assign({v:4,tut:0,cbt:0,map:'city'},base));
-await p.E("playSolo()");await p.waitForTimeout(400);
+await p.E("playSolo()");await p.waitForFunction(()=>__ev('state==="play"||TUT.on'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(400);
 let t=await p.E("({on:TUT.on,kind:TUT.kind,n:$('tutN').textContent,seg:$('tutSeg').children.length,mode:MODE.id,cb:!!$('cbAtk').offsetParent})");
 ok(t.on&&t.kind==='solo'&&t.n==='STEP 1 OF 5'&&t.seg===5,'the first PLAY SOLO starts the basics lesson ('+t.n+')');ok(t.mode==='solo'&&!t.cb,'the basics lesson plays by Solo rules (no Attack or Dodge)');
 await p.E("$('tutSkip').click()");await p.waitForTimeout(300);
 t=await p.E("({tut:save.tut,cbt:save.cbt,mode:MODE.id,st:state,on:TUT.on})");ok(t.tut===2&&t.cbt===0&&t.mode==='solo'&&t.st==='play'&&!t.on,'skipping it goes straight into a Solo match; the combat lesson is still to come');
 await p.E("leaveMatch()");await p.waitForTimeout(200);
-await p.E("playMP('royale')");await p.waitForTimeout(400);
+await p.E("playMP('royale')");await p.waitForFunction(()=>__ev('state==="play"||TUT.on'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(400);
 t=await p.E("({on:TUT.on,kind:TUT.kind,n:$('tutN').textContent,next:TUT.next,s:TUT.s})");ok(t.on&&t.kind==='combat'&&t.n==='STEP 1 OF 2'&&t.s===4&&t.next==='royale','the first Multiplayer match starts with the combat lesson ('+t.n+')');
-await p.E("tutGo(8)");await p.waitForTimeout(1900);
+await p.E("tutGo(8)");await p.waitForFunction(()=>__ev("!$('tutDone').classList.contains('hide')"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(500);
 t=await p.E("({cbt:save.cbt,c:save.coins,t:$('tdT').textContent,b:$('tdPlayT').textContent,vis:!$('tutDone').classList.contains('hide')})");
 ok(t.cbt===1&&t.c===100&&t.vis,'finishing it pays the lesson reward once (+'+t.c+')');ok(/COMBAT LESSON/.test(t.t)&&t.b==='Play Battle Royale','the end card offers the mode that was chosen ('+t.b+')');
 await p.E("$('tdPlay').click()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(400);ok(await p.E("MODE.id==='royale'&&state==='play'&&!TUT.on"),'and starts it');
@@ -80,14 +80,14 @@ await p.E("briEnd&&briEnd();leaveMatch()");await p.waitForTimeout(200);await p.E
 ok(await p.E("save.coins===100"),'replaying the combat lesson pays nothing again');await p.E("$('tdHome').click()");
 ok(p.errs.length===0,'no page errors ('+p.errs.slice(0,3).join(' | ')+')');await p.context().close();
 // first match is Multiplayer and no basics yet: the whole lesson
-p=await page(Object.assign({v:4,tut:0,cbt:0,map:'city'},base));await p.E("playMP('classic')");await p.waitForTimeout(400);
+p=await page(Object.assign({v:4,tut:0,cbt:0,map:'city'},base));await p.E("playMP('classic')");await p.waitForFunction(()=>__ev('state==="play"||TUT.on'),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(400);
 t=await p.E("({kind:TUT.kind,n:$('tutN').textContent})");ok(t.kind==='full'&&t.n==='STEP 1 OF 7','someone whose first match is Multiplayer gets the whole lesson ('+t.n+')');
 await p.E("tutGo(8)");await p.waitForTimeout(1900);t=await p.E("({tut:save.tut,cbt:save.cbt,c:save.coins,r:save.cbtR})");ok(t.tut===1&&t.cbt===1&&t.c===250&&t.r===1,'it counts for both lessons and pays the tutorial reward once ('+t.c+')');
 await p.context().close();
 
 // ---- 4. the version 4 migration of an old save
 p=await page(Object.assign({v:3,tut:1,tutR:1,map:'city'},base));t=await p.E("({v:save.v,cbt:save.cbt,r:save.cbtR})");
-ok(t.v===6&&t.cbt===1&&t.r===1,'an old save that finished the tutorial has had the combat lesson (and its reward): no lesson, nothing paid twice');await p.context().close();
+ok(t.v===7&&t.cbt===1&&t.r===1,'an old save that finished the tutorial has had the combat lesson (and its reward): no lesson, nothing paid twice');await p.context().close();
 p=await page(Object.assign({v:3,tut:2,map:'city'},base));t=await p.E("({cbt:save.cbt,r:save.cbtR})");ok(t.cbt===2&&!t.r,'an old save that skipped the tutorial is not asked again');await p.context().close();
 p=await page(Object.assign({v:4,tut:1,cbt:0,map:'city'},base));t=await p.E("({cbt:save.cbt})");ok(t.cbt===0,'the migration runs once: a new player who only did the basics still gets the combat lesson after a reload');await p.context().close();
 

@@ -9,7 +9,7 @@ await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionS
   localStorage.setItem('headsmash-save',JSON.stringify({v:4,coins:0,tut:1,cbt:1,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city','tropical','frozen','neon','royal'],wp:2e6,abil:['shield','jump'],gq:'high'}))});
 await ctx.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));
-await p.goto(URL,{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:180000});
+await p.goto(URL,{waitUntil:'domcontentloaded',timeout:120000});await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:180000});
 const E=s=>p.evaluate(s=>__ev(s),s);
 const r=await E(`(async()=>{const mode=${JSON.stringify(mode)};const t0=performance.now();save.map='city';if(mode==='solo')playSolo();else{MATCH={mode,map:'city',lastMp:null};startGame()}const tStart=performance.now()-t0;
   if(BRI.on)briEnd();paused=true;pauseDraw=0;window.__noAdapt=true;renderer.setPixelRatio(.5);renderer.setSize(app.clientWidth,app.clientHeight,false);

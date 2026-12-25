@@ -13,7 +13,7 @@ async function page(url){const ctx=await b.newContext({viewport:{width:390,heigh
   await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
     localStorage.setItem('headsmash-save',JSON.stringify({v:4,tut:1,cbt:1,coins:0,owned:['robot','classic'],skin:'robot',fx:'classic',map:'city',maps:['city'],abil:['shield','jump'],gq:'high'}))});
   const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push('PE '+String(e.stack||e).slice(0,400)));p.on('console',m=>{if(m.type()==='error'&&!/favicon|net::ERR/.test(m.text()))p.errs.push(m.text().slice(0,300))});
-  await p.goto(url);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:240000,polling:500});
+  await p.goto(url);await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:240000,polling:500});
   p.E=s=>p.evaluate(s=>__ev(s),s);return p}
 // helpers in the page: step the world (drawing every few steps), size the player, find things, count pieces in flight
 const HELP=`window.gpFor=r=>{let lo=0,hi=1e6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(Rof(m)<r)lo=m;else hi=m}return lo};
@@ -34,9 +34,10 @@ async function tally(url){const p=await page(url),E=p.E;await E("playSolo()");
   await p.waitForFunction(()=>__ev("state==='play'&&MAPK==='city:solo'"),null,{timeout:120000});
   const r=JSON.parse(await E(`(()=>{paused=true;${HELP};setR(3);player.score=0;const P0={};for(const k in PGT)if(typeof PGT[k]==='number')P0[k]=PGT[k];const k=Math.floor(objs.length/60),L=objs.filter((o,i)=>i%k===0).slice(0,60);let i=0;   /* by their place in the list, so a thing broken before the pause does not shift the choice */
     for(const o of L){breakObj(o,player,i%3===0?'c':true);if(i%5===4)flushBatch(player,0,true);i++}flushBatch(player,0,true);
-    const pg={};for(const k in PGT)if(typeof PGT[k]==='number'&&!/^max/.test(k))pg[k]=PGT[k]-(P0[k]||0);return JSON.stringify({n:L.length,ids:L.map(o=>o.x.toFixed(2)+'/'+o.z.toFixed(2)).join(','),score:player.score,gp:+player.gp.toFixed(6),rs:+Rof(player.gp).toFixed(6),pg})})()`));
+    const pg={};for(const k in PGT)if(typeof PGT[k]==='number'&&!/^max/.test(k))pg[k]=PGT[k]-(P0[k]||0);return JSON.stringify({n:L.length,ids:L.map(o=>o.ped?'someone walking':o.x.toFixed(2)+'/'+o.z.toFixed(2)).join(','),score:player.score,gp:+player.gp.toFixed(6),rs:+Rof(player.gp).toFixed(6),pg})})()`));
   r.errs=p.errs.slice();await p.context().close();return r}
 if(URL0!=='none'){const A=await tally(URL0),B=await tally(URL);
+  if(A.ids!==B.ids){const a=A.ids.split(','),b=B.ids.split(',');console.log('different: '+a.map((x,i)=>x!==b[i]?i+' '+x+' '+b[i]:'').filter(Boolean).slice(0,6).join(' | '))}
   ok(A.ids===B.ids&&A.n===60,'both builds break the same 60 Suburban City objects (by place)');
   ok(A.score===B.score&&A.gp===B.gp&&A.rs===B.rs,`same score and growth as before the overhaul: score ${B.score} (was ${A.score}), growth points ${B.gp} (was ${A.gp}), size ${B.rs} (was ${A.rs})`);
   ok(JSON.stringify(A.pg)===JSON.stringify(B.pg),'same Solo world-bar counts: '+JSON.stringify(B.pg));

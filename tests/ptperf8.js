@@ -4,7 +4,7 @@ const {browser,player,vis,waitE,sleep}=require('./ptlib');
 (async()=>{const b=await browser();let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++};
 const J=async(P,e)=>JSON.parse(await P.E('JSON.stringify('+e+')'));
 try{
-  const N=['Ana','Ben','Cara','Dev','Eli','Fay','Gus','Hal'],SK=['robot','ninja','pumpkin','alien','robot','ninja','pumpkin','alien'];
+  const N=['Ana','Ben','Cara','Dev','Eli','Fay','Gus','Hal'],SK=['robot','panda','frog','pirate','robot','panda','frog','pirate'];
   const P=[];for(let i=0;i<8;i++){P.push(await player(b,{name:N[i],skin:SK[i],xp:4000+i*500,extra:{lvClaim:30}}));console.log('loaded',N[i])}
   const H=P[0],GS=P.slice(1);
   for(const Q of P)await Q.E("window.__R0=renderer.render;renderer.render=function(){};0");

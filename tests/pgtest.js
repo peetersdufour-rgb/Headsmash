@@ -3,24 +3,24 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const ctx=await b.newContext({viewport:{width:390,height:844}});
 await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
-  localStorage.setItem('headsmash-save',JSON.stringify({coins:-50,owned:['robot','classic','pumpkin','pumpkin'],skin:'pumpkin',fx:'classic',map:'city',titles:['rookie','rookie'],cm:{robot:500},cmC:{robot:1},abil:['magnet','double']}))});
+  localStorage.setItem('headsmash-save',JSON.stringify({coins:-50,owned:['robot','classic','panda','panda'],skin:'panda',fx:'classic',map:'city',titles:['rookie','rookie'],cm:{robot:500},cmC:{robot:1},abil:['magnet','double']}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
 let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
-const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()'),null,{timeout:100000});
+const load=async()=>{await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()'),null,{timeout:100000});
   await p.evaluate(()=>{const i=document.getElementById('intro');if(i)i.remove()});await p.waitForTimeout(300)};
 const E=s=>p.evaluate(s=>__ev(s),s);
 await load();
-// 1. save repair and version 6
+// 1. save repair and version 7
 const S=await E('JSON.parse(JSON.stringify(save))');
-ok(S.v===6,'save is now version 6 (got '+S.v+')');
+ok(S.v===7,'save is now version 7 (got '+S.v+')');
 ok(S.coins===0,'coins never below zero (got '+S.coins+')');
-ok(S.owned.filter(x=>x==='pumpkin').length===1&&S.titles.filter(x=>x==='rookie').length===1,'duplicate items removed');
-ok(S.icons.includes('pc_robot')&&S.icons.includes('pc_pumpkin'),'each owned character brings its portrait icon');
+ok(S.owned.filter(x=>x==='panda').length===1&&S.titles.filter(x=>x==='rookie').length===1,'duplicate items removed');
+ok(S.icons.includes('pc_robot')&&!('accs' in S)&&!('tk' in S),'the robot brings its portrait icon; no accessories and no saved spins any more');
 ok(!('cm' in S)&&!('cmC' in S),'character mastery data removed');
 ok(S.xp===0&&(await E('pgLv()'))===1&&S.lvClaim===1,'level 1, no XP');
 ok(Array.isArray(S.trails)&&Array.isArray(S.frames)&&Array.isArray(S.banners)&&S.trail===''&&S.st.atk===0&&S.st.dg===0&&S.st.wm,'new cosmetic lists, combat and per-mode win stats exist');
 ok(JSON.stringify(S.abil)==='["magnet","double"]','equipped abilities kept');
-const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===6,'the repaired save is written to storage');
+const raw=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')));ok(raw.v===7,'the repaired save is written to storage');
 // 1b. what a match pays (16 players): rank 1, 8, 16
 const pay=await E("[pgPay(PRG.xp,{rank:1,n:16,score:12000},MODES.classic),pgPay(PRG.xp,{rank:8,n:16,score:8000},MODES.classic),pgPay(PRG.xp,{rank:16,n:16,score:0},MODES.classic),pgPay(PRG.coins,{rank:1,n:16,score:40000},MODES.classic)].map(p=>pgSum(p))");
 ok(pay[0]===50+30+30+25,'winner, 12,000 points: 50 match + 30 points + 30 place + 25 victory = 135 XP (got '+pay[0]+')');
@@ -35,10 +35,9 @@ ok(S2.coins===S.coins&&S2.xp===S.xp&&S2.owned.length===S.owned.length&&S2.lvClai
 const c0=S2.coins;await E('pgAddXP(LVT[16]-save.xp+5);persist()');const S3=await E('JSON.parse(JSON.stringify(save))');
 ok((await E('pgLv()'))===16&&S3.lvClaim===16,'big XP gain: level 16, every level in between paid');
 ok(S3.pend.map(x=>x.L).join()==='2,3,4,5,6,7,8,9,10,11,12,13,14,15,16','levels 2..16 queued for the celebration');
-{const g=S3.rv.find(x=>/^Level 10 /.test(x.src));const q=await E(`(()=>{const g=${JSON.stringify(g||{})};return g.id?[rarOf('char',g.id),rarOf('char','pumpkin')]:null})()`);ok(g&&g.t==='char'&&g.id!=='pumpkin'&&S3.owned.includes(g.id)&&q&&q[0]===q[1]&&/already had/.test(g.src),'level 10 (Pumpkin Jack, already owned) gives another character of the same rarity: '+(g&&g.id))}
-ok(S3.titles.includes('street')&&S3.icons.includes('star')&&S3.accs.includes('ac_party')&&S3.emotes.includes('dance')&&S3.owned.includes('robot~frost')&&S3.owned.includes('robot~mint'),'character, accessory, emote, title and icon rewards granted');
-ok(S3.tk.s===2&&S3.tk.e===2,'and free spins: '+S3.tk.s+' Skin Wheel, '+S3.tk.e+' Equipment Wheel');
-ok(new Set(S3.owned).size===S3.owned.length&&(await E('S0=>0,CHARS.filter(c=>Object.values(LVR).flat().some(r=>r.t==="char"&&r.id===c.id)).length'))>=15,'at least 15 of the characters are guaranteed level rewards');
+ok(S3.owned.join()===S2.owned.join(),'fifteen levels at once: not one free character');
+ok(S3.titles.includes('street')&&S3.icons.includes('star')&&S3.coins>c0+1000,'title, icon and coins granted: '+(S3.coins-c0)+' coins');
+ok(await E("[...Object.values(LVR).flat(),...Object.values(WRW).flat().map(x=>x[1]),...EVR.map(x=>x[1])].every(r=>r.t!=='char')&&ACH.every(a=>!('char' in a.rw))"),'no level, world, event or achievement gives a character');
 ok(S3.pendMaps.length===0&&S3.maps.join()==='city','levels never open worlds: still only Suburban City at level 16 ('+S3.maps.join()+')');
 await E('pgAddXP(LVT[25]-save.xp);persist()');ok((await E('!save.maps.includes("neon")&&save.pendMaps.length===0')),'level 25 opens no world either');
 await load();ok((await E('save.lvClaim'))===25&&(await E('save.maps.join()'))==='city'&&(await E('save.wp'))===0,'after a reload: level 25, nothing re-granted, no World Points from levels');
@@ -93,7 +92,7 @@ await E('leaveMatch()');await E("MATCH={mode:'classic',map:save.map};startGame()
 ok((await E('MODE.spd'))===1&&(await E('heads.every(h=>h.gp===0)')),'Classic: unchanged start and speed');
 await E('leaveMatch()');
 // 7. exclusive looks render
-const lk=await E('try{for(const f of Object.values(FIN)){makeChar("robot",false,f);makeChar("ninja",true,f)}"ok"}catch(e){String(e)}');ok(lk==='ok','every finish builds on the real models');
-await E("save.skv={robot:'robot~frost'};save.skin='robot';persist();heroUI()");await p.waitForTimeout(400);ok((await E('LOB.hv'))===1002,'lobby shows the equipped look');
+const lk=await E('try{for(const c of CHARS)if(figHave(c.id)){makeChar(c.id);makeChar(c.id,true)}"ok"}catch(e){String(e)}');ok(lk==='ok','the loaded characters build');
+await E("save.skin='panda';persist();heroUI()");await p.waitForFunction(()=>__ev('LOB.id')==='panda',null,{timeout:20000}).catch(()=>{});ok((await E('LOB.id'))==='panda','the lobby shows the chosen character');
 ok(errs.length===0,'no page errors '+errs.slice(0,3).join(' | '));
 console.log(fails?fails+' FAILED':'ALL PASS');await b.close()})();

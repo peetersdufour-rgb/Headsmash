@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,300))});
-await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()'),null,{timeout:100000});
+await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()'),null,{timeout:100000});
 const E=s=>p.evaluate(s=>__ev(s),s);let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++};
 await E(`(()=>{const i=document.getElementById('intro');if(i)i.remove();
   window.STEP=(n,mv)=>{for(let i=0;i<n;i++){if(mv)keys[mv]=true;T+=1/30;update(1/30,T);updateCamera(1/30,T);lobbyUpdate(1/30)}if(mv)keys[mv]=false;updateOverlay(1/30)};

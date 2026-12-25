@@ -5,7 +5,7 @@ const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/',MAP=process.env.MAP||'
 (async()=>{const b=await browser();let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++};
 try{
   const H=await player(b,{name:'Ana',skin:'robot',xp:9000});
-  const G=await player(b,{name:'Ben',skin:'ninja',xp:3000});
+  const G=await player(b,{name:'Ben',skin:'panda',xp:3000});
   // the software renderer here draws about 2 frames a second and the game clock follows frames, so the logic tests run with
   // drawing switched off (the game's own logic and networking then run at full speed); screenshots switch it back on briefly
   for(const P of[H,G])await P.E("window.__R0=renderer.render;renderer.render=function(){};0");
@@ -31,14 +31,13 @@ try{
   const rH=JSON.parse(await H.E("JSON.stringify(heads.map(h=>h.skin+'|'+(h.bot?'b':'p')))")),rG=JSON.parse(await G.E("JSON.stringify(heads.map(h=>h.skin+'|'+(h.bot?'b':'p')))"));
   ok(rH.length===16&&rG.length===16,'16 characters on both ('+rH.length+', '+rG.length+')');
   ok(rH.map(x=>x.split('|')[0]).join()===rG.map(x=>x.split('|')[0]).join(),'same characters in the same order');
-  ok(await H.E("player.skin==='robot'&&heads[0]===player")&&await G.E("player.skin==='ninja'&&player.hi===1"),'each player controls their own character');
-  ok(await H.E(`(()=>{const h=heads.find(h=>h.net==='${gp}');return !!h&&h.skin==='ninja'&&!h.bot})()`),'host runs the guest as a remote player, not a bot');
-  // rivals, party friends included, use the light character; your own is the full one, its shadow cast by the light one
-  const figOk=e=>`(()=>{const hu=c=>{const f=lkFin(c|0),k=FINK_()[f];return k&&FINH[k]!=null?FINH[k]:f};   // a look's colour, taken from its code as makeFig does
-    const lo=(h)=>h.c.fig&&h.c.torso.children.some(m=>m.userData.figPart&&m.geometry===figVar(h.skin+'~lo',hu(h.hue)).geo.torso);
-    const fr=heads.find(h=>h!==player&&!h.bot),sh=player.c.torso.children.find(m=>m.userData.shLo),fp=player.c.torso.children.find(m=>m.userData.figPart);
-    return !!fr&&lo(fr)&&!lo(player)&&!!sh&&sh.castShadow&&sh.layers.mask===2&&!fp.castShadow&&heads.filter(h=>h.bot).every(lo)})()`;
-  ok(await H.E(figOk())&&await G.E(figOk()),'the friend is drawn with the light character on both screens; each player has the full one, with a light shadow copy');
+  ok(await H.E("player.skin==='robot'&&heads[0]===player")&&await G.E("player.skin==='panda'&&player.hi===1"),'each player controls their own character');
+  ok(await H.E(`(()=>{const h=heads.find(h=>h.net==='${gp}');return !!h&&h.skin==='panda'&&!h.bot})()`),'host runs the guest as a remote player, not a bot');
+  // rivals, party friends included, use the light model; your own is the full one
+  const figOk=e=>`(()=>{const same=(h,k)=>!!FIGC[k]&&h.c.torso.children.some(m=>m.userData.figPart&&m.geometry===FIGC[k].geo.torso),fr=heads.find(h=>h!==player&&!h.bot);
+    return !!fr&&same(fr,fr.skin+'~lo')&&same(player,player.skin)&&heads.filter(h=>h.bot).every(h=>same(h,h.skin+'~lo'))})()`;
+  await H.p.waitForFunction(s=>__ev(s),figOk(),{timeout:15000}).catch(()=>{});await G.p.waitForFunction(s=>__ev(s),figOk(),{timeout:15000}).catch(()=>{});
+  ok(await H.E(figOk())&&await G.E(figOk()),'the friend and every rival are drawn with their light model on both screens; each player has the full one');
   ok(await G.E("NET.M.fpBad")===false||await G.E("!NET.M.fpBad"),'same world on both (fingerprint)');
   // movement: the guest pushes the stick for 2 s; their own screen moves at once, the host follows
   const g0=JSON.parse(await G.E("JSON.stringify([player.x,player.z])")),h0=JSON.parse(await H.E(`JSON.stringify((h=>[h.x,h.z])(heads.find(h=>h.net==='${gp}')))`));

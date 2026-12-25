@@ -15,7 +15,7 @@ try{
   await A.ctx.close();
 
   ok(await portFree(PORT),'port '+PORT+' is free for the stand-in server');
-  const P=await player(b,{name:'Alex',skin:'ninja',url:'http://localhost:8765/index.html?party=ws://127.0.0.1:'+PORT+'/party'});
+  const P=await player(b,{name:'Alex',skin:'panda',url:'http://localhost:8765/index.html?party=ws://127.0.0.1:'+PORT+'/party'});
   const busy=()=>P.E("$('ptBusy').classList.contains('hide')?'':$('ptBusyT').textContent+' | '+$('ptBusyS').textContent");
   // the overlay is really in front: its Cancel button is what a finger at its centre would touch
   const onTop=()=>P.E("(()=>{const r=$('ptBusyX').getBoundingClientRect(),e=r.width?document.elementFromPoint(r.x+r.width/2,r.y+r.height/2):null;return !!e&&$('ptBusyX').contains(e)})()");

@@ -3,8 +3,8 @@ const {browser,player,vis,waitE,sleep}=require('./ptlib');
 const SH='/tmp/claude-0/s/017389373754/scratchpad/shots/';
 (async()=>{const b=await browser();let fail=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fail++};
 try{
-  const H=await player(b,{name:'Alex',skin:'ninja',xp:9000});
-  const G=await player(b,{name:'Sam',skin:'pumpkin',xp:1200});
+  const H=await player(b,{name:'Alex',skin:'panda',xp:9000});
+  const G=await player(b,{name:'Sam',skin:'frog',xp:1200});
   // the hub
   await H.E("partyOpen();0");await sleep(2500);ok(await vis(H,'party'),'hub opens');
   {const t0=Date.now();try{await waitE(H,"!!$('ptArt').dataset.k",60000,'hub art')}catch(e){}ok(await H.E("!!$('ptArt').dataset.k&&$('ptArt').querySelectorAll('.ptc').length===3&&$('ptArt').querySelectorAll('.ptsh').length===3"),'hub art rendered: three characters, each with its own shadow (built on demand: '+((Date.now()-t0)/1000+2.5).toFixed(1)+'s after opening)')}

@@ -3,7 +3,51 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (25 December 2026: build 2026-12-25a, released to the live game)
+## Where things stand (25 December 2026: build 2026-12-25c, released to the live game)
+
+The owner: "remove all the old characters. Implement all of the new characters and replace the old robot with the new one … drag the menu up so I can have almost the full screen of the
+characters … hard to get rare characters and I dont want to be giving them away for free all the time … I also want the wheels to have duplicates … Make the percentages actually accurate. Add a
+bunch of wheels … packs in the shop that are super expensive like 2 character deals. Remove the accessories and just keep the trails and emotes", and "make sure the characters are centered in the
+locker square and the wheel square".
+
+- **119 new characters, the 41 old ones and all accessories are gone.** Their models are files now (`assets/chars/<id>.f.bin.gz` full, `.l.bin.gz` light: about 20,000 and 6,500 triangles) instead of
+  being sculpted on the phone: the menus use the full one, rivals in a match the light one. One material for all (`chMat`): metal, gloss and glow per point, a second version moves the galaxies.
+  Sources: `tools/characters/` (kit, figures, `pack/` makes the files, `cards.py` the cards and portraits, `merge.py` the card file). A new character: README there, then a row in `CHARS`.
+- **Rarity:** Common 30, Uncommon 22, Rare 16, Epic 28, Legendary 18, Mythic 5. Looks only, no advantages.
+- **Nothing gives characters for free any more:** no level, mission, achievement, world or event does. They come from the wheels and packs. Saves go to version 7 (`pgMigrate7`): old
+  characters, accessories and saved free spins are paid back in coins once, everything else stays.
+- **Nine wheels** (`WHTH`, `whRoll`): Daily (free, no characters), Starter 1,000 (Common to Rare), Super 3,000 (everybody), Elite 10,000 (Rare or better), Legend 40,000 (Epic or better), Animal 3,500,
+  Snack 3,500, Monster 4,500, Style 800 (trails and emotes). The chances are fixed numbers in one table and the same ones the page shows; what a player owns changes nothing. A duplicate turns into a few
+  coins (`DUP`). The turning wheel is an endless strip drawn from the same table. `whtest.js` compares 200,000 draws of every wheel with what is shown.
+- **Fourteen packs** (`PACKL`): two characters, 120,000 to 2,000,000 coins, the sum of 60,000 Epic, 250,000 Legendary, 1,000,000 Mythic. Whoever owns one pays for the other only. No made-up discounts, no real money.
+- **Locker:** the menu is a sheet: down, the character stands above it; up, the cards have three quarters of the screen. By handle, tabs or the cards themselves (`lktest.js`, three sizes).
+- **Every character stands in the middle of its card** (the middle of the body, not of the picture: tails, wings and shadows do not pull it aside); wide ones are drawn smaller on the wheel.
+- The two filming codes work as before; for the new characters the first one has to be typed once more.
+- **App cover and start picture** with the new robot, and with a happy face: the owner about the first, mean one: "You can make it less evil". The face is drawn per pixel in `tools/studio/cover.js` (`smile`).
+- **Light models rebuilt for 23 characters:** stripes, scales, jewels and tiles had kept the simplifier from working, so hands and hair came out crumpled (the Disco Ball even in full size). `make.js` now frees the
+  lines between colours outside the face when the error is large. `chtest.js` opens all 119, both models, and compares them.
+- **Stats, World high scores:** the stars stood on top of each other and the locked world was squeezed to a narrow column on every phone (an older bug); fixed.
+- **Tests:** all suites pass on this build, the ones about the Shop, the Locker, saves and phone sizes rewritten or extended (`lktest`, `chtest`, `whtest`, `cztest`, `migtest`, `fittest` with 16 screen sizes).
+  Side by side in Safari's engine with the live 2026-12-25a (lobby, Locker, Classic match): the peak is about 110 MB lower, a match draws 125,000 instead of 259,000 triangles, no crash. A match waits up
+  to 8 seconds for its characters when the connection is slow. The published test copy (main 360fef3) equals the tested files; both filming codes and an old save were tried there. **Not tested: a real iPhone.**
+- **Going back is safe:** an older build throws the characters it does not know out of `owned`; a copy it leaves alone (`ownk`) brings them back afterwards (`rbtest.js`, now against 2026-12-25a).
+- **Released** after the owner's "Push it to main". It brings the filming account of 2026-12-25b to the live game too. **The way back** to 2026-12-25a on main: `git checkout ee2a030 -- index.html manifest.webmanifest icon-180.png icon-192.png icon-512.png icon-1024.png icon-maskable-512.png assets/ui`; the new files in `assets/chars` do no harm.
+
+## Build 2026-12-25b (25 December 2026, test copy): the filming account
+
+The owner films a video: "is there anyway you can give me all the skins and equipment on one of the accounts and a lot of coins. I don't want random people have all of this but just me".
+
+- **A private code** (`GIFT` in `index.html`), typed in place of a player's name (Profile, Edit, or Switch player, Add player). There are two: one gives that player every character, all
+  equipment, everything for the profile, both worlds and 1,000,000 coins; the other only the coins, because with everything owned the Skin and Equipment Wheels have nothing left to win.
+  A new player is asked for a name after the code. Nothing on the screens hints at it, and any other name is just a name.
+- **The codes are not in the repository** (it is public), only a slow hash of each (PBKDF2, 600,000 rounds). The owner has them. If one gets out: replace its hash, see `tests/README.md`.
+- Level, wins, statistics, world bars and the other players on the device stay as they are. Typed again, a code fills the coins up to 1,000,000.
+- **Small fix:** the reveal of a reward from an achievement showed a number under it ("2") instead of the achievement's name.
+- **New test:** `gifttest.js` (two phone sizes). All suites pass on this build; `ptmatch2.js` missed its timing once (three phones start within 450 ms, it was 556) while another browser
+  ran beside it, and passes by itself (33 ms). On the published test copy both real codes were typed in step by step and kept after closing the game; in Safari's engine the check
+  of a code takes 0.2 s. Not tested: a real iPhone.
+
+## Before that (25 December 2026: build 2026-12-25a, released to the live game)
 
 The owner: "I want you to remove the music from the maps for now but keep all of the sound effects like walking and the winning and the timer and squashing and everything
 just remove the music. [...] Keep the music for the lobby though."

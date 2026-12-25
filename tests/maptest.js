@@ -6,7 +6,7 @@ const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:
 await ctx.addInitScript(()=>{if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');
   localStorage.setItem('headsmash-save',JSON.stringify({coins:1000,owned:['robot','classic'],skin:'robot',fx:'classic',best:9000,map:'tropical',v:4,tut:1,cbt:1,xp:3600,lvClaim:99,maps:['city','tropical'],mm:{tropical:3},bestW:{tropical:8800},wbar:{city:75000,tropical:21000},wins:3,matches:12}))});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PE '+String(e)));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200))});
-await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&figLoAll()&&introGone'),null,{timeout:120000});
+await p.goto('http://localhost:8765/index.html');await p.waitForFunction(()=>window.__ev&&__ev('objs.length>0&&figLobbyOk()&&introGone'),null,{timeout:120000});
 const E=s=>p.evaluate(s=>__ev(s),s);let ok=0,bad=0;const chk=(n,c)=>{c?ok++:bad++;console.log((c?'PASS ':'FAIL ')+n)};
 for(let k=0;k<30;k++){const s=await E("({lv:!$('lvup').classList.contains('hide'),ul:!$('unlock').classList.contains('hide'),q:!!save.welcome||save.pend.length>0||save.pendMaps.some(mapLive)})");
   if(s.lv)await E("$('luGo').click()");else if(s.ul)await E("$('ulLater').click()");else if(!s.q)break;await p.waitForTimeout(700)}
