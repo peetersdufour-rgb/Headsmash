@@ -1911,7 +1911,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-24e';
+const BUILD='2026-12-25a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -5640,9 +5640,10 @@ let shake=0,punch=0;
    touch, is suspended while the page is hidden, and only one music track ever plays. Music and sound effects each have an on/off
    switch and a volume in Settings (kept on this device). Everything is quiet until the files arrive, and the game never waits for them. */
 const AUD={ac:null,ok:false,mst:null,mb:null,dk:null,jd:null,sb:null,spr:{},raw:{},song:{},ld:{},bad:{},vo:[],jv:null,mus:null,want:undefined,pend:null,gate:0,st:null,
-  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,dir:'audio/',q:'?v=a5'};   // q: change it whenever the files in audio/ change
+  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,maps:false,dir:'audio/',q:'?v=a5'};   // q: change it whenever the files in audio/ change
+// maps: music in the matches. Off for now (the owner's wish: only the lobby has music, a match has its sounds). true: each map plays its theme again
 const MUSIC=['lobby','city','sweet'],MUSF={lobby:'theme'},MUSBEAT=8,AUDMAX=14;   // MUSF: a track whose file has another name; MUSBEAT: the bar of the lobby's theme where its beat comes in
-const mapMus=()=>SUB===SUBS.candy?'sweet':'city';   // the theme of the map that is open
+const mapMus=()=>!AUD.maps?null:SUB===SUBS.candy?'sweet':'city';   // the theme of the map that is open (null: no music in the matches)
 const audV=(k,d)=>typeof save[k]==='number'&&isFinite(save[k])?clamp(save[k],0,1):d;
 const audOn=()=>{const A=AUD;return !!(A.ac&&A.ac.state==='running')};
 function audVol(){const A=AUD;if(!A.ac)return;const t=A.ac.currentTime;
@@ -5664,7 +5665,7 @@ function initAudio(){const A=AUD;try{
 document.addEventListener('visibilitychange',()=>{const ac=AUD.ac;if(!ac)return;try{const p=document.hidden?ac.suspend():ac.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}});
 addEventListener('pagehide',()=>{try{if(AUD.ac)AUD.ac.suspend()}catch(e){}});
 // files: each sprite holds many clips; the compressed file is kept, and only the music track in use stays decoded
-function audRaw(n){const A=AUD;return A.raw[n]||(A.raw[n]=fetch(A.dir+(MUSF[n]||n)+'.json'+A.q).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const L=j.spr||j;if(j.song)A.song[n]=j.song;
+function audRaw(n){const A=AUD;if(!n)return Promise.resolve(null);return A.raw[n]||(A.raw[n]=fetch(A.dir+(MUSF[n]||n)+'.json'+A.q).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const L=j.spr||j;if(j.song)A.song[n]=j.song;
     return fetch(A.dir+L.file+A.q).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>({L,b}))}).catch(()=>{delete A.raw[n];A.err++;return null}))}
 function audLoad(n,early){const A=AUD;if(!A.ac&&!early)return Promise.resolve(null);
   return A.ld[n]||(A.ld[n]=audRaw(n).then(r=>r?audDec(r.b.slice(0)).then(buf=>A.spr[n]={buf,c:r.L.clips,o:sprOff(buf,r.L.mark)}):null).then(x=>{if(!x)delete A.ld[n];return x},()=>{delete A.ld[n];A.err++;return null}))}
@@ -5792,37 +5793,38 @@ function musFade(g,d){const t=AUD.ac.currentTime;try{g.gain.cancelScheduledValue
   setTimeout(()=>{try{g.disconnect()}catch(e){}},d*1000+400)}
 // the track that should play (null: none). The old one fades out first and the new one starts after it: never two at once
 function musWant(n){const A=AUD,ac=A.ac;if(!ac||(A.want===n&&(!n||A.mus||A.pend)))return;A.want=n;const cur=A.mus;
-  if(cur&&cur.n!==n){musFade(cur.g,.35);try{cur.src.stop(ac.currentTime+.4)}catch(e){}audDrop(cur.n);A.mus=null;A.gate=ac.currentTime+.37}   // a recording is big once decoded: it goes right away
+  if(cur&&cur.n!==n){const f=!n&&state==='play'?.9:.35;musFade(cur.g,f);try{cur.src.stop(ac.currentTime+f+.05)}catch(e){}audDrop(cur.n);A.mus=null;A.gate=ac.currentTime+f+.02}   // a recording is big once decoded: it goes right away
   if(A.st&&(!n||n==='lobby')){musFade(A.st.g,.35);A.st=null}
   if(!n||A.mus||(A.bad[n]&&performance.now()-A.bad[n]<2e4))return;A.pend=n;
-  audLoad(n).then(sp=>{if(A.pend===n)A.pend=null;if(!sp){A.bad[n]=performance.now();return}if(A.want!==n||A.mus)return;
+  audLoad(n).then(sp=>{if(A.pend===n)A.pend=null;if(!sp){A.bad[n]=performance.now();return}if(A.want!==n||A.mus){if(A.want!==n)audDrop(n);return}   // too late: not wanted any more
     for(const k of MUSIC)if(k!==n&&A.spr[k])audDrop(k);   // one music track decoded at a time
     A.mus=musMake(n,Math.max(A.ac.currentTime+.06,A.gate));if(!A.mus)A.bad[n]=performance.now()})}
-// the two build-ups (audio/cues.mp3) over or before a map's theme: they hold no notes, so they fit every theme
-function musSting(k,at,off,len){const A=AUD,ac=A.ac,sp=A.spr.cues;if(!audOn()||!sp||!sp.c[k]||save.mus===false)return null;const cl=sp.c[k];off=clamp(off||0,0,cl.d-.05);
-  const L=Math.min(cl.d-off,len||1e9),s=ac.createBufferSource(),g=ac.createGain(),t=Math.max(ac.currentTime+.02,at||0),G=.8;s.buffer=sp.buf;s.connect(g);g.connect(A.mb);g.gain.setValueAtTime(G,t);
+// the two build-ups (audio/cues.mp3), wind and drums without notes: they go with a map's theme, or are sound effects like the others while the
+// matches have no music (then the effects' switch and volume count; as loud as before at the usual volumes)
+function musSting(k,at,off,len){const A=AUD,ac=A.ac,sp=A.spr.cues,M=A.maps;if(!audOn()||!sp||!sp.c[k]||(M?save.mus:save.sfx)===false)return null;const cl=sp.c[k];off=clamp(off||0,0,cl.d-.05);
+  const L=Math.min(cl.d-off,len||1e9),s=ac.createBufferSource(),g=ac.createGain(),t=Math.max(ac.currentTime+.02,at||0),G=M?.8:.38;s.buffer=sp.buf;s.connect(g);g.connect(M?A.mb:A.sb);g.gain.setValueAtTime(G,t);
   if(len){g.gain.setValueAtTime(G,t+L-.03);g.gain.linearRampToValueAtTime(0,t+L)}s.start(t,cl.o+sp.o+off,L);return {k,g,s,t0:t,end:t+L}}
 // Classic: a snare roll over the last seven seconds, at its loudest when the whistle blows
 const MUSRISE=7;
-function musRise(){const A=AUD;if(!A.mus)return;if(A.st)musFade(A.st.g,.1);A.st=musSting('rise',0,MUSRISE-timeLeft)}
+function musRise(){const A=AUD;if(A.maps&&!A.mus)return;if(A.st)musFade(A.st.g,.1);A.st=musSting('rise',0,MUSRISE-timeLeft)}
 // Battle Royale intro: a rising wind and a drum roll over the camera flight, and a big hit exactly on SMASH, where the map's theme
 // begins. The build is timed on the audio clock; the hit is played when SMASH happens, so a slow frame never puts it early.
 const BRHIT=3.28;   // the hit is 3.28 s into the intro clip
-function musIntro(){const A=AUD;if(!audOn())return;if(save.mus!==false)audLoad(mapMus());audLoad('cues').then(sp=>{if(!sp||!BRI.on||BRI.mu!==1)return;const d=BRI.len-3.3-BRI.t;if(A.st)musFade(A.st.g,.05);
+function musIntro(){const A=AUD,m=mapMus();if(!audOn())return;if(m&&save.mus!==false)audLoad(m);audLoad('cues').then(sp=>{if(!sp||!BRI.on||BRI.mu!==1)return;const d=BRI.len-3.3-BRI.t;if(A.st)musFade(A.st.g,.05);
   A.st=d>=0?musSting('intro',A.ac.currentTime+d,0,BRHIT):d>.2-BRHIT?musSting('intro',0,-d,BRHIT+d):null})}
 function musIntroHit(){const A=AUD;if(!audOn()||!A.spr.cues)return;if(A.st&&A.st.k==='intro')musFade(A.st.g,.03);A.st=musSting('intro',0,BRHIT);if(A.st){A.st.k='hit';A.hitAt=A.st.t0}}
-function audDuck(on){const A=AUD;if(A.ac)A.dk.gain.setTargetAtTime(on?.3:1,A.ac.currentTime,.08)}
+function audDuck(on){const A=AUD;if(!A.ac)return;A.dk.gain.setTargetAtTime(on?.3:1,A.ac.currentTime,.08);if(on&&A.st&&!A.maps){musFade(A.st.g,.15);A.st=null;A.rise=0}}   // a drum roll without music stops too, and comes back in step with the clock
 // every frame: which track, how intense, and the clock in the last seconds
 function audFrame(){const A=AUD;if(!A.ac)return;try{
-  if(state!==A.ps){if(state==='play'){A.rise=0;A.clk=-1;A.jw=0}A.ps=state}
+  if(state!==A.ps){if(state==='play'){A.rise=0;A.clk=-1;A.jw=0}else if(state==='menu'&&A.st){musFade(A.st.g,.35);A.st=null}A.ps=state}
   let w='lobby';
   if(state==='play'){if(BRI.on)w=null;else if(NET.w||(Z.on&&Z.end>0))w=Z.on&&Z.end>0?null:A.want;else w=mapMus()}
   else if(state==='end')w=performance.now()<A.endT?null:'lobby';
   if(w&&save.mus===false&&!(A.mus&&A.mus.n===w))w=null;   // music off: a theme is not even loaded (switched off while it plays, it carries on unheard)
   musWant(w);const T=A.mus;
-  if(state==='play'&&T&&!TUT.on){
-    if(Z.on){const n=brLeft();let L=Z.st>=5?3:Z.st>=3?2:Z.st>=1||Z.ph===1?1:0;if(n<=3)L=3;else if(n<=6)L=Math.max(L,2);musLift(Math.max(T.lift,L))}
-    else if(!MODE.solo){musLift(timeLeft<=30&&timeLeft>0?3:0);if(timeLeft<=MUSRISE&&timeLeft>MUSRISE-2.5&&!A.rise&&!NET.w){A.rise=1;musRise()}}}
+  if(state==='play'&&!TUT.on){
+    if(Z.on){if(T){const n=brLeft();let L=Z.st>=5?3:Z.st>=3?2:Z.st>=1||Z.ph===1?1:0;if(n<=3)L=3;else if(n<=6)L=Math.max(L,2);musLift(Math.max(T.lift,L))}}
+    else if(!MODE.solo){musLift(timeLeft<=30&&timeLeft>0?3:0);if(timeLeft<=MUSRISE&&timeLeft>MUSRISE-2.5&&!A.rise&&!NET.w&&!paused){A.rise=1;musRise()}}}
   if(state==='play'&&!Z.on&&!TUT.on&&!NET.w&&timeLeft>0&&timeLeft<=5.02){const s=Math.ceil(timeLeft);if(s!==A.clk){A.clk=s;sfx('clock',{v:s<=3?1:.7})}}}catch(e){}}
 // the end of a match: the music stops, the whistle (timed modes), then a tune for the result; the lobby music comes back after it
 function audEnd(n,br){const A=AUD;A.endT=performance.now()+(br?3800:4600);musWant(null);if(!br)sfx('whistle');
