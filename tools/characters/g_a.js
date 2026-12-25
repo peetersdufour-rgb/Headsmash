@@ -121,7 +121,7 @@ const GA={RD:FX(WHG,1),RD2:C('#2a1470',0,.8),BE:FX(C('#c9b6ff',0,.8),0,.12),OR:C
   ex:(h,x,y,z)=>{const q=ORB[0],X=x-q[0],Y=y-q[1],Z=z-q[2];if(len3(X,Y,Z)<.6){let p=O(sph(X,Y,Z,q[3]),C('#ff9a3c',0,.8));p=PT(p,ab(Y-.03-.2*X)-.028,C('#ffe0a0',0,.8),.02);p=PT(p,ab(Y+.085-.2*X)-.02,C('#e0552a',0,.8),.02);const [u,v]=R2(X,Y,.38);const [v2,w]=R2(v,Z,.32),r=hy(u,w);p=U(p,O(smax(ab(v2)-.03,ab(r-.31)-.06,.03),CY),.002);h=U(h,p)}
     for(let i=1;i<4;i++){const q=ORB[i],X=x-q[0],Y=y-q[1],Z=z-q[2];if(len3(X,Y,Z)<.4){const [u,v]=R2(X,Y,.3*i);h=U(h,O(smax(poly(u/q[3],v/q[3],STARR)*q[3]-.02,ab(Z)-.035,.03),FX(C('#ffe23a',0,.9),0,.45)))}}return h}};
 MK('dragon','Dragon',...DRG(V));
-MK('dragonau','Golden',...DRG(AU));
-MK('dragonla','Lava',...DRG(LA));
-MK('dragonga','Galaxy',...DRG(GA));
+MK('dragonau','Golden Dragon',...DRG(AU));
+MK('dragonla','Lava Dragon',...DRG(LA));
+MK('dragonga','Galaxy Dragon',...DRG(GA));
 }

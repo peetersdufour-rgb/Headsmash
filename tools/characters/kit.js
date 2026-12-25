@@ -165,6 +165,9 @@ const petals=(x,y,z,n,R,r,l,zc,zr,ph,k)=>{const s=2*PI/n,i0=Math.round((at(x,y)+
 const jak=(b,x,y,z,h,o)=>smax(smin(b-.045,smax(hy(x,z*1.06)-(.5+(o||.2)*Mx(0,.15-y)),y-.2,.12),.06),h-y,.04);
 const hairm=(x,y,z,o)=>smin(o.y-(o.c||0)*x*x-y,smax(z-(o.z==null?.25:o.z)-.25*y,(o.b==null?-.45:o.b)-y,.08),o.k||.12);
 const HEART=round([[0,-.95],[.8,-.1],[1,.45],[.6,.85],[.2,.75],[0,.42],[-.2,.75],[-.6,.85],[-1,.45],[-.8,-.1]],3);
+// a small pennant; and a steady random number for a cell
+const FLG=round([[-.17,.13],[.2,.0],[-.17,-.13]],1);
+const hs=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5453;return v-Math.floor(v)};
 const NAMES={};
 // a character: head (own coordinates, centre 0, about .9 in radius, face towards +z), torso, arm(s), leg(s)
 function MK(id,name,head,b,cs){NAMES[id]=name;F[id]=()=>{const parts={headP:{ev:(x,y,z)=>head(x,y-HY,z),cs:cs||.024},torso:{ev:b.torso,cs:.019}};for(const s of[-1,1]){const A=b.arm(s),L=b.leg(s);parts[s<0?'armL':'armR']={ev:(x,y,z)=>A(x*s,y,z),cs:.015};parts[s<0?'legL':'legR']={ev:(x,y,z)=>L(x*s,y,z),cs:.016}}for(const k in parts)bnd(parts[k],k);return {piv:PIV,parts}}}
