@@ -75,7 +75,7 @@ t=await p.E("({on:TUT.on,kind:TUT.kind,n:$('tutN').textContent,next:TUT.next,s:T
 await p.E("tutGo(8)");await p.waitForFunction(()=>__ev("!$('tutDone').classList.contains('hide')"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(500);
 t=await p.E("({cbt:save.cbt,c:save.coins,t:$('tdT').textContent,b:$('tdPlayT').textContent,vis:!$('tutDone').classList.contains('hide')})");
 ok(t.cbt===1&&t.c===100&&t.vis,'finishing it pays the lesson reward once (+'+t.c+')');ok(/COMBAT LESSON/.test(t.t)&&t.b==='Play Battle Royale','the end card offers the mode that was chosen ('+t.b+')');
-await p.E("$('tdPlay').click()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(400);ok(await p.E("MODE.id==='royale'&&state==='play'&&!TUT.on"),'and starts it: '+await p.E("[state,MODE.id,MAPK,TUT.on].join(' ')"));
+await p.E("$('tdPlay').click()");await p.waitForFunction(()=>__ev("state==='play'&&MODE.id==='royale'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(400);ok(await p.E("MODE.id==='royale'&&state==='play'&&!TUT.on"),'and starts it: '+await p.E("[state,MODE.id,MAPK,TUT.on].join(' ')"));
 await p.E("briEnd&&briEnd();leaveMatch()");await p.waitForTimeout(200);await p.E("tutStart('combat','classic');tutGo(8)");await p.waitForTimeout(1900);
 ok(await p.E("save.coins===100"),'replaying the combat lesson pays nothing again');await p.E("$('tdHome').click()");
 ok(p.errs.length===0,'no page errors ('+p.errs.slice(0,3).join(' | ')+')');await p.context().close();
