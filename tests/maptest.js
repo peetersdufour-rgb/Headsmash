@@ -13,7 +13,7 @@ for(let k=0;k<30;k++){const s=await E("({lv:!$('lvup').classList.contains('hide'
 chk('a save on an unreleased world comes back to Suburban City; the world that came later is open',await E("save.map==='city'&&save.maps.join()==='city,tropical,candy'"));
 await E("$('mapsBtn').click()");await p.waitForTimeout(300);
 chk('worlds page opens',await E("!$('maps').classList.contains('hide')"));
-chk('six islands, Candy Kingdom the second',await E("[...document.querySelectorAll('#mapWorld .isle')].length===6&&MAPORDER.slice(0,2).join()==='city,candy'"));
+chk('seven islands, Candy Kingdom the second, Toybox Town the third',await E("[...document.querySelectorAll('#mapWorld .isle')].length===7&&MAPORDER.slice(0,3).join()==='city,candy,toybox'"));
 chk('current island first in queue',await E("!!ISLE.city||isleQ[0]!=='city'"));
 const t0=Date.now();await p.waitForFunction(()=>__ev("MAPORDER.every(m=>ISLE[m])"),null,{timeout:60000});console.log('islands drawn in',Date.now()-t0,'ms');
 chk('every island image shown',await E("[...document.querySelectorAll('#mapWorld .isle img')].every(i=>i.classList.contains('iok')&&i.src.startsWith('data:image/png'))"));
@@ -21,8 +21,8 @@ chk('four worlds under COMING SOON, with a lock',await E("[...document.querySele
 chk('Suburban City and Candy Kingdom have none',await E("!document.querySelector('.isle[data-m=city],.isle[data-m=candy]').classList.contains('soon')&&!document.querySelector('.isle[data-m=candy]').classList.contains('soon')"));
 chk('stars already earned there are still shown',await E("document.querySelectorAll('.isle[data-m=tropical] .stars .ic').length===5"));
 chk('no progress towards them',await E("![...document.querySelectorAll('#mapWorld .isle.soon')].some(e=>/%/.test(e.textContent))"));
-chk('header: the journey stands at Candy Kingdom, no world promised after it',await E("/Candy Kingdom/.test($('mapProg').textContent)&&/0%/.test($('mapProg').textContent)&&/New worlds are on their way/.test($('mapProg').textContent)"));
-await E("save.wbar.candy=PRG.bar.candy;renderMaps()");chk('header with a full Candy Kingdom bar: complete, next world coming soon',await E("/Candy Kingdom/.test($('mapProg').textContent)&&/100%/.test($('mapProg').textContent)&&/World Complete — Next World Coming Soon/.test($('mapProg').textContent)"));await E("save.wbar.candy=0;renderMaps()");
+chk('header: the journey stands at Candy Kingdom, Toybox Town comes after it: '+await E("$('mapProg').textContent"),await E("/Candy Kingdom/.test($('mapProg').textContent)&&/0%/.test($('mapProg').textContent)&&/Toybox Town/.test($('mapProg').textContent)"));
+await E("save.wbar.candy=PRG.bar.candy;save.maps.push('toybox');save.wbar.toybox=PRG.bar.toybox;renderMaps()");chk('header with a full Toybox Town bar: complete, next world coming soon: '+await E("$('mapProg').textContent"),await E("/Toybox Town/.test($('mapProg').textContent)&&/100%/.test($('mapProg').textContent)&&/World Complete — Next World Coming Soon/.test($('mapProg').textContent)"));await E("save.wbar.candy=save.wbar.toybox=0;save.maps=save.maps.filter(m=>m!=='toybox');renderMaps()");
 chk('pin on current',await E("!!document.querySelector('.isle.cur[data-m=city] .ipin')"));
 for(const m of['tropical','royal']){await p.tap(`.isle[data-m=${m}]`);await p.waitForTimeout(450);
   chk(m+': preview says it is coming',await E(`$('mapPrev').classList.contains('open')&&$('mpName').textContent===MAPS['${m}'].n&&/COMING SOON/.test($('mpCov').textContent)&&/future update/.test($('mpReq').textContent)`));

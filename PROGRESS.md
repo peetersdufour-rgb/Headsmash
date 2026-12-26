@@ -3,7 +3,21 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (25 December 2026: build 2026-12-25c, released to the live game)
+## Where things stand (26 December 2026: build 2026-12-26a, on the test copy, waiting for the owner's approval)
+
+The owner about the third world: "it looks too much like suburban city … I want it to be completely different", "wasnt it supposed to be in someones bedroom", and with the toys from Codex: "I need you to
+do the maps. Can you make sure the floor is really nice evrything looks good … the room doesnt look bad so do it like that".
+
+- **Toybox Town, the third world**, in Solo, Classic and Battle Royale: a child's room. The models are Codex's (207 used), the floor and the three maps are made by `tools/toy_floor.py` (foam puzzle mat, wood,
+  rugs, play paths, race track, train track, drawings) and `tools/toy_pack.py` (where every toy stands, and the files in `assets/toybox`, same format as Candy Kingdom):
+  `python3 tools/toy_pack.py <package> assets/toybox <font.ttf>`. No streets, houses, trees or people. Test copy: `?toybox` opens it at once.
+- **The floor's grain** (`toyFloor`) is worked out in the shader from the place on the floor: the metal channel of a ground colour says what it is made of (foam, wood, wool, paper, crayon).
+- **Things move:** a train on its track and 8 wind-up toys walking (`tyMove`, all from one clock `TOY.t`, so parties agree), and 11 kinds of toys with turning parts (`spinT`: spinners, carousel, fan, propellers).
+- **Breaking:** 23 kinds of loose pieces (bricks, stuffing, gears, springs, cards), a recipe and a sound for each of seven materials (`t_*`).
+- **Bar 120,000 World Points:** simulated players score about 32,000 a round here and 22,000 in Candy Kingdom (`solosim.js 2 .4 1 toybox`), so both take between three and four rounds.
+- Test: `toytest.js`.
+
+### Before that (25 December 2026: build 2026-12-25c, released to the live game)
 
 The owner: "remove all the old characters. Implement all of the new characters and replace the old robot with the new one … drag the menu up so I can have almost the full screen of the
 characters … hard to get rare characters and I dont want to be giving them away for free all the time … I also want the wheels to have duplicates … Make the percentages actually accurate. Add a

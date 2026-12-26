@@ -49,12 +49,12 @@ const hu=await E("({hunt:HUNT,ak:AK})");ok(hu.hunt===0,'no Solo rival ever targe
 await E("paused=false;leaveMatch&&leaveMatch()");await p.waitForTimeout(300);ok(await E("state==='menu'"),'leaving a Solo match returns to the lobby');
 
 // ---- 2. Multiplayer: random world, the Solo world untouched, combat on
-const seen=new Set();
+const seen=new Set(),PLAYABLE=['city','candy','toybox'];
 const go=async s=>{await E(s);await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(200)};   // a layout that is not loaded yet starts the match a moment later
 for(let k=0;k<4;k++){await go("playMP('classic')");const m=await E("({mode:MODE.id,map:MAPID,sm:save.map,cb:!!$('cbAtk').offsetParent,n:heads.length,last:MATCH.lastMp})");
   seen.add(m.map);if(k===0){ok(m.mode==='classic'&&m.cb,'Multiplayer Classic has Attack and Dodge');ok(m.n===8,'Classic uses the Rivals setting (7): '+(m.n-1))}
   if(m.sm!=='city'){ok(false,'the Solo world changed to '+m.sm);break}await E("leaveMatch()");await p.waitForTimeout(150)}
-ok([...seen].sort().join()==='candy,city','Multiplayer only uses released worlds ('+[...seen].join(', ')+')');
+ok(seen.size>=2&&[...seen].every(m=>PLAYABLE.includes(m)),'Multiplayer only uses released worlds ('+[...seen].join(', ')+')');
 await E("PLAYABLE.push('tropical','frozen','neon','royal')");seen.clear();for(let k=0;k<10;k++)seen.add(await E("rndWorld()"));ok(seen.size>=3,'and picks at random again once more worlds are released ('+[...seen].join(', ')+')');await E("PLAYABLE.length=1");
 ok(await E("!save.maps.includes('royal')"),'playing a world in Multiplayer does not open it for Solo');
 await go("playMP('royale')");ok(await E("MODE.id==='royale'&&Z.on&&heads.length===16"),'Battle Royale starts from Multiplayer (16 competitors)');await E("briEnd&&briEnd();leaveMatch()");
@@ -75,7 +75,7 @@ t=await p.E("({on:TUT.on,kind:TUT.kind,n:$('tutN').textContent,next:TUT.next,s:T
 await p.E("tutGo(8)");await p.waitForFunction(()=>__ev("!$('tutDone').classList.contains('hide')"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(500);
 t=await p.E("({cbt:save.cbt,c:save.coins,t:$('tdT').textContent,b:$('tdPlayT').textContent,vis:!$('tutDone').classList.contains('hide')})");
 ok(t.cbt===1&&t.c===100&&t.vis,'finishing it pays the lesson reward once (+'+t.c+')');ok(/COMBAT LESSON/.test(t.t)&&t.b==='Play Battle Royale','the end card offers the mode that was chosen ('+t.b+')');
-await p.E("$('tdPlay').click()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(400);ok(await p.E("MODE.id==='royale'&&state==='play'&&!TUT.on"),'and starts it');
+await p.E("$('tdPlay').click()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:30000}).catch(()=>{});await p.waitForTimeout(400);ok(await p.E("MODE.id==='royale'&&state==='play'&&!TUT.on"),'and starts it: '+await p.E("[state,MODE.id,MAPK,TUT.on].join(' ')"));
 await p.E("briEnd&&briEnd();leaveMatch()");await p.waitForTimeout(200);await p.E("tutStart('combat','classic');tutGo(8)");await p.waitForTimeout(1900);
 ok(await p.E("save.coins===100"),'replaying the combat lesson pays nothing again');await p.E("$('tdHome').click()");
 ok(p.errs.length===0,'no page errors ('+p.errs.slice(0,3).join(' | ')+')');await p.context().close();

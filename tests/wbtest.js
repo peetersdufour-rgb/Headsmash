@@ -51,13 +51,16 @@ T((await p.E('save.maps.join()'))==='city,candy'&&(await p.E('save.pendMaps.join
 await p.E("save.map='candy';playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});T((await p.E('SOLOB.T'))===75000&&(await p.E('timeLeft|0'))>=178,'Candy Kingdom has its own bar and the same three minutes');
 await p.E('player.score=1e6');await p.E('endGame()');await p.waitForTimeout(300);T((await p.E('save.wbar.candy'))===45000,'capped at 60% of 75000');
 T((await p.E("$('rank').textContent"))==='60%','results header shows its bar');
-// its own bar full: the third world is not out yet
+// its own bar full: the third world opens
 await p.E("$('again').click()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e6');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
-T((await p.E("$('wpN').textContent"))==='World Complete — Next World Coming Soon'&&(await p.E('save.maps.join()'))==='city,candy','Candy Kingdom complete: the third world is coming soon');await p.context().close();
+T((await p.E('save.maps.join()'))==='city,candy,toybox','Candy Kingdom complete: Toybox Town opens');await p.context().close();
+// the last released world complete: the next one is not out yet
+p=await page({...base,map:'toybox',maps:['city','candy','toybox'],wbar:{city:35000,candy:75000,toybox:119000}});await p.E("playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e5');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
+T((await p.E("$('wpN').textContent"))==='World Complete — Next World Coming Soon'&&(await p.E('save.maps.join()'))==='city,candy,toybox','Toybox Town complete: the next world is coming soon: '+await p.E("$('wpN').textContent"));await p.context().close();
 // 5. worlds opened by an older build: kept in the save, not playable
 p=await page({...base,map:'tropical',maps:['city','tropical'],wbar:{city:75000,tropical:21000},mm:{tropical:3},bestW:{tropical:9000}});
 T((await p.E('save.maps.join()'))==='city,tropical,candy'&&(await p.E('save.wbar.tropical'))===21000&&(await p.E('save.mm.tropical'))===3&&(await p.E('save.bestW.tropical'))===9000,'an unlocked world, its bar, stars and best score stay in the save');
 await p.E('playSolo()');await p.waitForTimeout(400);T((await p.E('MAPID'))==='city'&&(await p.E('MATCH.map'))==='city','but Solo plays Suburban City');await p.E('leaveMatch()');await p.waitForTimeout(200);
-{const seen=new Set();for(let i=0;i<6;i++){await p.E("playMP('"+(i%2?'royale':'classic')+"')");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});seen.add(await p.E('MAPID'));await p.E('briEnd&&briEnd();leaveMatch()');await p.waitForTimeout(300)}T([...seen].sort().join()==='candy,city','Classic and Battle Royale use the released worlds in turn: '+[...seen])}
+{const seen=new Set();for(let i=0;i<6;i++){await p.E("playMP('"+(i%2?'royale':'classic')+"')");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});seen.add(await p.E('MAPID'));await p.E('briEnd&&briEnd();leaveMatch()');await p.waitForTimeout(300)}T([...seen].sort().join()==='candy,city,toybox','Classic and Battle Royale use the released worlds in turn: '+[...seen])}
 T((await p.E("ptCfg({mode:'classic',map:'royal'}).map"))==='city','a party cannot be set to an unreleased world');
 console.log('errors',p.errs);await b.close();console.log(bad?bad+' FAILED':'ALL PASS',ok)})();

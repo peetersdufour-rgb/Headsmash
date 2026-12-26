@@ -43,8 +43,8 @@ const tabs=async()=>E("[...document.querySelectorAll('#stats .stabs button')].ma
 await E("$('statsBtn').click()");await p.waitForTimeout(400);
 ok((await tabs()).join()==='Solo*,Classic,Battle Royale,Overall','Stats opens with four tabs, Solo first');
 let t=await E("$('statGrid').innerText");
-ok(/Candy Kingdom\s*0%/.test(t)&&/Next world coming soon/i.test(t)&&/375K\s*Solo points/.test(t)&&/1\s*World complete/.test(t),'Solo tab: the bar of the world the journey is at, one world complete, the Solo points kept');
-ok(!/Frozen|Neon|Royal|Fill the/.test(t)&&/No Solo score yet/.test(t)&&/\d+ \/ 10 stars/.test(t),'Solo tab: no progress toward unfinished worlds, no invented high scores, star count');
+ok(/Candy Kingdom\s*0%/.test(t)&&/Toybox Town/.test(t)&&/375K\s*Solo points/.test(t)&&/1\s*World complete/.test(t),'Solo tab: the bar of the world the journey is at, one world complete, the Solo points kept');
+ok(!/Frozen|Neon|Royal/.test(t)&&/No Solo score yet/.test(t)&&/\d+ \/ 15 stars/.test(t),'Solo tab: no progress toward unfinished worlds, no invented high scores, star count '+['Frozen','Neon','Royal','Tropical'].filter(x=>t.includes(x))+' '+(t.match(/.*stars/g)||[]).join('|'));
 if(SH)await p.screenshot({path:SH+'/st_solo.png'});
 await E("document.querySelector('#stats [data-st=cl]').click()");await p.waitForTimeout(200);t=await E("$('statGrid').innerText");
 ok(/30\s*Matches/.test(t)&&/7\s*Wins/.test(t)&&/23%\s*Win rate/.test(t)&&/15,000/.test(t),'Classic tab: matches, wins, win rate, best score');
