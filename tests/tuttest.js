@@ -57,7 +57,7 @@ async function runLesson(p,tag){const seq=JSON.parse(await ev(p,"JSON.stringify(
   // the lesson is in the procedural town; the match after it is on the new Suburban City layout, so it is whole when every object stands
   ok(await ev(p,"MAPK==='city:solo'&&window.__broke<=2"),'the city is whole again in the next match (no objects missing from the lesson)');
   ok(await ev(p,"!scene.children.includes(TUT.fence)&&!scene.children.includes(TUT.beam)"),'the lesson fence and markers are gone');
-  await ev(p,"pauseGame();0");await p.click('#pzLeave',{force:true});ok(await ev(p,"$('pzQh').textContent==='Leave match?'"),'leave question in a normal match still says match');await p.click('#pzNo',{force:true});await ev(p,"resumeGame();0");
+  await ev(p,"pauseGame();0");await p.click('#pzLeave',{force:true});ok(await ev(p,"$('pzQh').textContent==='Leave round?'"),'leave question in a Solo round says round');await p.click('#pzNo',{force:true});await ev(p,"resumeGame();0");
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
   await p.click('#play',{force:true});await p.waitForFunction(()=>__ev("TUT.on||state==='play'"),null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(600);ok(await ev(p,"state==='play'&&!TUT.on&&MATCH.mode==='solo'"),'later PLAY SOLO presses start Solo matches');
   await ev(p,"leaveMatch();0");await p.waitForTimeout(400);
