@@ -48,6 +48,7 @@ try{
   const g2=JSON.parse(await G.E("JSON.stringify([player.x,player.z])")),h2=JSON.parse(await H.E(`JSON.stringify((h=>[h.x,h.z])(heads.find(h=>h.net==='${gp}')))`));
   const moved=Math.hypot(h2[0]-h0[0],h2[1]-h0[1]),gap=Math.hypot(g2[0]-h2[0],g2[1]-h2[1]);
   ok(moved>3,'host moved the guest '+moved.toFixed(1)+' units');ok(gap<.6,'guest and host agree on where the guest stopped (gap '+gap.toFixed(2)+')');
+  if(MAP==='toybox'){await sleep(5000);const q=()=>Promise.all([H,G].map(P=>P.E("movers.map(o=>[o.x,o.z,o.alive?1:0])"))),[a,b]=await q(),d=a.map((v,i)=>v[2]&&b[i][2]?Math.hypot(v[0]-b[i][0],v[1]-b[i][1]):0);ok(a.length===13&&Math.max(...d)<2.5,'the train and the walking toys are at the same places on both: largest gap '+Math.max(...d).toFixed(2))}
   // how the host's copy of the guest's character looks on the guest's screen vs the host's: everyone else 0.1 s behind
   const bH=JSON.parse(await H.E("JSON.stringify(heads.slice(2,6).map(h=>[h.x,h.z]))")),bG=JSON.parse(await G.E("JSON.stringify(heads.slice(2,6).map(h=>[h.x,h.z]))"));
   const bgap=Math.max(...bH.map((p,i)=>Math.hypot(p[0]-bG[i][0],p[1]-bG[i][1])));ok(bgap<4,'bots drawn close to the host\'s positions on the guest (max gap '+bgap.toFixed(2)+')');
