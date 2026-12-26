@@ -13,7 +13,7 @@ await p.screenshot({path:S+'home.png'});
 let bad=0;const T=(c,m)=>{if(!c)bad++;console.log((c?'PASS ':'FAIL ')+m)};
 await ev('playSolo()');await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.waitForTimeout(2500);
 let q=await ev("({on:SOLOB.on,T:SOLOB.T,cap:SOLOB.cap,time:timeLeft,cls:$('hud').className,lb:getComputedStyle($('lb')).display,wpt:getComputedStyle($('wpt')).display,n:$('pwN').textContent,l:document.querySelector('.pwL').textContent.trim(),w:$('wptN')?1:0,wn:$('wpN').textContent,wp:$('wpP').textContent})");
-T(q.on&&q.T===35000&&q.cap===21000,'the round tracks Suburban City');T(q.time>170&&q.time<=180,'three minutes ('+q.time.toFixed(0)+' s)');T(/solo/.test(q.cls)&&q.lb==='none'&&q.wpt!=='none','Solo HUD: no leaderboard, the tracker is shown');
+T(q.on&&q.T===35000,'the round tracks Suburban City');T(q.time>590&&q.time<=600,'ten minutes ('+q.time.toFixed(0)+' s)');T(/solo/.test(q.cls)&&q.lb==='none'&&q.wpt!=='none','Solo HUD: no leaderboard, the tracker is shown');
 T(q.n==='1'&&/^Smash Power/i.test(q.l),'Smash Power, tier '+q.n);T(q.wn==='Suburban City'&&/%$/.test(q.wp),'tracker: '+q.wn+' '+q.wp);
 // the panel says nothing about cars or houses, and nothing pops up in the middle of the screen when a tier is reached
 const G=await ev("(()=>{let g=0;while(tierIdx(Rof(g)*.96)<4)g+=5;return g})()");await ev('player.gp='+G);await p.waitForFunction(()=>__ev("$('pwN').textContent==='4'"),null,{timeout:15000}).catch(()=>{});const mid=await p.evaluate(()=>{const o=[];for(const y of[.3,.4,.5,.6])for(const x of[.3,.5,.7]){const e=document.elementFromPoint(innerWidth*x,innerHeight*y);if(e&&e.tagName!=='CANVAS'&&e.id!=='app'&&!e.closest('#abBar,#mini'))o.push(e.id||e.className)}return [...new Set(o)]});

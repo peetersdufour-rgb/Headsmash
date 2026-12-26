@@ -24,11 +24,15 @@ for(const [was,want,n]of[[30000,30000,'the points stay'],[75000,35000,'full stay
 // 2. a round, capped; leaving banks; Classic never fills
 p=await page({...base,maps:['city']});
 await p.E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(300);T(await p.E('SOLOB.on&&SOLOB.T===35000'),'Solo round tracks the city bar');
-{const s=await p.E('timeLeft');T(s>178&&s<=180,'3-minute round: '+s.toFixed(1))}
-await p.E('player.score=10000');await p.waitForTimeout(200);await p.E('leaveMatch()');await p.waitForTimeout(300);T((await p.E('save.wbar.city'))===10000,'leaving keeps what the round added');
+{const s=await p.E('timeLeft');T(s>597&&s<=600,'10-minute round: '+s.toFixed(1))}
+await p.E('player.score=10000');await p.waitForTimeout(500);
+{const k=await p.evaluate(()=>JSON.parse(localStorage.getItem('headsmash-save')).wbar.city);T(k===10000,'the bar is in the save while the round still runs: '+k)}
+await p.E("$('pauseBtn').click();$('pzLeave').click()");T(/bar is saved/.test(await p.E("$('pzQ').textContent")),'leaving says so: '+await p.E("$('pzQ').textContent"));
+await p.E("$('pzYes').click()");await p.waitForTimeout(300);T((await p.E('save.wbar.city'))===10000,'leaving keeps what the round added');
+await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&introGone'),null,{timeout:120000});T((await p.E('save.wbar.city'))===10000,'and so does closing the game');
 T((await p.E('save.matches'))===0,'leaving pays no match');
-await p.E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(300);await p.E('player.score=99999');await p.E('endGame()');await p.waitForTimeout(300);
-T((await p.E('save.wbar.city'))===31000,'one round adds at most 60%: 10000+21000');T((await p.E('save.maps.join()'))==='city','31000 of 35000 opens nothing');
+await p.E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(300);await p.E('player.score=21000');await p.E('endGame()');await p.waitForTimeout(300);
+T((await p.E('save.wbar.city'))===31000,'the next round goes on from there: 10000+21000');T((await p.E('save.maps.join()'))==='city','31000 of 35000 opens nothing');
 await p.E("$('end').classList.add('hide');state='menu'");
 await p.E("MATCH={mode:'classic',map:'city'};startGame()");await p.waitForTimeout(300);T(!(await p.E('SOLOB.on')),'Classic has no world bar');T((await p.E('timeLeft|0'))>=119,'Classic still runs 2 minutes');await p.E('player.score=99999');await p.E('endGame()');await p.waitForTimeout(300);
 T((await p.E('save.wbar.city'))===31000,'Classic adds nothing to the bar');await p.E("$('end').classList.add('hide');state='menu'");
@@ -37,8 +41,9 @@ await p.E('PLAYABLE.length=1');
 await p.E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(300);await p.E('player.score=10000');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
 T((await p.E('save.maps.join()'))==='city'&&(await p.E('save.pendMaps.length'))===0,'a full bar opens no unreleased world');
 T((await p.E("$('wpN').textContent"))==='World Complete — Next World Coming Soon','the tracker says: '+await p.E("$('wpN').textContent"));
-await p.E('endGame()');await p.waitForTimeout(300);T((await p.E('LASTR.newW.length'))===0&&(await p.E('LASTR.bar.soon')),'the results know the next world is not out');T((await p.E('save.wbar.city'))===35000,'bar full');
-T((await p.E("$('of').textContent"))==='World Complete'&&(await p.E("$('rank').textContent"))==='100%','results header: World Complete');
+await p.waitForFunction(()=>__ev("state==='menu'&&!$('unlock').classList.contains('hide')"),null,{timeout:15000}).catch(()=>{});T((await p.E('LASTR.newW.length'))===0&&(await p.E('LASTR.bar.soon')),'the results know the next world is not out');T((await p.E('save.wbar.city'))===35000,'bar full');
+{const t=await p.E("document.querySelector('#unlock .ut').textContent+'|'+$('ulName').textContent+'|'+$('ulSub').textContent+'|'+$('ulGo').textContent");T(t==='WORLDCOMPLETE!|Suburban City|The next world is coming soon|Go to Lobby','the round is over and the screen says: '+t)}
+await p.E("$('unlock').classList.add('hide');$('ulGo').click()");await p.waitForTimeout(600);await p.E("for(const id of['lvup','rvl'])$(id).classList.add('hide');RV.on=false;0");
 const c0=await p.E('({c:save.coins,x:save.xp})');await p.E("$('end').classList.add('hide');state='menu'");
 await p.E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(300);await p.E('player.score=5000');await p.E('endGame()');await p.waitForTimeout(300);
 {const c1=await p.E('({c:save.coins,x:save.xp})');T(c1.c>c0.c&&c1.x>c0.x,'a complete world still pays coins (+'+(c1.c-c0.c)+') and XP (+'+(c1.x-c0.x)+')')}
@@ -48,14 +53,14 @@ T((await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('headsmas
 // 4. the day the next world is released it opens by itself and its celebration is queued
 await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&introGone'),null,{timeout:120000});
 T((await p.E('save.maps.join()'))==='city,candy'&&(await p.E('save.pendMaps.join()'))==='candy','released: the saved full bar opens Candy Kingdom and queues its celebration');
-await p.E("save.map='candy';playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});T((await p.E('SOLOB.T'))===75000&&(await p.E('timeLeft|0'))>=178,'Candy Kingdom has its own bar and the same three minutes');
-await p.E('player.score=1e6');await p.E('endGame()');await p.waitForTimeout(300);T((await p.E('save.wbar.candy'))===45000,'capped at 60% of 75000');
+await p.E("save.map='candy';playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});T((await p.E('SOLOB.T'))===55000&&(await p.E('timeLeft|0'))>=597,'Candy Kingdom has its own bar and the same ten minutes');
+await p.E('player.score=33000');await p.E('endGame()');await p.waitForTimeout(300);T((await p.E('save.wbar.candy'))===33000,'33000 of 55000');
 T((await p.E("$('rank').textContent"))==='60%','results header shows its bar');
 // its own bar full: the third world opens
 await p.E("$('again').click()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e6');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
 T((await p.E('save.maps.join()'))==='city,candy,toybox','Candy Kingdom complete: Toybox Town opens');await p.context().close();
 // the last released world complete: the next one is not out yet
-p=await page({...base,map:'toybox',maps:['city','candy','toybox'],wbar:{city:35000,candy:75000,toybox:139000}});await p.E("playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e5');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
+p=await page({...base,map:'toybox',maps:['city','candy','toybox'],wbar:{city:35000,candy:55000,toybox:74000},wbT:{city:35000,candy:55000,toybox:75000}});await p.E("playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e5');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
 T((await p.E("$('wpN').textContent"))==='World Complete — Next World Coming Soon'&&(await p.E('save.maps.join()'))==='city,candy,toybox','Toybox Town complete: the next world is coming soon: '+await p.E("$('wpN').textContent"));await p.context().close();
 // 5. worlds opened by an older build: kept in the save, not playable
 p=await page({...base,map:'tropical',maps:['city','tropical'],wbar:{city:75000,tropical:21000},mm:{tropical:3},bestW:{tropical:9000}});

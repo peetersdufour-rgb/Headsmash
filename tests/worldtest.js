@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const PART=process.argv[2]||'abc',URL0='http://localhost:8765/index.html';
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});let ok=0,bad=0;const T=(c,m)=>{if(c){ok++;console.log('PASS',m)}else{bad++;console.log('FAIL',m)}};
-const base={v:6,tut:1,cbt:1,coins:0,xp:2000,lvClaim:5,owned:['robot'],skin:'robot',abil:['shield','jump'],gq:'low',map:'city',maps:['city'],wbT:{city:35000,candy:75000}};
+const base={v:6,tut:1,cbt:1,coins:0,xp:2000,lvClaim:5,owned:['robot'],skin:'robot',abil:['shield','jump'],gq:'low',map:'city',maps:['city'],wbT:{city:35000,candy:55000}};
 async function page(save,o){o=o||{};const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const S=Object.assign({},base,save);
   await ctx.addInitScript(([s,init])=>{if(init)(0,eval)(init);if(sessionStorage.getItem('seeded'))return;sessionStorage.setItem('seeded','1');localStorage.clear();localStorage.setItem('headsmash-reset','2');localStorage.setItem('headsmash-save',JSON.stringify(s));if(s.map)localStorage.setItem('headsmash-world',s.map)},[S,o.init||'']);
   const p=await ctx.newPage();p.errs=[];p.req=[];p.on('pageerror',e=>p.errs.push(String(e)));p.on('request',r=>p.req.push(r.url()));if(o.route)await o.route(p);await p.goto(o.url||URL0);p.E=x=>p.evaluate(x=>__ev(x),x);
@@ -14,25 +14,26 @@ if(PART.includes('a')){
   let p=await page({wbar:{city:20000}});await p.W("MAPK==='city:solo'");T(candy(p)===0,'a player in Suburban City downloads nothing of Candy Kingdom');T(await p.E("!!SUBS.city.bin&&!SUBS.candy.bin"),'only the city is in memory');
   const m0=await mem(p);
   // 1. the bar fills: Candy Kingdom opens, is celebrated and can be chosen
-  await p.E('playSolo()');await p.W("state==='play'");T(await p.E("SOLOB.on&&SOLOB.T===35000&&SOLOB.cap===21000"),'the city bar takes 35,000 points, one round at most 21,000');
+  await p.E('playSolo()');await p.W("state==='play'");T(await p.E("SOLOB.on&&SOLOB.T===35000&&timeLeft>590"),'the city bar takes 35,000 points, the round ten minutes');
   await p.E('player.score=21000');await p.W('SOLOB.got',15000);T((await p.E("save.maps.join()"))==='city,candy','20,000 + 21,000 of 35,000 opens Candy Kingdom: '+await p.E("$('wpN').textContent"));
-  await p.E('timeLeft=.05');await p.W("state==='end'");T((await p.E('LASTR.newW.join()'))==='candy','the results name the new world');
+  await p.W("state==='end'||state==='menu'");T((await p.E('LASTR.newW.join()'))==='candy','the results name the new world');
   T(await p.W("WARMD.size>=4&&!WARM.size",20000)&&candy(p)===4&&await p.E("!SUBS.candy.kit&&!SUBS.candy.raw&&!SUBS.candy.bin"),'its files came into the browser\'s store, not into memory ('+candy(p)+')');await p.waitForTimeout(4000);
   let up=await p.W("!$('unlock').classList.contains('hide')||!$('lvup').classList.contains('hide')||!$('rvl').classList.contains('hide')",15000);
   for(let i=0;i<6&&!(await sheet(p,'unlock'));i++){await p.E("(()=>{if(!$('lvup').classList.contains('hide'))$('luGo').click();else if(!$('rvl').classList.contains('hide')){const q=document.querySelector('#rvl .gb,#rvl button');if(q)q.click()}else if(!$('home').disabled)$('home').click();return 0})()");await p.waitForTimeout(1500)}
   T(up&&await sheet(p,'unlock')&&(await p.E("$('ulName').textContent+'|'+$('ulSub').textContent"))==='Candy Kingdom|You filled the Suburban City bar!','the celebration: '+await p.E("$('ulName').textContent+' / '+$('ulSub').textContent"));
   await p.screenshot({path:__dirname+'/shots/world_unlock.png'});
-  await p.E("$('ulLater').click()");await p.waitForTimeout(700);if((await p.E('state'))!=='menu')await p.E("$('home').click()");await p.waitForTimeout(600);
-  T((await p.E("save.map"))==='city','"later" keeps Suburban City');const c0=candy(p);
+  await p.E("$('ulGo').click()");await p.W("state==='menu'",9000);await p.waitForTimeout(600);
+  T(await p.W("save.map==='candy'&&MAPK==='candy:solo'&&$('unlock').classList.contains('hide')",30000),'the button leads to the lobby, with Candy Kingdom chosen');await p.E("for(const id of['lvup','rvl'])$(id).classList.add('hide');RV.on=false;0");
+  await p.E("save.map='city';menuWorld('city')");await p.W("MAPK==='city:solo'",30000);const c0=candy(p);
   await p.E("$('mapsBtn').click()");await p.W("!!ISLE.candy",30000);await p.E("mapPrevOpen('candy')");await p.waitForTimeout(400);T((await p.E("$('mpGo').textContent"))==='Select for Solo','its card offers it for Solo');
   await p.E("$('mpGo').click()");T(await p.W("MAPK==='candy:solo'",40000),'chosen: Candy Kingdom stands behind the menus');T(candy(p)>c0,'its files are opened ('+(candy(p)-c0)+' requests)');
   T(await p.E("!SUBS.city.bin&&!SUBS.city.g.length&&!!SUBS.candy.bin&&SUB===SUBS.candy"),'the city has left the memory');T((await p.evaluate(()=>localStorage.getItem('headsmash-world')))==='candy','the next start begins with Candy Kingdom');
   await p.W("$('maps').classList.contains('hide')",9000);
   // 2. a round there: its own bar, tracker, start place, results
   await p.E('playSolo()');T(await p.W("state==='play'",30000),'PLAY SOLO starts');let q=await p.E("({k:MAPK,T:SOLOB.T,n:$('wpN').textContent,t:timeLeft,d:Math.hypot(player.x-SUBM.spawns[0].position[0],player.z-SUBM.spawns[0].position[2]),h:heads.length,o:objs.length,road:SUBM.road.length})");
-  T(q.k==='candy:solo'&&q.T===75000&&q.n==='Candy Kingdom'&&q.t>170&&q.t<=180&&q.d<6&&q.h===12,'a round in Candy Kingdom: '+JSON.stringify(q));
-  await p.E('player.score=7500');await p.waitForTimeout(500);await p.E('timeLeft=.05');await p.W("state==='end'");await p.waitForTimeout(400);q=await p.E("({b:save.wbar.candy,c:save.wbar.city,best:save.bestW.candy,r:$('rank').textContent,h:$('rsBest').textContent})");
-  T(q.b===7500&&q.c===35000&&q.best===7500&&q.r==='10%'&&/Candy Kingdom/.test(q.h),'its results: '+JSON.stringify(q));
+  T(q.k==='candy:solo'&&q.T===55000&&q.n==='Candy Kingdom'&&q.t>590&&q.t<=600&&q.d<6&&q.h===12,'a round in Candy Kingdom: '+JSON.stringify(q));
+  await p.E('player.score=5500');await p.waitForTimeout(500);await p.E('timeLeft=.05');await p.W("state==='end'");await p.waitForTimeout(400);q=await p.E("({b:save.wbar.candy,c:save.wbar.city,best:save.bestW.candy,r:$('rank').textContent,h:$('rsBest').textContent})");
+  T(q.b===5500&&q.c===35000&&q.best===5500&&q.r==='10%'&&/Candy Kingdom/.test(q.h),'its results: '+JSON.stringify(q));
   await p.E("$('again').click()");T(await p.W("state==='play'&&MAPK==='candy:solo'",20000),'"again" plays Candy Kingdom again');await p.E('leaveMatch()');await p.waitForTimeout(300);T((await p.E("state+MAPK"))==='menucandy:solo','leaving goes home to it');
   // 3. a Multiplayer match on the other world, and back
   for(let i=0;i<2;i++){await p.E("MATCH.lastMp='';MPN='city';playMP('"+(i%2?'royale':'classic')+"')");const a=await p.W("state==='play'",60000),k=await p.E('MAPK');await p.waitForTimeout(400);if(i===1)await p.E("typeof briEnd==='function'&&briEnd()");await p.E('leaveMatch()');const h=await p.W("MAPK==='candy:solo'&&objs.length>0",60000);await p.waitForTimeout(500);

@@ -1439,6 +1439,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #unlock .ulimg img{width:min(92%,21.25rem);aspect-ratio:auto;animation:isfloat 3.2s ease-in-out infinite;filter:drop-shadow(0 1.125rem 1.125rem #0b0f2e99) drop-shadow(0 0 1.875rem #ffd23f66)}
 #unlock .ulimg img.flat{width:100%;aspect-ratio:1.6;border-radius:1.5rem;border:.3125rem solid #fff;animation:none;filter:none;box-shadow:0 0 2.5rem #ffd23f99,0 .625rem 0 #0004}
 @keyframes isfloat{50%{transform:translateY(-.625rem)}}
+#unlock .ulco{display:inline-flex;align-items:center;gap:.375rem;margin:.25rem auto .125rem;padding:.25rem .875rem .25rem .5rem;border-radius:99rem;background:#0b0f2e66;font:400 1.375rem 'Lilita One',Nunito,sans-serif;color:#ffe27a}#unlock .ulco[hidden],#ulLater[hidden]{display:none}#unlock .ulco .ic{font-size:1.625rem}
 #unlock .ulsub{margin:-.25rem 0 0;font:900 .875rem Nunito;color:var(--soft)}
 
 /* character mastery */
@@ -1843,7 +1844,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <div id="abil" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="abTitle"><div class="ph"><button class="gback press" data-close="abil" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="abTitle">Abilities</h2></div>
   <div class="abwrap"><div class="abload"><div id="abSlots"></div><p id="abHint">Tap an ability to put it in slot 1</p></div><div id="abGrid"></div>
   <p class="abnote">You take two abilities into every match. Pick them here before you play: they stay locked in until the match ends.</p></div></div>
-<div id="unlock" class="hide hid2"><div class="rays"></div><div class="conf"></div><div class="ulbox"><h2 class="lil ut">WORLD<br>UNLOCKED!</h2><div class="ulimg"><img id="ulImg" alt=""></div><div class="ulname lil" id="ulName"></div><p class="ulsub" id="ulSub"></p><button class="gb green big" id="ulGo">Play it in Solo</button><button class="sbtn gb white" id="ulLater">Later</button></div></div>
+<div id="unlock" class="hide hid2"><div class="rays"></div><div class="conf"></div><div class="ulbox"><h2 class="lil ut">WORLD<br>UNLOCKED!</h2><div class="ulimg"><img id="ulImg" alt=""></div><div class="ulname lil" id="ulName"></div><p class="ulsub" id="ulSub"></p><span class="ulco" id="ulCo" hidden><svg class="ic" aria-hidden="true"><use href="#i-coin"/></svg><b></b></span><button class="gb green big" id="ulGo">Play it in Solo</button><button class="sbtn gb white" id="ulLater">Later</button></div></div>
 <div id="lvup" class="hide hid2" role="dialog" aria-modal="true" aria-labelledby="luT"><div class="rays"></div><canvas id="luC"></canvas><div class="lubox"><h2 class="lil" id="luT">LEVEL UP!</h2><span class="lvb lg"><svg class="ic" aria-hidden="true"><use href="#ic-shield"/></svg><b id="luN">2</b></span><div class="from" id="luFrom"></div><span class="xbar"><i id="luBar"></i><em id="luXp"></em></span><p id="luP" hidden></p><div class="lurw" id="luRw"></div><button class="gb green big" id="luGo">Continue</button></div></div>
 <div id="tutDone" class="hide hid2" role="dialog" aria-modal="true" aria-labelledby="tdT"><div class="rays"></div><canvas id="tdCv"></canvas><div class="lubox"><div class="tdart" id="tdArt"></div><h2 class="lil" id="tdT">TUTORIAL<br>COMPLETE!</h2><p class="tdsub" id="tdSub">You can smash, grow, attack and dodge.<br>Time for a real match!</p>
   <div class="tdrw" id="tdRw"></div><button class="gb green big" id="tdPlay"><svg class="pi" aria-hidden="true"><use href="#i-play"/></svg><span id="tdPlayT">Play First Match</span></button><button class="gb white big" id="tdHome"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Return to Lobby</button></div></div>
@@ -1924,7 +1925,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-26b';
+const BUILD='2026-12-26c';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3980,13 +3981,12 @@ const PRG={ // ---- all tuning in one place (the progression tests and simulatio
   // about 10 matches, World 3 after about 50, World 4 after about 115 and World 5 after about 225 (strong players about twice as fast).
   // A future world only needs a line here (and in MAPS)
   wp:{city:0,candy:35000,toybox:55000,tropical:75000,frozen:375000,neon:900000,royal:1650000},
-  // Solo world bars: every round adds its score to the bar of the world it was played in, for good; a full bar opens the next world. One round adds
-  // at most cap of a bar, so a world always takes two rounds or more. They are set from simulated three-minute rounds (tests/solosim.js, PROGRESS.md).
-  // Suburban City takes 30 percent less than it did (it was 50,000): a new player scores about 7,500 a round (5 rounds), a typical one about 16,000
-  // (3 rounds, 9 minutes), a strong one 40,000 (2 rounds). Candy Kingdom has more to break, and goes a little slower: about 13,000 (6 to 7 rounds),
-  // 21,500 (4 rounds) and 49,000 (2 rounds). The other worlds get their final numbers when each is released. The last world has no bar.
+  // Solo world bars: every round adds its score to the bar of the world it was played in, for good; a full bar opens the next world and ends the
+  // round. A round is ten minutes, so that a slow player gets there in one, and every world takes a little longer. From simulated rounds
+  // (tests/solosim.js, PROGRESS.md), a slow and a typical player on average: Suburban City 6:55 and 4:05, Candy Kingdom 7:30 and 4:35, Toybox Town 7:45
+  // and 5:55. The other worlds get their final numbers when each is released. The last world has no bar.
   // wp above only moves older saves onto the bars
-  bar:{city:35000,candy:75000,toybox:140000,tropical:140000,frozen:150000,neon:220000},cap:.6,
+  bar:{city:35000,candy:55000,toybox:75000,tropical:140000,frozen:150000,neon:220000},cap:1,
   // what the bar of an older save was counted against (its own record, wbT, takes over from here): see pgBarScale
   barWas:{city:75000},
   // world stars, sized for three-minute rounds (simulated: a typical round is about 65 buildings and 680 objects in Suburban City, 95 and 960 in Candy Kingdom)
@@ -4097,7 +4097,7 @@ function pgBarMigrate(s){const open=m=>(s.maps||[]).includes(m);for(let i=0;i<MA
 // each save remembers the totals its bars were counted against (wbT). When a world is rebalanced nobody loses by it: a bar that takes less now keeps
 // its points (30,000 of 50,000 becomes 30,000 of 35,000), one that takes more keeps its share (60% stays 60%), and full stays full
 function pgBarScale(s){const W=s.wbT&&typeof s.wbT==='object'?s.wbT:PRG.barWas;for(const m in s.wbar){const T=PRG.bar[m],T0=+W[m]||PRG.barWas[m]||T,b=+s.wbar[m]||0;if(T&&T0>0&&T0!==T&&b>0)s.wbar[m]=b>=T0?T:T<T0?Math.min(T,Math.round(b)):Math.min(T-1,Math.round(b/T0*T))}}
-// s.ownk: the same characters as s.owned. A build from before 2026-12-26b takes the ones it does not know out of s.owned and leaves this copy alone
+// s.ownk: the same characters as s.owned. A build from before 2026-12-25c takes the ones it does not know out of s.owned and leaves this copy alone
 // s.wbk: how full each bar has ever been (0 to 1). A build from before a world existed empties the bar of that world; it leaves this copy alone
 function pgBarKeep(s){if(!s.wbar)return;if(!s.wbk||typeof s.wbk!=='object')s.wbk={};for(const m in PRG.bar){const T=PRG.bar[m],b=s.wbar[m]|0,k=clamp(+s.wbk[m]||0,0,1);if(k*T>b+.5)s.wbar[m]=k>=1?T:Math.min(T-1,Math.round(k*T));else if(b/T>k)s.wbk[m]=b/T}}
 function pgWpFloor(s){const w=s.maps.reduce((a,m)=>Math.max(a,PRG.wp[m]||0),0);if(w>s.wp){s.wp=w;return true}return false}
@@ -4279,7 +4279,7 @@ function pgMMApply(r){const m=r.map;if(!PRG.mm.score[m])return null;const b=save
 const MODES={classic:{n:'Classic',s:'Classic',d:'The original two-minute smash.',ic:'i-crown',k:1},   // pn: the name on the Play button and mode cards
   // Solo: the casual game. No Attack or Dodge; a bigger head squashes a smaller one it bumps into (the original rule); the rivals never hunt you.
   // The only mode that earns World Points. It is not in GMORD, so parties and the old mode lists never offer it
-  solo:{n:'Solo',s:'Solo',d:'Three minutes on a huge map: no winners, no losers. Smash to fill the world bar.',ic:'i-play',k:1,solo:true},
+  solo:{n:'Solo',s:'Solo',d:'Ten minutes on a huge map: no winners, no losers. Smash to fill the world bar.',ic:'i-play',k:1,solo:true},
   giant:{n:'Giant Mode',s:'Giant',d:'Everyone starts huge. Big things fall fast.',ic:'ic-giant',k:.6,gp:1500},
   speed:{n:'Speed Madness',s:'Speed',d:'Every competitor moves much faster.',ic:'a-speed',k:.8,spd:1.45},
   wreck:{n:'Destruction Challenge',s:'Destruction',pn:'Destruction',d:'No squashing at all. Only destruction counts.',ic:'a-smash',k:.85,noSq:true},
@@ -4294,7 +4294,7 @@ const modeCfg=()=>MODES[MATCH.mode]||MODES.classic;
 // must be to squash another by bumping into it (as in the original game)
 const SOLO_BOTS=11,SOLO_SQ=1.05;
 // Solo rounds: no winner and no loser, just a clock. Three minutes in every world; a world can carry its own length here (seconds)
-const SOLO_SEC=180,SOLO_T={},soloSec=m=>SOLO_T[m]||SOLO_SEC;
+const SOLO_SEC=600,SOLO_T={},soloSec=m=>SOLO_T[m]||SOLO_SEC;
 // the world of the next Multiplayer match
 let MPN='';function mpNext(){return MPN=MPN&&mapLive(MPN)&&MPN!==MATCH.lastMp?MPN:rndWorld()}
 function rndWorld(){const a=MAPORDER.filter(mapLive),l=a.filter(m=>m!==MATCH.lastMp);return l.length?pick(l):a[0]||'city'}
@@ -4302,7 +4302,9 @@ function rndWorld(){const a=MAPORDER.filter(mapLive),l=a.filter(m=>m!==MATCH.las
 /* ---- the end of a match: the one entry point that records and pays everything ---- */
 const ordTxt=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 // what a match pays, as labelled parts: finishing it, points (capped, scaled by the mode), place in the field (last place gets none), a victory
-function pgPay(C,r,M){const n=Math.max(2,r.n|0),rank=clamp(r.rank|0,1,n),P=M&&M.pay||1,out=[['Match',Math.round(C.match*P)]],pts=Math.min(C.ptsCap,Math.round(Math.max(0,+r.score||0)/C.ptsPer*(M?M.k:1))),
+// a Solo round pays by its length: these numbers are for three minutes, ten minutes pay a bit more than three times that
+function pgPay(C,r,M){if(M&&M.solo&&r.sec>0){const k=clamp(r.sec/180,.5,3.5);C=Object.assign({},C,{match:C.match*k,ptsCap:C.ptsCap*k,place:C.place*k,win:C.win*k})}
+  const n=Math.max(2,r.n|0),rank=clamp(r.rank|0,1,n),P=M&&M.pay||1,out=[['Match',Math.round(C.match*P)]],pts=Math.min(Math.round(C.ptsCap),Math.round(Math.max(0,+r.score||0)/C.ptsPer*(M?M.k:1))),
     pl=Math.round(C.place*P*(n-rank)/(n-1)),el=Math.min(C.elimCap||0,(r.elim|0)*(C.elim||0));
   if(pts>0)out.push(['Points',pts]);if(el>0)out.push(['Eliminations',el]);
   // Solo has no places: every finished round pays the same round bonus (what a first place and a victory paid)
@@ -4321,7 +4323,7 @@ function pgMatchEnd(r){ // r: {rank,n,score,mode,map,char,atk,atkT,dg,elim}; the
   const solo=r.mode==='solo'&&!r.pty,wp0=s.wp,wpE=solo?Math.max(0,Math.round(+r.score||0)):0,wb0=s.bestW[r.map]|0;let newW=[];
   // the world bar: the round adds its score, at most PRG.cap of the bar (a world opened mid-round is already in SOLOB.newW)
   let bar=null;if(solo){const T=PRG.bar[r.map]|0,S=SOLOB.on&&SOLOB.m===r.map?SOLOB:null,b0=S?S.b0:Math.min(T,s.wbar[r.map]|0),cap=Math.round(T*PRG.cap),g=Math.min(cap,wpE),b1=Math.min(T,b0+g);
-    if(T)s.wbar[r.map]=Math.max(s.wbar[r.map]|0,b1);bar={m:r.map,T,b0,b1,g,cap,capd:T>0&&b0<T&&wpE>=cap,nx:T?MAPORDER[MAPORDER.indexOf(r.map)+1]||null:null,done0:!T||b0>=T};bar.soon=!!bar.nx&&!mapLive(bar.nx)}
+    if(T)s.wbar[r.map]=Math.max(s.wbar[r.map]|0,b1);bar={m:r.map,T,b0,b1,g,cap,capd:T>0&&b1<T&&wpE>=cap,nx:T?MAPORDER[MAPORDER.indexOf(r.map)+1]||null:null,done0:!T||b0>=T};bar.soon=!!bar.nx&&!mapLive(bar.nx)}
   SOLOB.on=false;
   if(solo){s.wp+=wpE;if(r.score>wb0){if(wb0>0)rec.push('wscore');s.bestW[r.map]=Math.round(r.score)}newW=(SOLOB.m===r.map&&SOLOB.newW||[]).concat(pgWorldSync(s));SOLOB.newW=[];
     const so=st.so;so.m++;so.mp[r.map]=(so.mp[r.map]||0)+1;for(const k of['objs','car','tree','bld','small','sq'])so[k]+=r[k]|0}
@@ -5923,7 +5925,7 @@ function moveMover(o,dt,T){if(o.ped){pedMove(o,dt);return}
 const IN=[0,0,0];
 function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;NOW=T;PEDU.uPT.value=T;pedThreats();if(state==='play')denStep((objs.length>>5)+1);
   if(BRI.on)briStep(dt);
-  if(state==='play'&&!NET.w&&!BRI.on){if(TUT.on)tutStep(dt);else if(LAB.on)labStep(dt);else if(NET.g)netGStep(dt);else if(Z.on)brStep(dt);else{timeLeft-=dt;if(timeLeft<=0){timeLeft=0;endGame()}}}
+  if(state==='play'&&!NET.w&&!BRI.on){if(TUT.on)tutStep(dt);else if(LAB.on)labStep(dt);else if(NET.g)netGStep(dt);else if(Z.on)brStep(dt);else{timeLeft-=dt;if(timeLeft<=0){timeLeft=0;if(!sbLast())endGame()}}}
   for(const h of heads){
     if(h.out){if(h.outT>0){h.outT-=dt;animChar(h,dt,T);if(h.outT<=0)brPoof(h)}continue}   // eliminated: a last moment flattened, then gone
     if(NET.w||BRI.on){h.g.position.set(h.x,0,h.z);h.g.rotation.y=h.face;animChar(h,dt,T);continue}   // party match: everyone waits for the countdown
@@ -6233,8 +6235,8 @@ function hudTick(){const P=player,ti=tierIdx(P.rs),up=ti>HUD.best;
   for(const r of HUD.rows.values())if(!r.keep&&r.on){r.on=false;r.el.style.opacity=0}
   HUD.gap.style.opacity=tail?1:0;HUD.gap.style.top=(4+4*28-2+4)/16+'rem';
   const H=8+show.length*28-2+(tail?8:0);if(H!==HUD.lbH){HUD.lbH=H;$('lb').style.height=H/16+'rem'}HUD.first=false}
-/* ---- Solo world bar: the round's score fills the bar of the world being played (at most PRG.cap of it per round), for good; a full bar
-   opens the next world at once if it is released, and the round goes on ---- */
+/* ---- Solo world bar: the round's score fills the bar of the world being played, for good. A full bar opens the next world at once if it is
+   released, ends the round and shows the new world; then you are in the lobby, with the new world chosen (sbFinish). ---- */
 const SOLOB={on:false},WDONE='World Complete \u2014 Next World Coming Soon';
 const sbGain=()=>SOLOB.on?Math.min(SOLOB.cap,Math.max(0,Math.round(player?player.score:0))):0;
 // the thin tracker under the score and the timer: world m, its bar I (see wbInfo) at share p
@@ -6246,13 +6248,24 @@ function wptSet(m,I){const w=$('wpt');w.className='';$('wpU').setAttribute('href
 function wptDone(I,pop){const w=$('wpt'),on=!!I.nx&&!I.soon;w.classList.add('done');$('wpX').classList.toggle('open',on);$('wpKU').setAttribute('href',on?'#i-check':'#i-lock');$('wpB0').style.width=$('wpB1').style.width='100%';
   $('wpN').textContent=!I.nx?'World Complete':on?(pop?MAPS[I.nx].n+' unlocked!':'World Complete'):WDONE;wptFit();if(pop){w.classList.remove('pop');void w.offsetWidth;w.classList.add('pop')}}
 function sbStart(){const on=!!(MODE&&MODE.solo&&!MATCH.party&&!NET.code&&!TUT.on);SOLOB.on=on;$('hud').classList.toggle('solo',on);if(!on)return;
-  const m=MAPS[MATCH.map]?MATCH.map:'city',I=wbInfo(m);Object.assign(SOLOB,{m,I,b0:I.b,T:I.T,nx:I.nx,cap:Math.round(I.T*PRG.cap),done0:I.done,got:false,newW:[],pk:-1,capd:false});wptSet(m,I);sbTick()}
-function sbTick(){const S=SOLOB;if(!S.on||!S.T||S.done0||S.got)return;const g=sbGain(),b=Math.min(S.T,S.b0+g),p=b/S.T,pi=Math.floor(p*100+1e-9),capd=g>=S.cap&&b<S.T;
+  const m=MAPS[MATCH.map]?MATCH.map:'city',I=wbInfo(m);Object.assign(SOLOB,{m,I,b0:I.b,T:I.T,nx:I.nx,cap:Math.round(I.T*PRG.cap),done0:I.done,got:false,newW:[],pk:-1,capd:false,fin:0,wm:0});wptSet(m,I);sbTick()}
+function sbTick(){const S=SOLOB;if(S.on&&S.fin>0&&(S.fin-=.12)<=0){sbFinish();return}if(!S.on||!S.T||S.done0||S.got)return;const g=sbGain(),b=Math.min(S.T,S.b0+g),p=b/S.T,pi=Math.floor(p*100+1e-9),capd=g>=S.cap&&b<S.T;
   if(b>=S.T){sbUnlock();return}$('wpB1').style.width=(p*100).toFixed(2)+'%';
-  if(pi!==S.pk||capd!==S.capd){const e=$('wpP');if(S.pk>=0&&pi>S.pk)anim(e,[{transform:'scale(1)'},{transform:'scale(1.2)',offset:.35},{transform:'scale(1)'}],300);S.pk=pi;S.capd=capd;e.textContent=pi+'%';if(capd)e.insertAdjacentHTML('beforeend','<small>ROUND MAX</small>')}}
-function sbUnlock(){const S=SOLOB;S.got=true;save.wbar[S.m]=S.T;S.newW=pgWorldSync(save);try{persist()}catch(e){}wptDone(S.I,true);try{jingle('unlock')}catch(e){}buzz([20,30,30])}
+  if(pi!==S.pk||capd!==S.capd){const e=$('wpP');if(S.pk>=0&&pi>S.pk)anim(e,[{transform:'scale(1)'},{transform:'scale(1.2)',offset:.35},{transform:'scale(1)'}],300);S.pk=pi;S.capd=capd;e.textContent=pi+'%';sbKeep(b);if(capd)e.insertAdjacentHTML('beforeend','<small>ROUND MAX</small>')}}
+function sbUnlock(){const S=SOLOB;S.got=true;save.wbar[S.m]=S.T;S.newW=pgWorldSync(save);try{persist()}catch(e){}wptDone(S.I,true);buzz([20,30,30]);S.fin=.9}
+// the bar is saved during the round too, at every percent: closing the app in the middle loses nothing
+function sbKeep(b){const S=SOLOB;b=Math.floor(b);if(S.on&&S.T&&b>(save.wbar[S.m]|0)){save.wbar[S.m]=Math.min(b,S.T);persist()}
+  if(b>=S.T*.5&&S.nx&&!S.I.soon&&!S.wm){S.wm=1;subWarm(S.nx,['solo'])}}   // the next world's files are fetched on the way, so its lobby is quick
+addEventListener('pagehide',()=>{if(state==='play'&&SOLOB.on&&!SOLOB.got)sbKeep(Math.min(SOLOB.T,SOLOB.b0+sbGain()))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&SOLOB.on&&!SOLOB.got)sbKeep(Math.min(SOLOB.T,SOLOB.b0+sbGain()))});
+// the world is complete: the round is paid like any other, you cheer, and the new world (or this one, complete, when no other is out yet) fills the
+// screen instead of the results. The lobby is already there behind it
+// the clock runs out just as the bar fills: that counts
+function sbLast(){const S=SOLOB;if(!S.on||!S.T||S.done0)return false;if(!S.got&&S.b0+sbGain()>=S.T)sbUnlock();if(!S.got)return false;sbFinish();return true}
+function sbFinish(){const m=SOLOB.m,nw=(SOLOB.newW||[])[0]||null;SOLOB.fin=0;if(nw&&pgMapOpen(nw))save.map=nw;endGame({done:true});clearTimeout(celShow.t);
+  celShow.t=setTimeout(()=>{if(state!=='end')return;const c=LASTR.r.coins;ulShow(nw||m,{done:m,coins:c});setTimeout(()=>{if(state==='end')$('home').click()},700)},1150)}
 // leaving a Solo round early keeps what it added to the bar (nothing else: coins and XP come only with a finished round)
-function sbBank(){const S=SOLOB;if(!S.on)return;const b=Math.min(S.T,S.b0+sbGain());S.on=false;if(!S.T)return;if(b>(save.wbar[S.m]|0)){save.wbar[S.m]=b;pgWorldSync(save);try{persist()}catch(e){}}}
+function sbBank(){const S=SOLOB;if(!S.on)return;const b=Math.min(S.T,S.b0+sbGain());S.on=false;if(!S.T||S.done0)return;save.wbar[S.m]=Math.max(save.wbar[S.m]|0,b);pgWorldSync(save);try{persist()}catch(e){}}
 const TAGQ=[];
 function updateOverlay(dt){ovW=app.clientWidth;ovH=app.clientHeight;TAGQ.length=0;const C=camera.position;
   for(const h of heads){if(h.out){if(h.tag.style.display!=='none'){h.tag.style.display='none';h.rc.style.display='none'}continue}if(h.stun>0){h.rc.style.display='block';h.rc.style.background=`conic-gradient(#ffd23f ${(1-h.stun/h.stunT)*360}deg,#1d234099 0)`}else if(h.rc.style.display!=='none')h.rc.style.display='none';const p=project(h.x,h.rs*(h.stun>0?1.6:3.3)+.4+h.c.body.position.y*h.rs,h.z);if(!p){h.tag.style.display='none';continue}
@@ -6754,7 +6767,7 @@ function playIsleUI(){const m=pgMapOpen(save.map)?save.map:'city',im=$('playIsle
   if(ISLE[m]){if(im.getAttribute('src')!==ISLE[m])im.src=ISLE[m];im.classList.add('iok')}else{if(!im.getAttribute('src'))im.src=BLANK;isleWant(m)}}
 // the two (i) buttons
 function hsInfo(k){if(k==='lv')ptMsg('ic-xp','Player Level','Every match earns XP, in Solo and in Multiplayer. Each new level pays a reward: coins, characters, skins, titles and more. Your level never decides which worlds are open.',[['Rewards','blue',lvrOpen],['Got it','green']]);
-  else{const m=wbFront(),W=wbInfo(m);ptMsg('ic-wp','World Journey','Solo is a three-minute round with no winners or losers: just smash. Your score fills the bar of the world you play ('+MAPS[m].n+': '+pctB(W.p)+')'+(W.soon?(W.done?'. World Complete: the next world is coming soon, and you can keep playing here for XP and coins':'. The next world is coming soon, and a full bar will open it the day it arrives'):', and a full bar opens the next world'+(W.nx?', '+MAPS[W.nx].n:''))+'. One round adds at most '+Math.round(PRG.cap*100)+'% of a bar. The bar is kept for good, even if you leave a round early.',[['Worlds','blue',()=>{renderMaps();sheet('maps',true)}],['Got it','green']])}}
+  else{const m=wbFront(),W=wbInfo(m);ptMsg('ic-wp','World Journey','Solo is a ten-minute round with no winners or losers: just smash. Your score fills the bar of the world you play ('+MAPS[m].n+': '+pctB(W.p)+')'+(W.soon?(W.done?'. World Complete: the next world is coming soon, and you can keep playing here for XP and coins':'. The next world is coming soon, and a full bar will open it the day it arrives'):', and a full bar opens the next world'+(W.nx?', '+MAPS[W.nx].n:''))+'. The bar is kept for good, even if you leave a round early.',[['Worlds','blue',()=>{renderMaps();sheet('maps',true)}],['Got it','green']])}}
 function misDotUI(){const n=pgMisReady(),d=$('misDot');d.hidden=!n;d.textContent=n;$('misBtn').setAttribute('aria-label',n?'Missions, '+n+' ready to collect':'Missions and achievements')}
 function menuUI(){profUI();lvPanelUI();wjPanelUI();misDotUI();playIsleUI();nwDots()}
 
@@ -7056,7 +7069,10 @@ function luShow(title,L0,L1,rws,note){const u=$('lvup');cardsLoad();$('luT').tex
   u.classList.remove('hide');initAudio();jingle('levelup');buzz([30,40,60]);setTimeout(()=>{bar.style.transition='width 1s cubic-bezier(.3,.8,.3,1)';bar.style.width=I.p*100+'%'},350);
   let L=L0;const step=()=>{if(L>=L1||u.classList.contains('hide'))return;L++;n.textContent=L;n.classList.remove('flip');void n.offsetWidth;n.classList.add('flip');sfx('tick',{v:1.4,r:Math.min(1.5,1+(L-L0)*.05)});setTimeout(step,Math.max(180,600/(L1-L0)))};setTimeout(step,500);
   confetti($('luC'),2600)}
-function ulShow(m){const u=$('unlock'),im=$('ulImg');let src=ISLE[m];if(!src)try{src=isleMake(m)}catch(e){}im.src=src||mapThumb(m);im.classList.toggle('flat',!src);$('ulName').textContent=MAPS[m].n;$('ulSub').textContent=(i=>i>0?'You filled the '+MAPS[MAPORDER[i-1]].n+' bar!':'A new world to smash')(MAPORDER.indexOf(m));
+// D: {done, coins} right after the round that filled a bar; the button goes to the lobby then
+function ulShow(m,D){const u=$('unlock'),im=$('ulImg');let src=ISLE[m];if(!src)try{src=isleMake(m)}catch(e){}im.src=src||mapThumb(m);im.classList.toggle('flat',!src);$('ulName').textContent=MAPS[m].n;$('ulSub').textContent=(i=>i>0?'You filled the '+MAPS[MAPORDER[i-1]].n+' bar!':'A new world to smash')(MAPORDER.indexOf(m));
+  const fin=!!D&&D.done===m;u.querySelector('.ut').innerHTML=(fin?'WORLD':'NEW WORLD')+'<br>'+(fin?'COMPLETE!':'UNLOCKED!');if(fin)$('ulSub').textContent='The next world is coming soon';
+  $('ulCo').hidden=!(D&&D.coins>0);if(D)$('ulCo').querySelector('b').textContent='+'+fmt(D.coins);u.dataset.lobby=D?1:'';$('ulGo').textContent=D?'Go to Lobby':'Play it in Solo';$('ulLater').hidden=!!D;
   u.dataset.m=m;u.classList.remove('hide');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop');initAudio();jingle('unlock');buzz([30,40,60])}
 // shows the next queued celebration; true while one is up
 function pgCelebrate(){if(RV.on||!$('lvup').classList.contains('hide')||!$('unlock').classList.contains('hide'))return true;const s=save;
@@ -7072,7 +7088,9 @@ const pgScreen=()=>state+[...document.querySelectorAll('#whs:not(.hide),#whx:not
 function pgCelebrateNext(){const was=pgScreen();setTimeout(()=>{if(pgScreen()===was)pgCelebrate();else pgCelebrateSoon()},250)}
 $('luGo').addEventListener('click',()=>{if(CEL==='f')delete save.fresh;else if(CEL==='l')save.pend=[];persist();$('lvup').classList.add('hide');menuUI();pgCelebrateNext()});
 $('ulLater').addEventListener('click',()=>{const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);persist();$('unlock').classList.add('hide');menuUI();pgCelebrateNext()});
-$('ulGo').addEventListener('click',()=>{const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);if(pgMapOpen(m))save.map=m;persist();$('unlock').classList.add('hide');
+$('ulGo').addEventListener('click',()=>{const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);
+  if($('unlock').dataset.lobby){persist();if(state==='end')$('home').click();$('unlock').classList.add('hide');menuUI();pgCelebrateNext();return}
+  if(pgMapOpen(m))save.map=m;persist();$('unlock').classList.add('hide');
   if(state==='end'||state==='menu'){abReset();$('end').classList.add('hide');try{clearHeads()}catch(e){}playSolo()}});
 /* ================= world map islands: a small low-poly diorama per map, drawn once into a picture with a transparent background =================
    Menu art only: nothing here touches the playable maps. Each island is built, rendered twice (on black and on white, which gives the
@@ -7779,10 +7797,10 @@ function startGame(){initAudio();if(!MAPS[MATCH.map])MATCH.map='city';const MM=M
   // regular Multiplayer matches are against the computer for now, and say so (Battle Royale's intro card says it too)
   if(!MODE.solo&&!MATCH.party&&!NET.code&&!TUT.on&&!Z.on){toastQ=0;toast((MODE.pn||MODE.n)+' · vs AI opponents')}}
 function endGame(R){if(state!=='play')return;BOOT.mark('match end');   // once per match: a match pays its rewards one time only
-  R=R&&typeof R.rank==='number'?R:null;if(NET.h)netHostEnd();const br=Z.on;abReset();state='end';joy.on=false;$('joy').style.display='none';$('dead').classList.add('hide');$('mini').classList.add('hide');$('abBar').classList.add('hide');
+  const DN=!!(R&&R.done);R=R&&typeof R.rank==='number'?R:null;if(NET.h)netHostEnd();const br=Z.on;abReset();state='end';joy.on=false;$('joy').style.display='none';$('dead').classList.add('hide');$('mini').classList.add('hide');$('abBar').classList.add('hide');
   // Classic modes rank by score; Battle Royale by the order of elimination (the survivor is first)
   const sol=!!(SOLOB.on&&MODE.solo),rk=[...heads].sort((a,b)=>b.score-a.score),n=R?R.rank:br?(player.out?player.place:Math.max(1,brLeft()>1?brLeft():1)):rk.indexOf(player)+1;brStop();audEnd(sol?1:n,br);
-  LASTR=pgMatchEnd({rank:n,n:heads.length,score:player.score,mode:MODE.id,map:MAPID,char:curChar(),atk:R?R.atk:player.cbH,atkT:R?R.atkT:player.cbA,dg:R?R.dg:player.cbD,elim:R?R.elim:player.kills|0,noMM:!!(R&&R.noMM),pty:!!(MATCH.party||NET.code),surv:br?(player.out&&player.svT?player.svT:Z.T):0});earned=LASTR.r.coins;coinsUI();heroUI();
+  LASTR=pgMatchEnd({rank:n,n:heads.length,score:player.score,mode:MODE.id,map:MAPID,char:curChar(),atk:R?R.atk:player.cbH,atkT:R?R.atkT:player.cbA,dg:R?R.dg:player.cbD,elim:R?R.elim:player.kills|0,noMM:!!(R&&R.noMM),pty:!!(MATCH.party||NET.code),surv:br?(player.out&&player.svT?player.svT:Z.T):0,sec:sol?soloSec(MAPID)-timeLeft:0});earned=LASTR.r.coins;coinsUI();heroUI();
   // Solo has no places: the header shows the world bar instead, and you always celebrate
   const SB=LASTR.bar;$('end').classList.toggle('solo',!!SB);if(SB&&SB.nx&&!SB.soon&&PACKS[SB.nx]&&SB.b1>=SB.T*.35)subWarm(SB.nx,['solo']);   // the next world is getting close: its files come in now
   if(SB){const W=MAPS[SB.m],nw=LASTR.newW[0];$('rsBest').textContent='Round over · '+(W?W.n:'');$('rank').textContent=SB.T?pctB(SB.b1/SB.T):'★';
@@ -7790,7 +7808,7 @@ function endGame(R){if(state!=='play')return;BOOT.mark('match end');   // once p
   else{$('rsBest').textContent='You finished';$('rank').textContent='#'+n;$('of').textContent=n===1?(br?'Last one standing!':'Biggest in town!'):'out of '+heads.length+' competitors'}
   $('hud').classList.add('hide');$('hud').classList.remove('solo');$('tags').style.visibility='hidden';
   try{rsPrep(LASTR)}catch(e){showErr(e,'results')}try{celStart(SB?1:n,br,SB?[player]:rk)}catch(e){}celShow.t=setTimeout(celShow,player&&player.cel?1250:700);
-  setTimeout(()=>{if(state==='end'&&$('end').classList.contains('hide'))addEventListener('pointerdown',celShow,true)},200);if(NET.code)ptEndUI();else ptEndUI2()}
+  if(!DN)setTimeout(()=>{if(state==='end'&&$('end').classList.contains('hide'))addEventListener('pointerdown',celShow,true)},200);if(NET.code)ptEndUI();else ptEndUI2()}
 // the end of a match: you celebrate for a moment (your victory emote when you finish in the top three) and so does the winner, while
 // the camera comes closer; the results follow, and a tap brings them at once
 function celStart(n,br,rk){const P=player,win=br?heads.find(h=>!h.out):rk[0];
@@ -8027,8 +8045,8 @@ function leaveMatch(){if(LAB.on){labExit();return}if(state==='play')sbBank();SOL
   for(const q of pops)q.el.remove();pops.length=0;abReset();brStop();SPEC=null;clearHeads();homeWorld();clearFx();shake=punch=0;
   $('end').classList.add('hide');$('start').classList.remove('hide');heroUI();menuUI();coinsUI()}
 $('pauseBtn').addEventListener('click',pauseGame);$('pzResume').addEventListener('click',resumeGame);
-$('pzLeave').addEventListener('click',()=>{const t=TUT.on,p=!!NET.M,ph=p&&NET.M.host;$('pzQh').textContent=p?(ph?'Close the party?':'Leave the party?'):t?'Leave tutorial?':'Leave match?';
-  $('pzQ').textContent=p?(ph?'The match ends for everyone and the party closes.':'A bot takes your place in this match, and you leave the party.'):t?'You can play it again any time from Settings.':'Are you sure you want to leave? Your current match progress will be lost.';$('pzConfirm').classList.remove('hide')});$('pzNo').addEventListener('click',()=>$('pzConfirm').classList.add('hide'));$('pzYes').addEventListener('click',leaveMatch);
+$('pzLeave').addEventListener('click',()=>{const t=TUT.on,p=!!NET.M,ph=p&&NET.M.host;$('pzQh').textContent=p?(ph?'Close the party?':'Leave the party?'):t?'Leave tutorial?':SOLOB.on?'Leave round?':'Leave match?';
+  $('pzQ').textContent=p?(ph?'The match ends for everyone and the party closes.':'A bot takes your place in this match, and you leave the party.'):t?'You can play it again any time from Settings.':SOLOB.on?(SOLOB.T&&!SOLOB.done0?'Your '+MAPS[SOLOB.m].n+' bar is saved. You start small again next time.':'You start small again next time.'):'Are you sure you want to leave? Your current match progress will be lost.';$('pzConfirm').classList.remove('hide')});$('pzNo').addEventListener('click',()=>$('pzConfirm').classList.add('hide'));$('pzYes').addEventListener('click',leaveMatch);
 addEventListener('keydown',e=>{if(state!=='play'||e.repeat)return;const k=e.key;if(k!=='Escape'&&k!=='p'&&k!=='P')return;e.preventDefault();
   if(!paused&&!NET.pz)pauseGame();else if(!$('pzConfirm').classList.contains('hide'))$('pzConfirm').classList.add('hide');else resumeGame()});
 // switching away from the app mid-match pauses it, so nobody gets squashed while they are gone
