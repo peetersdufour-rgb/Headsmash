@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
 <link rel="icon" type="image/png" href="icon-192.png?v=5">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'];if(localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world')==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else F.push('far.json','far.bin.gz');for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
+<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'],W=localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world');if(W==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else if(W==='toybox'){PRE.d='toybox';PRE.v='1.0.0';F.push('solo.bin.gz')}else F.push('far.json','far.bin.gz');for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
@@ -630,6 +630,9 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 <symbol id="i-m-candy" viewBox="0 0 48 48"><path d="M21.6 30v14.2" stroke="#20184a" stroke-width="6.4" stroke-linecap="round"/><path d="M21.6 30v14.2" stroke="url(#gWhite)" stroke-width="2.6" stroke-linecap="round"/><path d="M21.6 32v12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
 <circle cx="21" cy="17.5" r="13.2" fill="url(#gWhite)"/><path d="M21 17.5Q28.47 14.16 33.94 20.12A13.2 13.2 0 0 1 30.89 26.24Q29.14 18.35 21 17.5zM21 17.5Q27.63 22.3 25.2 30.01A13.2 13.2 0 0 1 18.38 30.44Q24.34 24.97 21 17.5zM21 17.5Q20.15 25.64 12.26 27.39A13.2 13.2 0 0 1 8.49 21.7Q16.2 24.13 21 17.5zM21 17.5Q13.53 20.84 8.06 14.88A13.2 13.2 0 0 1 11.11 8.76Q12.86 16.65 21 17.5zM21 17.5Q14.37 12.7 16.8 4.99A13.2 13.2 0 0 1 23.62 4.56Q17.66 10.03 21 17.5zM21 17.5Q21.85 9.36 29.74 7.61A13.2 13.2 0 0 1 33.51 13.3Q25.8 10.87 21 17.5z" fill="#ff4f93"/><circle cx="21" cy="17.5" r="13.2" fill="none" stroke="#20184a" stroke-width="2.8"/><path d="M12.6 13.6a9.6 9.6 0 0 1 5.2-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
 <g stroke="#20184a" stroke-width="2.4" stroke-linejoin="round"><path d="M30.2 34.6l-5.4-3.4.6 7.4zM41 34.6l5-4 .2 8z" fill="url(#gGold)"/><circle cx="35.6" cy="34.8" r="6.2" fill="url(#gSky)"/></g><path d="M32.6 33.4a3.6 3.6 0 0 1 2.6-2.2" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" opacity=".9"/></symbol>
+<!-- map: toybox -->
+<symbol id="i-m-toybox" viewBox="0 0 48 48"><g stroke="#20184a" stroke-width="2.6" stroke-linejoin="round"><path d="M25 25h17.5v17.5H25z" fill="url(#gBlue)"/><path d="M5.5 25H23v17.5H5.5z" fill="url(#gGold)"/><path d="M15.2 5.5h17.6V23H15.2z" fill="url(#gPink)"/></g>
+<path d="M20.4 19l3.6-9.4L27.6 19M21.6 16h4.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.2 28.8l1.5 3.2 3.5.4-2.6 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5-2.6-2.4 3.5-.4z" fill="#fff"/><circle cx="33.8" cy="33.8" r="4.6" fill="none" stroke="#fff" stroke-width="2.8"/></symbol>
 <!-- map: tropical -->
 <symbol id="i-m-tropical" viewBox="0 0 48 48"><path d="M23 42c1-9 .5-16-3-23" fill="none" stroke="#20184a" stroke-width="7" stroke-linecap="round"/><path d="M23 42c1-9 .5-16-3-23" fill="none" stroke="#c8925a" stroke-width="3.6" stroke-linecap="round"/>
 <g stroke="#20184a" stroke-width="2.4" stroke-linejoin="round" fill="url(#gGreen)"><path d="M20 19C15 12 7 12 4 17c6-1.5 10 0 16 2z"/><path d="M20 19c4-7 12-9 17-5-6 .5-10 2-17 5z"/><path d="M20 19c-2-8 1-14 7-16-2 5-3 9-7 16z"/><path d="M20 19c6-2 13 0 16 6-5-2-10-3-16-6z"/></g>
@@ -1514,7 +1517,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
   transition:transform .34s cubic-bezier(.3,1.15,.5,1),visibility 0s .34s}
 #mapPrev.open{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.3,1.15,.5,1),visibility 0s}
 .mpcov{position:relative;height:12.25rem;display:grid;place-items:center;overflow:hidden;border-radius:1.75rem 1.75rem 0 0;background:radial-gradient(circle at 50% 35%,#d8f1ff,#6cb8ff 75%)}
-.mpcov.t-candy{background:radial-gradient(circle at 50% 35%,#fff2f8,#ff9fc9 78%)}.mpcov.t-tropical{background:radial-gradient(circle at 50% 35%,#d4fbff,#3cc2e8 75%)}.mpcov.t-frozen{background:radial-gradient(circle at 50% 35%,#f2f9ff,#9cc6ee 75%)}
+.mpcov.t-candy{background:radial-gradient(circle at 50% 35%,#fff2f8,#ff9fc9 78%)}.mpcov.t-toybox{background:radial-gradient(circle at 50% 35%,#fff8e6,#c9b0f5 78%)}.mpcov.t-tropical{background:radial-gradient(circle at 50% 35%,#d4fbff,#3cc2e8 75%)}.mpcov.t-frozen{background:radial-gradient(circle at 50% 35%,#f2f9ff,#9cc6ee 75%)}
 .mpcov.t-neon{background:radial-gradient(circle at 50% 35%,#6a45c8,#1c1446 75%)}.mpcov.t-royal{background:radial-gradient(circle at 50% 35%,#e6f6ff,#7ab8ee 75%)}
 .mpcov img{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;height:104%;width:auto;max-width:none;animation:isfloat 4s ease-in-out infinite;filter:drop-shadow(0 .875rem .75rem #0b0f2e55)}
 .mpcov img.flat{width:100%;height:100%;object-fit:cover;animation:none;filter:none}
@@ -2192,6 +2195,22 @@ function palMat(){const u={value:new Float32Array(512)},m=VCM(.74,0);m.userData.
   m.onBeforeCompile=sh=>{rmeInject(sh);sh.uniforms.uPal=u;sh.vertexShader=sh.vertexShader.replace('attribute vec3 rme;','attribute float pm;\nuniform vec4 uPal[128];').replace('#include <color_vertex>','vec4 pq=uPal[int(pm+.5)];vColor=pq.rgb;')
     .replace('vRme=rme;','{float w=pq.w,g=floor(w/65536.);w-=g*65536.;float q=floor(w/256.);vRme=vec3(w-q*256.,q,g)/255.;}')};return m}
 CM.p=PALOK?palMat():CM.n;CM.pg=PALOK?palMat():CM.n;
+// Toybox Town's floor (tools/toy_floor.py): the metal channel says what a colour is made of (1 foam, 2 wood, 3 wool, 4 paper, 5 crayon), and each gets a fine
+// grain of its own, worked out from the place on the floor. It fades out before it would be finer than the screen can show, so it never glitters
+function toyFloor(m){const f=m.onBeforeCompile;m.extensions={derivatives:true};m.customProgramCacheKey=()=>'pal1t';m.onBeforeCompile=sh=>{f(sh);sh.vertexShader='varying vec3 vWP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWP=(modelMatrix*vec4(position,1.)).xyz;');
+  sh.fragmentShader=`varying vec3 vWP;
+float th(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float tn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(th(i),th(i+vec2(1.,0.)),f.x),mix(th(i+vec2(0.,1.)),th(i+vec2(1.,1.)),f.x),f.y);}
+`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+{float k=floor(vRme.y*255.+.5),px=length(fwidth(vWP.xz)),n=1.;vec2 w=vWP.xz;
+if(k>.5&&k<5.5){float f1=1.-smoothstep(.08,.3,px),f2=1.-smoothstep(.4,1.6,px);
+if(k<1.5){vec2 q=w*5.2;n+=.05*f1*(sin(q.x+q.y)*sin(q.x-q.y))+.06*f2*(tn(w*.8)-.5)+.05*(tn(w*.09)-.5);}
+else if(k<2.5){float g=tn(vec2(w.x*.07,w.y*1.3))*.55+tn(vec2(w.x*.22+9.,w.y*4.6))*.45,r=sin((w.y*1.1+3.*tn(vec2(w.x*.045,w.y*.35)))*3.);n+=f2*(.3*(g-.5)+.05*r)+.1*(tn(w*vec2(.02,.12))-.5);}
+else if(k<3.5){n+=.34*f1*(tn(w*7.)*.6+tn(w*13.)*.4-.5)+.16*f2*(tn(w*2.1)-.5)+.05*(tn(w*.4)-.5);}
+else if(k<4.5){n+=.05*f1*(tn(w*9.)-.5)+.03*f2*(tn(w*1.2)-.5);}
+else{float s=tn(vec2((w.x+w.y)*3.4,(w.x-w.y)*.5));n+=f1*.26*(s-.55)+f2*.1*(tn(w*1.7)-.5);}
+diffuseColor.rgb*=n;}}`)};return m}
+CM.pt=PALOK?toyFloor(palMat()):CM.n;
 // the paint is a little calmer than authored (the ground more so): the game's colour grade is stronger than the one it was made for, and heads
 // and rivals should stand out from the sweets. Done to the table itself, so the pieces of a broken model match it
 function palCalm(T,k){for(const c of T){const l=c[0]*.2126+c[1]*.7152+c[2]*.0722;for(let i=0;i<3;i++)c[i]=l+(c[i]-l)*k}}
@@ -2216,7 +2235,7 @@ function fimOf(s){if(s.fim)return s.fim;const cap=96,geo=new THREE.BufferGeometr
 const FRU=new THREE.Frustum(),PSM=new THREE.Matrix4(),PLA=new Float32Array(24),FOREST=[],PLOD2=24*24;let LODK=1,FARD=400;
 function packObj(o,cx,cy,cz){if(o.gone)return;const hy=o.h*.5,R=o.br+hy+2,dx=o.x-cx,dy=hy-cy,dz=o.z-cz,d2=dx*dx+dy*dy+dz*dz,cd=Math.min(FARD+R,o.cd*LODK);
   if(d2>cd*cd)return;for(let p=0;p<24;p+=4)if(PLA[p]*o.x+PLA[p+1]*hy+PLA[p+2]*o.z+PLA[p+3]<-R)return;
-  if(o.dirty){objMat(o);o.dirty=false}const fade=o.fa<.995&&!o.ped,PA=o.far&&d2>o.fd2?o.far:o.lod&&d2>PLOD2?o.lod:o.parts,sh=shadowIn(o.x,(o.y||0)+hy,o.z,R);
+  if(o.sn){spinT(o.sn);o.dirty=true}if(o.dirty){objMat(o);o.dirty=false}const fade=o.fa<.995&&!o.ped,PA=o.far&&d2>o.fd2?o.far:o.lod&&d2>PLOD2?o.lod:o.parts,sh=shadowIn(o.x,(o.y||0)+hy,o.z,R);
   for(let q=0;q<PA.length;q++){const pt=PA[q],s=pt.s;if(sh)s.sh=true;
     if(fade){fimOf(s);if(s.fn>=96)continue;const n=s.fn++;s.fma.set(pt.wm,n*16);if(s.fca)s.fca.set(pt.col,n*3);if(s.fsa)s.fsa.set(pt.sty,n*4);s.faa[n]=o.fa;continue}
     const n=s.n++;s.ma.set(pt.wm,n*16);if(s.ca)s.ca.set(pt.col,n*3);if(s.sa)s.sa.set(pt.sty,n*4);if(s.s2a)s.s2a.set(pt.st2,n*4)}return d2}   // how far away it is (squared), or nothing when it is not drawn
@@ -2240,7 +2259,7 @@ function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multi
   for(let i=0;i<6;i++){const p=FRU.planes[i];PLA[i*4]=p.normal.x;PLA[i*4+1]=p.normal.y;PLA[i*4+2]=p.normal.z;PLA[i*4+3]=p.constant}
   const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;FARD=scene.fog?scene.fog.far:camera.far;
   // the clouds float higher for a giant, whose camera would otherwise look down through them
-  {const A=cloudIM.instanceMatrix.array,S=CLD.src,ox=cloudIM.position.x,oy=cloudIM.position.y=state!=='menu'&&!BRI.on&&!INT.on?Math.max(0,cy-88):0;let k=0;for(let i=0;i<CLD.n;i++){const o=i*16,x=S[o+12]+ox,y=S[o+13]+oy,z=S[o+14],R=Math.hypot(S[o],S[o+1],S[o+2])*1.1;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(S.subarray(o,o+16),k*16);k++}cloudIM.count=k;cloudIM.visible=k>0;if(k)upd(cloudIM.instanceMatrix,k*16)}
+  {const A=cloudIM.instanceMatrix.array,S=CLD.src,ox=cloudIM.position.x,oy=cloudIM.position.y=state!=='menu'&&!BRI.on&&!INT.on?Math.max(0,cy-88):0;let k=0;for(let i=0;i<CLD.n;i++){const o=i*16,x=S[o+12]+ox,y=S[o+13]+oy,z=S[o+14],R=Math.hypot(S[o],S[o+1],S[o+2])*1.1;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(S.subarray(o,o+16),k*16);k++}cloudIM.count=k;cloudIM.visible=k>0&&MAPID!=='toybox';if(k)upd(cloudIM.instanceMatrix,k*16)}
   for(const f of FOREST){const A=f.im.instanceMatrix.array,Q=f.sp;let k=0;for(let i=0;i<f.n;i++){const x=Q[i*4],y=Q[i*4+1],z=Q[i*4+2],R=Q[i*4+3],dx=x-cx,dz=z-cz;if(dx*dx+dz*dz>(FARD+R)*(FARD+R))continue;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(f.src.subarray(i*16,i*16+16),k*16);k++}f.im.count=k;f.im.visible=k>0;if(k)upd(f.im.instanceMatrix,k*16)}
   for(let i=0;i<ISL.length;i++){const s=ISL[i];s.n=s.fn=0;s.sh=false}blobN=0;
   for(let i=0;i<CL.length;i++){const c=CL[i],hy=c.mh*.5,R=CELL*.72+c.mb+hy,dx=c.x-cx,dy=hy-cy,dz=c.z-cz,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d-R>Math.min(FARD,c.mc*LODK))continue;
@@ -3335,6 +3354,10 @@ const MAPS={
     DC:['#ffd9b0','#ffe2c0','#8fe0a8','#84d89e','#ffd6e6','#f0c8a0'],farm:[['#ffb3cf','#ff9ec0'],['#a8e6b4','#96dba4'],['#ffe08a','#ffd166']],walk:'#fff0dc',bed:'#8a5236',water:'#8a4f33',bank:'#ffe3ef',
     tree:'oak',down:['#ffb3cf','#9fe0ff','#ffe08a','#c9b0ff','#a8f0c8','#ff9a8a','#8a5236'],shop:['#ff8fb8','#ffd166','#7fe0d0','#c3a6ff','#ffb08a','#8fd3ff'],
     apt:['#ffe0ee','#d9f5ff','#fff1c0','#e6d8ff','#ffd0b8'],ind:['#c98a5a','#e8b98a','#a86a48'],lit:.9,litCol:'#ffe6b0',candy:true}},
+  toybox:{n:'Toybox Town',req:7500,time:120,city:true,ic:'i-m-toybox',T:{skyTop:'#b9d4f4',skyHor:'#fdf1e2',sun:'#fff1da',sunI:1.75,hemiS:'#fff3e6',hemiG:'#cdb7a6',hemiI:.52,envI:.44,expo:.88,bloom:.18,
+    DC:['#ffcaa6','#ffe591','#a5e5c8','#c9b6f2','#a9d6fb','#ffbcd2'],farm:[['#c9b6f2','#b9a4ea'],['#a5e5c8','#93dab9'],['#ffe591','#ffd97a']],walk:'#fff8ea',bed:'#c98d55',water:'#c98d55',bank:'#e8b57e',
+    tree:'oak',down:['#ff6f7f','#ffb02e','#4fb6f0','#5fd08a','#a07bea','#ffe04d','#ff92b6'],shop:['#ff6f7f','#ffd166','#7fe0d0','#c3a6ff','#ffb08a','#8fd3ff'],
+    apt:['#ffcaa6','#a9d6fb','#ffe591','#c9b6f2','#a5e5c8'],ind:['#c98d55','#d8a26a','#c1834b'],lit:.9,litCol:'#ffe6b0',toy:true}},
   tropical:{n:'Tropical Paradise',req:10000,time:120,city:true,ic:'i-m-tropical',T:{skyTop:'#1f9bf0',skyHor:'#aef0ff',sun:'#fff0c8',sunI:2.35,hemiS:'#c8f4ff',hemiG:'#4b9a46',hemiI:.42,envI:.5,expo:.95,bloom:.22,
     DC:['#d9c9a4','#dfcda4','#52c43c','#58c74a','#e8d39a','#c9b896'],farm:[['#7fcf4a','#6abf3c'],['#e8d39a','#d6be80'],['#58b84a','#47a63c']],walk:'#efe4cc',bed:'#3d4658',water:'#10c8c8',bank:'#f3df9e',
     tree:'palm',down:['#ffd6a5','#a0e7e5','#ffb3c1','#fdffb6','#9bf6ff','#ffc6ff','#caffbf','#f7c59f'],shop:['#ff7f6a','#ffd166','#4ecdc4','#ff9ff3','#feca57','#48dbfb','#ff9f43','#1dd1a1'],
@@ -3351,18 +3374,18 @@ const MAPS={
     DC:['#bfae90','#c4b292','#5cb83c','#52b440','#a6c050','#a49680'],farm:[['#e2c45a','#c9a940'],['#6bbf3a','#58a82e'],['#b08a50','#987440']],walk:'#cdbfa6',bed:'#4a4552',water:'#2ab0d0',bank:'#d9c592',
     tree:'oak',royal:true,down:['#d9cbb0','#c9b79c','#e6d8bc','#b8a48a','#d4c09c','#c2ad8e'],shop:['#d9a066','#c96a4a','#e8c06a','#8fb3d9','#b97a9a','#7fae6a'],
     apt:['#efe2c8','#d9c4a0','#e8d2a8','#c9b08a'],ind:['#a69888','#9c8a76'],lit:.92,litCol:'#ffd080',pitch:true}}};
-const MAPORDER=['city','candy','tropical','frozen','neon','royal'];
+const MAPORDER=['city','candy','toybox','tropical','frozen','neon','royal'];
 // The worlds open for play. The others stay in the game exactly as they are (files, unlocks, points, stars) and show "Coming soon".
 // To release a world, add its id here: Solo, Multiplayer, events, parties, missions and the Worlds page all go by this list, and a world
 // whose bar was already filled (or that was already open) opens for that player on the next start.
-const PLAYABLE=['city','candy'],mapLive=m=>!!MAPS[m]&&PLAYABLE.includes(m),liveMap=m=>mapLive(m)?m:PLAYABLE[0];
+const PLAYABLE=['city','candy','toybox'],mapLive=m=>!!MAPS[m]&&PLAYABLE.includes(m),liveMap=m=>mapLive(m)?m:PLAYABLE[0];
 const BU={lit:{value:.9},litCol:{value:new THREE.Color('#ffd890')}};
 let HEMI=HEMI0;
 function applyTheme(m){const T=MAPS[m].T;THEME=T;
   skyU.top.value.set(T.skyTop).convertSRGBToLinear();skyU.hor.value.set(T.skyHor).convertSRGBToLinear();skyU.bot.value.copy(skyU.hor.value).multiplyScalar(.8);
   scene.fog.color.copy(skyU.hor.value).lerp(skyU.top.value,.28);SKY.copy(scene.fog.color);
   sun.color.set(T.sun).convertSRGBToLinear();sun.intensity=T.sunI;HEMI.color.set(T.hemiS).convertSRGBToLinear();HEMI.groundColor.set(T.hemiG).convertSRGBToLinear();HEMI.intensity=T.hemiI;
-  for(const m2 of[CM.n,CM.p,CM.pg,bMat,waterMat]){m2.envMapIntensity=T.envI*(m2===waterMat?2.4:1);if(m2.userData.fade)m2.userData.fade.envMapIntensity=m2.envMapIntensity}
+  for(const m2 of[CM.n,CM.p,CM.pg,CM.pt,bMat,waterMat]){m2.envMapIntensity=T.envI*(m2===waterMat?2.4:1);if(m2.userData.fade)m2.userData.fade.envMapIntensity=m2.envMapIntensity}
   waterMat.color.set(T.water).convertSRGBToLinear();waterMat.roughness=T.waterR||.1;WU.uWA.value=T.snow?.12:1;
   BU.lit.value=T.lit;BU.litCol.value.set(T.litCol).convertSRGBToLinear();
   renderer.toneMappingExposure=T.expo*.92;
@@ -3370,7 +3393,19 @@ function applyTheme(m){const T=MAPS[m].T;THEME=T;
   ROOF.length=0;ROOF.push(...(T.neon?['#ff3fd0','#2ff3ff','#7a5cff']:T.royal?['#c4503a','#3d5fb0','#7a4a8a']:['#d9533f','#3d6fd6','#2e9d6a','#8a5a3c','#e07b2f']))}
 /* small painted thumbnails for the map cards */
 const MTHUMB={};
+// Toybox Town's card: a playroom with a window, the foam mat, a block castle, a teddy, a rocket, a train and a ball
+function toyThumb(cv,x,W,H,OL){x.lineJoin=x.lineCap='round';x.strokeStyle=OL;x.lineWidth=2;const box=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h);x.strokeRect(a,b,w,h)},ci=(a,b,r,c,n)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,TAU);x.fill();n||x.stroke()},pl=(p,c)=>{x.fillStyle=c;x.beginPath();p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.closePath();x.fill();x.stroke()};
+  for(let i=0;i<18;i++){x.fillStyle=i%2?'#d4e6fa':'#e2effc';x.fillRect(i*20,0,20,140)}x.fillStyle='#fff8ec';x.fillRect(0,126,W,16);x.fillStyle='#d9a066';x.fillRect(0,142,W,H);x.strokeStyle='#b97c45';for(let i=0;i<4;i++){x.beginPath();x.moveTo(0,150+i*9);x.lineTo(W,150+i*9);x.stroke()}
+  x.strokeStyle=OL;box(212,14,112,92,'#ffffff');box(220,22,45,76,'#8fd3ff');box(271,22,45,76,'#8fd3ff');ci(294,46,12,'#ffe27a',1);x.fillStyle='rgba(255,246,200,.35)';x.beginPath();x.moveTo(220,142);x.lineTo(316,142);x.lineTo(210,H);x.lineTo(60,H);x.fill();
+  const C=['#c9b6f2','#a5e5c8','#ffcaa6','#ffe591','#a9d6fb','#ffbcd2'];for(let r=0;r<2;r++)for(let i=0;i<7;i++){const y0=166+r*32,y1=y0+36,f=y=>1+(y-166)*.006,X=(u,y)=>180+(u-3.5)*56*f(y);pl([[X(i,y0),y0],[X(i+1,y0),y0],[X(i+1,y1),y1],[X(i,y1),y1]],C[(i+r*2)%6]);if(i)ci(X(i,(y0+y1)/2),(y0+y1)/2,5,C[(i+r*2)%6])}
+  const G=178,blk=(a,b,w,h,c)=>{box(a,b-h,w,h,c);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(a+3,b-h+3,w*.25,h-6)};blk(24,G,26,26,'#4fb6f0');blk(50,G,26,26,'#ffb02e');blk(76,G,26,26,'#ff6f7f');blk(37,G-26,26,26,'#5fd08a');blk(63,G-26,26,26,'#a07bea');blk(50,G-52,26,26,'#ff92b6');pl([[46,G-78],[63,G-104],[80,G-78]],'#ffe04d');
+  pl([[172,G-8],[156,G+4],[160,G-28]],'#ff6f7f');pl([[204,G-8],[220,G+4],[216,G-28]],'#ff6f7f');x.fillStyle='#fff6ea';x.beginPath();x.moveTo(168,G);x.lineTo(164,G-62);x.quadraticCurveTo(168,G-100,188,G-118);x.quadraticCurveTo(208,G-100,212,G-62);x.lineTo(208,G);x.closePath();x.fill();x.stroke();pl([[171,G-92],[188,G-118],[205,G-92]],'#ff6f7f');ci(188,G-66,11,'#4fb6f0');ci(188,G-36,7,'#ffb02e');
+  ci(262,G-56,9,'#b97842');ci(298,G-56,9,'#b97842');ci(280,G-14,25,'#c98a50');ci(280,G-10,14,'#f4d9b0',1);ci(280,G-44,21,'#c98a50');ci(280,G-37,9,'#f4d9b0',1);ci(272,G-49,2.6,OL,1);ci(288,G-49,2.6,OL,1);ci(280,G-40,3,OL,1);pl([[280,G-22],[268,G-28],[268,G-16]],'#ff6f9f');pl([[280,G-22],[292,G-28],[292,G-16]],'#ff6f9f');
+  x.strokeStyle='#a5672f';x.lineWidth=5;x.beginPath();x.moveTo(0,222);x.lineTo(W,222);x.stroke();x.strokeStyle=OL;x.lineWidth=2;box(110,196,34,20,'#4fb6f0');box(150,196,30,20,'#ffe04d');box(186,190,44,26,'#ff6f7f');box(190,176,16,16,'#ffb02e');box(216,178,8,12,'#5fd08a');for(const u of[118,136,158,172,196,220])ci(u,218,6,'#5a4592');
+  ci(330,204,17,'#fff');x.fillStyle='#ff6f7f';x.beginPath();x.moveTo(330,204);x.arc(330,204,17,0,1.05);x.fill();x.fillStyle='#4fb6f0';x.beginPath();x.moveTo(330,204);x.arc(330,204,17,2.1,3.14);x.fill();x.fillStyle='#ffd23f';x.beginPath();x.moveTo(330,204);x.arc(330,204,17,4.2,5.25);x.fill();x.beginPath();x.arc(330,204,17,0,TAU);x.stroke();
+  const v=x.createRadialGradient(W/2,H*.45,H*.25,W/2,H*.5,H*.95);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(10,12,40,.28)');x.fillStyle=v;x.fillRect(0,0,W,H);return cv.toDataURL()}
 function mapThumb(m){if(MTHUMB[m])return MTHUMB[m];const W=360,H=234,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),T=MAPS[m].T,R=srand(hstr('thumb'+m)),OL='#1d2340';
+  if(T.toy)return MTHUMB[m]=toyThumb(cv,x,W,H,OL);
   x.lineJoin=x.lineCap='round';const night=!!T.neon,snow=!!T.snow,beach=!!T.beach,royal=!!T.royal,candy=!!T.candy;
   const lg=(y0,y1,a,b,c3)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);if(c3){g.addColorStop(.55,b);g.addColorStop(1,c3)}else g.addColorStop(1,b);return g};
   const sh=(h,a)=>shade(h,a);
@@ -3515,7 +3550,7 @@ function buildWorld(m,lay){if(!MAPS[m])m='city';let nk=lay&&subReady(lay,m)?lay:
 // the world for a match: built if another one is standing, else every object put back
 function worldUp(m,M){const k=subKey(M),w=subReady(k,m)?m+':'+k:m;if(MAPK!==w||!objs.length)buildWorld(m,k);else resetWorld()}
 // a new round on the same map: put every object back instead of rebuilding the city
-function resetWorld(){dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;for(const o of objs){if(o.mg)magHome(o);dkEnd(o);o.alive=true;o.gone=false;o.die=-1;o.pend=false;o.grow=-1;o.ax=o.ay=o.az=1;o.wob=0;o.fa=1;o.occT=0;o.dirty=true;
+function resetWorld(){TOY.t=0;dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;for(const o of objs){if(o.mg)magHome(o);dkEnd(o);o.alive=true;o.gone=false;o.die=-1;o.pend=false;o.grow=-1;o.ax=o.ay=o.az=1;o.wob=0;o.fa=1;o.occT=0;o.dirty=true;
   if(o.p0){o.x=o.p0[0];o.z=o.p0[1];if(o.path){o.pt=o.p0[2];o.dir=o.p0[3];pathPos(o)}else o.rot=o.p0[4]}if(o.ped)pedReset(o)}mgBuild()}
 
 /* ================= the worlds built in Blender =================
@@ -3524,7 +3559,7 @@ function resetWorld(){dying=[];goneL=[];growing=[];FADE.length=0;MAGL.length=0;f
    Sugartrail Valley, Crownwheel and Sherbet Sprint in the kingdom. The other worlds keep the procedural town. Models keep their authored
    paint and are drawn through the same per-template instance sets as everything else. A pack is about 30 MB once unpacked, so only the
    one on screen is kept: on the way to the other world its files are fetched first, then the old pack goes, then the new one is unpacked. */
-const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.4.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
+const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.4.0'],toybox:['toybox','1.0.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
 const subNew=m=>({m,v:PACKS[m][1],base:new URL('assets/'+PACKS[m][0]+'/',document.baseURI).href,kit:null,raw:null,bin:null,zraw:null,zbin:null,kp:null,op:null,lay:{},lp:{},g:[],tp:{},mat:CM.n,err:''});
 const SUBS={};for(const m in PACKS)SUBS[m]=subNew(m);
 let SUB=SUBS.city,subWant='city',SUBM=null,DECO=[];   // SUB: the pack in use; subWant: the world last asked for; SUBM: the layout being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
@@ -3585,7 +3620,7 @@ function ckKit(j){let o=0;const G=j.G=[];j.geoms=j.geoms.map(r=>{const q={v:r[0]
 function farKit(S,j,z){const F=z[0].far;for(const id in F){const a=j.assets[id],r=F[id];if(!a)continue;const g=j.geoms[a.g];a.z=j.geoms.length;j.geoms.push({v:r[0],i:r[1],op:r[2],on:r[3],oc:r[4],or:r[5],oi:r[6],c:g.c,s:g.s,z:1})}S.zraw=z[1]}
 // step 2: unpacked and ready to build. When it is another world's turn, the one on screen goes first, with its pack
 function subOpen(k,m){const S=SUBS[m],L=S.lay[k];if(SUB!==S){const O=SUB;worldClear();SUB=S;subDrop(O);audWorld()}
-  if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>S.zraw?subGunz(S.zraw).then(z=>{S.zbin=z;return b},()=>b):b).then(b=>{S.raw=S.zraw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;palCalm(S.kit.mats,.86);palCalm(S.kit.gmats,.78);palSet(CM.p,S.kit.mats);palSet(CM.pg,S.kit.gmats);dbLoad(m)}}).catch(e=>{SUBBAD.add(m);S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
+  if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>S.zraw?subGunz(S.zraw).then(z=>{S.zbin=z;return b},()=>b):b).then(b=>{S.raw=S.zraw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;{const t=m==='toybox';palCalm(S.kit.mats,t?.9:.86);palCalm(S.kit.gmats,t?.92:.78);palSet(CM.p,S.kit.mats);palSet(t?CM.pt:CM.pg,S.kit.gmats)}dbLoad(m)}}).catch(e=>{SUBBAD.add(m);S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
   if(L.raw&&!L.op)L.op=ckWork(L.raw,L.gnd.flatMap(r=>[r[0],r[1]]),L.gsec).then(b=>{L.raw=null;L.gb=b}).catch(e=>{SUBBAD.add(m);S.lay[k]=S.lp[k]=null;S.err=String(e);throw e});
   return Promise.all([S.op,L.op]).then(r=>{SUBBAD.delete(m);return r})}
 // a pack goes: its models on the graphics chip, their instance sets and what was cut from them
@@ -3602,7 +3637,7 @@ function subPrep(L){const S=L.shore,n=S.length;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9
   const e=new Uint8Array(W*H);for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const q=j*W+i;e[q]=m[q]&m[q-1]&m[q+1]&m[q-W]&m[q+W]}
   L.land={x0,z0,R,W,H,m:e};L.B=Math.ceil(Math.max(-x0,x1,-z0,z1))+2;L.ext=[x0,x1,z0,z1];
   const rows=[],st=L.stride;for(let i=0;i<L.rows.length;i+=st){const r=L.rows;rows.push({id:L.ids[r[i]],x:r[i+1],y:r[i+2],z:r[i+3],yaw:r[i+4],k:r[i+5],role:r[i+6],key:r[i+7],dis:L.districts[r[i+8]]})}L.R=rows;
-  L.road=[];L.walk=[];const land=(x,z)=>subLandL(L,x,z);if(L.roads){ckPrep(L,land);return L}
+  L.walk0=L.walk||[];L.road=[];L.walk=[];const land=(x,z)=>subLandL(L,x,z);if(L.roads){ckPrep(L,land);return L}
   for(const r of rows){if(r.role!==1||!/^hs_road_(01|03|04|18|20)$/.test(r.id)||!land(r.x,r.z))continue;L.road.push([r.x,r.z]);
     if(r.id==='hs_road_03'||r.id==='hs_road_04')continue;const ax=Math.abs(Math.cos(r.yaw))>.7,hl=r.id==='hs_road_18'?3.5:7.5;   // along x (yaw 0 or pi) or along z
     for(const sd of[-1,1]){const a=ax?[r.x-hl,r.x+hl,r.z+sd*5.9,r.z+sd*4.4]:[r.x+sd*4.4,r.x+sd*5.9,r.z-hl,r.z+hl];const b=[Math.min(a[0],a[1]),Math.max(a[0],a[1]),Math.min(a[2],a[3]),Math.max(a[2],a[3])];
@@ -3610,10 +3645,11 @@ function subPrep(L){const S=L.shore,n=S.length;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9
   return L}
 // Candy Kingdom's streets are lines: a street point every nine and a half metres, and a spot beside it on both sides, and spots on the
 // star plazas, where people may stroll (L.side: x, z, half the room; the ones with something standing on them are skipped, see subBuild)
-function ckPrep(L,land){L.side=[];for(const r of L.roads){const P=r.p,n=P.length/2;let a=5;
+function ckPrep(L,land){L.side=[];for(const r of L.roads){if(L.train&&r.s>4)continue;const P=r.p,n=P.length/2;let a=5;
     for(let i=0;i<(r.c?n:n-1);i++){const j=(i+1)%n,x=P[i*2],z=P[i*2+1],dx=P[j*2]-x,dz=P[j*2+1]-z,l=Math.hypot(dx,dz);if(l<1e-3)continue;const c=dx/l,q=dz/l;
       for(;a<l;a+=9.5){const u=x+c*a,v=z+q*a;if(!land(u,v))continue;L.road.push([u,v]);for(const e of[-1,1]){const w=(r.w+2)*e;L.side.push([u-q*w,v+c*w,1.5])}}a-=l}}
-  for(const p of L.plazas)if(p[2]>7&&land(p[0],p[1]))for(let i=0;i<6;i++){const a=i/6*TAU+.4;L.side.push([p[0]+Math.cos(a)*p[2]*.62,p[1]+Math.sin(a)*p[2]*.62,2])}}
+  for(const p of L.plazas)if(p[2]>7&&land(p[0],p[1]))for(let i=0;i<6;i++){const a=i/6*TAU+.4;L.side.push([p[0]+Math.cos(a)*p[2]*.62,p[1]+Math.sin(a)*p[2]*.62,2])}
+  if(L.train)L.side=null}   // no people in the playroom: only toys
 function subLandL(L,x,z){const d=L.land,i=Math.floor((x-d.x0)/d.R),j=Math.floor((z-d.z0)/d.R);return i>=0&&j>=0&&i<d.W&&j<d.H&&d.m[j*d.W+i]===1}
 const subLand=(x,z)=>!SUBM||subLandL(SUBM,x,z);
 // the nearest land along the line to the middle of the island (the middle of every layout is town)
@@ -3633,14 +3669,18 @@ function ckGeo(b,o,v,n,T){const g=new THREE.BufferGeometry(),ib=new THREE.Interl
 function ckPaint(A,T){const n=A.length/4,C=new Uint16Array(n*3),E=new Uint8Array(n*3);for(let i=0;i<n;i++){const m=T[A[i*4+3]];for(let k=0;k<3;k++){C[i*3+k]=Math.round(m[k]*65535);E[i*3+k]=Math.round(m[k+3]*255)}}return [C,E]}
 // one template per model (and one for its lower-detail version), in the shape the instance sets expect
 function subTpl(id){if(SUB.tp[id])return SUB.tp[id];const a=SUB.kit.assets[id],r=SUB.kit.geoms[a.g],cols=(a.pal||[]).map(h=>'#'+h.toLowerCase());if(!cols.length)cols.push('#d9d4c7');cols.push('#e4e7ee');
-  const t={a,n:{parts:[{geo:subGeo(a.g)}],cols,mat:SUB.mat},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols,mat:SUB.mat}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};return SUB.tp[id]=t}
+  const t={a,n:{parts:[{geo:subGeo(a.g)}],cols,mat:SUB.mat},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols,mat:SUB.mat}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};
+  // a toy with a part that turns: its body, and each turning part on its own (a.ss: the part, the axis, the point it turns around, how fast)
+  if(a.sb!=null){const q=i=>{const g=SUB.kit.geoms[i];return {t:{parts:[{geo:subGeo(i)}],cols,mat:SUB.mat},l:lmat(g.c[0],g.c[1],g.c[2],0,g.s)}};t.bd=q(a.sb);t.sp=a.ss.map(e=>Object.assign(q(e[0]),{ax:e[1],p:[e[2],e[3],e[4]],v:e[5],m:M16()}));t.st=-1}return SUB.tp[id]=t}
+// where the turning parts of a model are now: the same for every one of its kind, worked out once a picture and only when one is in view
+function spinT(t){if(t.st===NOW)return;t.st=NOW;for(const s of t.sp){const a=NOW*s.v,c=Math.cos(a),n=Math.sin(a),l=s.l,m=s.m,p=s.p,i=(s.ax+1)%3,j=(s.ax+2)%3;for(let k=0;k<16;k+=4){const w=k===12?1:0,u=l[k+i]-p[i]*w,v=l[k+j]-p[j]*w;m[k+s.ax]=l[k+s.ax];m[k+i]=u*c-v*n+p[i]*w;m[k+j]=u*n+v*c+p[j]*w;m[k+3]=l[k+3]}}}
 function subCat(a){const c=a.cat,d=a.db,h=a.c?a.c[2]:0;if(c==='Landmarks')return'lmk';if(c==='Vehicles'||d==='vehicle')return'car';
   if(d==='building'||(c==='Farm'&&h>=4&&d!=='vegetation'))return'bld';if(d==='stone')return'stone';if(c==='Vegetation'||d==='vegetation')return'tree';return'small'}
-function subObj(t,r){const a=t.a,c=a.c,k=r.k,hx=c[0]*k,hz=c[1]*k,h=c[2]*k,cast=h>1.2,near=mkPart(tset(t.n,cast),t.lm),ex={y:r.y,sk:r.key,dis:r.dis,cat:t.cat==='lmk'?'bld':t.cat,ta:t};
+function subObj(t,r,mv){const a=t.a,c=a.c,k=r.k,hx=c[0]*k,hz=c[1]*k,h=c[2]*k,cast=h>1.2,near=t.bd?mkPart(tset(t.bd.t,cast),t.bd.l):mkPart(tset(t.n,cast),t.lm),ex={y:r.y,sk:r.key,dis:r.dis,cat:t.cat==='lmk'?'bld':t.cat,ta:t};
   if(t.cat==='bld'){ex.bld=true;ex.need=needB(hx*2,hz*2,h);if(a.nk)ex.need=Math.max(3.3,ex.need*a.nk);if(a.ov){ex.vx=a.ov[0]*k;ex.vz=a.ov[1]*k}if(a.rd)ex.rd=1}else if(t.cat==='lmk'){ex.bld=true;ex.lmk=true;ex.need=clamp(needB(hx*2,hz*2,h)*1.5,6,12)}
   if(a.sp)ex.need=spNeed(a.sp);   // a model in a pack can name its Smash Power tier instead
-  if(t.f){const far=mkPart(tset(t.f,cast),t.lm);far.wm=near.wm;ex.lod=[far]}
-  const o=addObj([near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,ex,r.yaw,k,r.yaw);if(SUB.zbin)farSet(o,t,Math.max(h,hx*2,hz*2),near);return o}   // s: the size its smash counts as, where the pack names it
+  if(t.bd)ex.sn=t;else if(t.f){const far=mkPart(tset(t.f,cast),t.lm);far.wm=near.wm;ex.lod=[far]}
+  const o=addObj(t.bd?[near,...t.sp.map(s=>mkPart(tset(s.t,cast),s.m))]:[near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,mv?Object.assign(ex,mv):ex,r.yaw,k,r.yaw);if(SUB.zbin)farSet(o,t,Math.max(h,hx*2,hz*2),near);return o}   // s: the size its smash counts as, where the pack names it
 // how far a thing of the city is drawn goes by how big it stands on the screen (sz: its longest side): the far model takes over at about 30 to 40 points
 // of a phone's screen, and nothing goes away before it is about 4 points tall or lost in the haze. So the city is whole however big the player is
 function farSet(o,t,sz,near,at){o.cd=clamp(sz*200,60,900);if(!t.z)return;const z=mkPart(tset(t.z,o.h>3.5),t.lm);z.wm=near.wm;o.far=[z];at=at||Math.max(40,sz*(o.bld?25:20));o.fd2=at*at}
@@ -3654,11 +3694,15 @@ function subBuild(key){const L=SUB.lay[key],K=SUB.kit,rr=Math.random;SUBM=L;B=L.
     // pedestrians stroll along the pavements (about one in three stretches has someone on it)
     for(const b of L.walk)if(Math.random()<.36)person((b[0]+b[1])/2,(b[2]+b[3])/2,b);
     if(L.side)for(const [x,z,r] of L.side)if(Math.random()<.42&&subLandL(L,x,z)&&ckFree(x,z,r))person(x,z,[x-r,x+r,z-r,z+r]);
-    if(L.gnd){ckMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=40)}else{subMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=44)}}finally{Math.random=rr}}
+    if(L.train)tyMove(L);if(L.gnd){L.train?tyMini(L):ckMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=40)}else{subMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=44)}}finally{Math.random=rr}}
 // Candy Kingdom's ground: streets, plazas, lawns, the river and the hills around it, in pieces small enough to leave out when out of sight
-function ckGround(L){let o=0;for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1],SUB.kit.gmats),m=new THREE.Mesh(g,CM.pg),s=Math.max(r[5],r[6]);o+=r[0]*12+((r[1]*2+3)&~3);
+function ckGround(L){let o=0;for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1],SUB.kit.gmats),m=new THREE.Mesh(g,L.train?CM.pt:CM.pg),s=Math.max(r[5],r[6]);o+=r[0]*12+((r[1]*2+3)&~3);
     m.position.set(r[2],r[3],r[4]);m.scale.set(r[5],r[6],r[5]);g.boundingSphere=new THREE.Sphere(new THREE.Vector3((r[7]-r[2])/r[5],(r[8]-r[3])/r[6],(r[9]-r[4])/r[5]),r[10]/s);
     if(r[11]>1)g.boundingSphere.radius=1e4;m.receiveShadow=r[11]<2;m.matrixAutoUpdate=false;m.updateMatrix();bGeo.push(g);world.add(m)}}
+// Toybox Town's train goes round its track and the wind-up toys walk their rounds. Where they are follows from one clock (TOY.t), so they keep in step, in a party too
+const TOY={t:0};
+function tyMove(L){TOY.t=0;const P=p=>{const q=[];for(let i=0;i<p.length;i+=2)q.push([p[i],p[i+1]]);return mkPoly(q,true)},go=(id,path,sp,tn,wk)=>{const o=subObj(subTpl(id),{id,x:0,y:wk?0:.06,z:0,yaw:0,k:1,role:0,key:9000+movers.length,dis:''},{path,pt:-tn,tn,sp,dir:1,lane:0,drive2:true,toy:true,wk:!!wk});pathPos(o);return o};
+  const T=P(L.train.p);let a=0;for(const id of L.train.ids){const d=subTpl(id).a.dim[2]/2;a+=d;go(id,T,L.train.sp,a);a+=d+.35}for(const w of L.walk0)go(w.id,P(w.p.flat()),w.sp,0,1)}
 // room for someone to stroll: nothing standing within r of the spot
 function ckFree(x,z,r){let ok=true;gEach(x,z,r+1,o=>{if(!ok||o.h<.25)return;const dx=x-o.x,dz=z-o.z,u=Math.abs(dx*o.cc-dz*o.cs),v=Math.abs(dx*o.cs+dz*o.cc);if(u<o.hx+r+.3&&v<o.hz+r+.3)ok=false});return ok}
 // the minimaps: water, the island, its blocks and its streets
@@ -3687,6 +3731,14 @@ function subRoof(a){if(a.rf)return a.rf;const r=SUB.kit.geoms[SUB.zbin&&a.z||a.g
   for(let t=0;t<I.length;t+=3){const p=I[t]*3,q=I[t+1]*3,w=I[t+2]*3;if(N[p+1]<40)continue;const c=[0,1,2].map(j=>Math.sqrt(C[p+j]/65535)),n=c.map(v=>Math.round(v*7)).join(),m=Math.abs((P[q]-P[p])*(P[w+2]-P[p+2])-(P[w]-P[p])*(P[q+2]-P[p+2]))*(1.2+P[p+1]/32767);
     let h=H.get(n);if(!h)H.set(n,h=[0,0,0,0]);h[3]+=m;for(let j=0;j<3;j++)h[j]+=c[j]*m;if(!T||h[3]>T[3])T=h}
   return a.rf=T?'rgb('+T.slice(0,3).map(v=>Math.round(Math.pow(v/T[3],.86)*255)).join()+')':'#d9d4c7'}
+// Toybox Town from above: the wooden floor, the foam tiles in their colours, the paths and the tracks, a speck for every big toy
+function tyMini(L){const N=288,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),E=B+12,k=N/(2*E),Q=u=>(u+E)*k,TC=['#cbb9f3','#a9e6cb','#ffcfae','#ffe79c','#b0dafb','#ffc3d7'],DN=[...new Set(L.tiles.map(t=>t[2]))].sort();x.lineJoin=x.lineCap='round';
+  x.fillStyle='#c98d55';x.fillRect(0,0,N,N);x.strokeStyle='#a86f40';x.lineWidth=1;for(let i=0;i<N;i+=9){x.beginPath();x.moveTo(0,i);x.lineTo(N,i);x.stroke()}
+  const w=48*k;x.fillStyle='#8a5a34';for(const t of L.tiles)x.fillRect(Q(t[0])-w/2-2,Q(t[1])-w/2-2,w+4,w+4);for(const [a,b,d,o] of L.tiles){x.fillStyle=o?'#d9a066':TC[DN.indexOf(d)%6];x.fillRect(Q(a)-w/2,Q(b)-w/2,w+.5,w+.5);x.strokeStyle='#ffffff66';x.strokeRect(Q(a)-w/2,Q(b)-w/2,w,w)}
+  const line=(p,cl,c1,w1,c2,w2,ds)=>{x.beginPath();for(let i=0;i<p.length;i+=2)i?x.lineTo(Q(p[i]),Q(p[i+1])):x.moveTo(Q(p[i]),Q(p[i+1]));if(cl)x.closePath();x.strokeStyle=c1;x.lineWidth=w1;x.stroke();if(ds)x.setLineDash(ds);x.strokeStyle=c2;x.lineWidth=w2;x.stroke();x.setLineDash([])};
+  for(const r of L.roads)line(r.p,r.c,'#ffffff',Math.max(4.4,r.w*2*k+2),['#ff8d7f','#ffb14a','#8f7bea','#5fc98a','#f4688e','#ff7a1f'][r.s]||'#ffb14a',Math.max(2.6,r.w*2*k));line(L.train.p,1,'#9a6433',3.4,'#f0cd9a',1.8,[3,2]);
+  for(const r of L.R){const a=SUB.kit.assets[r.id];if(!a.c||a.sp<6)continue;x.fillStyle=(a.pal&&a.pal[0])||'#ff92b6';const q=Math.max(2,a.c[0]*2*r.k*k);x.globalAlpha=.85;x.beginPath();x.arc(Q(r.x),Q(r.z),q/2,0,TAU);x.fill()}x.globalAlpha=1;
+  for(const p of L.plazas){x.fillStyle='#fff3dc';x.beginPath();x.arc(Q(p[0]),Q(p[1]),p[2]*k,0,TAU);x.fill();x.fillStyle='#ff8fa8';x.beginPath();x.arc(Q(p[0]),Q(p[1]),p[2]*k*.62,0,TAU);x.fill()}miniBase=c}
 function ckMini(L){const c=miniCv(),x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=>(u+E)*k,RC=['#8a5236','#f3c98f','#e2a057','#fff1cf'];x.lineJoin=x.lineCap='round';
   x.fillStyle='#8a4f33';x.fillRect(0,0,224,224);x.beginPath();L.shore.forEach((p,i)=>i?x.lineTo(Q(p[0]),Q(p[1])):x.moveTo(Q(p[0]),Q(p[1])));x.closePath();x.strokeStyle='#ffe3ef';x.lineWidth=5;x.stroke();x.fillStyle='#a5e3b6';x.fill();
   // the buildings as soft specks, so the districts show
@@ -3700,7 +3752,7 @@ function subStarts(){if(!SUBM||!player)return;const S=SUBM.spawns||[];
   if(S.length>=heads.length||(!MODE.br&&S.length)){const sl=shuffle(S.slice());for(let i=0;i<Math.min(sl.length,heads.length);i++){heads[i].x=sl[i].position[0];heads[i].z=sl[i].position[2];heads[i].face=sl[i].yaw||0}}}
 // a match waits for its layout: a short loading card, then straight in (nothing to wait for when the world is the one on screen).
 // fail: what to do when it cannot be loaded (by default a match in the city is played on the procedural town)
-const SUBTX={city:'Rolling out the streets',candy:'Frosting the rooftops'};
+const SUBTX={city:'Rolling out the streets',candy:'Frosting the rooftops',toybox:'Unpacking the toys'};
 // a match waits a moment for the models of its characters (ids, or else the player and the rivals drawn for it). Whoever is still missing after 8 seconds comes in later
 function figReady(ids,go){if(ids.every(figHave)){go();return}const el=$('subLoad'),t=setTimeout(()=>{$('subLoadT').textContent='Loading characters…';$('subLoadS').textContent='';el.classList.remove('hide')},250);figEnsure(ids,8000,()=>{clearTimeout(t);el.classList.add('hide');go()})}
 function subEnsure(map,M,go0,fail,ids){const k=subKey(M),go=()=>figReady(ids||[curChar(),...botNext().slice(0,M.br?15:M.solo?SOLO_BOTS:BOTOPT.includes(save.bots)?save.bots:15)],go0);if(!PACKS[map]||subReady(k,map)){subWant=map;go();return}const el=$('subLoad'),n=MAPS[map].n;$('subLoadT').textContent='Loading '+n+'…';$('subLoadS').textContent=SUBTX[map]||'';el.classList.remove('hide');
@@ -3925,18 +3977,18 @@ const PRG={ // ---- all tuning in one place (the progression tests and simulatio
   // The totals come from simulated Solo matches (solosim.js, see PROGRESS.md): a typical player scores about 7,500 a match, so World 2 comes after
   // about 10 matches, World 3 after about 50, World 4 after about 115 and World 5 after about 225 (strong players about twice as fast).
   // A future world only needs a line here (and in MAPS)
-  wp:{city:0,candy:35000,tropical:75000,frozen:375000,neon:900000,royal:1650000},
+  wp:{city:0,candy:35000,toybox:55000,tropical:75000,frozen:375000,neon:900000,royal:1650000},
   // Solo world bars: every round adds its score to the bar of the world it was played in, for good; a full bar opens the next world. One round adds
   // at most cap of a bar, so a world always takes two rounds or more. They are set from simulated three-minute rounds (tests/solosim.js, PROGRESS.md).
   // Suburban City takes 30 percent less than it did (it was 50,000): a new player scores about 7,500 a round (5 rounds), a typical one about 16,000
   // (3 rounds, 9 minutes), a strong one 40,000 (2 rounds). Candy Kingdom has more to break, and goes a little slower: about 13,000 (6 to 7 rounds),
   // 21,500 (4 rounds) and 49,000 (2 rounds). The other worlds get their final numbers when each is released. The last world has no bar.
   // wp above only moves older saves onto the bars
-  bar:{city:35000,candy:75000,tropical:140000,frozen:150000,neon:220000},cap:.6,
+  bar:{city:35000,candy:75000,toybox:95000,tropical:140000,frozen:150000,neon:220000},cap:.6,
   // what the bar of an older save was counted against (its own record, wbT, takes over from here): see pgBarScale
   barWas:{city:75000},
   // world stars, sized for three-minute rounds (simulated: a typical round is about 65 buildings and 680 objects in Suburban City, 95 and 960 in Candy Kingdom)
-  mm:{plays:3,bld:{city:40,candy:60},score:{city:10000,candy:16000,tropical:35000,frozen:38000,neon:42000,royal:60000},objs:{city:500,candy:700,tropical:1000,frozen:1000,neon:1000,royal:1000}},  // map mastery stars
+  mm:{plays:3,bld:{city:40,candy:60,toybox:60},score:{city:10000,candy:16000,toybox:20000,tropical:35000,frozen:38000,neon:42000,royal:60000},objs:{city:500,candy:700,toybox:800,tropical:1000,frozen:1000,neon:1000,royal:1000}},  // map mastery stars
   daily:{n:3,rw:[60,30],bonus:{coins:100,xp:40}},weekly:{n:3,rw:[250,100],bonus:{coins:500,xp:150}}};   // rw: [coins, XP] per mission
 
 /* ---- the characters: each one is somebody of their own, with a name, a rarity and a model (assets/chars/<id>). An id never changes: saves, parties and
@@ -3951,13 +4003,13 @@ const CHX=new Map(CHARS.map(c=>[c.id,c])),chOf=id=>CHX.get(id),curChar=()=>chOf(
 const TITLES={rookie:'Rookie',street:'Street Smasher',crusher:'City Crusher',wrecker:'Wrecking Ball',demo:'Demolisher',titan:'Titan',master:'Smash Master',legend:'Legend',mythic:'Mythic',
   champ:'Champion',unstop:'Unstoppable',hof:'Hall of Famer',globe:'Globetrotter',giant:'Gentle Giant',dozer:'Bulldozer',cars:'Car Crusher',hunter:'Head Hunter',mpro:'Mission Pro',stars:'Star Collector',
   bonk:'Bonk Boss',untouch:'Untouchable',survivor:'Survivor',zonemaster:'Zone Master',elim:'Eliminator',t_robot:'Circuit Breaker',m_robot:'Robo Master',t_pumpkin:'Patch Smasher',m_pumpkin:'Pumpkin King',t_ninja:'Silent Smasher',m_ninja:'Ninja Grandmaster',t_alien:'Space Invader',m_alien:'Alien Overlord',
-  mm_city:'Mayor of Suburbia',mm_candy:'Sweet Tooth',mm_tropical:'Beach Boss',mm_frozen:'Ice Breaker',mm_neon:'Neon Knight',mm_royal:'Royal Ruler'};
+  mm_city:'Mayor of Suburbia',mm_candy:'Sweet Tooth',mm_toybox:'Toy Boss',mm_tropical:'Beach Boss',mm_frozen:'Ice Breaker',mm_neon:'Neon Knight',mm_royal:'Royal Ruler'};
 // profile icons: an illustrated symbol, or a character portrait ('pc-<id>', drawn from the character thumbnails)
 const ICONS={star:['i-star','Star'],flame:['ic-flame','Flame'],gem:['ic-gem','Gem'],ghost:['ic-ghost','Ghost'],heart:['ic-heart','Heart'],rocket:['ic-rocket','Rocket'],paw:['ic-paw','Paw'],planet:['ic-planet','Planet'],
   crown:['i-crown','Crown'],trophy:['i-trophy','Trophy'],smash:['a-smash','Smash'],medal:['ic-medal','Medal'],
   pc_robot:['pc-robot','Robo-Bonk'],
   bolt:['ic-bolt','Lightning'],donut:['ic-donut','Donut'],bomb:['ic-bomb','Bomb'],ufo:['ic-ufo','UFO'],
-  mi_city:['i-m-city','Suburban City'],mi_candy:['i-m-candy','Candy Kingdom'],mi_tropical:['i-m-tropical','Tropical Paradise'],mi_frozen:['i-m-frozen','Frozen Village'],mi_neon:['i-m-neon','Neon Metropolis'],mi_royal:['i-m-royal','Royal Kingdom']};
+  mi_city:['i-m-city','Suburban City'],mi_candy:['i-m-candy','Candy Kingdom'],mi_toybox:['i-m-toybox','Toybox Town'],mi_tropical:['i-m-tropical','Tropical Paradise'],mi_frozen:['i-m-frozen','Frozen Village'],mi_neon:['i-m-neon','Neon Metropolis'],mi_royal:['i-m-royal','Royal Kingdom']};
 const ICOR={bolt:1,donut:1,bomb:3,ufo:3,crown:3,trophy:3,smash:3,medal:3},iconR=id=>ICOR[id]||(id.startsWith('mi_')?3:id.startsWith('pc_')?0:2);
 const TITR={rookie:0,street:1,crusher:1,wrecker:2,demo:2,titan:3,master:4,legend:4,mythic:5,hof:4,globe:4,stars:4,zonemaster:4,untouch:4},titleR=id=>TITR[id]!=null?TITR[id]:id.startsWith('m_')?3:id.startsWith('t_')?1:2;
 // emotes (the animations live with the lobby's EMO table); unlocked ones join the character's reactions and one plays after a win
@@ -4063,7 +4115,8 @@ function pgMigrate7(s){let n=0;for(const [k,l] of[['c','owned'],['a','accs']])OL
   s.pend=s.pend.filter(p=>p&&Array.isArray(p.rw)).map(p=>Object.assign({},p,{rw:p.rw.filter(r=>r&&(r.t==='map'||rvOk(r)))}));if(n){s.coins+=n;s.rv.push({t:'coins',n,src:'Your old characters and accessories, paid back'})}}
 // rewards along a world's bar: guaranteed, once each, also for bars filled before these rewards existed
 const WRW={city:[[.25,{t:'coins',n:250}],[.5,{t:'coins',n:350}],[.75,{t:'coins',n:500}],[1,{t:'coins',n:1000}]],
-  candy:[[.25,{t:'coins',n:400}],[.5,{t:'coins',n:600}],[.75,{t:'coins',n:800}],[1,{t:'coins',n:1500}]]};
+  candy:[[.25,{t:'coins',n:400}],[.5,{t:'coins',n:600}],[.75,{t:'coins',n:800}],[1,{t:'coins',n:1500}]],
+  toybox:[[.25,{t:'coins',n:500}],[.5,{t:'coins',n:750}],[.75,{t:'coins',n:1000}],[1,{t:'coins',n:2000}]]};
 function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
 
 /* ---- granting: one place, so nothing can be given twice; each caller records its claim in the same save write ---- */
@@ -4385,11 +4438,13 @@ DBM.customProgramCacheKey=()=>'dbr1';
 const DBR={p:{},L:[],ok:0,ck:0,lv:0,lt:0,fb:260,fb0:260,max:1100};
 // slots per shape (the pools are rings: when one is full its oldest piece makes way)
 const DBCAP={plank:120,branch:60,leafs:150,brick:220,masonry:150,sash:60,tyre:60,panel:120,glass:200,tile:160,bark:50,chip:130,fence:50,leaf:240,canopy:40,twig:100,plaster:120,cornice:80,fender:50,rotor:40,glass2:120,spring:40,
-  wafer:150,choc:170,shard:220,jelly:150,sponge:200,floss:130,hub:60,mint:90,sprinkle:150,cherry:60,macaron:120,curl:70,liquor:70,cone:70,mleaf:90,grape:80,cocoa:50,lolly:60,cfender:50,finial:40,axle:40};
+  wafer:150,choc:170,shard:220,jelly:150,sponge:200,floss:130,hub:60,mint:90,sprinkle:150,cherry:60,macaron:120,curl:70,liquor:70,cone:70,mleaf:90,grape:80,cocoa:50,lolly:60,cfender:50,finial:40,axle:40,
+  t_2x2_brick:130,t_2x4_brick:140,t_slope:90,t_stud_plate:90,t_cube:80,t_plank:80,t_arch:50,t_triangle:60,t_button:70,t_patch:90,t_tuft:110,t_playing_card:100,t_puzzle_piece:110,t_torn_page:90,t_crayon_stub:50,t_crayon_tip:60,t_shaving:60,t_gear:60,t_screw:60,t_spring:60,t_wheel:70,t_bumper:50,t_axle:40};
 // until the debris pack is in (or if it cannot load), the shapes are stood in for by blocks and shards in these colours
 // far from the camera every debris kind folds into six common shapes: fewer kinds of piece in flight, fewer draw calls when giants smash everywhere
 const DBFAR={branch:'plank',bark:'plank',fence:'plank',twig:'chip',spring:'chip',leafs:'leaf',masonry:'brick',cornice:'brick',plaster:'brick',tile:'brick',sash:'panel',tyre:'panel',fender:'panel',rotor:'panel',canopy:'panel',glass2:'glass',
-  mint:'shard',liquor:'shard',lolly:'shard',sprinkle:'shard',macaron:'sponge',cone:'sponge',finial:'sponge',cocoa:'choc',curl:'choc',axle:'choc',cfender:'choc',hub:'sponge',cherry:'jelly',grape:'jelly',mleaf:'floss'};
+  mint:'shard',liquor:'shard',lolly:'shard',sprinkle:'shard',macaron:'sponge',cone:'sponge',finial:'sponge',cocoa:'choc',curl:'choc',axle:'choc',cfender:'choc',hub:'sponge',cherry:'jelly',grape:'jelly',mleaf:'floss',
+  t_2x4_brick:'t_2x2_brick',t_slope:'t_2x2_brick',t_stud_plate:'t_2x2_brick',t_arch:'t_cube',t_plank:'t_cube',t_triangle:'t_cube',t_button:'t_tuft',t_patch:'t_tuft',t_torn_page:'t_puzzle_piece',t_playing_card:'t_puzzle_piece',t_crayon_stub:'t_cube',t_crayon_tip:'t_cube',t_shaving:'t_tuft',t_screw:'t_gear',t_spring:'t_gear',t_axle:'t_wheel',t_bumper:'t_2x2_brick'};
 const DBF={glass:'tet',glass2:'tet',leaf:'tet',leafs:'tet',chip:'tet',twig:'tet',spring:'tet',branch:'tet',shard:'tet',mleaf:'tet',sprinkle:'tet',curl:'tet'};
 const DBDC={plank:'#9d5a2a',branch:'#6b3a1c',leafs:'#4cb944',brick:'#c4553c',masonry:'#a7adb8',sash:'#f3e3c0',tyre:'#2a2d36',panel:'#ff7a1a',glass:'#9fd0f5',tile:'#c0473a',
   bark:'#7a4b2a',chip:'#a0703e',fence:'#b07a45',leaf:'#3aa64a',canopy:'#3c9e5a',twig:'#5a3418',plaster:'#e9d8c2',cornice:'#c3c9d6',fender:'#3b4a7a',rotor:'#4a4f5c',glass2:'#5fd8ea',spring:'#5a606c',
@@ -4411,7 +4466,7 @@ function dbDecode(r,b){const n=r.v,P=new Int16Array(b,r.op,n*3),N=new Int8Array(
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
   g.setAttribute('rme',new THREE.BufferAttribute(e,3));g.setIndex(new THREE.BufferAttribute(I.slice(),1));g.userData.rest=clamp(Math.min(...d)/m*.5,.06,.5);return g}
 LOWP=true;const DBG=RB(1,1,1,.12);LOWP=false;dbPool('cube',dbFall(DBG),520);dbPool('tet',dbFall(G.tet),320);
-function dbLoad(m){const ck=m==='candy',K=ck?'ck':'ok';if(DBR[K])return;DBR[K]=1;const b=new URL(ck?'assets/candy/fx.':'assets/fx/debris.',document.baseURI).href,q='?v='+(ck?PACKS.candy[1]:SUBV),get=(f,bin)=>fetch(b+f+q).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()});
+function dbLoad(m){const ck=m==='candy'||m==='toybox',K=m==='toybox'?'tk':ck?'ck':'ok';if(DBR[K])return;DBR[K]=1;const b=new URL(ck?'assets/'+m+'/fx.':'assets/fx/debris.',document.baseURI).href,q='?v='+(ck?PACKS[m][1]:SUBV),get=(f,bin)=>fetch(b+f+q).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()});
   Promise.all([get('json'),get('bin',1)]).then(([j,bin])=>{for(const k in j.fx){const f=j.fx[k];if(DBCAP[k]&&!DBR.p[k])dbPool(k,dbDecode(j.geoms[f.g],bin),DBCAP[k])}DBR[K]=2})
     .catch(e=>{DBR[K]=-1;console.warn('debris pack:',e)})}
 // one piece: its shape, where it starts, how it is thrown, its size (longest side, metres), how long it lives, a colour (linear) and how
@@ -4843,15 +4898,23 @@ const DXR={},DXK=[
   ['c_gummy','gummy','jelly','jelly 5 1.1 w .62,grape 2 .9 p .6,shard 1 .7 a .25,sponge 1 .8 w .25,sprinkle 2 .55 p .35'],
   ['c_cake','cake','sponge finial','sponge 5 1.1 w .2,macaron 1 .9 r .3,cherry 1 .8 - .5,sprinkle 3 .6 p .35,shard 1 .7 a .25,wafer 1 .9 - .28'],
   ['c_floss','floss','floss','floss 5 1.2 f .06 l,mleaf 2 .9 f .1 l,curl 1 .9 k .15 l,sprinkle 2 .55 p .3'],
-  ['c_car','sugar','','hub 2 1.3 - .5,cfender 2 1.3 p .3,axle 1 1 - .35,shard 3 .9 p .25,wafer 1 1 a .28,sprinkle 2 .6 p .35']];
+  ['c_car','sugar','','hub 2 1.3 - .5,cfender 2 1.3 p .3,axle 1 1 - .35,shard 3 .9 p .25,wafer 1 1 a .28,sprinkle 2 .6 p .35'],
+  // Toybox Town: bricks click apart, plush loses its stuffing, card and paper flutter, wind-up toys spill gears and springs
+  ['t_brick','plast','t_2x4_brick t_slope','t_2x2_brick 4 1 w .42,t_2x4_brick 4 1.2 a .4,t_slope 2 1 r .4,t_stud_plate 2 1 p .4,t_gear 1 .8 - .4,cube 1 .5 p .4'],
+  ['t_wood','twood','t_plank t_arch','t_cube 3 .9 w .36,t_plank 4 1.2 w .33,t_arch 2 1.1 a .33,t_triangle 2 1 r .33,cube 1 .5 p .4'],
+  ['t_plush','plush','t_tuft t_patch','t_tuft 5 1.2 w .08 l,t_patch 3 1.1 a .12 l,t_button 2 .9 - .45,t_tuft 2 .9 - .08 l'],
+  ['t_paper','tpaper','t_puzzle_piece t_torn_page','t_puzzle_piece 4 1 a .2,t_playing_card 2 1 - .12 l,t_torn_page 3 1.1 w .1 l,cube 1 .5 p .35'],
+  ['t_wax','wax','t_crayon_stub','t_crayon_tip 3 1 w .35,t_crayon_stub 3 1.1 a .35,t_shaving 3 1 p .15 l,cube 1 .5 r .35'],
+  ['t_tin','tin','t_gear t_spring','t_gear 4 1.1 - .42,t_spring 3 1.1 - .6,t_screw 3 .9 - .4,cube 2 .7 w .35'],
+  ['t_car','tin','','t_wheel 3 1.4 - .55,t_bumper 2 1.3 p .35,t_axle 1 1.2 - .35,t_2x2_brick 3 .9 w .4,t_screw 1 .8 - .4']];
 for(const [k,d,big,s] of DXK){const w=s.split(',').map(e=>{const f=e.split(' ');return [f[0],+f[1],+f[2],f[3]==='-'?null:f[3],+f[4],f[5]==='l']});
   const R={d,w,tw:w.reduce((a,e)=>a+e[1],0),big:null};if(big){const b=big.split(' ').map(n=>{const e=w.find(e=>e[0]===n);return [n,1,1,e?e[3]:'w',e?e[4]:.2,false]});R.big={w:b,tw:b.length}}DXR[k]=R}
 // what a candy thing is made of (the pack says it for every model; '' for anything else)
-const ckMat=o=>{const a=o.ta&&o.ta.a;return a&&a.m?(a.db==='vehicle'?'c_car':'c_'+a.m):''};
+const ckMat=o=>{const a=o.ta&&o.ta.a;return a&&a.m?(a.sp?'t_'+a.m:a.db==='vehicle'?'c_car':'c_'+a.m):''};
 function dxPick(R){let r=Math.random()*R.tw;for(const e of R.w){r-=e[1];if(r<=0)return e}return R.w[0]}
 // the kind of thing: from the Suburban City's categories and debris tags, or from a procedural object's category
 function dxKind(o){if(o.dxk)return o.dxk;let k;const t=o.ta,s=o.s,h=o.h;
-  if(o.walk||o.path||o.ped)k='ppl';
+  if((o.walk||o.path||o.ped)&&!o.toy)k='ppl';
   else if(t&&t.a){const a=t.a,c=a.cat,d=a.db;
     k=c==='Landmarks'?(d==='building'?'lmk':d==='wood'?'wood':d==='metal'?'metal':d==='stone'?'stone':'soft'):c==='Downtown'?'tower':c==='Commercial'?'shop':c==='Residential'?'house':
       d==='vehicle'?'car':d==='vegetation'?(s>2.2||h>3?'tree':'bush'):d==='building'?(h>24?'tower':s>9?'shop':'house'):d==='wood'?'wood':d==='metal'?'metal':d==='stone'?'stone':d==='glass'?'glass':d==='none'?'prop':'soft'}
@@ -4860,7 +4923,7 @@ function dxKind(o){if(o.dxk)return o.dxk;let k;const t=o.ta,s=o.s,h=o.h;
 // pieces by size, before the distance, crowd and quality shares: small things 5 to 7, cars about 8, houses about 20, towers 30 to 50
 const dxN=s=>(s<1.2?6:s<2.5?8.5:s<5?14:s<9?21:s<16?31:44)*rnd(.85,1.15);
 const DXDC={brick:lin('#e3c6a8'),conc:lin('#d9d3c7'),wood:lin('#d8c29a'),veg:lin('#bfe3a0'),glass:lin('#eef6ff'),metal:lin('#aab1bc'),soft:lin('#efe9df'),
-  biscuit:lin('#f2d9ae'),chocolate:lin('#c9a184'),sugar:lin('#ffe6f2'),gummy:lin('#ffdcec'),cake:lin('#fff1dc'),floss:lin('#ffd3ec')},SPRK=['#ff4f93','#ffd23f','#35c9d8','#a875ff','#ffffff','#6fdc8c'].map(h=>lin(h)),FLC=new THREE.Color(1.9,1.75,1.45),SMOK=lin('#8a919c');
+  biscuit:lin('#f2d9ae'),chocolate:lin('#c9a184'),sugar:lin('#ffe6f2'),gummy:lin('#ffdcec'),cake:lin('#fff1dc'),floss:lin('#ffd3ec'),plast:lin('#f3ecff'),twood:lin('#f0d3a8'),plush:lin('#fff1ea'),tpaper:lin('#fff8ea'),wax:lin('#ffe6d6'),tin:lin('#dfe5f0')},SPRK=['#ff4f93','#ffd23f','#35c9d8','#a875ff','#ffffff','#6fdc8c'].map(h=>lin(h)),FLC=new THREE.Color(1.9,1.75,1.45),SMOK=lin('#8a919c');
 const DX={far:false};
 // the effect of one smash. batch: true for every smash (a head, a jump, a shockwave, a magnet), 'c' for a giant crumbling small things as it walks
 function dxSmash(o,h,batch,ax,az){
@@ -4894,7 +4957,7 @@ function dxDust(o,K,R,cl,tier,sh,q,fy,mode){const s=o.s,far=tier===2,dc=DXDC[R.d
   if(d==='veg'&&!fb3){const lc=[cl.f,lin(LEAF[1]),lin(LEAF[3])];for(let i=0;i<Math.round(clamp(10+s*5,10,50)*m);i++){const a=rnd(0,TAU),v=rnd(1,3.5);pEmit(o.x+rnd(-1,1)*o.hx,fy+rnd(.4,1)*o.h,o.z+rnd(-1,1)*o.hz,Math.cos(a)*v,rnd(2,5),Math.sin(a)*v,lc[i%3],rnd(1.6,2.4),.32*rnd(.7,1.3),2)}}
   if(o.ta&&o.ta.a&&o.ta.a.m){   // Candy Kingdom: sprinkles and a glint of sugar instead of glass, sparks and smoke
     for(let i=0,n=Math.round(clamp(5+s*1.6,5,34)*m);i<n;i++){const a=rnd(0,TAU),v=rnd(2,5)*(1+s*.04);pEmit(o.x+rnd(-1,1)*o.hx*.8,fy+rnd(.3,.95)*o.h,o.z+rnd(-1,1)*o.hz*.8,Math.cos(a)*v,rnd(3,8)*(1+s*.03),Math.sin(a)*v,SPRK[i%6],rnd(1.1,1.9),(.16+Math.min(.3,s*.014))*rnd(.7,1.3),0)}
-    if(d==='sugar'||K==='tower'||K==='lmk')for(let i=0,n=Math.round((s>5?14:7)*m);i<n;i++){const a=rnd(0,TAU),v=rnd(2,7);pEmit(o.x+rnd(-1,1)*o.hx,fy+rnd(.2,.9)*o.h,o.z+rnd(-1,1)*o.hz,Math.cos(a)*v,rnd(2,8),Math.sin(a)*v,SPRK[4],rnd(.6,1.1),rnd(.2,.42),3)}}
+    if(d==='sugar'||d==='tin'||K==='tower'||K==='lmk')for(let i=0,n=Math.round((s>5?14:7)*m);i<n;i++){const a=rnd(0,TAU),v=rnd(2,7);pEmit(o.x+rnd(-1,1)*o.hx,fy+rnd(.2,.9)*o.h,o.z+rnd(-1,1)*o.hz,Math.cos(a)*v,rnd(2,8),Math.sin(a)*v,SPRK[4],rnd(.6,1.1),rnd(.2,.42),3)}}
   else if(d==='glass'||K==='shop'||K==='tower'||K==='car'||(K==='house'&&!far)){const g=Math.round((d==='glass'||K==='shop'?16:K==='tower'?18:6)*m);for(let i=0;i<g;i++){const a=rnd(0,TAU),v=rnd(2,7);pEmit(o.x+rnd(-1,1)*o.hx,fy+rnd(.2,.9)*o.h,o.z+rnd(-1,1)*o.hz,Math.cos(a)*v,rnd(2,8),Math.sin(a)*v,GLS,rnd(.7,1.2),rnd(.2,.4),3)}}
   if(d==='metal'&&!far){for(let i=0;i<Math.round(10*m);i++){const a=rnd(0,TAU),v=rnd(5,10);pEmit(o.x,fy+o.h*.5,o.z,Math.cos(a)*v,rnd(3,8),Math.sin(a)*v,SPK,rnd(.35,.6),rnd(.15,.25),3)}
     for(let i=0;i<Math.round(3*m);i++)pEmit(o.x+rnd(-1,1)*o.hx*.5,fy+o.h*.6,o.z+rnd(-1,1)*o.hz*.5,rnd(-.5,.5),rnd(1.5,2.5),rnd(-.5,.5),SMOK,rnd(1.2,1.8),clamp(s*.7,1.2,4),1)}
@@ -4942,7 +5005,7 @@ const AUD={ac:null,ok:false,mst:null,mb:null,dk:null,jd:null,sb:null,spr:{},raw:
   endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,maps:false,dir:'audio/',q:'?v=a5'};   // q: change it whenever the files in audio/ change
 // maps: music in the matches. Off for now (the owner's wish: only the lobby has music, a match has its sounds). true: each map plays its theme again
 const MUSIC=['lobby','city','sweet'],MUSF={lobby:'theme'},MUSBEAT=8,AUDMAX=14;   // MUSF: a track whose file has another name; MUSBEAT: the bar of the lobby's theme where its beat comes in
-const mapMus=()=>!AUD.maps?null:SUB===SUBS.candy?'sweet':'city';   // the theme of the map that is open (null: no music in the matches)
+const mapMus=()=>!AUD.maps?null:SUB!==SUBS.city?'sweet':'city';   // the theme of the map that is open (null: no music in the matches)
 const audV=(k,d)=>typeof save[k]==='number'&&isFinite(save[k])?clamp(save[k],0,1):d;
 const audOn=()=>{const A=AUD;return !!(A.ac&&A.ac.state==='running')};
 function audVol(){const A=AUD;if(!A.ac)return;const t=A.ac.currentTime;
@@ -4973,7 +5036,7 @@ let audOC=null;const audOff=()=>audOC||(audOC=new (window.OfflineAudioContext||w
 function audDec(b){return new Promise((ok,no)=>{try{const p=(AUD.ac||audOff()).decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
 function audDrop(n){delete AUD.spr[n];delete AUD.ld[n]}
 // a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens; its theme is fetched ahead
-function audWorld(){if(SUB===SUBS.candy)audLoad('candy');else audDrop('candy');if(AUD.ac&&save.mus!==false)setTimeout(()=>audRaw(mapMus()),3000)}
+function audWorld(){if(SUB!==SUBS.city)audLoad('candy');else audDrop('candy');if(AUD.ac&&save.mus!==false)setTimeout(()=>audRaw(mapMus()),3000)}
 // every sprite starts with a click at a known moment: where the decoder put it tells its start delay
 // (decoders differ: Chrome trims the MP3 encoder delay, WebKit leaves about 25 ms). Only the marker's own slot is searched, before the first clip
 function sprOff(buf,mark){const d=buf.getChannelData(0),n=Math.min(d.length,buf.sampleRate*(mark+.08)|0);let mi=0,mv=0;for(let i=0;i<n;i++){const v=d[i]<0?-d[i]:d[i];if(v>mv){mv=v;mi=i}}
@@ -5022,7 +5085,7 @@ function jingle(k){const A=AUD,sp=A.spr.jingles;if(!sp||!audOn()||save.sfx===fal
 // smash lands, the biggest thing plays its own sound, up to two other materials add a quieter accent (the glass of a car, the bricks and
 // windows of a house), and many things at once add a burst of pops or a rubble tail. Bigger things play lower and louder, and every sound
 // varies a little in pitch and volume. Rivals play their main sound (and one accent when close), quieter with distance
-const SMK=['ppl','prop','soft','bush','tree','wood','metal','glass','stone','car','house','shop','tower','lmk','c_biscuit','c_chocolate','c_sugar','c_gummy','c_cake','c_floss','c_car'],SMKI={},NSK=SMK.length,SMU=[];SMK.forEach((k,i)=>SMKI[k]=i);
+const SMK=['ppl','prop','soft','bush','tree','wood','metal','glass','stone','car','house','shop','tower','lmk','c_biscuit','c_chocolate','c_sugar','c_gummy','c_cake','c_floss','c_car','t_brick','t_wood','t_plush','t_paper','t_wax','t_tin','t_car'],SMKI={},NSK=SMK.length,SMU=[];SMK.forEach((k,i)=>SMKI[k]=i);
 const SMP={ppl:['ppl'],pop:['pop'],veg:['veg'],treeS:['veg','wood'],tree:['wood','veg'],wood:['wood'],woodh:['woodh','wood'],metal:['metal'],metalh:['metalh','glass'],
   glass:['glass','metal'],stone:['stone'],conc:['conc','stone'],car:['metal','glass'],carh:['metalh','glass'],house:['house','brick','glass'],househ:['househ','brick','glass'],
   shop:['house','glass','brick'],shoph:['househ','glassh','brick'],tower:['sky','glassh','rubble'],lmk:['sky','rubble','conc'],
@@ -5030,11 +5093,15 @@ const SMP={ppl:['ppl'],pop:['pop'],veg:['veg'],treeS:['veg','wood'],tree:['wood'
   c_biscuit:['crisp'],c_biscuitM:['crisp','house'],c_biscuitL:['househ','crisp','sugarh'],c_biscuitX:['sky','crisp','rubble'],c_chocolate:['snap'],c_chocolateM:['snap','house'],c_chocolateL:['househ','snap','crisp'],c_chocolateX:['sky','snap','rubble'],
   c_sugar:['sugar'],c_sugarM:['sugarh','house'],c_sugarL:['househ','sugarh','crisp'],c_sugarX:['sky','sugarh','rubble'],c_gummy:['squish'],c_gummyM:['squish','house'],c_gummyL:['househ','squish','fluff'],c_gummyX:['sky','squish','rubble'],
   c_cake:['fluff'],c_cakeM:['fluff','house'],c_cakeL:['househ','fluff','crisp'],c_cakeX:['sky','fluff','rubble'],c_floss:['fluff'],c_flossM:['fluff','veg'],c_flossL:['house','fluff'],c_flossX:['sky','fluff'],
-  c_car:['crisp','sugar'],c_carM:['sugarh','crisp']};
+  c_car:['crisp','sugar'],c_carM:['sugarh','crisp'],
+  // toys: plastic bricks clatter, plush is soft, paper crackles, tin rings; again with the weight of a building from house size on
+  t_brick:['snap','wood'],t_brickM:['snap','house'],t_brickL:['househ','snap','crisp'],t_brickX:['sky','snap','rubble'],t_wood:['wood','snap'],t_woodM:['woodh','house'],t_woodL:['househ','woodh','snap'],t_woodX:['sky','woodh','rubble'],
+  t_plush:['fluff','pop'],t_plushM:['fluff','squish'],t_plushL:['house','fluff','squish'],t_plushX:['househ','fluff','rubble'],t_paper:['crisp','veg'],t_paperM:['crisp','house'],t_paperL:['house','crisp','veg'],t_paperX:['househ','crisp','rubble'],
+  t_wax:['snap'],t_waxM:['snap','house'],t_waxL:['househ','snap'],t_waxX:['sky','snap','rubble'],t_tin:['metal','snap'],t_tinM:['metalh','snap'],t_tinL:['househ','metalh'],t_tinX:['sky','metalh','rubble'],t_car:['metal','snap'],t_carM:['metalh','snap']};
 function smOf(k,s){const P=SMP;switch(k){case'ppl':return P.ppl;case'bush':return P.veg;case'tree':return s<1.2?P.treeS:P.tree;case'wood':return s>=2.5?P.woodh:P.wood;
   case'metal':return s>=3.4?P.metalh:P.metal;case'glass':return P.glass;case'stone':return s>=4?P.conc:P.stone;case'car':return s>=3.4?P.carh:P.car;
   case'house':return s>=9?P.househ:P.house;case'shop':return s>=9?P.shoph:P.shop;case'tower':return P.tower;case'lmk':return P.lmk;
-  default:return k[1]==='_'&&P[k+(k==='c_car'?s>=3.4?'M':'':s<5?'':s<9?'M':s<16?'L':'X')]||P.pop}}
+  default:return k[1]==='_'&&P[k+(k==='c_car'||k==='t_car'?s>=3.4?'M':'':s<5?'':s<9?'M':s<16?'L':'X')]||P.pop}}
 const SMR={pop:[1.15,.1,.85,1.3],ppl:[1.05,.05,.9,1.15],wood:[1.15,.07,.8,1.25],woodh:[1.05,.03,.85,1.1],veg:[1.15,.08,.85,1.25],metal:[1.12,.04,.92,1.15],
   metalh:[1.05,.03,.9,1.1],glass:[1.15,.03,.9,1.2],glassh:[1.05,.01,.88,1.1],stone:[1.1,.08,.8,1.2],conc:[1.05,.02,.85,1.1],brick:[1.12,.025,.88,1.15],
   house:[1.15,.03,.9,1.15],househ:[1.15,.02,.92,1.1],sky:[1.12,.008,.85,1.05],rubble:[1.1,.01,.85,1.1],thud:[1.1,.02,.75,1.1],
@@ -5168,8 +5235,8 @@ try{if((+localStorage.getItem('headsmash-reset')||0)<PF_RESET){const bk={},fresh
 const SAVE0=()=>({coins:300,owned:['robot'],skin:'robot',best:0,map:'city'}),save=SAVE0();
 try{Object.assign(save,JSON.parse(localStorage.getItem(saveKey())||'{}'))}catch(e){}
 if(pgMigrate())persist();
-// test copy only: with ?candy in the address Candy Kingdom is open from the start and chosen, so it can be tried without filling the city's bar first
-if(TESTB&&/[?&]candy(=|&|$)/.test(location.search)&&!save.maps.includes('candy')){save.maps.push('candy');save.map='candy';persist()}
+// test copy only: with ?candy or ?toybox in the address that world is open from the start and chosen, so it can be tried without filling the bars before it
+for(const m of['candy','toybox'])if(TESTB&&new RegExp('[?&]'+m+'(=|&|$)').test(location.search)&&!save.maps.includes(m)){save.maps.push(m);save.map=m;persist()}
 if(!save.owned.includes('robot'))save.owned.push('robot');if(!chOf(save.skin))save.skin='robot';if(!pgMapOpen(save.map))save.map='city';
 if(!GQ[save.gq])save.gq=save.gfx==='fast'?'med':'auto';delete save.gfx;gqApply(save.gq);
 if(BOOT.bad&&(gqK==='auto'||gqK==='high')){gqApply('med');BOOT.light=1;BOOT.mark('lighter graphics')}   // the last start did not finish: this session only
@@ -5774,7 +5841,7 @@ function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6);
 const mix1=(a,b,t)=>a+(b-a)*t;
 // after the slam the head comes back up into the usual walk or run (e: 1 = the slam's last pose, 0 = moving as usual)
 function cbUp(c,e){if(e<=0)return;c.headP.rotation.x+=(1.35-c.headP.rotation.x)*e;c.body.rotation.x+=(.64-c.body.rotation.x)*e;c.armL.rotation.x+=(1.35-c.armL.rotation.x)*e;c.armR.rotation.x+=(1.35-c.armR.rotation.x)*e}
-function respawnObj(o){if(o.drive2||o.walkP){o.pt=rnd(0,o.path.len);pathPos(o)}else if(o.drive){const r=pick(ROADS);if(o.axis==='x'){o.x=rnd(-B,B);o.z=r+1.6*o.dir}else{o.z=rnd(-B,B);o.x=r-1.6*o.dir}}else if(o.walk){o.x=rnd(o.box[0],o.box[1]);o.z=rnd(o.box[2],o.box[3])}
+function respawnObj(o){if(o.toy){o.pt=TOY.t*o.sp-o.tn;pathPos(o)}else if(o.drive2||o.walkP){o.pt=rnd(0,o.path.len);pathPos(o)}else if(o.drive){const r=pick(ROADS);if(o.axis==='x'){o.x=rnd(-B,B);o.z=r+1.6*o.dir}else{o.z=rnd(-B,B);o.x=r-1.6*o.dir}}else if(o.walk){o.x=rnd(o.box[0],o.box[1]);o.z=rnd(o.box[2],o.box[3])}
   for(const h of heads)if(h.alive&&Math.abs(h.x-o.x)<h.rs+o.br+3&&Math.abs(h.z-o.z)<h.rs+o.br+3){o.rt=3;return false}
   if(o.ped)pedReset(o);if(o.mk!==undefined)mgMove(o);dkEnd(o);o.gone=false;o.alive=true;o.die=-1;o.grow=0;o.ax=o.ay=o.az=.001;o.wob=0;o.dirty=true;growing.push(o);netEv(3,o.oi,nq1(o.x),nq1(o.z),o.path?nq1(o.pt):-1,o.dir||0);return true}
 const Q2={};
@@ -5842,6 +5909,7 @@ function pedMove(o,dt){const thr=o.thr&&NOW-o.thrT<.25&&o.thr.alive?o.thr:null,m
     o.x=nx;o.z=nz;if(face==null)face=Math.atan2(vx,vz);o.dirty=true}
   if(face!=null){o.rot=lerpA(o.rot,face,Math.min(1,dt*(o.ps===3?14:8)));o.dirty=true}}
 function moveMover(o,dt,T){if(o.ped){pedMove(o,dt);return}
+  if(o.toy){o.pt=TOY.t*o.sp-o.tn;pathPos(o);if(o.wk)o.wob=Math.sin(T*7+o.oi)*.07;return}
   if(o.drive2||o.walkP){if(o.walkP){o.tt=(o.tt||0)-dt;if(player&&Math.abs(o.x-player.x)+Math.abs(o.z-player.z)<player.rs+4){if(o.run<=0){pAt(o.path,o.pt,Q2);const fwd=(player.x-o.x)*Q2.tx+(player.z-o.z)*Q2.tz;o.dir=fwd>0?-1:1}o.run=.8}
       if(o.run>0)o.run-=dt;else if(o.tt<=0){o.tt=rnd(2,6);o.paused=Math.random()<.2}}
     const sp=o.walkP?(o.run>0?o.sp*3.2:o.paused?0:o.sp):o.sp;if(!sp)return;o.pt+=o.dir*sp*dt;
@@ -5886,7 +5954,7 @@ function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;NOW=T;PEDU.uPT.
       if(big&&sm.prot<=0){if(sm.at.shield>0){if(a.bnc<=0&&b.bnc<=0){bounce(a,b,nx,nz,wa);shieldHit(sm)}}else squash(big,sm);continue}}
     const rv=(a.vx-b.vx)*nx+(a.vz-b.vz)*nz;if(!NET.g&&rv<-4&&a.stun<=0&&b.stun<=0&&a.bnc<=0&&b.bnc<=0&&!a.dsh&&!b.dsh&&!a.ak&&!b.ak&&!(a.vul>0)&&!(b.vul>0))bounce(a,b,nx,nz,wa)}
   // simulation level of detail: things out of sight tick less often (people beyond the draw range every 8th frame)
-  const fcx=camLook.x,fcz=camLook.z;if(!NET.w)for(let i=0;i<movers.length;i++){const o=movers[i];if(!o.alive||o.gone||o.die>=0||o.pend)continue;const d=Math.abs(o.x-fcx)+Math.abs(o.z-fcz),fr=o.ped?(d>110?8:d>70?2:1):d>150?4:1;
+  const fcx=camLook.x,fcz=camLook.z;if(!NET.w)TOY.t+=dt;if(!NET.w)for(let i=0;i<movers.length;i++){const o=movers[i];if(!o.alive||o.gone||o.die>=0||o.pend)continue;const d=Math.abs(o.x-fcx)+Math.abs(o.z-fcz),fr=o.ped?(d>110?8:d>70?2:1):d>150?4:1;
     if(fr>1&&(i+fc)%fr)continue;moveMover(o,dt*fr,T);mgMove(o)}
   for(let i=dying.length-1;i>=0;i--){const o=dying[i];if(dieStep(o,dt)){dying[i]=dying[dying.length-1];dying.pop();hideObj(o)}}
   for(let i=growing.length-1;i>=0;i--){const o=growing[i];o.grow+=dt;const t=Math.min(1,o.grow/.6),s=t<1?1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2):1;o.ax=o.ay=o.az=Math.max(.001,s);o.dirty=true;if(t>=1){o.grow=-1;growing[i]=growing[growing.length-1];growing.pop()}}
@@ -6101,7 +6169,7 @@ function updateCamera(dt,T){const P=camHead(),io=BRI.on&&state==='play'&&P===pla
     const D=Math.hypot(ch,cd);scene.fog.near=D+130;scene.fog.far=D+430}
   else{// lobby: over the avenue of Suburban City, or the chocolate boulevard of Candy Kingdom, a slow glide back and forth, open sky between the towers;
     // in any other world a circle around the square
-    const av=!!SUBM,ck=MAPID==='candy',a=T*.05+lobA,b=a+(-.02)*T+.7-lobA,R=31+Math.sin(T*.07)*1.5;if(av&&ck)tmp.set(.4+Math.sin(a*.8)*2.4,14+Math.cos(a)*4,88+Math.cos(a)*11);else if(av)tmp.set(Math.sin(a*.8)*3.6,16.5+Math.cos(a)*5,99+Math.cos(a)*14);else tmp.set(Math.sin(b)*R,15.5+Math.sin(T*.11)*.8,Math.cos(b)*R);
+    const av=!!SUBM,ck=MAPID!=='city',a=T*.05+lobA,b=a+(-.02)*T+.7-lobA,R=31+Math.sin(T*.07)*1.5;if(av&&ck)tmp.set(.4+Math.sin(a*.8)*2.4,14+Math.cos(a)*4,88+Math.cos(a)*11);else if(av)tmp.set(Math.sin(a*.8)*3.6,16.5+Math.cos(a)*5,99+Math.cos(a)*14);else tmp.set(Math.sin(b)*R,15.5+Math.sin(T*.11)*.8,Math.cos(b)*R);
     const k=camPos.distanceToSquared(tmp)>900?1:Math.min(1,dt*1.6);camPos.lerp(tmp,k);if(av)tmp.set(Math.sin(a*.8)*-2.4,8.6+Math.cos(a)*.7,12);else tmp.set(Math.sin(b-.75)*-20,9,Math.cos(b-.75)*-20);camLook.lerp(tmp,k);
     scene.fog.near=230;scene.fog.far=620;setShadow((camPos.x+camLook.x)/2,(camPos.z+camLook.z)/2,90)}
   // the near limit moves out with the camera: the depth buffer then keeps street paint and plazas apart from high up as well
@@ -7123,6 +7191,24 @@ const ISB=(()=>{const V3=THREE.Vector3,TA=Math.PI*2;let G=null,MAT={},GEOS=[];
     car(2.6,.52,0,'#ff6fa8');car(-2.6,.98,Math.PI,'#ffd23f');car(.07,3.1,-Math.PI/2,'#35c9d8');
     return {top:new V3(-.4,4.4,-2.2)}},
 
+  toybox(rnd){base('#d9a066','#c98d55','#b0713c','#7a4a2a',{ph:.5});const soft={flatShading:false,roughness:.5},glos={flatShading:false,roughness:.22},TC=['#c9b6f2','#8fdcb5','#ffb98c','#ffe07a','#93cbfa','#ffa9c6'];
+    // the puzzle mat
+    for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){if(Math.abs(i)===2&&Math.abs(j)===2)continue;const c=TC[((i+2)*2+(j+2)*3)%6],x=i*1.62,z=j*1.62;box(1.6,.1,1.6,c,x,0,z,{ns:1});if(i<2&&!(Math.abs(j)===2&&i>0))cyl(.22,.22,.11,c,x+.95,0,z,{ns:1,m:soft},14);if(j<2&&!(Math.abs(i)===2&&j>0))cyl(.22,.22,.112,c,x,0,z+.95,{ns:1,m:soft},14)}
+    // a wooden train on its round track
+    mesh(new THREE.TorusGeometry(2.75,.2,4,48),'#ecc48c',.1,.12,.75,{rx:Math.PI/2,s:[1,.88,.35],ns:1});[['#ff5d6c',.52],['#ffd23f',.42],['#4fb6f0',.42],['#5fd08a',.42]].forEach(([c,l],n)=>{const a=1.95-n*.27,g=grp(.1+Math.cos(a)*2.75,.75+Math.sin(a)*2.42,-a+Math.PI/2);box(l*1.15,.3,.42,c,0,.26,0,{p:g});for(const u of[-.16,.16])for(const v of[-.2,.2])mesh(new THREE.CylinderGeometry(.11,.11,.07,12),'#5a4592',u,.24,v,{p:g,rx:Math.PI/2});if(!n){box(.24,.3,.36,'#ffb02e',.17,.56,0,{p:g});cyl(.08,.06,.26,'#4fb6f0',-.15,.56,0,{p:g},10)}else ball(.13,TC[n],0,.62,0,{p:g,m:soft},2)});
+    // a teddy
+    {const g=grp(1.9,-2.1,-.25),b='#c98a50',c='#f4d9b0';ball(.95,b,0,.9,0,{p:g,m:soft},3);ball(.68,c,0,.86,.38,{p:g,m:soft},3);ball(.78,b,0,2.25,0,{p:g,m:soft},3);ball(.34,c,0,2.05,.62,{p:g,m:soft},2);for(const s of[-1,1]){ball(.28,b,s*.6,2.85,0,{p:g,m:soft},2);ball(.36,b,s*.6,.35,.75,{p:g,m:soft},2);ball(.3,b,s*.98,1.25,.25,{p:g,m:soft},2);ball(.09,'#2a2140',s*.27,2.38,.72,{p:g,m:glos},1);mesh(new THREE.ConeGeometry(.2,.36,8),'#ff5fa2',s*.2,1.56,.72,{p:g,rz:s*Math.PI/2})}ball(.12,'#2a2140',0,2.16,.95,{p:g,m:glos},1)}
+    // a rocket and a castle of blocks
+    {const g=grp(-.35,-2.9);cyl(.55,.62,2.2,'#fff6ea',0,.5,0,{p:g,m:soft},20);cone(.58,1.15,'#ff5d6c',0,2.7,0,{p:g,m:soft},20);cyl(.62,.62,.16,'#ffb02e',0,.9,0,{p:g},20);mesh(new THREE.CylinderGeometry(.27,.27,.1,18),'#4fb6f0',0,2.1,.55,{p:g,rx:Math.PI/2,m:glos});for(let i=0;i<3;i++){const a=i/3*TA+.5;box(.16,1.05,.62,'#ff5d6c',Math.sin(a)*.72,.08,Math.cos(a)*.72,{p:g,ry:a})}}
+    {const g=grp(-2.7,-1.6,.2),q=(c,x,y,z)=>box(.8,.8,.8,c,x,y,z,{p:g});q('#4fb6f0',-.82,.05,0);q('#ffb02e',0,.05,0);q('#ff5d6c',.82,.05,0);q('#5fd08a',-.41,.86,0);q('#a07bea',.41,.86,0);q('#ff92b6',0,1.67,0);cone(.6,.8,'#ffd23f',0,2.48,0,{p:g},4)}
+    // a spinning top, crayons, a ball, a lamp of rings
+    {const g=grp(-2.75,1.9);cone(.55,.62,'#ff5fa2',0,.1,0,{p:g,m:glos,rx:Math.PI},20);cyl(.55,.55,.16,'#ffd23f',0,.7,0,{p:g,m:glos},20);cyl(.34,.5,.2,'#4fb6f0',0,.86,0,{p:g,m:glos},20);cyl(.06,.06,.4,'#fff6ea',0,1.05,0,{p:g},8)}
+    ['#5fd08a','#ff8a3d','#a07bea'].forEach((c,i)=>{const g=grp(-.9+i*.34,3.15+i*.1,.5+i*.35);mesh(new THREE.CylinderGeometry(.12,.12,1.05,10),c,0,.22,0,{p:g,rz:Math.PI/2});mesh(new THREE.ConeGeometry(.12,.26,10),c,-.65,.22,0,{p:g,rz:Math.PI/2})});
+    ball(.55,'#ff5d6c',3.3,.62,.35,{m:glos},3);mesh(new THREE.TorusGeometry(.55,.07,8,30),'#ffffff',3.3,.62,.35,{rx:.4,m:glos});
+    {const g=grp(3.1,2.35);['#ff5d6c','#ffb02e','#ffe04d','#5fd08a','#4fb6f0'].forEach((c,i)=>mesh(new THREE.TorusGeometry(.5-i*.07,.15,10,24),c,0,.22+i*.24,0,{p:g,rx:Math.PI/2,m:soft}));ball(.17,'#a07bea',0,1.45,0,{p:g,m:glos},2)}
+    for(let i=0;i<14;i++){const a=rnd()*TA,d=.4+rnd()*1.7;ball(.12,TC[i%6],.1+Math.cos(a)*d,.2,.75+Math.sin(a)*d*.8,{m:glos},2)}
+    return {top:new V3(-.3,4.4,-2.2)}},
+
   tropical(rnd){base('#12c4d4','#e3b062','#d99a55','#8a5a35',{ph:1.1,topM:shiny});
     // a sandy island in a turquoise lagoon, a white foam line where they meet
     const sk=a=>1+.08*Math.sin(2*a+.6)+.05*Math.sin(5*a+1.9),shape=(g,cx,cz)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=sk(Math.atan2(z,x));p.setX(i,x*k);p.setZ(i,z*k)}return g};
@@ -8056,14 +8142,14 @@ function introLogo(){const g=new THREE.Group(),uG={value:-99},geos=[],mats=[],le
   try{const A=accGeo('ac_crown').geo,c=new THREE.Mesh(A,accMat()),h=lets[8].o,p=new THREE.Group();c.position.y=-1.66;c.castShadow=true;p.add(c);p.scale.setScalar(.3);p.position.set(.3,1.02,-.06);p.rotation.set(.12,-.2,-.34);h.add(p)}catch(e){}
   return {g,lets,uG,w:w+.9,h:9.4,dispose(){scene.remove(g);for(const q of geos)q.dispose();for(const m of mats)m.dispose()}}}
 // the road it lands on: cracks running out from its foot (a light edge under a dark gap) and a rim of slabs tilted up around it
-function introRoad(){const ck=inWld()==='candy',g=new THREE.Group(),R=srand(7),q=(a,b)=>a+(b-a)*R(),C=c=>new THREE.Color(c).convertSRGBToLinear(),A=[[],[]];
+function introRoad(){const iw=inWld(),ty=iw==='toybox',ck=iw!=='city',g=new THREE.Group(),R=srand(7),q=(a,b)=>a+(b-a)*R(),C=c=>new THREE.Color(c).convertSRGBToLinear(),A=[[],[]];
   const run=(x,z,a,len,w,sub)=>{const n=sub?4:7;let px=x,pz=z,pa=a;for(let i=0;i<n;i++){const na=a+q(-.45,.45),l=len/n*q(.75,1.25),nx=px+Math.cos(na)*l,nz=pz+Math.sin(na)*l,w0=w*(1-i/n),w1=w*(1-(i+1)/n),ox=-Math.sin(pa),oz=Math.cos(pa),mx=-Math.sin(na),mz=Math.cos(na);
       for(const[k,e,d]of[[0,.16,.1],[1,0,0]]){const s0=w0+e*(1-i/n),s1=w1+e*(1-(i+1)/n);A[k].push(px+ox*s0+d,pz+oz*s0+d,px-ox*s0+d,pz-oz*s0+d,nx+mx*s1+d,nz+mz*s1+d,nx-mx*s1+d,nz-mz*s1+d)}
       if(!sub&&i>0&&i<5&&R()<.62)run(nx,nz,na+(R()<.5?-1:1)*q(.6,1.1),len*q(.2,.4),w1*.75,1);px=nx;pz=nz;pa=na}};
   for(let i=0;i<9;i++){const x=(i-4)*1.4+q(-.3,.3);run(x,1.2,PI/2-x*.03+q(-.16,.16),q(12,17)+(i%2?0:9),q(.34,.6),0)}   // these run down the avenue, towards the viewer
   for(let i=0;i<10;i++){const a=PI-.35+(i+q(-.25,.25))/9*(PI+.7);run(Math.cos(a)*6.2,Math.sin(a)*1.5,a,q(7,13),q(.3,.5),0)}
-  const M=A.map((v,k)=>{const e=new THREE.BufferGeometry(),P=[],I=[];for(let i=0;i<v.length;i+=2)P.push(v[i],k?.27:.25,v[i+1]);for(let i=0;i<P.length/3;i+=4)I.push(i,i+2,i+1,i+1,i+2,i+3);e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setIndex(I);const m=new THREE.Mesh(e,new THREE.MeshBasicMaterial({color:C(ck?(k?'#3a1710':'#ffd9a6'):k?'#1c2338':'#93a2c0'),side:THREE.DoubleSide}));m.frustumCulled=false;g.add(m);return m});
-  const n=24,sl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:C(ck?'#8f4d30':'#6f7f9d'),roughness:ck?.5:.85,flatShading:true}),n),S=[];sl.castShadow=sl.receiveShadow=true;sl.frustumCulled=false;g.add(sl);
+  const M=A.map((v,k)=>{const e=new THREE.BufferGeometry(),P=[],I=[];for(let i=0;i<v.length;i+=2)P.push(v[i],k?.27:.25,v[i+1]);for(let i=0;i<P.length/3;i+=4)I.push(i,i+2,i+1,i+1,i+2,i+3);e.setAttribute('position',new THREE.Float32BufferAttribute(P,3));e.setIndex(I);const m=new THREE.Mesh(e,new THREE.MeshBasicMaterial({color:C(ty?(k?'#5a4592':'#fff6ea'):ck?(k?'#3a1710':'#ffd9a6'):k?'#1c2338':'#93a2c0'),side:THREE.DoubleSide}));m.frustumCulled=false;g.add(m);return m});
+  const n=24,sl=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:C(ty?'#b8a3ec':ck?'#8f4d30':'#6f7f9d'),roughness:ck?.5:.85,flatShading:true}),n),S=[];sl.castShadow=sl.receiveShadow=true;sl.frustumCulled=false;g.add(sl);
   for(let i=0;i<n;i++){const a=(i+q(-.2,.2))/n*TAU,k=i%2?1:1.22;S.push({x:Math.cos(a)*6.7*k,z:Math.sin(a)*2.5*k,a:Math.atan2(Math.cos(a)*.6,Math.sin(a)),t:q(.3,.75)*(i%2?1.15:.8),w:q(1.3,2.4),h:q(.5,.9),d:q(1,1.8),r:q(-.2,.2),y:q(.05,.3)})}
   const o=new THREE.Object3D();o.rotation.order='YXZ';g.position.set(INX.x,0,INX.z);g.scale.set(1.62,1.35,1.62);g.visible=false;scene.add(g);
   return {g,set(t){g.visible=t>0;if(t<=0)return;const u=Math.min(1,t/.13),k=1-(1-u)*(1-u);M[0].scale.set(k,1,k);M[1].scale.set(k,1,k);S.forEach((s,i)=>{const p=Math.min(1,t/.2),b=Math.sin(p*PI)*.55+p;o.position.set(s.x,(s.y+.75)*b-.6+Math.sin(p*PI)*.5,s.z);o.rotation.set(-s.t*b,s.a,s.r*b);o.scale.set(s.w,s.h,s.d);o.updateMatrix();sl.setMatrixAt(i,o.matrix)});sl.instanceMatrix.needsUpdate=true},
@@ -8075,7 +8161,7 @@ function introDraw(sc,cam){renderer.setRenderTarget(null);renderer.shadowMap.nee
 // the models that will burst are cut as soon as the city's pack is here: the towers around the crossing first, then what stands in the street
 // Candy Kingdom's skyline towers fall too when the logo lands, from further away
 const inTall=(h,d)=>SUB.kit.fmt===2&&h>45&&d<66;
-function introCut(){INX.z=inWld()==='candy'?4:24;fbMats();const D=new Map();for(const r of SUB.lay.solo.R){const a=SUB.kit.assets[r.id];if(!a||/road/.test(r.id))continue;const d=Math.hypot(r.x-INX.x,r.z-INX.z);if(d>33&&!inTall(a.dim[1]*r.k,d)||a.dim[1]<.5)continue;const w=d+(a.db==='building'?0:20)-(inTall(a.dim[1]*r.k,d)?60:0);if(!D.has(r.id)||D.get(r.id)>w)D.set(r.id,w)}
+function introCut(){INX.z=inWld()!=='city'?4:24;fbMats();const D=new Map();for(const r of SUB.lay.solo.R){const a=SUB.kit.assets[r.id];if(!a||/road/.test(r.id))continue;const d=Math.hypot(r.x-INX.x,r.z-INX.z);if(d>33&&!inTall(a.dim[1]*r.k,d)||a.dim[1]<.5)continue;const w=d+(a.db==='building'?0:20)-(inTall(a.dim[1]*r.k,d)?60:0);if(!D.has(r.id)||D.get(r.id)>w)D.set(r.id,w)}
   [...D].sort((a,b)=>a[1]-b[1]).slice(0,16).forEach(([id,w],i)=>{const m=fbModelA(SUB.kit.assets[id]);if(m&&!m.bad)fbWant(m,i*.01)});fbPump()}
 // things that are cut and ready go to the graphics chip (n of them) and onto the list for the blow
 function introWarm(n){const I=INT;for(let i=0;i<I.cand.length&&n>0;i++){const q=I.cand[i],e=FB.G.get(q.m.key);if(!e)continue;I.cand.splice(i--,1);if(I.tri+e.tri>2.4e5*dxQ())continue;I.tri+=e.tri;fbWarm(e);I.brk.push(q);n--}}
@@ -8084,7 +8170,7 @@ const inD=()=>(INT.L?INT.L.w:22)*1.1/(2*Math.tan(26*PI/180)*Math.min(camera.aspe
 // between the camera and the logo
 const inWay=o=>{const D=inD(),z=o.z-INX.z;return z>-4&&z<D+1&&Math.abs(o.x-INX.x)<2.6+9*Math.max(0,1-z/D)};
 // behind the start picture (or the dark one, if the city came late): the city is built, the logo made, and everything the flight and the lobby will show is drawn once
-function introCity(){const I=INT,t0=performance.now();const iw=inWld();INX.z=iw==='candy'?4:24;if(MAPK!==iw+':solo'){buildWorld(iw,'solo');clearHeads()}
+function introCity(){const I=INT,t0=performance.now();const iw=inWld();INX.z=iw!=='city'?4:24;if(MAPK!==iw+':solo'){buildWorld(iw,'solo');clearHeads()}
   I.L=introLogo();I.L.g.position.set(INX.x,0,INX.z);scene.add(I.L.g);I.rd=introRoad();I.rd.set(1);I.brk=[];I.cand=[];I.tri=0;
   for(const o of objs){if(!o.alive||o.deco)continue;const d=Math.hypot(o.x-INX.x,o.z-INX.z);const tl=inTall(o.h,d);if(d>42&&!tl)continue;if(!tl&&inWay(o)){o.alive=false;o.ax=o.ay=o.az=.001;o.dirty=true;continue}if(d>33&&!tl)continue;const m=fbModel(o);if(m&&!m.bad)I.cand.push({o,m,d,t:Math.max(0,d-9)/150})}
   I.cand.sort((a,b)=>a.d-b.d);fbPrime();introWarm(99);
@@ -8665,7 +8751,7 @@ function netHistAt(t){const H=NET.M.hist;if(!H.length)return null;if(t<H[0][0])r
 function netMoversIn(m,ts){const M=NET.M;if(M.fpBad)return;const ahead=clamp(M.rt+M.dly-ts,0,.5);
   for(let i=0;i+4<m.length;i+=5){const o=objs[m[i]];if(!o||!o.alive||o.pend||o.gone||o.die>=0||o.mg)continue;const k=m[i+1];
     if(k===1&&o.path){const L=o.path.len,dir=m[i+3]===-1?-1:1;let pt=(Number(m[i+2])||0)/10;if(o.drive2)pt+=dir*o.sp*ahead;   // cars keep their speed: carry them on to now
-      pt=o.path.closed?((pt%L)+L)%L:clamp(pt,0,L);let d=pt-o.pt;if(o.path.closed&&Math.abs(d)>L/2)d-=Math.sign(d)*L;if(Math.abs(d)<.3&&o.dir===dir)continue;
+      pt=o.path.closed?((pt%L)+L)%L:clamp(pt,0,L);let d=pt-o.pt;if(o.path.closed){d=((d%L)+L)%L;if(d>L/2)d-=L}if(o.toy){TOY.t+=clamp(d/o.sp,-.5,.5)*.1;continue}if(Math.abs(d)<.3&&o.dir===dir)continue;
       o.pt=pt;o.dir=dir;pathPos(o);if(o.mk!==undefined)mgMove(o)}
     else if(k===2&&!o.path){let x=(Number(m[i+2])||0)/10,z=(Number(m[i+3])||0)/10;if(o.drive){if(o.axis==='x')x+=o.dir*o.sp*ahead;else z+=o.dir*o.sp*ahead}
       if(Math.abs(x-o.x)+Math.abs(z-o.z)<.3)continue;o.x=x;o.z=z;o.rot=(Number(m[i+4])||0)/100;o.dirty=true;if(o.mk!==undefined)mgMove(o)}}}
