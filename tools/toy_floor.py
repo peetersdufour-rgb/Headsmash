@@ -125,7 +125,7 @@ class Line:
     def cells(o, step):
         n = max(1, round(o.L / step)); return [(o.L * i / n, o.L * (i + 1) / n) for i in range(n)]
 
-PASTEL = ['#c9b6f2', '#a5e5c8', '#ffcaa6', '#ffe591', '#a9d6fb', '#ffbcd2']
+PASTEL = ['#b79cf0', '#82dcb4', '#ffb184', '#ffd968', '#8ac6fa', '#ffa2c2']
 BRIGHT = ['#ff6f7f', '#ffb02e', '#ffe04d', '#5fd08a', '#4fb6f0', '#a07bea']
 WOOD = ['#c98d55', '#d2985f', '#c1834b', '#d8a26a', '#cb925c']
 
@@ -186,7 +186,7 @@ def lay(F, T, spec, font, seed):
         if rr.random() > .62: continue
         x, z = T.center(*c); g = rr.choice(shapes)() if rr.random() < .3 or not marks else G(marks.pop(), 25); g = put(g, x + rr.uniform(-5, 5), z + rr.uniform(-5, 5), rr.uniform(-.35, .35)); hid = g.intersection(busy).area / g.area
         if hid > .12: continue
-        k = rr.choice([q for q in range(6) if q != col[c]]); tone = {'#c9b6f2': '#a98fe6', '#a5e5c8': '#74cfa6', '#ffcaa6': '#ffa26e', '#ffe591': '#ffcf4a', '#a9d6fb': '#74b8f4', '#ffbcd2': '#ff92b6'}[PASTEL[k]]
+        k = rr.choice([q for q in range(6) if q != col[c]]); tone = {'#b79cf0': '#9576e0', '#82dcb4': '#4fc493', '#ffb184': '#ff8a4d', '#ffd968': '#ffbd2e', '#8ac6fa': '#55a6f2', '#ffa2c2': '#ff74a3'}[PASTEL[k]]
         g = g.difference(busy); F.add(g, tone, Y['a'], 'foam', .88); F.add(g.exterior.buffer(.17, 1) if g.geom_type == 'Polygon' else Polygon(), '#8e7fb4', Y['b'], 'foam', .9); cover.append(g.buffer(2))
     over = Polygon()   # later paths lie on the ones before: the first of the list is on top
     for l, p, b in zip(lines, spec['paths'], bands):
@@ -296,7 +296,7 @@ def paper(F, kind, x, z, a, w, h, rr, n):
             r = rr.random() < .5; c = '#ef4f66' if r else '#4a4f9e'; s = rr.choice((0, 1)); sym = lambda q: heart(q) if r and s else Polygon([(0, -q * 1.15), (q * .85, 0), (0, q * 1.15), (-q * .85, 0)]) if r else star(q) if s else flower(q)
             A(P(R(11, 16.4, 1.1)).difference(P(R(10.4, 15.8, .9)) if False else Polygon()), '#fffdf6', 'a'); A(P(R(10, 15.4, .8).difference(R(9.5, 14.9, .6))), c, 'b'); A([P(sym(3.3)), P(affinity.translate(sym(1), -3.5, -5.9)), P(affinity.translate(sym(1), 3.5, 5.9))], c, 'c')
     elif kind == 'hop':
-        rows = [1, 1, 2, 1, 2, 1, 1]; y = 16; C = ['#ff7d86', '#ffb14a', '#ffe264', '#6fd596', '#63b9f2', '#a98fe6', '#ff92b6']
+        rows = [1, 1, 2, 1, 2, 1, 1]; y = 16; C = ['#ff7d86', '#ffb14a', '#ffe264', '#6fd596', '#63b9f2', '#9576e0', '#ff92b6']
         for i, q in enumerate(rows):
             for s in ((0,) if q == 1 else (-2.45, 2.45)): g = affinity.translate(R(4.6, 4.6, .5), s, y); A(g, '#fffaf0', 'a', 'wax'); A(affinity.translate(R(3.7, 3.7, .4), s, y), C[i], 'b', 'wax')
             y -= 5.1

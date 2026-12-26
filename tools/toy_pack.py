@@ -263,7 +263,7 @@ class Build:
                     if p: B.put(i, *p, rr.uniform(-.3, .3) if A[i]['dimensions'][1] > 6 else rr.uniform(0, math.tau)); break
     # ---- houses and shops in rows along the paths, their fronts to the path (never their backs to the camera)
     def rows6(B):
-        rr = B.rr; spots = []
+        rr = B.rr; spots = []; B.fill(7, 900, .7)
         for n, l in enumerate(B.lines):
             for s in np.arange(4, l.L - 4, 2.):
                 for sd in (-1, 1): spots.append((n, s, sd))

@@ -1924,7 +1924,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-25c';
+const BUILD='2026-12-26a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3624,7 +3624,7 @@ function subOpen(k,m){const S=SUBS[m],L=S.lay[k];if(SUB!==S){const O=SUB;worldCl
   if(L.raw&&!L.op)L.op=ckWork(L.raw,L.gnd.flatMap(r=>[r[0],r[1]]),L.gsec).then(b=>{L.raw=null;L.gb=b}).catch(e=>{SUBBAD.add(m);S.lay[k]=S.lp[k]=null;S.err=String(e);throw e});
   return Promise.all([S.op,L.op]).then(r=>{SUBBAD.delete(m);return r})}
 // a pack goes: its models on the graphics chip, their instance sets and what was cut from them
-function subDrop(S){for(const id in S.tp)for(const q of[S.tp[id].n,S.tp[id].f,S.tp[id].z])if(q&&q.set)ISET.delete(q.set.key);for(const g of S.g)if(g)g.dispose();fbPack(S.m);SUBS[S.m]=subNew(S.m)}
+function subDrop(S){for(const id in S.tp)for(const q of[S.tp[id].n,S.tp[id].f,S.tp[id].z,...(S.tp[id].bd?[S.tp[id].bd.t,...S.tp[id].sp.map(e=>e.t)]:[])])if(q&&q.set)ISET.delete(q.set.key);for(const g of S.g)if(g)g.dispose();fbPack(S.m);SUBS[S.m]=subNew(S.m)}
 const subReady=(k,m)=>{const S=SUBS[m||'city'];return !!S&&SUB===S&&!!S.bin&&!!S.lay[k]&&!S.lay[k].raw};
 // both steps. The world asked for last wins: a request for another one that is still on its way ends there and never comes back
 function subLoad(k,m){m=m||'city';subWant=m;const on=()=>subWant===m&&SUBS[m].kit&&SUBS[m].lay[k],off=()=>subWant===m?subLoad(k,m):new Promise(()=>{});return subFetch(k,m).then(()=>on()?subOpen(k,m).then(r=>on()?r:off()):off())}
@@ -3984,7 +3984,7 @@ const PRG={ // ---- all tuning in one place (the progression tests and simulatio
   // (3 rounds, 9 minutes), a strong one 40,000 (2 rounds). Candy Kingdom has more to break, and goes a little slower: about 13,000 (6 to 7 rounds),
   // 21,500 (4 rounds) and 49,000 (2 rounds). The other worlds get their final numbers when each is released. The last world has no bar.
   // wp above only moves older saves onto the bars
-  bar:{city:35000,candy:75000,toybox:95000,tropical:140000,frozen:150000,neon:220000},cap:.6,
+  bar:{city:35000,candy:75000,toybox:120000,tropical:140000,frozen:150000,neon:220000},cap:.6,
   // what the bar of an older save was counted against (its own record, wbT, takes over from here): see pgBarScale
   barWas:{city:75000},
   // world stars, sized for three-minute rounds (simulated: a typical round is about 65 buildings and 680 objects in Suburban City, 95 and 960 in Candy Kingdom)
@@ -4095,7 +4095,7 @@ function pgBarMigrate(s){const open=m=>(s.maps||[]).includes(m);for(let i=0;i<MA
 // each save remembers the totals its bars were counted against (wbT). When a world is rebalanced nobody loses by it: a bar that takes less now keeps
 // its points (30,000 of 50,000 becomes 30,000 of 35,000), one that takes more keeps its share (60% stays 60%), and full stays full
 function pgBarScale(s){const W=s.wbT&&typeof s.wbT==='object'?s.wbT:PRG.barWas;for(const m in s.wbar){const T=PRG.bar[m],T0=+W[m]||PRG.barWas[m]||T,b=+s.wbar[m]||0;if(T&&T0>0&&T0!==T&&b>0)s.wbar[m]=b>=T0?T:T<T0?Math.min(T,Math.round(b)):Math.min(T-1,Math.round(b/T0*T))}}
-// s.ownk: the same characters as s.owned. A build from before 2026-12-25c takes the ones it does not know out of s.owned and leaves this copy alone
+// s.ownk: the same characters as s.owned. A build from before 2026-12-26a takes the ones it does not know out of s.owned and leaves this copy alone
 // s.wbk: how full each bar has ever been (0 to 1). A build from before a world existed empties the bar of that world; it leaves this copy alone
 function pgBarKeep(s){if(!s.wbar)return;if(!s.wbk||typeof s.wbk!=='object')s.wbk={};for(const m in PRG.bar){const T=PRG.bar[m],b=s.wbar[m]|0,k=clamp(+s.wbk[m]||0,0,1);if(k*T>b+.5)s.wbar[m]=k>=1?T:Math.min(T-1,Math.round(k*T));else if(b/T>k)s.wbk[m]=b/T}}
 function pgWpFloor(s){const w=s.maps.reduce((a,m)=>Math.max(a,PRG.wp[m]||0),0);if(w>s.wp){s.wp=w;return true}return false}
