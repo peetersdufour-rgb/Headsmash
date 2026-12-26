@@ -55,7 +55,7 @@ T((await p.E("$('rank').textContent"))==='60%','results header shows its bar');
 await p.E("$('again').click()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e6');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
 T((await p.E('save.maps.join()'))==='city,candy,toybox','Candy Kingdom complete: Toybox Town opens');await p.context().close();
 // the last released world complete: the next one is not out yet
-p=await page({...base,map:'toybox',maps:['city','candy','toybox'],wbar:{city:35000,candy:75000,toybox:119000}});await p.E("playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e5');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
+p=await page({...base,map:'toybox',maps:['city','candy','toybox'],wbar:{city:35000,candy:75000,toybox:139000}});await p.E("playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e5');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
 T((await p.E("$('wpN').textContent"))==='World Complete — Next World Coming Soon'&&(await p.E('save.maps.join()'))==='city,candy,toybox','Toybox Town complete: the next world is coming soon: '+await p.E("$('wpN').textContent"));await p.context().close();
 // 5. worlds opened by an older build: kept in the save, not playable
 p=await page({...base,map:'tropical',maps:['city','tropical'],wbar:{city:75000,tropical:21000},mm:{tropical:3},bestW:{tropical:9000}});

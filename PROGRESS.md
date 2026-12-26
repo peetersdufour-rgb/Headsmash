@@ -3,7 +3,7 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (26 December 2026: build 2026-12-26a, on the test copy, waiting for the owner's approval)
+## Where things stand (26 December 2026: build 2026-12-26b, on the test copy, waiting for the owner's approval)
 
 The owner about the third world: "it looks too much like suburban city … I want it to be completely different", "wasnt it supposed to be in someones bedroom", and with the toys from Codex: "I need you to
 do the maps. Can you make sure the floor is really nice evrything looks good … the room doesnt look bad so do it like that".
@@ -14,7 +14,10 @@ do the maps. Can you make sure the floor is really nice evrything looks good …
 - **The floor's grain** (`toyFloor`) is worked out in the shader from the place on the floor: the metal channel of a ground colour says what it is made of (foam, wood, wool, paper, crayon).
 - **Things move:** a train on its track and 8 wind-up toys walking (`tyMove`, all from one clock `TOY.t`, so parties agree), and 11 kinds of toys with turning parts (`spinT`: spinners, carousel, fan, propellers).
 - **Breaking:** 23 kinds of loose pieces (bricks, stuffing, gears, springs, cards), a recipe and a sound for each of seven materials (`t_*`).
-- **Bar 120,000 World Points:** simulated players score about 32,000 a round here and 22,000 in Candy Kingdom (`solosim.js 2 .4 1 toybox`), so both take between three and four rounds.
+- **Bar 140,000 World Points:** simulated players score about 39,000 a round here and 22,000 in Candy Kingdom (`solosim.js 2 .4 1 toybox`), so both take between three and four rounds.
+- **After the owner's first try** ("a lot of the stuff doesn't load in very well", "even when I was at max I couldn't break some stuff"): the last tier asked for exactly the largest size, which a player only creeps up to;
+  it starts at 11.5 now, in every world. In Toybox Town everything gives way at .72 of its tier (`TOYE`). Toys are seen from far (`farSet`) and keep their full model up to 20 times their size away (`TOYL`), instead
+  of 24 units for all: Codex's light models look rough. For giants tiny toys throw no shadow of their own (`SHH`, `LD2`).
 - Test: `toytest.js`.
 
 ### Before that (25 December 2026: build 2026-12-25c, released to the live game)
