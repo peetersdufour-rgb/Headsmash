@@ -3,7 +3,19 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (27 December 2026: build 2026-12-27a, released to the live game)
+## Where things stand (27 December 2026: build 2026-12-27b, play offline, released to the live game)
+
+Way back to 2026-12-27a: `git checkout 38edbcc -- index.html` on main (leave `lib/` and `sw.js`: phones that have them get
+the page from the server first, so they go back too). The owner: "Yeah add offline play to the main game".
+
+- **How it works:** the part "play offline" of `index.html` puts every file the game needs (308, about 50 MB) in a store on the device, quietly from the lobby and never during a match; `sw.js` hands them
+  out. The page itself still comes from the server first, so updates arrive as before. The saved page is only replaced when all files of its version are there: a cut-off update leaves the old version whole.
+  Settings > Internet > Play offline shows the state (Ready!) and can switch it off, which empties the store. On by default, off on a phone that asks to save data.
+- **When a file in `assets/`, `audio/` or `lib/` changes, its `?v=` must change** (as before: `PACKS`, `CHQ`, `UIQ`, `AUD.q`, `OFFT`): a saved file is never asked for again. New kinds of files go in `offList()`; `offtest.js a` finds one that is forgotten.
+- three.js r128 and the letters are in `lib/` now: the game needs no other server (only parties need the party server).
+- Live game and test copy have a store each. An iPhone keeps Safari and the home screen app apart: each saves its own copy.
+
+## Before that (27 December 2026: build 2026-12-27a, released to the live game)
 
 Way back to 2026-12-25c: `git checkout 2921071 -- index.html audio assets` on main.
 
