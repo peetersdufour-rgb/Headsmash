@@ -3,7 +3,9 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (27 December 2026: build 2026-12-27a, on the test copy, waiting for the owner's approval)
+## Where things stand (27 December 2026: build 2026-12-27a, released to the live game)
+
+Way back to 2026-12-25c: `git checkout 2921071 -- index.html audio assets` on main.
 
 The owner: "add an extra 30 seconds per game … it needs to get progressively longer. By the time I'm at the toy land it should probably take like 4 games. It is pretty laggy as well when I go on low power
 mode … fix the lag without removing any quality … satisfying footstep sounds and upgrade the sound effects to match every single item in the game", and five new characters after the owner and friends.
