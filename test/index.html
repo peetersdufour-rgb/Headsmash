@@ -1924,7 +1924,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-26d';
+const BUILD='2026-12-27a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -2021,9 +2021,22 @@ function gqApply(k){gqK=GQ[k]?k:'auto';const q=GQ[gqK];prHi=Math.min(DPR,q.hi);p
   setPR(gqK==='auto'?(save.prA||Math.min(2.25,prHi)):prHi);
   if(sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}shW=shH=0}}
 // frame pacing: lower resolution only when the GPU is the bottleneck (slow frames but short script time); climb back slowly and remember what failed
-function adaptRes(rdt,cpu){ftE+=(rdt-ftE)*.06;cpuE+=(cpu-cpuE)*.06;ftT+=rdt;prBadT+=rdt;if(window.__noAdapt||ftT<1.5)return;
-  if(ftE>1/54&&cpuE<ftE*.7&&prCur>prLo){prBad=prCur;prBadT=0;setPR(prCur-.25);ftT=0;if(gqK==='auto'){save.prA=prCur;persist()}return}
-  if(ftE<1/58.5&&ftT>5&&prCur<prHi&&(prCur+.25<prBad||prBadT>45)){setPR(prCur+.25);ftT=0;if(gqK==='auto'){save.prA=prCur;persist()}}}
+// The phone's own limit. In Low Power Mode (and when hot) iOS gives every browser game 30 frames a second, however fast it draws. That looks just like
+// a GPU that is too slow, and used to cost the picture its sharpness for nothing. So at a steady 30 the game leaves out three drawings once (a tenth of a second,
+// the picture stays) and watches the clock: still 30 without any drawing = it is the phone's limit (FCAP.on), and 30 is then what counts as full speed. Paused frames
+// draw nothing either, so they tell the same. What is lowered under the limit is not remembered for later.
+const FCAP={on:false,n:0,k:0,mn:9,at:-99,wait:20,t:0,s60:0,idle:0};
+function capSet(on){if(FCAP.on===on)return;FCAP.on=on;FCAP.n=FCAP.s60=0;ftE=on?1/30:1/60;ftT=0;prBad=99;if(gqK==='auto')setPR(Math.max(prCur,save.prA||Math.min(2.25,prHi)));else setPR(prHi)}
+// one frame's time, and whether the frame before it was drawn; says if this one should be left out
+function capStep(rdt,drew){const F=FCAP;F.t+=rdt;if(!(rdt>0&&rdt<.5)){F.n=F.k=F.idle=0;return false}
+  if(F.k){if(F.k<3)F.mn=Math.min(F.mn,rdt);if(--F.k)return true;const cap=F.mn>.0285&&F.mn<.04;F.at=F.t;F.wait=cap?20:Math.min(300,F.wait*2);capSet(cap);return false}
+  if(!drew){F.idle=rdt>.0285&&rdt<.04?Math.max(0,F.idle)+1:rdt<.022?Math.min(0,F.idle)-1:0;if(F.idle>8)capSet(true);else if(F.idle<-8)capSet(false);return false}F.idle=0;
+  if(F.on){F.s60=rdt<.022?F.s60+1:0;if(F.s60>20)capSet(false);return false}
+  F.n=rdt>.0285&&rdt<.04?F.n+1:Math.max(0,F.n-4);if(F.n<24||F.t-F.at<F.wait||cpuE>ftE*.7||window.__noAdapt)return false;F.n=0;F.k=3;F.mn=9;return true}
+function adaptRes(rdt,cpu){ftE+=(rdt-ftE)*.06;cpuE+=(cpu-cpuE)*.06;ftT+=rdt;prBadT+=rdt;if(window.__noAdapt||ftT<1.5)return;const C=FCAP.on,keep=()=>{if(gqK==='auto'&&!C){save.prA=prCur;persist()}};
+  if(!C&&cpuE<ftE*.7&&FCAP.n>8&&FCAP.t-FCAP.at>=FCAP.wait)return;   // first find out whose limit it is
+  if(ftE>(C?1/26:1/54)&&cpuE<ftE*.7&&prCur>prLo){prBad=prCur;prBadT=0;setPR(prCur-.25);ftT=0;keep();return}
+  if(ftE<(C?1/29:1/58.5)&&ftT>5&&prCur<prHi&&(prCur+.25<prBad||prBadT>45)){setPR(prCur+.25);ftT=0;keep()}}
 function renderFrame(t){FINT.value=performance.now()/1000%3600;sky.position.copy(camera.position);renderer.setRenderTarget(null);if(LOB.on)lobbyRender();else renderer.render(scene,camera)}
 
 /* ================= materials, geometry, baking ================= */
@@ -3669,7 +3682,7 @@ function ckGeo(b,o,v,n,T){const g=new THREE.BufferGeometry(),ib=new THREE.Interl
 function ckPaint(A,T){const n=A.length/4,C=new Uint16Array(n*3),E=new Uint8Array(n*3);for(let i=0;i<n;i++){const m=T[A[i*4+3]];for(let k=0;k<3;k++){C[i*3+k]=Math.round(m[k]*65535);E[i*3+k]=Math.round(m[k+3]*255)}}return [C,E]}
 // one template per model (and one for its lower-detail version), in the shape the instance sets expect
 function subTpl(id){if(SUB.tp[id])return SUB.tp[id];const a=SUB.kit.assets[id],r=SUB.kit.geoms[a.g],cols=(a.pal||[]).map(h=>'#'+h.toLowerCase());if(!cols.length)cols.push('#d9d4c7');cols.push('#e4e7ee');
-  const t={a,n:{parts:[{geo:subGeo(a.g)}],cols,mat:SUB.mat},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols,mat:SUB.mat}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};
+  const t={id,a,n:{parts:[{geo:subGeo(a.g)}],cols,mat:SUB.mat},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols,mat:SUB.mat}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};
   // a toy with a part that turns: its body, and each turning part on its own (a.ss: the part, the axis, the point it turns around, how fast)
   if(a.sb!=null){const q=i=>{const g=SUB.kit.geoms[i];return {t:{parts:[{geo:subGeo(i)}],cols,mat:SUB.mat},l:lmat(g.c[0],g.c[1],g.c[2],0,g.s)}};t.bd=q(a.sb);t.sp=a.ss.map(e=>Object.assign(q(e[0]),{ax:e[1],p:[e[2],e[3],e[4]],v:e[5],m:M16()}));t.st=-1}return SUB.tp[id]=t}
 // where the turning parts of a model are now: the same for every one of its kind, worked out once a picture and only when one is in view
@@ -3698,9 +3711,9 @@ function subBuild(key){const L=SUB.lay[key],K=SUB.kit,rr=Math.random;SUBM=L;B=L.
     if(L.side)for(const [x,z,r] of L.side)if(Math.random()<.42&&subLandL(L,x,z)&&ckFree(x,z,r))person(x,z,[x-r,x+r,z-r,z+r]);
     if(L.train)tyMove(L);if(L.gnd){L.train?tyMini(L):ckMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=40)}else{subMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=44)}}finally{Math.random=rr}}
 // Candy Kingdom's ground: streets, plazas, lawns, the river and the hills around it, in pieces small enough to leave out when out of sight
-function ckGround(L){let o=0;for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1],SUB.kit.gmats),m=new THREE.Mesh(g,L.train?CM.pt:CM.pg),s=Math.max(r[5],r[6]);o+=r[0]*12+((r[1]*2+3)&~3);
+function ckGround(L){let o=0;L.gm=[];for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1],SUB.kit.gmats),m=new THREE.Mesh(g,L.train?CM.pt:CM.pg),s=Math.max(r[5],r[6]);o+=r[0]*12+((r[1]*2+3)&~3);
     m.position.set(r[2],r[3],r[4]);m.scale.set(r[5],r[6],r[5]);g.boundingSphere=new THREE.Sphere(new THREE.Vector3((r[7]-r[2])/r[5],(r[8]-r[3])/r[6],(r[9]-r[4])/r[5]),r[10]/s);
-    if(r[11]>1)g.boundingSphere.radius=1e4;m.receiveShadow=r[11]<2;m.matrixAutoUpdate=false;m.updateMatrix();bGeo.push(g);world.add(m)}}
+    if(r[11]>1)g.boundingSphere.radius=1e4;m.receiveShadow=r[11]<2;m.matrixAutoUpdate=false;m.updateMatrix();bGeo.push(g);world.add(m);L.gm.push(m)}}
 // Toybox Town's train goes round its track and the wind-up toys walk their rounds. Where they are follows from one clock (TOY.t), so they keep in step, in a party too
 const TOY={t:0};
 function tyMove(L){TOY.t=0;const P=p=>{const q=[];for(let i=0;i<p.length;i+=2)q.push([p[i],p[i+1]]);return mkPoly(q,true)},go=(id,path,sp,tn,wk)=>{const o=subObj(subTpl(id),{id,x:0,y:wk?0:.06,z:0,yaw:0,k:1,role:0,key:9000+movers.length,dis:''},{path,pt:-tn,tn,sp,dir:1,lane:0,drive2:true,toy:true,wk:!!wk});pathPos(o);return o};
@@ -3773,7 +3786,13 @@ const subPrefetch=(m,ks)=>subWarm(m,ks||['classic','royale']);
    Every character is a finished 3D model of its own, made with tools/characters and kept in assets/chars: <id>.f is the full one (yours: the lobby,
    the Locker, your matches), <id>.l the light one (your rivals). A file is fetched when somebody has to be shown and its model is freed again when
    nobody shows it any more (figTrim). Looks only: every character plays exactly the same */
-const CHDIR=new URL('assets/chars/',document.baseURI).href,CHQ='?v=c1',FIGC={},PARTK=['legL','legR','torso','armL','armR','headP'],PIVS=[[-.23,.42,0],[.23,.42,0],[0,.38,0],[-.52,.72,0],[.52,.72,0],[0,.74,0]],figId=k=>k.replace('~lo','');
+const CHDIR=new URL('assets/chars/',document.baseURI).href,CHQ='?v=c2',FIGC={},PARTK=['legL','legR','torso','armL','armR','headP'],PIVS=[[-.23,.42,0],[.23,.42,0],[0,.38,0],[-.52,.72,0],[.52,.72,0],[0,.74,0]],figId=k=>k.replace(/~\w+/,'');
+/* A character can be another one with a glow around it and on it: the same model, two colours and a soft skin of light (<id>.a), as in
+   tools/characters/auras.json. Nobody uses it yet: the crew's rare versions wait for the owner's decision. fk: under which name a model is kept */
+const GLOW={},fk=k=>{const id=figId(k),g=GLOW[id];return g?g[0]+k.slice(id.length):k};
+// who carries something keeps that arm calmer: [left, right]
+const CALM={philo:[.22,.22],giggle:[.25,.25],thewiz:[.16,1],drool:[1,.25]};
+function calmArms(c){const q=CALM[c.id];if(!q)return;const a=c.armL.rotation,b=c.armR.rotation;a.x*=q[0];a.y*=q[0];a.z*=q[0];b.x*=q[1];b.y*=q[1];b.z*=q[1]}
 function chUnpack(u){const L=new DataView(u.buffer,u.byteOffset).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(u.subarray(4,4+L))),R=[];let o=4+L;
   H.n.forEach(([n,m],j)=>{const b=H.b[j],P=new Float32Array(n*3);for(let a=0;a<3;a++){let x=0;const lo=o,hi=o+n,s=b[3+a]/16383;for(let i=0;i<n;i++){const z=u[lo+i]|u[hi+i]<<8;x+=z>>>1^-(z&1);P[i*3+a]=b[a]+x*s}o+=2*n}R.push({P,N:new Int16Array(n*4),A:new Uint8Array(n*8),I:new Uint16Array(m)})});
   for(const {N} of R){const n=N.length/4,p=o,q=o+n,r=o+2*n,s=o+3*n;let a=0,b=0;for(let i=0;i<n;i++){let z=u[p+i]|u[q+i]<<8;a+=z>>>1^-(z&1);z=u[r+i]|u[s+i]<<8;b+=z>>>1^-(z&1);let x=a/511,y=b/511;const c=1-Math.abs(x)-Math.abs(y);if(c<0){const t=x;x=(1-Math.abs(y))*(x<0?-1:1);y=(1-Math.abs(t))*(y<0?-1:1)}const l=32767/Math.sqrt(x*x+y*y+c*c);N[i*4]=x*l;N[i*4+1]=y*l;N[i*4+2]=c*l}o+=4*n}
@@ -3784,14 +3803,14 @@ function figStore(k,H){const o={geo:{},c:H.c,h:H.h,fx:H.fx?1:0};H.p.forEach((p,i
   g.setAttribute('position',new THREE.BufferAttribute(p.P,3));g.setAttribute('normal',new THREE.BufferAttribute(p.N,4,true));at('color',3,0);at('emis',1,3);at('mt',2,4);at('fx',2,6);g.setIndex(new THREE.BufferAttribute(p.I,1));g.computeBoundingSphere();g.userData.keep=true;o.geo[PARTK[i]]=g});return FIGC[k]=o}
 // fetching: up to four at a time, the most urgent first; one that fails is tried again a little later, as long as somebody still asks for it
 let figOnReady=()=>{};const FIGW={q:[],on:new Set(),bad:{},n:{}},FIGP=new Set();
-function figWant(k,urgent){if(!k||FIGC[k]||FIGW.on.has(k)||!chOf(figId(k))||(FIGW.bad[k]||0)>performance.now())return;const i=FIGW.q.indexOf(k);if(i>=0){if(!urgent||!i)return;FIGW.q.splice(i,1)}if(urgent)FIGW.q.unshift(k);else FIGW.q.push(k);figPump()}
+function figWant(k,urgent){k=k&&fk(k);if(!k||FIGC[k]||FIGW.on.has(k)||!chOf(figId(k))||(FIGW.bad[k]||0)>performance.now())return;const i=FIGW.q.indexOf(k);if(i>=0){if(!urgent||!i)return;FIGW.q.splice(i,1)}if(urgent)FIGW.q.unshift(k);else FIGW.q.push(k);figPump()}
 function figPump(){const W=FIGW;while(W.on.size<4&&W.q.length){const k=W.q.shift(),id=figId(k);if(FIGC[k]||W.on.has(k))continue;W.on.add(k);
-  fetch(CHDIR+id+(k===id?'.f':'.l')+'.bin.gz'+CHQ).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(subGunz).then(b=>{W.on.delete(k);W.n[k]=0;if(!FIGC[k])figStore(k,chUnpack(new Uint8Array(b)));
-    for(const c of [...FIGP])if(!c.g.parent)FIGP.delete(c);else if(c.id===id)figFill(c);try{figOnReady(k)}catch(e){showErr(e,'figready')}figPump()})
+  fetch(CHDIR+id+(k===id?'.f':k.endsWith('~au')?'.a':'.l')+'.bin.gz'+CHQ).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(subGunz).then(b=>{W.on.delete(k);W.n[k]=0;if(!FIGC[k])figStore(k,chUnpack(new Uint8Array(b)));
+    for(const c of [...FIGP])if(!c.g.parent)FIGP.delete(c);else if(fk(c.id)===id)figFill(c);try{figOnReady(k)}catch(e){showErr(e,'figready')}figPump()})
     .catch(e=>{W.on.delete(k);const n=W.n[k]=(W.n[k]|0)+1;W.bad[k]=performance.now()+Math.min(3e4,800*Math.pow(2,n));if(n<4)setTimeout(()=>figWant(k),Math.min(3e4,850*Math.pow(2,n)));BOOT.mark('no fig '+k+' '+String(e&&e.message||e).slice(0,40));figPump()})}}
 // waits until the light models of these characters are there (at most ms), then goes on either way
-function figEnsure(ids,ms,go){const t0=performance.now(),f=()=>{const L=ids.filter(id=>!FIGC[id+'~lo']&&!FIGC[id]);if(!L.length||performance.now()-t0>ms){go();return}for(const id of L)figWant(id+'~lo',true);setTimeout(f,60)};f()}
-const figHave=id=>!!FIGC[id]||!!FIGC[id+'~lo'];
+function figEnsure(ids,ms,go){const t0=performance.now(),f=()=>{const L=ids.filter(id=>!figHave(id));if(!L.length||performance.now()-t0>ms){go();return}for(const id of L)figWant(id+'~lo',true);setTimeout(f,60)};f()}
+const figHave=id=>!!FIGC[fk(id)]||!!FIGC[fk(id)+'~lo'];
 function figPreload(){figWant(save.skin+'~lo',true);figWant('robot~lo');figWant(save.skin)}
 // one material for everybody: metal and gloss per point and light of its own; the second one adds the moving effects of the special characters
 // (galaxy, lava, rainbow, ice, hologram). In the lobby one number dims what glows, for blinking
@@ -3808,22 +3827,39 @@ else if(vFx.x>.02){float st,k=clamp(vFx.x,0.,1.);vec3 g=galaxy(vOp,fv,st);fxE=(g
 else if(vFx.x<-.02){float k=clamp(-vFx.x,0.,1.);vec3 q=vOp+fv*.05;float n=fn(q*2.6+fn(q*4.2+uT*.12)*.75),r=abs(n*2.-1.),c=smoothstep(.13,.02,r),w=smoothstep(.42,.0,r);float ro=.55+.6*fn(vOp*11.);fxE=(c*vec3(3.2,1.15,.12)+w*vec3(.5,.05,.0))*k*(.85+.15*sin(uT*1.7+n*9.));diffuseColor.rgb=mix(diffuseColor.rgb,vColor*ro*(1.-c),k);}
 else if(vFx.y>.02){float k=clamp(vFx.y,0.,1.),a=nv*.85+fn(vOp*1.6)*.55+vOp.y*.22+uT*.035;vec3 g=.5+.5*cos(6.2832*(a+vec3(0.,.33,.67)));g=mix(vec3(dot(g,vec3(.33))),g,1.25);fxE=max(g,0.)*(.12+.5*fr)*k*vColor;diffuseColor.rgb=mix(diffuseColor.rgb,vColor*max(g*g,0.),k*.85);}
 else if(vFx.y<-.02){float k=clamp(-vFx.y,0.,1.);vec3 q=vOp+fv*.22;float n=fn(q*2.7+fn(q*2.)*1.3),c=smoothstep(.045,.0,abs(fn(q*2.1+5.)-.5))*.6+smoothstep(.03,.0,abs(fn((vOp+fv*.5)*3.4+1.)-.5))*.35,s=fs((vOp+fv*.1)*13.,.8,.16);vec3 g=mix(vec3(.02,.2,.62),vec3(.2,.72,1.),n);g=mix(g,vec3(.86,.97,1.),clamp(fr*.9+c,0.,1.));fxE=(g*.42+s*vec3(1.2))*k*vColor;diffuseColor.rgb=mix(diffuseColor.rgb,vColor*g*.75,k);}}`;
-function chMat(fx,lob){const k=(fx?2:0)+(lob?1:0);if(CHMAT[k])return CHMAT[k];const m=CHMAT[k]=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.48,metalness:0,clearcoat:.4,clearcoatRoughness:.28,envMapIntensity:.75}),EB=lob?LEB:{value:1};m.envMap=studioEnv();
-  m.onBeforeCompile=sh=>{sh.uniforms.uT=FINT;sh.uniforms.uEB=EB;
-    sh.vertexShader='attribute float emis;attribute vec2 mt;varying float vEm;varying vec2 vMt;'+(fx?'attribute vec2 fx;varying vec2 vFx;varying vec3 vOp;varying vec3 vOv;':'')+'\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor*=vColor;vEm=emis;vMt=mt;'+(fx?'vFx=(fx*255.-128.)/127.;vOp=position;':''));
+function chMat(fx,lob,gl){const k=((fx?2:0)+(lob?1:0))+(gl||'');if(CHMAT[k])return CHMAT[k];const m=CHMAT[k]=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.48,metalness:0,clearcoat:.4,clearcoatRoughness:.28,envMapIntensity:.75}),EB=lob?LEB:{value:1};m.envMap=studioEnv();
+  m.onBeforeCompile=sh=>{sh.uniforms.uT=FINT;sh.uniforms.uEB=EB;if(gl)sh.uniforms.uGL={value:new THREE.Color(GLOW[gl][1])};
+    sh.vertexShader='attribute float emis;attribute vec2 mt;varying float vEm;varying vec2 vMt;'+(gl?'varying float vGy;':'')+(fx?'attribute vec2 fx;varying vec2 vFx;varying vec3 vOp;varying vec3 vOv;':'')+'\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor*=vColor;vEm=emis;vMt=mt;'+(gl?'vGy=position.y;':'')+(fx?'vFx=(fx*255.-128.)/127.;vOp=position;':''));
     if(fx)sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec3 d=cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz;vOv=(vec4(d,0.)*modelMatrix).xyz;}');
-    sh.fragmentShader='uniform float uEB;varying float vEm;varying vec2 vMt;\n'+(fx?FXG:'')+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(fx?'vec3 fxE=vec3(0.);'+FXK:'')+'\ndiffuseColor.rgb*=mix(1.,min(uEB,1.),clamp(vEm*25.,0.,1.));')
+    sh.fragmentShader='uniform float uEB;varying float vEm;varying vec2 vMt;\n'+(gl?'uniform vec3 uGL;varying float vGy;'+(fx?'':'uniform float uT;'):'')+(fx?FXG:'')+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(fx?'vec3 fxE=vec3(0.);'+FXK:'')+'\ndiffuseColor.rgb*=mix(1.,min(uEB,1.),clamp(vEm*25.,0.,1.));')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.95,.1,vMt.y);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vMt.x;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat=clamp(vMt.y*vMt.y*1.2,0.,1.)*(1.-vMt.x*.6);')
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor*vEm*2.2*uEB'+(fx?'+fxE':'')+';').replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 Vd=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,Vd)),0.,1.),3.);gl_FragColor.rgb+=fr*.13*vec3(1.,.93,.85)*gl_FragColor.a;}')};
-  m.customProgramCacheKey=()=>'toy'+(fx?1:0);return m}
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor*vEm*2.2*uEB'+(fx?'+fxE':'')+';').replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 Vd=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,Vd)),0.,1.),3.);gl_FragColor.rgb+=fr*.13*vec3(1.,.93,.85)*gl_FragColor.a;'+(gl?'float ed=1.-clamp(abs(dot(normal,Vd)),0.,1.),wv=.5+.5*sin(vGy*3.2-uT*2.6);vec3 g=min(uGL*(.13+.1*wv+.92*ed*ed),1.);gl_FragColor.rgb=mix(gl_FragColor.rgb,1.-(1.-min(gl_FragColor.rgb,1.))*(1.-g),gl_FragColor.a);':'')+'}')};
+  m.customProgramCacheKey=()=>'toy'+(fx?1:0)+(gl?'g':'');return m}
 // a character to put into a scene. lo: the light model. What is not there yet is fetched; until it arrives the other quality or, at worst, Robo-Bonk stands in
-function makeChar(id,lo,lob){if(!chOf(id))id='robot';const g=new THREE.Group(),inner=new THREE.Group(),body=new THREE.Group();g.add(inner);body.scale.setScalar(.9);inner.add(body);const c={g,inner,body,id,want:lo?id+'~lo':id,key:'',lob:!!lob,fig:true,cols:['#cccccc']};
+function makeChar(id,lo,lob){if(!chOf(id))id='robot';const g=new THREE.Group(),inner=new THREE.Group(),body=new THREE.Group();g.add(inner);body.scale.setScalar(.9);inner.add(body);const c={g,inner,body,id,want:fk(lo?id+'~lo':id),key:'',lob:!!lob,fig:true,cols:['#cccccc']};
   PARTK.forEach((k,i)=>{const p=new THREE.Group();p.position.set(...PIVS[i]);body.add(p);c[k]=p});c.head=c.headP;c.eyes=new THREE.Group();c.headP.add(c.eyes);figFill(c);return c}
-function figFill(c){const k=[c.want,c.want===c.id?c.id+'~lo':c.id,'robot~lo','robot'].find(k=>FIGC[k]);if(k&&c.key!==k){const F=FIGC[k],M=chMat(F.fx,c.lob);c.key=k;c.cols=F.c&&F.c.length?F.c:c.cols;
+function figFill(c){const f=fk(c.id),gl=GLOW[c.id],k=[c.want,c.want===f?f+'~lo':f,'robot~lo','robot'].find(k=>FIGC[k]);if(k&&c.key!==k){const F=FIGC[k],M=chMat(F.fx,c.lob,gl&&figId(k)===f?c.id:'');c.key=k;c.cols=F.c&&F.c.length?F.c:c.cols;
     for(const q of PARTK){let m=c[q].userData.fm;if(!m){m=c[q].userData.fm=new THREE.Mesh(F.geo[q],M);m.castShadow=m.receiveShadow=true;m.userData.figPart=1;c[q].add(m)}m.geometry=F.geo[q];if(m.userData.om)m.userData.om=M;else m.material=M}if(c.onFill)c.onFill()}
-  if(c.key!==c.want){figWant(c.want,true);FIGP.add(c)}else FIGP.delete(c)}
+  const au=gl&&!c.aura&&figId(c.key)===f;if(au&&FIGC[f+'~au'])auAdd(c,gl);else if(au)figWant(f+'~au',true);
+  if(c.key!==c.want){figWant(c.want,true);FIGP.add(c)}else if(gl&&!c.aura)FIGP.add(c);else FIGP.delete(c)}
+// the glow: light that hugs the figure, is brightest at its edge, fades outwards and rises like a quiet flame. Two layers of one skin (a bright one
+// close to the figure, a wide soft one); only the far side is drawn, set back a little, so the character stays as it is. uH turns the upper part with the head
+const auMat=(c1,c2,far)=>new THREE.ShaderMaterial({uniforms:{uT:FINT,uF:{value:far},uP:{value:2},uH:{value:new THREE.Matrix4()},uA:{value:new THREE.Color(c1)},uB:{value:new THREE.Color(c2)}},side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+  vertexShader:`attribute float emis;uniform float uT,uF,uP;uniform mat4 uH;varying vec3 vN,vV;varying float vH;
+void main(){vec3 p=position;float t=uT*1.9,an=atan(p.x,p.z);
+// tongues that run up around the figure: soft waves around it and along its height
+float n=.5*sin(an*3.+sin(p.y*1.5-t)*.9+t*.35)*sin(p.y*1.7-t+1.)+.5*sin(an*5.-t*.5+p.y*.8),u=smoothstep(-.2,.95,normal.y),lo=smoothstep(-.42,.5,p.y);
+p+=normal*(.03+.02*n+uF*uP*(.17+.05*n)*(.55+.45*lo))+vec3(0.,u*lo*(.05+.04*n+uF*uP*(.2+.09*n)),0.);
+vec3 g=normal;p=mix(p,(uH*vec4(p,1.)).xyz,emis);g=mix(g,mat3(uH)*g,emis);vH=n;
+vec4 m=modelViewMatrix*vec4(p,1.);vN=normalMatrix*g;vV=-m.xyz;m.xyz*=1.+.55*length(modelViewMatrix[1].xyz)/length(m.xyz);gl_Position=projectionMatrix*m;}`,
+  fragmentShader:`uniform vec3 uA,uB;uniform float uT,uF,uP;varying vec3 vN,vV;varying float vH;
+void main(){float f=abs(dot(normalize(vN),normalize(vV))),a=pow(f,mix(1.7,2.1,uF))*mix(1.7,1.05,uF)*(.9+.1*sin(uT*2.2))*(.92+.14*vH);a=min(a*(.6+.4*uP),1.);
+vec3 c=mix(uB,uA,smoothstep(.05,.8,a));c=mix(c,vec3(1.),.3*(1.-uF)*smoothstep(.6,1.,a));gl_FragColor=vec4(c*a,a*.8);}`});
+const AUHM=new THREE.Matrix4(),AUB=new THREE.Matrix4().makeTranslation(0,-PIVS[5][1]+PIVS[2][1],0),AUA=new THREE.Matrix4().makeTranslation(0,-PIVS[2][1],0);
+function auAdd(c,gl){const g=FIGC[gl[0]+'~au'].geo.torso;if(!g.userData.au){g.userData.au=1;g.boundingSphere.radius+=.9}
+  c.aura=[1,0].map(far=>{const m=new THREE.Mesh(g,auMat(gl[1],gl[2],far));m.position.set(...PIVS[2]);m.renderOrder=far?2:3;m.userData.aura=1;m.onBeforeRender=()=>{const u=m.material.uniforms;u.uH.value.multiplyMatrices(AUHM.multiplyMatrices(AUA,c.headP.matrix),AUB);m.material.uniformsNeedUpdate=true};c.body.add(m);return m})}
 // models nobody shows any more are freed (kept: your own, the stand-in and the next match's rivals)
-function figTrim(used){const keep=new Set([save.skin,save.skin+'~lo','robot~lo',...(NEXTL||[]).map(id=>id+'~lo')]);for(const k in FIGC){if(keep.has(k)||Object.values(FIGC[k].geo).some(g=>used.has(g)))continue;for(const p in FIGC[k].geo)FIGC[k].geo[p].dispose();delete FIGC[k]}}
+function figTrim(used){const keep=new Set([save.skin,save.skin+'~lo','robot~lo',...(NEXTL||[]).map(id=>id+'~lo'),save.skin+'~au'].map(fk));for(const k in FIGC){if(keep.has(k)||Object.values(FIGC[k].geo).some(g=>used.has(g)))continue;for(const p in FIGC[k].geo)FIGC[k].geo[p].dispose();delete FIGC[k]}}
 /* ---- small portraits (leaderboard, party, profile): one picture with everybody's head on the colour of their rarity ---- */
 const AVT={},AVS={im:null,st:0},AVN=12,AVW=84;
 function makeAvatars(){if(AVS.st)return;AVS.st=1;const im=AVS.im=new Image();im.onload=()=>{AVS.st=2;try{heroUI()}catch(e){}if(!$('stats').classList.contains('hide'))try{renderStats()}catch(e){}if(!$('party').classList.contains('hide')&&NET.code)try{ptRoomRender()}catch(e){}};im.onerror=()=>{setTimeout(()=>{AVS.st=0},8000)};im.src=UIB+'heads.webp'+UIQ}
@@ -3981,13 +4017,14 @@ const PRG={ // ---- all tuning in one place (the progression tests and simulatio
   // A future world only needs a line here (and in MAPS)
   wp:{city:0,candy:35000,toybox:55000,tropical:75000,frozen:375000,neon:900000,royal:1650000},
   // Solo world bars: every round adds its whole score to the bar of the world it was played in, for good (there is no limit per round); a full bar
-  // opens the next world. They are set from simulated three-minute rounds (tests/solosim.js, PROGRESS.md): a typical player scores about 16,000 a
-  // round in Suburban City, 21,500 in Candy Kingdom and 39,000 in Toybox Town, so a world takes two to four rounds. The other worlds get their final
+  // opens the next world. They are set from simulated rounds of three and a half minutes (tests/solosim.js, PROGRESS.md): a typical player scores about
+  // 18,000 a round in Suburban City, 35,000 in Candy Kingdom and 54,000 in Toybox Town, a very good one two to three times that. Each world takes longer than the
+  // one before it: for somebody between the two about two, three and four rounds. The other worlds get their final
   // numbers when each is released. The last world has no bar. wp above only moves older saves onto the bars
-  bar:{city:35000,candy:75000,toybox:140000,tropical:140000,frozen:150000,neon:220000},cap:1,
+  bar:{city:45000,candy:160000,toybox:340000,tropical:140000,frozen:150000,neon:220000},cap:1,
   // what the bar of an older save was counted against (its own record, wbT, takes over from here): see pgBarScale
   barWas:{city:75000},
-  // world stars, sized for three-minute rounds (simulated: a typical round is about 65 buildings and 680 objects in Suburban City, 95 and 960 in Candy Kingdom)
+  // world stars, sized for rounds of three minutes and more (simulated: a typical round is about 65 buildings and 680 objects in Suburban City, 95 and 960 in Candy Kingdom)
   mm:{plays:3,bld:{city:40,candy:60,toybox:60},score:{city:10000,candy:16000,toybox:20000,tropical:35000,frozen:38000,neon:42000,royal:60000},objs:{city:500,candy:700,toybox:800,tropical:1000,frozen:1000,neon:1000,royal:1000}},  // map mastery stars
   daily:{n:3,rw:[60,30],bonus:{coins:100,xp:40}},weekly:{n:3,rw:[250,100],bonus:{coins:500,xp:150}}};   // rw: [coins, XP] per mission
 
@@ -3998,7 +4035,7 @@ const CHARS=[['robot:Robo-Bonk','cowboy:Cowboy','detective:Detective','panda:Pan
   ['samurai:Samurai','vampire:Vampire','werewolf:Werewolf','yeti:Yeti','cyclops:Cyclops','franken:Frankenstein','dragon:Dragon','wizard:Wizard','goblin:Goblin','genie:Genie','troll:Troll','mino:Minotaur','golem:Golem','unicorn:Unicorn','disco:Disco Ball','mosh:Mosh the Ram'],
   ['phoenix:Phoenix','lavam:Lava Monster','iceg:Ice Giant','king:Golden King','crystal:Crystal Warrior','galaxy:Galaxy Creature','hole:Black Hole','cyborg:Cyborg','reaper:Grim Reaper','cloud:Living Thundercloud','holo:Hologram','vikice:Frost Viking','samneo:Neon Samurai','gorlav:Magma Gorilla','frogpo:Poison Frog','skelcr:Crystal Skeleton','firin:Inferno Chief','scitox:Toxic Scientist','djchr:Chrome DJ','bangol:Golden Banana','pizla:Lava Pizza','pincr:Crystal Pineapple','icera:Rainbow Ice Cream','gobgol:Golden Goblin','minice:Frost Minotaur','ducgo:Golden Duck','toigo:Golden Toilet','cacne:Neon Cactus'],
   ['dragonau:Golden Dragon','dragonla:Lava Dragon','astroga:Galaxy Astronaut','lionsun:Solar Lion','axoga:Galaxy Axolotl','mumgol:Golden Pharaoh','wolfmo:Blood Moon Wolf','yetiau:Aurora Yeti','slimga:Galaxy Slime','magga:Galaxy Magician','donga:Galaxy Donut','wizsh:Shadow Wizard','phofr:Frostfire Phoenix','tednm:Nightmare Teddy','shrga:Galaxy Mushroom','reagf:Ghostfire Reaper','clora:Rainbow Storm','moinf:Inferno Mosh'],
-  ['dragonga:Galaxy Dragon','roboga:Galaxy Bonk','unigal:Galaxy Unicorn','whiho:White Hole','kindi:Diamond King']].flatMap((L,r)=>L.map(x=>{const i=x.indexOf(':');return {id:x.slice(0,i),n:x.slice(i+1),r}}));
+  ['dragonga:Galaxy Dragon','roboga:Galaxy Bonk','unigal:Galaxy Unicorn','whiho:White Hole','kindi:Diamond King','philo:The Philosopher','thewiz:The Wizard','drool:The Drooler','theelf:The Elf','giggle:The Giggler']].flatMap((L,r)=>L.map(x=>{const i=x.indexOf(':');return {id:x.slice(0,i),n:x.slice(i+1),r}}));
 const CHX=new Map(CHARS.map(c=>[c.id,c])),chOf=id=>CHX.get(id),curChar=()=>chOf(save.skin)?save.skin:'robot';
 const TITLES={rookie:'Rookie',street:'Street Smasher',crusher:'City Crusher',wrecker:'Wrecking Ball',demo:'Demolisher',titan:'Titan',master:'Smash Master',legend:'Legend',mythic:'Mythic',
   champ:'Champion',unstop:'Unstoppable',hof:'Hall of Famer',globe:'Globetrotter',giant:'Gentle Giant',dozer:'Bulldozer',cars:'Car Crusher',hunter:'Head Hunter',mpro:'Mission Pro',stars:'Star Collector',
@@ -4277,7 +4314,7 @@ function pgMMApply(r){const m=r.map;if(!PRG.mm.score[m])return null;const b=save
 const MODES={classic:{n:'Classic',s:'Classic',d:'The original two-minute smash.',ic:'i-crown',k:1},   // pn: the name on the Play button and mode cards
   // Solo: the casual game. No Attack or Dodge; a bigger head squashes a smaller one it bumps into (the original rule); the rivals never hunt you.
   // The only mode that earns World Points. It is not in GMORD, so parties and the old mode lists never offer it
-  solo:{n:'Solo',s:'Solo',d:'Three minutes on a huge map: no winners, no losers. Smash to fill the world bar.',ic:'i-play',k:1,solo:true},
+  solo:{n:'Solo',s:'Solo',d:'3:30 on a huge map: no winners, no losers. Smash to fill the world bar.',ic:'i-play',k:1,solo:true},
   giant:{n:'Giant Mode',s:'Giant',d:'Everyone starts huge. Big things fall fast.',ic:'ic-giant',k:.6,gp:1500},
   speed:{n:'Speed Madness',s:'Speed',d:'Every competitor moves much faster.',ic:'a-speed',k:.8,spd:1.45},
   wreck:{n:'Destruction Challenge',s:'Destruction',pn:'Destruction',d:'No squashing at all. Only destruction counts.',ic:'a-smash',k:.85,noSq:true},
@@ -4291,8 +4328,8 @@ const modeCfg=()=>MODES[MATCH.mode]||MODES.classic;
 // Solo has a fixed field, so World Points mean the same for everyone (the Rivals setting is for Classic). SOLO_SQ: how much bigger a head
 // must be to squash another by bumping into it (as in the original game)
 const SOLO_BOTS=11,SOLO_SQ=1.05;
-// Solo rounds: no winner and no loser, just a clock. Three minutes in every world; a world can carry its own length here (seconds)
-const SOLO_SEC=180,SOLO_T={},soloSec=m=>SOLO_T[m]||SOLO_SEC;
+// Solo rounds: no winner and no loser, just a clock. Three and a half minutes in every world; a world can carry its own length here (seconds)
+const SOLO_SEC=210,SOLO_T={},soloSec=m=>SOLO_T[m]||SOLO_SEC;
 // the world of the next Multiplayer match
 let MPN='';function mpNext(){return MPN=MPN&&mapLive(MPN)&&MPN!==MATCH.lastMp?MPN:rndWorld()}
 function rndWorld(){const a=MAPORDER.filter(mapLive),l=a.filter(m=>m!==MATCH.lastMp);return l.length?pick(l):a[0]||'city'}
@@ -4349,7 +4386,7 @@ let NEXTL=null;
 function botDraw(n){const pool=CHARS.filter(c=>c.id!==save.skin),W=[10,8,5,1.6,.6,.25],L=[];let sp=0;while(L.length<n&&pool.length){const w=c=>c.r>2&&sp>2?0:W[c.r];let t=pool.reduce((a,c)=>a+w(c),0)*Math.random(),i=0;while(i<pool.length-1&&(t-=w(pool[i]))>0)i++;const c=pool.splice(i,1)[0];if(c.r>2)sp++;L.push(c.id)}return L}
 function botNext(){if(!NEXTL||NEXTL.includes(save.skin))NEXTL=botDraw(19);return NEXTL}
 // the next match's rivals are fetched while the player is still in the menus, a few at a time
-function botWarm(){if(document.hidden||FIGW.on.size||FIGW.q.length||LAB.on)return;const id=botNext().slice(0,botCount()).find(id=>!FIGC[id+'~lo']&&!((FIGW.bad[id+'~lo']||0)>performance.now()));if(id)figWant(id+'~lo')}
+function botWarm(){if(document.hidden||FIGW.on.size||FIGW.q.length||LAB.on)return;const id=botNext().slice(0,botCount()).find(id=>!FIGC[fk(id)+'~lo']&&!((FIGW.bad[id+'~lo']||0)>performance.now()));if(id)figWant(id+'~lo')}
 // the looks of n rivals: the drawn ones whose model has arrived first, so nobody has to be stood in for
 function botLooks(n){const L=botNext();L.sort((a,b)=>figHave(b)-figHave(a));NEXTL=null;const o=L.slice(0,n);while(o.length<n)o.push(pick(CHARS).id);return shuffle(o)}
 // every field is dealt from the same mixture of skill tiers (BOT_TIERS), whatever the player's level, map or record. Counts follow the
@@ -4484,7 +4521,7 @@ function dbFlush(t){DBU.uT.value=t;DBR.lv*=Math.exp(-Math.min(.25,Math.max(0,t-D
     if(p.hw&&t>p.end){p.hw=0;p.i=0}if(p.g.instanceCount!==p.hw){p.g.instanceCount=p.hw;p.m.visible=p.hw>0}}}
 function dbClear(){for(const p of DBR.L){p.hw=0;p.i=0;p.end=0;p.lo=p.cap;p.hi=-1;p.g.instanceCount=0;p.m.visible=false}DBR.lv=0}
 // how much effect this device gets: the graphics setting, and less while it is struggling at its lowest resolution
-const dxQ=()=>(gqK==='low'?.5:gqK==='med'?.75:1)*(ftE>1/47&&prCur<=prLo+.01?.6:1);
+const dxQ=()=>(gqK==='low'?.5:gqK==='med'?.75:1)*(ftE>(FCAP.on?1/26:1/47)&&prCur<=prLo+.01?.6:1);
 const sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 
 /* ---- the colours of a Suburban City model, for the dust and bits of its smash ---- */
@@ -5002,7 +5039,7 @@ let shake=0,punch=0;
    touch, is suspended while the page is hidden, and only one music track ever plays. Music and sound effects each have an on/off
    switch and a volume in Settings (kept on this device). Everything is quiet until the files arrive, and the game never waits for them. */
 const AUD={ac:null,ok:false,mst:null,mb:null,dk:null,jd:null,sb:null,spr:{},raw:{},song:{},ld:{},bad:{},vo:[],jv:null,mus:null,want:undefined,pend:null,gate:0,st:null,
-  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,maps:false,dir:'audio/',q:'?v=a5'};   // q: change it whenever the files in audio/ change
+  endT:0,rise:0,clk:-1,ps:'',jw:0,err:0,maps:false,dir:'audio/',q:'?v=a6'};   // q: change it whenever the files in audio/ change
 // maps: music in the matches. Off for now (the owner's wish: only the lobby has music, a match has its sounds). true: each map plays its theme again
 const MUSIC=['lobby','city','sweet'],MUSF={lobby:'theme'},MUSBEAT=8,AUDMAX=14;   // MUSF: a track whose file has another name; MUSBEAT: the bar of the lobby's theme where its beat comes in
 const mapMus=()=>!AUD.maps?null:SUB!==SUBS.city?'sweet':'city';   // the theme of the map that is open (null: no music in the matches)
@@ -5036,7 +5073,8 @@ let audOC=null;const audOff=()=>audOC||(audOC=new (window.OfflineAudioContext||w
 function audDec(b){return new Promise((ok,no)=>{try{const p=(AUD.ac||audOff()).decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
 function audDrop(n){delete AUD.spr[n];delete AUD.ld[n]}
 // a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens; its theme is fetched ahead
-function audWorld(){if(SUB!==SUBS.city)audLoad('candy');else audDrop('candy');if(AUD.ac&&save.mus!==false)setTimeout(()=>audRaw(mapMus()),3000)}
+const audWK=()=>SUB===SUBS.toybox?'toys':SUB===SUBS.city?'':'candy';
+function audWorld(){const w=audWK();for(const n of['candy','toys'])if(n===w)audLoad(n);else audDrop(n);if(AUD.ac&&save.mus!==false)setTimeout(()=>audRaw(mapMus()),3000)}
 // every sprite starts with a click at a known moment: where the decoder put it tells its start delay
 // (decoders differ: Chrome trims the MP3 encoder delay, WebKit leaves about 25 ms). Only the marker's own slot is searched, before the first clip
 function sprOff(buf,mark){const d=buf.getChannelData(0),n=Math.min(d.length,buf.sampleRate*(mark+.08)|0);let mi=0,mv=0;for(let i=0;i<n;i++){const v=d[i]<0?-d[i]:d[i];if(v>mv){mv=v;mi=i}}
@@ -5051,9 +5089,21 @@ const SFXD={
   veg:{v:.67,p:2,m:3,n:4,rr:.1,f:'smash'},stone:{v:.67,p:2,m:3,n:3,rr:.08,f:'smash'},brick:{v:.77,p:3,m:2,n:2,rr:.07,f:'smash'},conc:{v:.79,p:3,m:2,n:2,rr:.06,f:'smash'},
   rubble:{v:.83,p:3,m:2,n:2,rr:.05,f:'smash'},thud:{v:.64,p:3,m:3,n:2,rr:.06,f:'smash'},house:{v:.96,p:3,m:2,n:3,rr:.06,f:'smash'},househ:{v:1.02,p:4,m:2,n:2,rr:.05,f:'smash'},
   sky:{v:1.15,p:5,m:1,n:2,rr:.04,f:'smash'},burst:{v:.69,p:2,m:2,n:3,rr:.1,f:'smash'},
-  // Candy Kingdom's own (audio/candy.mp3, only there; b: the sound used until it has arrived)
-  crisp:{v:.77,p:2,m:3,n:3,rr:.08,f:'candy',b:'wood'},snap:{v:.77,p:2,m:3,n:3,rr:.07,f:'candy',b:'stone'},sugar:{v:.82,p:2,m:3,n:3,rr:.08,f:'candy',b:'glass'},sugarh:{v:.87,p:3,m:2,rr:.05,f:'candy',b:'glassh'},
-  squish:{v:.74,p:2,m:3,n:3,rr:.1,f:'candy',b:'pop'},fluff:{v:.74,p:2,m:3,n:3,rr:.08,f:'candy',b:'veg'},
+  // what is made of paper, plastic, cloth or straw, and the little extras on top: coins, a bell, plates, water (audio/smash.mp3)
+  card:{v:.74,p:2,m:3,n:3,rr:.08,f:'smash'},plast:{v:.76,p:2,m:3,n:3,rr:.08,f:'smash'},splash:{v:.76,p:2,m:2,n:2,rr:.08,f:'smash'},coin:{v:.7,p:2,m:2,n:2,rr:.05,f:'smash'},ring:{v:.66,p:2,m:1,rr:.03,f:'smash'},
+  dish:{v:.7,p:2,m:2,n:2,rr:.06,f:'smash'},cloth:{v:.76,p:2,m:2,n:2,rr:.08,f:'smash'},hay:{v:.72,p:2,m:2,n:2,rr:.08,f:'smash'},
+  // Candy Kingdom's own (audio/candy.mp3, only there; b: the sound used until it has arrived). A small and a big one (B) of everything; crain: sweets raining down
+  choc:{v:.78,p:2,m:3,n:4,rr:.08,f:'candy',b:'stone'},chocb:{v:.96,p:3,m:2,n:2,rr:.05,f:'candy',b:'house'},hard:{v:.78,p:2,m:3,n:4,rr:.08,f:'candy',b:'glass'},hardb:{v:.96,p:3,m:2,n:2,rr:.05,f:'candy',b:'house'},gummy:{v:.78,p:2,m:3,n:4,rr:.08,f:'candy',b:'pop'},
+  gummyb:{v:.96,p:3,m:2,n:2,rr:.05,f:'candy',b:'house'},crisp:{v:.78,p:2,m:3,n:4,rr:.08,f:'candy',b:'wood'},crispb:{v:.96,p:3,m:2,n:2,rr:.05,f:'candy',b:'house'},cake:{v:.78,p:2,m:3,n:3,rr:.08,f:'candy',b:'veg'},cakeb:{v:.96,p:3,m:2,n:2,rr:.05,f:'candy',b:'house'},
+  puff:{v:.78,p:2,m:3,n:3,rr:.08,f:'candy',b:'veg'},puffb:{v:.96,p:3,m:2,rr:.05,f:'candy',b:'house'},fizz:{v:.78,p:2,m:3,n:3,rr:.08,f:'candy',b:'glass'},fizzb:{v:.96,p:3,m:2,rr:.05,f:'candy',b:'house'},crain:{v:.8,p:2,m:2,n:2,rr:.06,f:'candy',b:'burst'},
+  // Toybox Town's own (audio/toys.mp3): bricks clatter, wooden blocks knock, plush goes poof; brain: toys raining down
+  brk:{v:.78,p:2,m:3,n:4,rr:.08,f:'toys',b:'wood'},brkb:{v:.96,p:3,m:2,n:2,rr:.05,f:'toys',b:'house'},blk:{v:.78,p:2,m:3,n:4,rr:.08,f:'toys',b:'wood'},blkb:{v:.96,p:3,m:2,n:2,rr:.05,f:'toys',b:'house'},plush:{v:.78,p:2,m:3,n:4,rr:.08,f:'toys',b:'veg'},
+  plushb:{v:.96,p:3,m:2,n:2,rr:.05,f:'toys',b:'house'},rub:{v:.78,p:2,m:3,n:3,rr:.08,f:'toys',b:'pop'},rubb:{v:.96,p:3,m:2,rr:.05,f:'toys',b:'house'},wax:{v:.78,p:2,m:3,n:3,rr:.08,f:'toys',b:'wood'},waxb:{v:.96,p:3,m:2,rr:.05,f:'toys',b:'house'},
+  tin:{v:.78,p:2,m:3,n:3,rr:.08,f:'toys',b:'metal'},tinb:{v:.96,p:3,m:2,rr:.05,f:'toys',b:'house'},plastb:{v:.96,p:3,m:2,rr:.05,f:'toys',b:'house'},cardb:{v:.96,p:3,m:2,n:2,rr:.05,f:'toys',b:'house'},marb:{v:.76,p:2,m:3,n:3,rr:.07,f:'toys',b:'glass'},
+  note:{v:.6,p:2,m:1,n:3,rr:.02,f:'toys',b:'pop'},drm:{v:.6,p:2,m:1,rr:.04,f:'toys',b:'thud'},brain:{v:.8,p:2,m:2,n:2,rr:.06,f:'toys',b:'burst'},
+  // footsteps, by the ground (audio/smash.mp3)
+  s_hard:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_grass:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_sugar:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_choc:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_foam:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},
+  s_wood:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_wool:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_paper:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},stepb:{v:.8,p:1,m:2,n:2,rr:.06,f:'smash'},
   // the match and the menus
   wind:{v:.4,p:3,m:2},bonk:{v:.65,p:3,m:2,rr:.06},whiff:{v:.5,p:2,m:2,rr:.06},dodge:{v:.42,p:2,m:2,rr:.08},perfect:{v:.55,p:4,m:1},counter:{v:.8,p:4,m:1},
   squash:{v:.8,p:4,m:2,rr:.05},stars:{v:.35,p:2,m:1},recover:{v:.4,p:2,m:1},boing:{v:.5,p:2,m:2,rr:.08},warn:{v:.5,p:4,m:1},elim:{v:.65,p:4,m:2},lifelost:{v:.65,p:5,m:1},grow:{v:.5,p:3,m:1},
@@ -5085,45 +5135,49 @@ function jingle(k){const A=AUD,sp=A.spr.jingles;if(!sp||!audOn()||save.sfx===fal
 // smash lands, the biggest thing plays its own sound, up to two other materials add a quieter accent (the glass of a car, the bricks and
 // windows of a house), and many things at once add a burst of pops or a rubble tail. Bigger things play lower and louder, and every sound
 // varies a little in pitch and volume. Rivals play their main sound (and one accent when close), quieter with distance
-const SMK=['ppl','prop','soft','bush','tree','wood','metal','glass','stone','car','house','shop','tower','lmk','c_biscuit','c_chocolate','c_sugar','c_gummy','c_cake','c_floss','c_car','t_brick','t_wood','t_plush','t_paper','t_wax','t_tin','t_car'],SMKI={},NSK=SMK.length,SMU=[];SMK.forEach((k,i)=>SMKI[k]=i);
+const SMK=['ppl','prop','soft','bush','tree','wood','metal','glass','stone','car','house','shop','tower','lmk',...'choc hard gummy crisp cake puff fizz brk blk plush rub wax tin marb card plast splash cloth hay'.split(' ').map(k=>'m_'+k)],SMKI={},NSK=SMK.length,SMU=[];SMK.forEach((k,i)=>SMKI[k]=i);
 const SMP={ppl:['ppl'],pop:['pop'],veg:['veg'],treeS:['veg','wood'],tree:['wood','veg'],wood:['wood'],woodh:['woodh','wood'],metal:['metal'],metalh:['metalh','glass'],
   glass:['glass','metal'],stone:['stone'],conc:['conc','stone'],car:['metal','glass'],carh:['metalh','glass'],house:['house','brick','glass'],househ:['househ','brick','glass'],
-  shop:['house','glass','brick'],shoph:['househ','glassh','brick'],tower:['sky','glassh','rubble'],lmk:['sky','rubble','conc'],
-  // candy: the material first; from house size on with the weight of a building under it
-  c_biscuit:['crisp'],c_biscuitM:['crisp','house'],c_biscuitL:['househ','crisp','sugarh'],c_biscuitX:['sky','crisp','rubble'],c_chocolate:['snap'],c_chocolateM:['snap','house'],c_chocolateL:['househ','snap','crisp'],c_chocolateX:['sky','snap','rubble'],
-  c_sugar:['sugar'],c_sugarM:['sugarh','house'],c_sugarL:['househ','sugarh','crisp'],c_sugarX:['sky','sugarh','rubble'],c_gummy:['squish'],c_gummyM:['squish','house'],c_gummyL:['househ','squish','fluff'],c_gummyX:['sky','squish','rubble'],
-  c_cake:['fluff'],c_cakeM:['fluff','house'],c_cakeL:['househ','fluff','crisp'],c_cakeX:['sky','fluff','rubble'],c_floss:['fluff'],c_flossM:['fluff','veg'],c_flossL:['house','fluff'],c_flossX:['sky','fluff'],
-  c_car:['crisp','sugar'],c_carM:['sugarh','crisp'],
-  // toys: plastic bricks clatter, plush is soft, paper crackles, tin rings; again with the weight of a building from house size on
-  t_brick:['snap','wood'],t_brickM:['snap','house'],t_brickL:['househ','snap','crisp'],t_brickX:['sky','snap','rubble'],t_wood:['wood','snap'],t_woodM:['woodh','house'],t_woodL:['househ','woodh','snap'],t_woodX:['sky','woodh','rubble'],
-  t_plush:['fluff','pop'],t_plushM:['fluff','squish'],t_plushL:['house','fluff','squish'],t_plushX:['househ','fluff','rubble'],t_paper:['crisp','veg'],t_paperM:['crisp','house'],t_paperL:['house','crisp','veg'],t_paperX:['househ','crisp','rubble'],
-  t_wax:['snap'],t_waxM:['snap','house'],t_waxL:['househ','snap'],t_waxX:['sky','snap','rubble'],t_tin:['metal','snap'],t_tinM:['metalh','snap'],t_tinL:['househ','metalh'],t_tinX:['sky','metalh','rubble'],t_car:['metal','snap'],t_carM:['metalh','snap']};
+  shop:['house','glass','brick'],shoph:['househ','glassh','brick'],tower:['sky','glassh','rubble'],lmk:['sky','rubble','conc']};
+// Candy Kingdom and Toybox Town (and a few things in the city): the sound of what a thing is made of, its big one (B) from house size on, with sweets
+// or toys raining down after it, and the weight of a falling tower under the biggest
+const SMB2={};for(const k of SMK)if(k[1]==='_'){const q=k.slice(2),B=SFXD[q+'b']?q+'b':q,n='choc hard gummy crisp cake puff fizz'.includes(q)?'crain':'brain';
+  SMB2[k]=[q==='splash'?['metal','splash']:q==='cloth'||q==='hay'?[q,'veg']:[q],B===q?[q,'house']:[B,q],B===q?['house',q]:[B,n,q],B===q?['househ',q]:[B,'sky',n]]}
+const TAIL={rubble:1,crain:1,brain:1};
 function smOf(k,s){const P=SMP;switch(k){case'ppl':return P.ppl;case'bush':return P.veg;case'tree':return s<1.2?P.treeS:P.tree;case'wood':return s>=2.5?P.woodh:P.wood;
   case'metal':return s>=3.4?P.metalh:P.metal;case'glass':return P.glass;case'stone':return s>=4?P.conc:P.stone;case'car':return s>=3.4?P.carh:P.car;
   case'house':return s>=9?P.househ:P.house;case'shop':return s>=9?P.shoph:P.shop;case'tower':return P.tower;case'lmk':return P.lmk;
-  default:return k[1]==='_'&&P[k+(k==='c_car'||k==='t_car'?s>=3.4?'M':'':s<5?'':s<9?'M':s<16?'L':'X')]||P.pop}}
+  default:{const L=SMB2[k];return L?L[s<4.5?0:s<9?1:s<16?2:3]:P.pop}}}
 const SMR={pop:[1.15,.1,.85,1.3],ppl:[1.05,.05,.9,1.15],wood:[1.15,.07,.8,1.25],woodh:[1.05,.03,.85,1.1],veg:[1.15,.08,.85,1.25],metal:[1.12,.04,.92,1.15],
   metalh:[1.05,.03,.9,1.1],glass:[1.15,.03,.9,1.2],glassh:[1.05,.01,.88,1.1],stone:[1.1,.08,.8,1.2],conc:[1.05,.02,.85,1.1],brick:[1.12,.025,.88,1.15],
   house:[1.15,.03,.9,1.15],househ:[1.15,.02,.92,1.1],sky:[1.12,.008,.85,1.05],rubble:[1.1,.01,.85,1.1],thud:[1.1,.02,.75,1.1],
-  crisp:[1.15,.05,.78,1.2],snap:[1.15,.05,.75,1.2],sugar:[1.15,.04,.85,1.2],sugarh:[1.08,.012,.85,1.1],squish:[1.2,.06,.62,1.25],fluff:[1.15,.05,.75,1.2]};
+  crain:[1.1,.012,.85,1.1],brain:[1.1,.012,.85,1.1],coin:[1,0,1,1],ring:[1,0,1,1],note:[1,0,1,1],dish:[1,0,1,1],drm:[1.05,.03,.8,1.1]};
+for(const k in SFXD)if(!SMR[k]&&SFXD[k].f)SMR[k]=SFXD[k+'b']||!(k.endsWith('b')&&SFXD[k.slice(0,-1)])?[1.13,.05,.78,1.18]:[1.13,.018,.72,1.08];   // small and big of candy and toys
 const smR=(k,s)=>{const R=SMR[k]||SMR.pop;return clamp(R[0]-R[1]*s,R[2],R[3])};
 const smV=(k,s)=>k==='pop'||k==='ppl'||k==='veg'?clamp(.7+s*.2,.7,1.1):k==='glass'||k==='metal'||k==='wood'||SFXD[k]&&SFXD[k].f?clamp(.8+s*.05,.8,1.05):1;
 function smOne(k,s,v,at){sfx(k,{v:v*smV(k,s),r:smR(k,s),at:at||0})}
-const smKind=o=>ckMat(o)||dxKind(o);
-function smAdd(h,o){const k=SMKI[smKind(o)];if(k==null)return;const B=h.bk||(h.bk=new Float32Array(NSK));if(o.s>B[k])B[k]=o.s}
-function smMix(h,n,v,few){const B=h.bk;if(!B)return;let b=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(b<0||B[i]>B[b]))b=i;if(b<0||!audOn()){B.fill(0);return}
+// what every single item sounds like when it breaks, by what it IS (tools/sounds/items.py makes this list from the items' names): the sound, after a +
+// a little extra on top (coins in a bank, plates in a tea house), and the items (h: hs_, c: ck_, t: tt_)
+const SNDK='+card:hcom_14;+coin:hcom_15 hdt_01 hprop_17 hprop_29;+dish:hcom_01 hcom_02 hcom_03 hcom_04 hcom_05 hcom_06 hcom_07 hlm_17 hprop_10 hprop_28;+glass:hcom_12 hprop_02 hprop_12;+ring:hprop_18 hprop_19 hprop_20 hprop_30;+splash:hlm_14 hlm_18 hveh_16 hveh_16_b hveh_16_c hveh_17 hveh_17_b hveh_17_c hveh_18 hveh_18_b hveh_18_c hveh_19;blk:tblock_01 tbobbin_03 tbridge_01 tbridge_02 tbridge_03 tchalk_02 teditions10_01 tgem_01 tlamp_01 tloop_01 tpawn_01 tpawn_03 tpencils10_01 tpetal_01 tpip_02 tspool7_02 tstation_01 ttin8_01 twagon_01 twagon_02 twagon_04 twhirl_02;blk+dish:tsplit_03;blk+drm:twhirl_03;blk+note:tcap_03 tdrumshop_01 tdrumshop_02 tdrumshop_03 twhirl_01;brk:talphabet10_01 tblocks_01 tblocks_02 tblocks_03 tbobbin_01 tbrick_01 tchecker10_01 tfortress10_01 tfortress10_02 tgates_01 tgates_02 tgates_03 tpencils9_01 tpip_01 tpyramid11_01 tpyramid8_01 trocket_01 truler11_01 truler8_01 tstack_01 tstar_01 ttower11_01 ttower9_01 ttrain_01 twalker_02;brk+coin:tcastle_01 tpencils9_02;cake:ccar_07 ccrown_01 chome_07 chome_13 chome_16 chome_17 chome_18 cprop_05 cprop_08 cprop_43 cprop_44 cprop_51 cprop_55 cprop_57 cshop_02 cshop_08 cshop_09 cshop_14 csky_08 cspire_01 cspire_02 cspire_03 cspire_22 cspire_23 cspire_24 ctower_07 ctower_13 ctree_12 cvilla_28 cvilla_29 cvilla_30 cvilla_70 cvilla_71 cvilla_72 cgrand_01 cgrand_04 cgrand_06;cake+dish:cshop_01 cvilla_43 cvilla_44 cvilla_45 cvilla_61 cvilla_62 cvilla_63;card:hprop_16 hprop_23 hprop_51 tbead_02 tbook_01 tbutton_01 tcards_01 tcards_02 tcards_03 tdolly_01 tdolly_02 tdolly_03 thome_01 thome_02 thome_03 tjuice_01 tpaint_03 tparcel_01 tparcel_03 tpop_01 tpop_02 tpop_03 tsnap_01 tsnap_02 tsplit_01 tsplit_02;choc:ccar_03 ccar_06 cfarm_03 cfarm_09 chome_05 chome_15 cpark_05 cpark_09 cprop_01 cprop_06 cprop_17 cprop_26 cprop_53 cshop_03 cshop_15 cshop_16 csky_02 cspire_28 cspire_29 cspire_30 ctower_12 cvilla_07 cvilla_08 cvilla_09 cgrand_03;choc+glass:cvilla_46 cvilla_47 cvilla_48;choc+splash:cpark_10;cloth:hlm_08;cloth+coin:hprop_42;crisp:ccar_02 ccar_09 ccar_13 ccar_14 cfarm_01 cfarm_04 cfarm_07 cfarm_10 cfarm_12 chome_01 chome_10 chome_14 cmill_01 cprop_09 cprop_11 cprop_21 cprop_27 cprop_28 cprop_32 cprop_39 cshop_07 cspire_10 cspire_11 cspire_12 cspire_25 cspire_26 cspire_34 cspire_35 cspire_36 ctower_14 ctree_15 cvilla_13 cvilla_14 cvilla_15 cvilla_16 cvilla_17 cvilla_18 cvilla_22 cvilla_23 cvilla_24 cvilla_37 cvilla_38 cvilla_39 cvilla_40 cvilla_41 cvilla_42 cvilla_52 cvilla_53 cvilla_54;crisp+card:cvilla_58 cvilla_59 cvilla_60;crisp+coin:cprop_45 cshop_18;crisp+ring:cprop_56;fizz:ccar_10 cfarm_08 chome_12 cprop_10 cprop_42 cprop_48 cshop_10 cshop_19 cshop_20 csky_09 cspire_16 cspire_18 ctower_02 ctower_05 ctower_06 ctower_11 cvilla_34 cvilla_35 cvilla_36 cvilla_55 cvilla_56 cvilla_57 cgrand_07;fizz+coin:cprop_38;fizz+dish:cpark_02 cprop_13;fizz+ring:ccar_11;fizz+splash:cshop_12;gummy:ccar_01 ccar_04 cdrop_01 cdrop_02 cfarm_02 cfarm_11 chome_03 chome_04 chome_06 cprop_03 cprop_04 cprop_12 cprop_18 cprop_19 cprop_20 cprop_25 cprop_30 cprop_50 cprop_52 cprop_54 cshop_17 cspire_04 cspire_05 cspire_06 ctower_09 ctower_15 ctree_09 ctree_11 ctree_16 cvilla_19 cvilla_20 cvilla_21 cvilla_31 cvilla_32 cvilla_33 cgrand_05;gummy+coin:ctower_01;gummy+ring:cpark_04;hard:ccar_05 ccar_12 ccar_15 cdrop_03 cfarm_05 chome_02 chome_08 chome_11 chome_19 cpark_01 cpark_06 cpark_07 cpark_08 cprop_07 cprop_14 cprop_15 cprop_16 cprop_23 cprop_24 cprop_29 cprop_34 cprop_35 cprop_36 cprop_40 cprop_47 cshop_04 cshop_05 cshop_11 cshop_13 csky_03 csky_04 csky_05 csky_06 csky_07 cspire_07 cspire_08 cspire_31 cspire_32 cspire_33 ctower_08 ctower_10 ctree_01 ctree_02 ctree_05 ctree_07 ctree_08 ctree_14 cvilla_01 cvilla_02 cvilla_03 cvilla_04 cvilla_05 cvilla_06 cvilla_10 cvilla_11 cvilla_12 cvilla_25 cvilla_26 cvilla_27 cvilla_64 cvilla_65 cvilla_66 cvilla_67 cvilla_68 cvilla_69 cgrand_02;hard+coin:cprop_46 ctower_04;hard+glass:cprop_02 cprop_41 cspire_19 cspire_20 cspire_21 ctree_17;hard+ring:cspire_13 cspire_14 cspire_15;hay:hfarm_06 hfarm_10;marb:tbead_01 tmarble_02 tpeg_01 tpyramid8_02 tsprout_01 tsprout_02 tyarn_01;marb+coin:tchecker8_02;plast:hprop_05 hprop_06 hprop_33 tbobbin_02 tbud_01 tbud_02 tbud_03 tbuttons_01 tbuttons_02 tbuttons_03 tcap_02 tcontroller_01 tcray_01 tcray_03 tcup_01 tcups_01 tdomino11_01 tfan_02 tfir_03 tfirbig_01 tfirbig_03 tlunch_01 tlunch_02 tlunch_03 tpaintset7_02 tpiano_02 tpiano_03 tpinwheel_01 tplane_01 tplane_02 tpull_02 truler8_02 tskate_01 tskate_02 tsprout_03 tsteps_01 tsteps_03 ttrain_02 ttulip_01 ttulip_03 twagon_03 twind_02;plast+coin:tcardkeep_01;plast+dish:tkettle_01 tkettle_02 tkettle_03 tpot_01 tpot_02 tpot_03 tteacup_01 tteacup_02 tteacup_03 tyarn_03;plast+note:tcarousel_01 tsteps_02;plast+ring:tskate_03;plush:tbag_01 tcray_02 tduck_03 teditions8_01 teditions8_02 tfirbig_02 tfort_01 tfort_02 tfort_03 tfortress11_01 thamper_01 tparcel_02 tpetal_02 tpetal_03 tpillow_01 tplane_03 trainbow7_02 tsneaker_01 tsock_01 tteddy_01 ttent_01 ttent_02 ttent_03 ttin8_02 ttulip_02 twalker_01 tyarn_02;puff:ccar_08 cdrop_04 cfarm_06 chome_09 chome_20 cpark_03 cprop_22 cprop_31 cprop_33 cprop_37 cprop_49 cshop_06 ctree_03 ctree_04 ctree_06 ctree_10 ctree_13 cvilla_49 cvilla_50 cvilla_51;rub:tbell_01 tbell_02 tbell_03 tcap_01 tchecker8_01 tcups_03 tduck_01 tduck_02 tfir_01 tflower_01 tgem_02 tmarble_01 tpaint_02 tpiano_01 tstar_03 ttower9_02;splash:hprop_04 hprop_40;tin:tbot_01 tcar_01 tcar_02 tcar_03 tchalk_01 tcups_02 tfan_01 tfan_03 tloco_01 tpaint_01 tpawn_02 tpeg_02 tpull_01 tpull_03 trabbit_01 trabbit_02 trabbit_03 tstar_02 ttrain_03 twind_01;tin+coin:tbutton_02;tin+note:tfir_02;tin+ring:tclock_01;wax:tcrayon_01',SNDI=new Map();for(const g of SNDK.split(';')){const [k,l]=g.split(':');if(l)for(const i of l.split(' '))SNDI.set(i,k)}
+const SNFB={biscuit:'crisp',chocolate:'choc',sugar:'hard',gummy:'gummy',cake:'cake',floss:'puff',brick:'brk',wood:'blk',plush:'plush',paper:'card',wax:'wax',tin:'tin',car:'tin'};   // for an item that is not on it
+function smItem(t){let q=t.snk;if(q)return q;const a=t.a,k=t.id?SNDI.get(t.id[0]+t.id.slice(3)):0,[m,x]=(k||'').split('+');return t.snk=[m?'m_'+m:a&&a.m?'m_'+(SNFB[a.m]||'plast'):'',x||'']}
+const smKind=o=>{const t=o.ta;return t&&t.a&&smItem(t)[0]||dxKind(o)};
+function smAdd(h,o){const k=SMKI[smKind(o)];if(k==null)return;const B=h.bk||(h.bk=new Float32Array(NSK));if(o.s>B[k])B[k]=o.s;const x=o.ta&&o.ta.a&&smItem(o.ta)[1];if(x&&!(h.sxs>o.s)){h.sxk=x;h.sxs=o.s}}
+const tailK=()=>{const w=audWK();return w&&AUD.spr[w]?w==='toys'?'brain':'crain':''};   // what rains down in this world
+function smMix(h,n,v,few){const B=h.bk,bx=h.sxk;h.sxk='';h.sxs=0;if(!B)return;let b=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(b<0||B[i]>B[b]))b=i;if(b<0||!audOn()){B.fill(0);return}
   const s=B[b],L=smOf(SMK[b],s),U=SMU;U.length=0;U.push(L[0]);B[b]=0;smOne(L[0],s,v,0);
   if(!few&&s>=5&&s<15)smOne('thud',s,v*.4,0);   // houses and shops: a heavier punch under the crash
   let na=0;const lim=few?(v>.3?1:0):2;
-  for(let i=1;i<L.length&&na<lim;i++){const k=L[i];if(U.includes(k))continue;U.push(k);na++;smOne(k,s,v*(k==='rubble'?.75:.42),k==='rubble'?.2:.015*na)}
+  for(let i=1;i<L.length&&na<lim;i++){const k=L[i];if(U.includes(k))continue;U.push(k);na++;smOne(k,s,v*(TAIL[k]?.75:k==='sky'?.62:.42),TAIL[k]?.2:.015*na)}
+  if(bx&&!few&&!U.includes(bx))smOne(bx,1,v*.62,.05);
   if(!few)for(let t=0;t<2;t++){let c=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(c<0||B[i]>B[c]))c=i;if(c<0)break;const sc=B[c],k=smOf(SMK[c],sc)[0];B[c]=0;
     if(U.includes(k))continue;U.push(k);smOne(k,sc,v*.5,.02+.015*t)}
-  if(n>=4&&!few)sfx(s>=6?'rubble':'burst',{v:v*Math.min(1,.45+n*.05),at:s>=6?.12:0});
+  if(n>=4&&!few&&!U.includes(tailK()))sfx(tailK()||(s>=6?'rubble':'burst'),{v:v*Math.min(1,.45+n*.05),at:s>=6?.12:0});
   B.fill(0)}
 // one thing on its own (kept for the few places that break a single object outside a smash)
 let SMW=0,SMN=0,SMB=0;
 function smashSnd(o,v){if(!audOn()||!o)return;const now=AUD.ac.currentTime;v=v==null?1:v;if(now-SMW>.06){SMW=now;SMN=0;SMB=0}
-  if(++SMN>3){if(!SMB){SMB=1;sfx('burst',{v:v*.8})}return}   // many at once: one burst of pops instead of a pile of sounds
+  if(++SMN>3){if(!SMB){SMB=1;sfx(tailK()||'burst',{v:v*.8})}return}   // many at once: one burst of pops instead of a pile of sounds
   const s=o.s||1;smOne(smOf(smKind(o),s)[0],s,v,0)}
 // the soft crunch of a giant walking through small things: quiet, at most every .12 s, a little quieter while it keeps going; leaves
 // rustle and glass tinkles when that is mostly what was crushed
@@ -5131,6 +5185,24 @@ let crT=0,crN=0;function crunch(n,h){const B=h&&h.bk;if(!audOn()){if(B)B.fill(0)
   crN=t-crT<.6?Math.min(6,crN+1):0;crT=t;let k=Math.random()<.5?'burst':'stone';
   if(B){let b=-1;for(let i=0;i<NSK;i++)if(B[i]>0&&(b<0||B[i]>B[b]))b=i;const m=b<0?'':SMK[b];if(m==='bush'||m==='tree')k='veg';else if(m==='glass'||m==='car')k=Math.random()<.5?'glass':'burst';else if(m[1]==='_')k=smOf(m,1)[0];B.fill(0)}
   sfx(k,{v:Math.min(.5,.22+n*.03)*(1-crN*.08)*(k==='veg'||k==='glass'?1.3:1),r:rnd(.78,.95)})}
+/* ---- the player's footsteps: soft, the sound of the ground underfoot, and deeper and heavier the bigger you are. They fall when the foot does (animChar);
+   a giant's stride is slower. Rivals' steps stay silent, or a full street would patter ---- */
+const FOOT={n:0,t:-9,x:1e9,z:0,k:'hard',G:null};
+// the ground at a place. The city by its blocks (lawns, streets, the beach); the floor of Toybox Town by its material (toyFloor), Candy Kingdom's by its
+// colour, from the piece of ground that lies there
+const FGR=/Orchard|Commons|Terrace|Rosehill|Bayview|Riverside|Stadium|Grain|School/;
+function gndKind(x,z){const L=SUBM;if(!L)return MAPID==='frozen'?'sugar':'hard';
+  if(!L.gnd){for(const b of L.blocks||[])if(Math.abs(x-b.center[0])<b.span[0]/2&&Math.abs(z-b.center[1])<b.span[1]/2)return FGR.test(b.type)?'grass':'hard';
+    const S=L.shore;if(S)for(let i=0;i<S.length;i++)if(Math.abs(S[i][0]-x)<9&&Math.abs(S[i][1]-z)<9)return 'sugar';return 'hard'}
+  let by=-9,bk=-1;for(const m of L.gm||[]){const p=m.position,s=m.scale.x,g=m.geometry,B=g.boundingSphere;if(Math.hypot(x-p.x-B.center.x*s,z-p.z-B.center.z*s)>B.radius*Math.max(s,m.scale.y))continue;
+    const A=g.attributes.position.data.array,I=g.index.array,q=s/32767,u=(x-p.x)/q,v=(z-p.z)/q;
+    for(let i=0;i<I.length;i+=3){const a=I[i]*4,b=I[i+1]*4,c=I[i+2]*4,ax=A[a]-u,az=A[a+2]-v,bx=A[b]-u,bz=A[b+2]-v,cx=A[c]-u,cz=A[c+2]-v,d=ax*bz-az*bx,e=bx*cz-bz*cx,f=cx*az-cz*ax;
+      if((d<0||e<0||f<0)&&(d>0||e>0||f>0))continue;const y=p.y+Math.max(A[a+1],A[b+1],A[c+1])*m.scale.y/32767;if(y>by&&y<1){by=y;bk=A[a+3]}}}
+  const c=bk<0?null:SUB.kit.gmats[bk];if(!c)return L.train?'foam':'sugar';if(L.train)return ['hard','foam','wood','wool','paper','wood'][Math.round(c[4]*255)]||'foam';
+  return c[0]>c[1]*1.9&&c[1]>=c[2]&&c[0]<.8?'choc':c[1]>c[0]&&c[1]>c[2]?'sugar':c[0]>.9&&c[1]>.7?'sugar':'choc'}
+function footStep(h){const F=FOOT,t=AUD.ac.currentTime,r=h.rs;if(t-F.t<.15+Math.min(.24,r*.022))return;F.t=t;F.n^=1;
+  if(Math.hypot(h.x-F.x,h.z-F.z)>1.2){F.x=h.x;F.z=h.z;F.k=gndKind(h.x,h.z)}
+  const v=clamp(Math.hypot(h.vx,h.vz)/9,.45,1)*(F.n?1:.8);sfx('s_'+F.k,{v:v*clamp(.62+r*.04,.62,1),r:clamp(1.1-r*.035,.74,1.08)*(F.n?1:.96)});if(r>1.8)sfx('stepb',{v:v*clamp((r-1.2)*.09,.08,.85),r:clamp(1.12-r*.035,.7,1.05)})}
 // a short tap on phones that can vibrate: stronger for bigger things, at most one every 80 ms. (iPhone browsers have no vibration)
 let hapT=0;function hap(s){const t=performance.now();if(t-hapT<80)return;hapT=t;buzz(s>=15?[26,30,30]:s>=8?22:s>=3?14:s>=1.2?9:6)}
 // a rival's sounds fade with distance. They carry about as far as the camera sees: R when small, up to five times R for a giant
@@ -5214,7 +5286,7 @@ function inputDir(o){if(NET.pz||NET.w||BRI.on){o[0]=o[1]=o[2]=0;return o}let x=0
 
 /* ================= save ================= */
 /* players: each person on this device has their own save; settings that belong to the device are shared */
-const PF_KEY='headsmash-profiles',PF_MAX=8,PF_DEV=['gq','prA','perf','hapt','stun','bots','sfx','mus','musV','sfxV'],
+const PF_KEY='headsmash-profiles',PF_MAX=8,PF_DEV=['gq','prA','prV','perf','hapt','stun','bots','sfx','mus','musV','sfxV'],
   PCOL=[['#ffb347','#f0570f'],['#7fd0ff','#1f68e0'],['#7ef07a','#17a447'],['#c99bff','#6a2de0'],['#ff8fa8','#d61c52'],['#ffe066','#ef8800']];
 let PROF=null;try{PROF=JSON.parse(localStorage.getItem(PF_KEY)||'null')}catch(e){}
 if(!PROF||!Array.isArray(PROF.list))PROF={cur:'a',list:[]};PROF.list=PROF.list.filter(p=>p&&p.id&&p.k&&typeof p.n==='string');
@@ -5238,7 +5310,9 @@ if(pgMigrate())persist();
 // test copy only: with ?candy or ?toybox in the address that world is open from the start and chosen, so it can be tried without filling the bars before it
 for(const m of['candy','toybox'])if(TESTB&&new RegExp('[?&]'+m+'(=|&|$)').test(location.search)&&!save.maps.includes(m)){save.maps.push(m);save.map=m;persist()}
 if(!save.owned.includes('robot'))save.owned.push('robot');if(!chOf(save.skin))save.skin='robot';if(!pgMapOpen(save.map))save.map='city';
-if(!GQ[save.gq])save.gq=save.gfx==='fast'?'med':'auto';delete save.gfx;gqApply(save.gq);
+if(!GQ[save.gq])save.gq=save.gfx==='fast'?'med':'auto';delete save.gfx;
+if(save.prV!==1){save.prV=1;delete save.prA}   // a sharpness lowered by the old rule (it blamed the picture for Low Power Mode) is forgotten once
+gqApply(save.gq);
 if(BOOT.bad&&(gqK==='auto'||gqK==='high')){gqApply('med');BOOT.light=1;BOOT.mark('lighter graphics')}   // the last start did not finish: this session only
 const segSet=(id,v)=>$(id).querySelectorAll('button').forEach(b=>{const on=b.dataset.v===String(v);b.classList.toggle('on',on);b.setAttribute('aria-checked',on)}),tglSet=(id,on)=>$(id).setAttribute('aria-checked',on?'true':'false');
 function updGfx(){segSet('segGfx',gqK);tglSet('perfBtn',save.perf);$('perf').classList.toggle('hide',!save.perf);STUN=clamp(save.stun||5,3,10);$('stunV').textContent=STUN+'s';$('stunDn').disabled=STUN<=3;$('stunUp').disabled=STUN>=10;
@@ -5797,7 +5871,8 @@ let NOW=0;function think(b){const s=b.sk==null?.7:b.sk,P=b.pf||PERS.grazer,ti=ti
   if(!b.roam){const c=pickRegion(b,ti,s,{roam:1});if(c>=0){b.reg=c;b.roam=true;b.roamE=NOW+12}}
   if(b.roam){b.tgt='r';b.tx=dcx(b.reg);b.tz=dcz(b.reg)}else if(Z.on){const c=b.sz,a=rnd(0,TAU),d=Math.sqrt(Math.random())*c[2]*.7;b.tgt='w';b.tx=c[0]+Math.cos(a)*d;b.tz=c[1]+Math.sin(a)*d}else{b.tgt='w';b.tx=clamp(b.x+rnd(-80,80),-B+10,B-10);b.tz=clamp(b.z+rnd(-80,80),-B+10,B-10)}steer(b,b.tx,b.tz,s)}
 function lerpA(a,b,k){const d=((b-a+PI)%TAU+TAU)%TAU-PI;return a+d*k}
-function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6);h.walk+=dt*(4+v*1.3)*(m>.05?1:0);
+function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6),w0=Math.floor(h.walk/PI+.5);h.walk+=dt*(4+v*1.3)*(m>.05?1:0);
+  if(h===player&&m>.15&&state==='play'&&!h.out&&h.alive!==false&&!(h.stun>0)&&!(h.jy>.05)&&Math.floor(h.walk/PI+.5)!==w0&&audOn())footStep(h);
   // leaning into turns, and a real run (longer strides, bigger arm swing, body forward) when faster than this size normally walks
   let tw=h.face-(h.lf===undefined?h.face:h.lf);tw-=Math.round(tw/TAU)*TAU;h.lf=h.face;const om=dt>0?tw/dt:0;h.tl=(h.tl||0)+(clamp(-om*.07,-.3,.3)*m-(h.tl||0))*Math.min(1,dt*7);
   const run=clamp((v/(7+h.rs*1.05)-1.08)/.25,0,1);
@@ -5836,6 +5911,7 @@ function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6);
     if(p>=1){h.cel=null;h.g.rotation.x=h.g.rotation.z=0;c.inner.rotation.x=0}
     else if(p>0&&h.stun<=0){const o={y:0,yaw:0,sq:0,lean:0,roll:0,pitch:0,hit:1,snd:false};h.face=lerpA(h.face,Math.atan2(camPos.x-h.x,camPos.z-h.z),Math.min(1,dt*8));e.f(c,p,o);
       h.g.rotation.set(o.pitch,h.face+o.yaw,o.roll);h.g.position.y+=o.y*r+(o.pitch?r*(1-Math.cos(o.pitch)):0);c.inner.scale.set(r*(1+o.sq*.6),r*(1-o.sq),r*(1+o.sq*.6));c.inner.rotation.x=o.lean}}
+  calmArms(c);
   if(h.stars){const dz=h.vul>0&&h.stun<=0;h.stars.visible=h.stun>0||dz;if(h.stars.visible){const y=r*(.75+.25*fy)+r*(dz?1.25:.45),rr=r*(dz?.95:.8),sc=r*(dz?.27:.2);for(let i=0;i<3;i++){const s=h.stars.children[i],a=T*(dz?5.5:4)+i*TAU/3;s.position.set(Math.cos(a)*rr,y+Math.sin(T*6+i)*r*.08,Math.sin(a)*rr);s.rotation.set(0,-a,T*3);s.scale.setScalar(sc)}}
     h.bub.visible=h.prot>0;if(h.prot>0){const s=r*(2.05+Math.sin(T*8)*.05);h.bub.scale.set(s,s*1.05,s);h.bub.position.y=r*1.4;bubMat.opacity=.16+Math.sin(T*10)*.05}}}
 const mix1=(a,b,t)=>a+(b-a)*t;
@@ -6326,7 +6402,7 @@ function cardAsk(k){const u=cardUrl(k);if(!u&&CARDS.st>=2&&!CARDS.q.includes(k)&
 function cardFill(root){root.querySelectorAll('img.cp[data-cp]:not(.on)').forEach(e=>{const u=cardAsk(e.dataset.cp);if(u){e.src=u;e.classList.add('on')}})}
 const cosOpenNow=()=>['locker','shop','buyDlg','lvr','lvup','mis','me','stats'].some(id=>!$(id).classList.contains('hide'));
 function cardStep(){const C=CARDS;C.tm=0;const k=C.q[0];if(!k)return;if(!cosOpenNow()){C.q.length=0;return}const i=k.indexOf(':'),t=k.slice(0,i),a=k.slice(i+1),cid=t==='char'?a:t==='emote'?'robot':'';
-  if(cid&&!FIGC[cid]&&!FIGC[cid+'~lo']){figWant(cid+'~lo');C.tm=setTimeout(cardStep,400);return}C.q.shift();
+  if(cid&&!figHave(cid)){figWant(cid+'~lo');C.tm=setTimeout(cardStep,400);return}C.q.shift();
   try{const {ts}=thumbStudio(),bg=ts.background;ts.background=null;const o=itemObj(t,t==='coins'||t==='xp'?'':a,+a||0,{cid:'robot'});try{ts.add(o.g);o.g.position.y=1.42;o.g.traverse(m=>{if(m.isMesh)m.castShadow=true});o.g.updateMatrixWorld(true);const cam=new THREE.PerspectiveCamera(20,1,.1,60),az=.42,el=.14,d=7.4;
       cam.position.set(Math.sin(az)*Math.cos(el)*d,1.42+Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);cam.lookAt(0,1.42,0);C.url[k]=artImg(200,200,()=>renderer.render(ts,cam))}finally{ts.remove(o.g);ts.background=bg}rmTrim();cardFill(document)}catch(e){showErr(e,'card '+k);C.url[k]=''}
   if(C.q.length)C.tm=setTimeout(cardStep,40)}
@@ -6757,7 +6833,7 @@ function playIsleUI(){const m=pgMapOpen(save.map)?save.map:'city',im=$('playIsle
   if(ISLE[m]){if(im.getAttribute('src')!==ISLE[m])im.src=ISLE[m];im.classList.add('iok')}else{if(!im.getAttribute('src'))im.src=BLANK;isleWant(m)}}
 // the two (i) buttons
 function hsInfo(k){if(k==='lv')ptMsg('ic-xp','Player Level','Every match earns XP, in Solo and in Multiplayer. Each new level pays a reward: coins, characters, skins, titles and more. Your level never decides which worlds are open.',[['Rewards','blue',lvrOpen],['Got it','green']]);
-  else{const m=wbFront(),W=wbInfo(m);ptMsg('ic-wp','World Journey','Solo is a three-minute round with no winners or losers: just smash. Your score fills the bar of the world you play ('+MAPS[m].n+': '+pctB(W.p)+')'+(W.soon?(W.done?'. World Complete: the next world is coming soon, and you can keep playing here for XP and coins':'. The next world is coming soon, and a full bar will open it the day it arrives'):', and a full bar opens the next world'+(W.nx?', '+MAPS[W.nx].n:''))+'. The bar is kept for good, even if you leave a round early.',[['Worlds','blue',()=>{renderMaps();sheet('maps',true)}],['Got it','green']])}}
+  else{const m=wbFront(),W=wbInfo(m);ptMsg('ic-wp','World Journey','Solo is a round of 3:30 with no winners or losers: just smash. Your score fills the bar of the world you play ('+MAPS[m].n+': '+pctB(W.p)+')'+(W.soon?(W.done?'. World Complete: the next world is coming soon, and you can keep playing here for XP and coins':'. The next world is coming soon, and a full bar will open it the day it arrives'):', and a full bar opens the next world'+(W.nx?', '+MAPS[W.nx].n:''))+'. The bar is kept for good, even if you leave a round early.',[['Worlds','blue',()=>{renderMaps();sheet('maps',true)}],['Got it','green']])}}
 function misDotUI(){const n=pgMisReady(),d=$('misDot');d.hidden=!n;d.textContent=n;$('misBtn').setAttribute('aria-label',n?'Missions, '+n+' ready to collect':'Missions and achievements')}
 function menuUI(){profUI();lvPanelUI();wjPanelUI();misDotUI();playIsleUI();nwDots()}
 
@@ -6902,7 +6978,7 @@ function gmCity(){const a=app.clientWidth/Math.max(1,app.clientHeight),ex=render
     const cb=camera.clone();cb.aspect=a;cb.updateProjectionMatrix();GMA.bg=artImg(150,Math.round(150/a),()=>renderer.render(scene,cb),true)}finally{renderer.toneMappingExposure=ex}GMAc=MAPID}
 const gmFriends=()=>{const l=['panda','pirate','frog'].filter(id=>id!==save.skin);return [l[0],curChar(),l[1]]};
 function gmArtMake(ids){ids=Array.isArray(ids)?ids:['classic','royale','party'];const key=save.skin,open=()=>!$('modes').classList.contains('hide')||!$('evs').classList.contains('hide');
-  const need=[curChar(),...(ids.includes('party')?gmFriends():[])].filter(id=>!FIGC[id]);
+  const need=[curChar(),...(ids.includes('party')?gmFriends():[])].filter(id=>!FIGC[fk(id)]);
   if(need.length){for(const id of need)figWant(id,true);setTimeout(()=>{if(open())gmArtMake(ids)},300);return}
   if(GMAk!==key){for(const k of Object.keys(GMA))if(k!=='city'&&k!=='bg')delete GMA[k];GMAk=key}
   const q=[];if(GMAc!==MAPID&&objs.length)q.push('city');for(const id of ids)if(!GMA[id])q.push(id);if(!q.length)return;
@@ -7571,7 +7647,7 @@ const EMO={
     else if(p<.82){const q=(p-.3)/.52,k=Math.min(1,q*5,(1-q)*5);o.pitch=-PI;o.yaw+=q*q*TAU*3;c.legL.rotation.z=-.55*k;c.legR.rotation.z=.55*k;c.armL.rotation.z=-.5*k;c.armR.rotation.z=.5*k;o.y+=.02}
     else if(p<.95){const q=(p-.82)/.13,e=q*q*(3-2*q);o.pitch=-PI-e*PI;o.y+=Math.sin(q*PI)*.45;o.yaw+=TAU*3}else{const q=(p-.95)/.05;o.sq=.2*Math.sin(q*PI);o.yaw+=TAU*3}}}};
 const emoU=p=>Math.sin(Math.min(1,p*1.15)*PI*.5)*Math.min(1,(1-p)*5);
-function lobbyChar(){const L=LOB,ST=L.stage,id=ST?ST.id:curChar(),full=!!FIGC[id],lo=!full&&!!FIGC[id+'~lo'],W=$('lobWait');if(!full){if(!lo)figWant(id+'~lo',true);figWant(id,lo)}
+function lobbyChar(){const L=LOB,ST=L.stage,id=ST?ST.id:curChar(),full=!!FIGC[fk(id)],lo=!full&&!!FIGC[fk(id)+'~lo'],W=$('lobWait');if(!full){if(!lo)figWant(id+'~lo',true);figWant(id,lo)}
   if(L.id===id&&L.ch&&(L.lo===lo||!full)){W.hidden=true;return}
   if(!full&&!lo){if(L.ch&&L.id!==id){L.root.remove(L.ch.g);L.ch=null;L.id=null}W.hidden=false;return}W.hidden=true;
   // until the full model is there the light one stands in; it then changes over without a new entrance
@@ -7605,6 +7681,7 @@ function charPose(dt,fl){const L=LOB,ST=L.stage,c=L.ch;if(!c)return 0;
   // an occasional emote, or a reaction when tapped
   else if(!L.emo){L.next-=dt;if(L.next<0)lobbyEmote()}
   if(L.emo){const e=EMO[L.emo];L.ep+=dt/e.d;if(L.ep>=1){L.emo=null;L.next=rnd(4,8)}else{o.hit=L.eo.hit;o.snd=L.eo.snd;e.f(c,L.ep,o);L.eo.hit=o.hit}}
+  calmArms(c);
   // pop in with a little spring when the character changes
   if(L.pop<1)L.pop=Math.min(1,L.pop+dt/.45);const pu=L.pop,pp=pu<1?Math.min(1.2,1-Math.pow(1-pu,3)+Math.sin(pu*PI)*.22):1;
   c.g.rotation.set(o.pitch,o.yaw+(1-pu)*(1-pu)*2.6,o.roll);c.g.position.set(ST&&ST.mode==='trail'?TRX:0,L.y0+o.y,0);
@@ -7641,7 +7718,7 @@ function lobbyRender(){if(SETS.on){setRender();return}if(LOB.cov>=.4&&!LOB.draw&
    real shadows in front of a room. The rooms are photographed from 3D models by tools/studio through this same camera
    (assets/ui/room_*.webp), so their floor meets the platform; a reveal draws its own backdrop in the colours of the rarity.
    While a stage is open the city behind the menus is not drawn, and nothing of a stage is drawn during a match. */
-const UIB=new URL('assets/ui/',document.baseURI).href,UIQ='?v=u3';
+const UIB=new URL('assets/ui/',document.baseURI).href,UIQ='?v=u4';
 const SETC={y:1.2,D:12,p:.19,tx:.36,ty:.29,FL:-.42};   // the rooms' camera: at distance D and pitch p from (0,y,0); the pictures cover +-tx, +-ty (tangents); FL: the floor
 // how each stage frames its subject: px kept free above (used when the stage has no header of its own) and below the platform
 const SETL={locker:{top:64,pb:52},reveal:{top:120,pb:230}};
@@ -8258,10 +8335,11 @@ function loop(now){requestAnimationFrame(loop);if(!BOOT.cur.ok)bootTick(now);try
 // the start counts as fine once the page has been on screen for 20 seconds (lobby or match)
 let bootVis=0,bootLast=0,boot1=false;function bootTick(now){if(!boot1){boot1=true;BOOT.mark('first frame')}if(document.hidden||!introGone){bootLast=0;return}if(bootLast)bootVis+=Math.min(.25,(now-bootLast)/1000);bootLast=now;if(bootVis>20)BOOT.okay('settled')}
 let pfN=0,pfT=0,pfW=0;function perfTick(rdt){if(!save.perf)return;pfN++;pfT+=rdt;pfW=Math.max(pfW,rdt);if(pfT<.5)return;const i=renderer.info.render;
-  $('perf').textContent=Math.round(pfN/pfT)+' fps  '+(pfT/pfN*1000).toFixed(1)+' ms  (worst '+Math.round(pfW*1000)+')\n'+i.calls+' draws  '+Math.round(i.triangles/1000)+'k tris\n'+prCur.toFixed(2)+'x  '+cv.width+'×'+cv.height+'  '+GQ[gqK].n;pfN=0;pfT=0;pfW=0}
+  $('perf').textContent=Math.round(pfN/pfT)+' fps  '+(pfT/pfN*1000).toFixed(1)+' ms  (worst '+Math.round(pfW*1000)+')\n'+i.calls+' draws  '+Math.round(i.triangles/1000)+'k tris\n'+prCur.toFixed(2)+'x  '+cv.width+'×'+cv.height+'  '+GQ[gqK].n+(FCAP.on?'  phone limit 30':'');pfN=0;pfT=0;pfW=0}
 function glCheck(){try{for(const p of renderer.info.programs){if(p.diagnostics&&p.diagnostics.runnable===false){showErr(new Error('shader '+p.name+': '+(p.diagnostics.fragmentShader.log||p.diagnostics.vertexShader.log||p.diagnostics.programLog).slice(0,160)),'gl');if(bMat.onBeforeCompile){bMat.onBeforeCompile=()=>{};bMat.customProgramCacheKey=()=>'plain';bMat.needsUpdate=true}}}}catch(e){}}
-function loopBody(now){if(INT.on&&introFrame(now)||TTL.w&&!introGone&&++TTL.n%20){last=now;return}const c0=performance.now(),rdt=(now-last)/1000;const dt=Math.min(.05,rdt)*LAB.ts;last=now;if(paused){if(pauseDraw>0){pauseDraw--;renderFrame(T)}return}T+=dt;update(dt,T);audFrame();updateCamera(dt,T);lobbyUpdate(dt);occUpdate(dt);renderObjs();pFlush(T);dbFlush(T);fbFlush(T);updateOverlay(dt);if(TUT.on)tutFrame(dt);fc++;if(fc===20||fc===200)glCheck();
-  renderer.shadowMap.autoUpdate=state!=='menu';if(state==='menu'&&fc%15===0)renderer.shadowMap.needsUpdate=true;cloudIM.position.x=((T*2.5)%300)-150;renderFrame(T);if(rdt>0&&rdt<.5)adaptRes(rdt,(performance.now()-c0)/1000);perfTick(rdt)}
+let fDrew=true;   // whether the last frame was drawn
+function loopBody(now){if(INT.on&&introFrame(now)||TTL.w&&!introGone&&++TTL.n%20){last=now;return}const c0=performance.now(),rdt=(now-last)/1000;const dt=Math.min(.05,rdt)*LAB.ts;last=now;if(paused){capStep(rdt,fDrew);fDrew=pauseDraw>0;if(fDrew){pauseDraw--;renderFrame(T)}return}const skip=capStep(rdt,fDrew);T+=dt;update(dt,T);audFrame();updateCamera(dt,T);lobbyUpdate(dt);occUpdate(dt);renderObjs();pFlush(T);dbFlush(T);fbFlush(T);updateOverlay(dt);if(TUT.on)tutFrame(dt);fc++;if(fc===20||fc===200)glCheck();
+  renderer.shadowMap.autoUpdate=state!=='menu';if(state==='menu'&&fc%15===0)renderer.shadowMap.needsUpdate=true;cloudIM.position.x=((T*2.5)%300)-150;fDrew=!skip;if(!skip)renderFrame(T);if(rdt>0&&rdt<.5&&!skip)adaptRes(rdt,(performance.now()-c0)/1000);perfTick(rdt)}
 // a Home Screen copy can keep running an old cached page: on launch and whenever the app comes back, fetch the page fresh and,
 // if it has changed, reload (only from the lobby, never mid-match; at most once a minute so a stale cache can never loop)
 let updAt=0;function checkUpdate(force){const now=Date.now();if(state!=='menu'||NET.code||(!force&&now-updAt<120000)||navigator.onLine===false)return;updAt=now;
