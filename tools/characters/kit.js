@@ -142,7 +142,7 @@ const tstar=(d,F,u,v,r,c,h)=>U(d,O(lay(F,poly(u/r,v/r,STARR)*r-.012,h||.035,.022
 const STARR=round(star(5,1,.56),3);
 // little helper animals share the eyes
 const bead=(d,x,y,z,r)=>{const q=len3(x,y,z)-r;if(q>.15)return d;d=U(d,O(q,EYK),.003);return PT(d,len3(x+r*.35,y-r*.42,z-r*.8)-r*.32,WHT,.006,.5)};
-function bnd(p,k){const hd=k==='headP',g=hd?.14:.1,X=hd?2.4:k==='torso'?2:1.3,y0=hd?-.9:-.9,y1=hd?3.6:1.3,Z=hd?2:1.6,a=[9,9,9],b=[-9,-9,-9];for(let x=-X;x<=X;x+=g)for(let y=y0;y<=y1;y+=g)for(let z=-Z;z<=Z;z+=g)if(p.ev(x,y,z)<g*.95){if(x<a[0])a[0]=x;if(y<a[1])a[1]=y;if(z<a[2])a[2]=z;if(x>b[0])b[0]=x;if(y>b[1])b[1]=y;if(z>b[2])b[2]=z}p.min=a.map(v=>v-g*.7);p.max=b.map(v=>v+g*.7)}
+function bnd(p,k){const hd=k==='headP',g=hd?.14:.1,X=hd?2.4:k==='torso'?2:1.3,y0=hd?-.9:-.9,y1=hd?3.6:k[0]==='a'?2.1:1.3,Z=hd?2:1.6,a=[9,9,9],b=[-9,-9,-9];for(let x=-X;x<=X;x+=g)for(let y=y0;y<=y1;y+=g)for(let z=-Z;z<=Z;z+=g)if(p.ev(x,y,z)<g*.95){if(x<a[0])a[0]=x;if(y<a[1])a[1]=y;if(z<a[2])a[2]=z;if(x>b[0])b[0]=x;if(y>b[1])b[1]=y;if(z>b[2])b[2]=z}p.min=a.map(v=>v-g*.7);p.max=b.map(v=>v+g*.7)}
 // ---- one part of a figure: mesh, crisp colour edges, baked shade in the creases and light on the edges, material per point ----
 let NANS=0,NANP='';
 // one part: the surface, its colours and shades. cut: the mesh is also cut exactly along every colour line (each side keeps its own points there)
@@ -196,12 +196,30 @@ const gem=(n,a,b,c,s)=>fib(n).map((p,i)=>{const l=hy(p[0]*a,p[1]*b,p[2]*c);retur
 // a crystal: six-sided stick from o along d, length l, half width r, pointed
 const shd=(x,y,z,o,d,l,r)=>{const L=hy(d[0],d[1],d[2]),a=d[0]/L,b=d[1]/L,c=d[2]/L,X=x-o[0],Y=y-o[1],Z=z-o[2],t=X*a+Y*b+Z*c;let ux,uy,uz;if(ab(b)<.9){const q=hy(a,c)||1;ux=c/q;uy=0;uz=-a/q}else{const q=hy(b,c)||1;ux=0;uy=c/q;uz=-b/q}const wx=b*uz-c*uy,wy=c*ux-a*uz,wz=a*uy-b*ux,u=X*ux+Y*uy+Z*uz,v=X*wx+Y*wy+Z*wz,h=Mx(ab(u),ab(u*.5+v*.866),ab(v*.866-u*.5));return Mx(h-r,h*.78+(t-l)*.62,-t-.1)};
 const BOLT=[[.12,1],[-.58,-.08],[-.1,-.08],[-.3,-1],[.58,.22],[.1,.22],[.44,1]];
+// ---- hair from thick clumps, leaves, bent arms, bare feet in sandals (the Giggler Games crew, g_m.js) ----
+// LOCK: clumps that lie on the head
+const HDS=(p,o)=>{let a=.2,b=2.4;const l=len3(p[0],p[1],p[2]);for(let i=0;i<24;i++){const m=(a+b)/2;if(pop(p[0]/l*m,p[1]/l*m,p[2]/l*m)<(o||0))a=m;else b=m}return [p[0]/l*a,p[1]/l*a,p[2]/l*a]};
+const LOCK=(L,k)=>tubes(L.map(P=>P.map(q=>[...HDS(q,q[3]),q[4]])),k||.012);
+// many clumps at once: n directions, f(p) says where hair grows, o(p,i): l length, r width, up how far the tip stands off, tw turn, cv bend, tip its thickness
+const SHAG=(n,f,o)=>fib(n,f).map((p,i)=>{const q=o(p,i),t=[-p[0]*-p[1],-(1-p[1]*p[1]),-p[2]*-p[1]],l=len3(...t)||1;t[0]/=l;t[1]/=l;t[2]/=l;const s=[p[1]*t[2]-p[2]*t[1],p[2]*t[0]-p[0]*t[2],p[0]*t[1]-p[1]*t[0]],P=[];let c=p.slice();for(let j=0;j<4;j++){const u=j/3;P.push([c[0],c[1],c[2],.02+q.up*u*u,[q.r*.8,q.r,q.r*.82,q.tip==null?.03:q.tip][j]]);const a=q.tw+(q.cv||0)*u;for(let m=0;m<3;m++)c[m]+=(t[m]*cos(a)+s[m]*sin(a))*q.l/3}return P});
+// one leaf: middle c, along d, facing n, half length l, half width w
+const LEAF=(c,d,n,l,w,th)=>{const N=v=>{const q=len3(...v);return v.map(a=>a/q)};d=N(d);let e=N([n[1]*d[2]-n[2]*d[1],n[2]*d[0]-n[0]*d[2],n[0]*d[1]-n[1]*d[0]]);const m=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]];return (x,y,z)=>{const X=x-c[0],Y=y-c[1],Z=z-c[2],r=len3(X,Y,Z);if(r>l*2.2)return [r-l*1.1,1];const u=X*d[0]+Y*d[1]+Z*d[2],v=X*e[0]+Y*e[1]+Z*e[2],h=X*m[0]+Y*m[1]+Z*m[2],t=clamp(u/l,-1,1);return [ell(u,v*(1+.42*t),h+.5*v*v,l,w,th||.045)*.8,ab(v)-.012]}};
+const LEAVES=(d,x,y,z,L,c,c2)=>{for(const f of L){const q=f(x,y,z);if(q[0]<.12)d=U(d,PT(O(q[0],c),Mx(q[1],q[0]-.02),c2,.012),.004);else d=U(d,O(q[0],c))}return d};
+// arm that bends: shoulder, elbow E, wrist H; and a hand there
+const bend=(x,y,z,E,H,r,r2)=>smin(cap(x,y,z,0,-.03,0,E[0],E[1],E[2],r,r*.98),cap(x,y,z,E[0],E[1],E[2],H[0],H[1],H[2],r*.98,r2||r*.9),.05);
+const ball=(x,y,z,H,k)=>{k=k||1;return ell(x-H[0],y-H[1],z-H[2],.175*k,.165*k,.175*k)};
+// bare foot in a sandal
+const sandal=(x,y,z,sk,c,so)=>{const X=x-.01;let f=smin(cap(x,y,z,0,.04,0,.005,-.26,0,.165,.15),ell(X,y+.31,z-.075,.17,.115,.25),.08);for(const q of[[-.105,.27,.062],[-.02,.295,.066],[.075,.27,.062]])f=smin(f,sph(X-q[0],y+.345,z-q[1],q[2]),.018);let d=O(smax(f,-(y+.37),.02),sk);
+  d=U(d,O(smax(smin(f-.035,9,.01),Mx(ab(z-.1-.25*(y+.3))-.05,-(y+.38)),.02),c),.004);d=U(d,O(smax(f-.032,Mx(ab(y+.14+.18*z)-.042,-(y+.3)),.02),c),.004);d=U(d,O(cap(X,y,z,0,-.2,.07,0,-.29,.32,.045,.03),c),.006);return U(d,O(smax(sup(X,y+.385,z-.075,.225,.2,.315,2.5),ab(y+.39)-.032,.02),so||c),.005)};
+// greek key along u (one key per unit), v from -.5 to .5
+const KEY=(u,v)=>{const a=fr(u)*6,b=(v+.5)*5;let d=1e9;for(const s of[[0,.5,6,.5],[1,.5,1,4.4],[1,4.4,5,4.4],[5,4.4,5,2],[5,2,3,2],[3,2,3,3]])d=mn(d,seg2(a,b,s[0],s[1],s[2],s[3]));return d-.36};
 const NAMES={};
 // a character: head (own coordinates, centre 0, about .9 in radius, face towards +z), torso, arm(s), leg(s)
 function MK(id,name,head,b,cs){NAMES[id]=name;F[id]=()=>{const parts={headP:{ev:(x,y,z)=>head(x,y-HY,z),cs:cs||.024},torso:{ev:b.torso,cs:.019}};for(const s of[-1,1]){const A=b.arm(s),L=b.leg(s);parts[s<0?'armL':'armR']={ev:(x,y,z)=>A(x*s,y,z),cs:.015};parts[s<0?'legL':'legR']={ev:(x,y,z)=>L(x*s,y,z),cs:.016}}for(const k in parts)bnd(parts[k],k);return {piv:PIV,parts}}}
 // a rare version: the same sculpture in other materials. map: colour as written in the source (or TGOLD, TSILV …) to the new one, '*' for all others; rep: changes in the source; ex: extra things around the head
 function RARE(id,name,base,map,o){o=o||{};const a=SRCS.indexOf("\nMK('"+base+"'"),b=SRCS.indexOf('\n\n',a+5);if(a<0)throw new Error('no '+base);let s=SRCS.slice(a+1,b).replace(/^MK\('\w+','[^']*'/,"MK('"+id+"','"+name+"'");for(const r of o.rep||[]){if(!s.includes(r[0]))throw new Error(id+': '+r[0]);s=s.split(r[0]).join(r[1])}
   SWAP=map;try{eval('{const {'+['TGOLD','TSILV','EYK','GOLD','SILV','WHT','INK','MTH','TNG2','TTH','SOLE'].filter(k=>map[k]).join(',')+'}=SWAP;'+s+'}')}finally{SWAP=null}
+  if(o.all){const f=F[id];F[id]=()=>{const r=f();for(const n in r.parts){const p=r.parts[n],e=p.ev;p.ev=(x,y,z)=>o.all(e(x,y,z),x,y,z,n);bnd(p,n)}return r}}
   if(o.ex){const f=F[id];F[id]=()=>{const r=f(),e=r.parts.headP.ev;r.parts.headP.ev=(x,y,z)=>o.ex(e(x,y,z),x,y-HY,z);bnd(r.parts.headP,'headP');return r}}}
 // small stars and a planet that travel with a galaxy character: [x,y,z,r], the first one is the planet
 const ORBS=(L,c)=>(h,x,y,z)=>{const q=L[0],X=x-q[0],Y=y-q[1],Z=z-q[2];if(len3(X,Y,Z)<q[3]*3.6){let p=O(sph(X,Y,Z,q[3]),c.p);p=PT(p,ab(Y-.03-.2*X)-.028,c.p2,.02);p=PT(p,ab(Y+.085-.2*X)-.02,c.p3,.02);const [u,v]=R2(X,Y,.38);const [v2,w]=R2(v,Z,.32),r=hy(u,w);p=U(p,O(smax(ab(v2)-.03,ab(r-q[3]*1.82)-q[3]*.35,.03),c.r),.002);h=U(h,p)}
