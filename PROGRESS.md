@@ -3,7 +3,23 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (26 December 2026: build 2026-12-26d, on the test copy, waiting for the owner's approval)
+## Where things stand (27 December 2026: build 2026-12-27a, on the test copy, waiting for the owner's approval)
+
+The owner: "add an extra 30 seconds per game … it needs to get progressively longer. By the time I'm at the toy land it should probably take like 4 games. It is pretty laggy as well when I go on low power
+mode … fix the lag without removing any quality … satisfying footstep sounds and upgrade the sound effects to match every single item in the game", and five new characters after the owner and friends.
+
+- **Solo rounds of 3:30** (`SOLO_SEC`), bars 45,000 / 160,000 / 340,000. Simulated (`solosim.js`): a typical player 3 / 5 / 7 rounds, a very good one 1 / 3 / 4; the owner, between the two, about 2 / 3 / 4.
+  Saved bars: a full one stays full, a part-filled one keeps its share (`pgBarScale`).
+- **Every item its own sound**: 544 items sorted by what they are (`tools/sounds/items.py` -> `SNDK`), new sounds in `smash.mp3`, `candy.mp3` and the new `toys.mp3` (`tools/sounds/README.md`). `smKind` picks
+  the sound; `ckMat` still picks the pieces that fly. Before, Candy Kingdom sounded wrong because the sound followed the colour tags of the models and every bigger thing began with a house crash.
+- **Footsteps** of the player only (`footStep`): eight kinds of ground, heavier and slower with size.
+- **Low Power Mode** (`FCAP`, `capStep`): iOS holds browser games at 30 frames a second there; a page cannot change that. The game took it for a slow GPU, went down to the lowest sharpness in three visible steps,
+  threw fewer pieces and remembered it. Now it leaves out three drawings once and watches the clock; still 30 without drawing = the phone's limit, and nothing is lowered. A sharpness lowered by the old rule is
+  forgotten once (`save.prV`). Tested on simulated phones only (`captest.js`), not on a real iPhone.
+- **The crew**: The Philosopher, The Wizard, The Drooler, The Elf and The Giggler, all Mythic.
+- Tests: `sndtest.js`, `captest.js`.
+
+### Before that (26 December 2026: build 2026-12-26d, test copy)
 
 The owner about the third world: "it looks too much like suburban city … I want it to be completely different", "wasnt it supposed to be in someones bedroom", and with the toys from Codex: "I need you to
 do the maps. Can you make sure the floor is really nice evrything looks good … the room doesnt look bad so do it like that".

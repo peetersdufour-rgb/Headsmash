@@ -18,7 +18,7 @@ T((await p.E('save.maps.join()'))==='city','and does not open it by itself');awa
 p=await page({...base,maps:['city','tropical','frozen','neon','royal'],wp:2e6});T((await p.E('JSON.stringify(save.wbar)'))===JSON.stringify({city:45000,tropical:140000,frozen:150000,neon:220000}),'every world open: every bar full');
 await p.context().close();
 // 1b. Suburban City was rebalanced from 75,000 to 50,000, 35,000 and now 45,000: a saved bar keeps its points; one that takes more now keeps its share
-for(const [was,want,n]of[[30000,18000,'the same share'],[75000,45000,'full stays full'],[41000,24600,'the same share'],[0,0,'empty stays empty']]){
+for(const [was,want,n]of[[30000,30000,'the points stay'],[75000,45000,'full stays full'],[52000,45000,'more than it takes now is full'],[0,0,'empty stays empty']]){
   p=await page({...base,maps:['city'],wbar:{city:was}});w=await p.E('save.wbar.city');T(w===want,n+': '+was+' of 75000 -> '+w+' of 45000');T((await p.E('save.maps.join()'))===(want===45000?'city,candy':'city'),'  open: '+await p.E('save.maps.join()'));
   await p.E('persist()');await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&introGone'),null,{timeout:120000});T((await p.E('save.wbar.city'))===want,'  and is not scaled a second time');await p.context().close()}
 // 2. a round, capped; leaving banks; Classic never fills
@@ -38,7 +38,7 @@ await p.E("MATCH={mode:'classic',map:'city'};startGame()");await p.waitForTimeou
 T((await p.E('save.wbar.city'))===31000,'Classic adds nothing to the bar');await p.E("$('end').classList.add('hide');state='menu'");
 // 3. the bar fills while the next world is not out (here: Candy Kingdom held back): nothing opens, nothing is queued, the tracker and the results say so
 await p.E('PLAYABLE.length=1');
-await p.E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(300);await p.E('player.score=10000');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
+await p.E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(300);await p.E('player.score=15000');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
 T((await p.E('save.maps.join()'))==='city'&&(await p.E('save.pendMaps.length'))===0,'a full bar opens no unreleased world');
 T((await p.E("$('wpN').textContent"))==='World Complete — Next World Coming Soon','the tracker says: '+await p.E("$('wpN').textContent"));
 await p.E('endGame()');await p.waitForTimeout(300);T((await p.E('LASTR.newW.length'))===0&&(await p.E('LASTR.bar.soon')),'the results know the next world is not out');T((await p.E('save.wbar.city'))===45000,'bar full');
