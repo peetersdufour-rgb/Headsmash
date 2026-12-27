@@ -6,12 +6,11 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 
 ## Setup
 
-1. Make a folder for the test site (the scripts call it `site/`) and put three.js r128 in it as
-   `three.min.js` (from `https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js`).
-2. `./sync.sh` copies `index.html` into the test site, switches it to the local three.js, and adds a
+1. Make a folder for the test site (the scripts call it `site/`).
+2. `./sync.sh` copies `index.html` into the test site and adds a
    small hook (`window.__ev`) that lets the tests read and drive the game.
 3. Serve the site: `cd site && python3 -m http.server 8765`. Put the game's `assets/` in it too. The tests of the test copy (labtest.js,
-   worldtest.js) also want `site/test/` with links to the site's `index.html`, `three.min.js`, `assets` and `audio`.
+   worldtest.js) also want `site/test/` with links to the site's `index.html`, `lib`, `assets` and `audio`.
 4. Run a test: `node smoke.js`, or several in a row: `./runall.sh cbtest.js brtest.js` (summary in
    `runall.out`, full logs in `logs_<test>.out`). `OUT=lane.out ./runlane.sh ...` does the same
    into another summary file, so two lists can run side by side.
@@ -56,6 +55,8 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | soloui.js | Screenshots of the Solo world card (start, round max, mid-round unlock banner), the results, and the home panel; env W and H for the screen size |
 | sndtest.js [city\|candy\|toybox] | Every item of a world has a sound that exists and is loaded, one of each kind is smashed and listened to, footsteps follow the ground and the size |
 | captest.js | Low Power Mode and slow phones on a made-up clock: the 30 frames limit is recognised, sharpness stays; a really slow GPU still gets a little less |
+| offtest.js | Play offline, with a web server of its own that is really stopped. `a` (city, all characters, party message), `a2` (Candy Kingdom), `a3` (Toybox Town): the page saves itself, then starts and plays Solo, Classic and Battle Royale from the store, and no file of the game is missing in it. `b`: an update fetches only what changed, and one that is cut off leaves the old version whole. `c`: cut off and gone on, switched off and on, nothing during a match. `d`: live game and test copy keep apart. `e`: a file that will not come, no room on the phone |
+| wkoff.js | The same in WebKit, the engine of the iPhone's browsers: saves itself, server stopped, starts again and plays a Solo round |
 | gztest.js | The city's models load from the small gzip file on every phone: unpacked by the browser, or by the page's own reader where it has none (iPhones before iOS 16.4), and from the big file if the small one is missing; the same bytes in all three cases |
 | hostcheck2.js | The published page in a browser (address and a local three.js as arguments): the start plays to its end, Locker and Shop open, no page errors, no missing files |
 | hostsave.js | A player of the previous live build opens the hosted page: the save is upgraded with everything kept, smash effects are paid back, a second visit changes nothing. Arguments: the address and a local three.min.js |
