@@ -1,5 +1,5 @@
 // How many Solo rounds fill the bar of a world, measured: whole rounds are simulated without drawing, a bot brain stands in for a person.
-//   node solosim.js <most rounds> <skill 0..1> <seed> [world: city, candy] [abilities json] [page]
+//   node solosim.js <most rounds> <skill 0..1> <seed> [world: city, candy, toybox] [abilities json] [page]
 // Rounds follow one another on the same save, exactly like a player's, until the bar is full (or <most rounds> is reached).
 const {chromium}=require('playwright');
 (async()=>{const N=+(process.argv[2]||6),psk=+(process.argv[3]||.4),seed0=+(process.argv[4]||1),MAP=process.argv[5]||'city',AB=JSON.parse(process.argv[6]||'["speed","magnet"]'),PAGE=process.argv[7]||'http://localhost:8765/index.html';

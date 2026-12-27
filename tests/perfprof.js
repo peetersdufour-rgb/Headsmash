@@ -2,7 +2,7 @@
 // early and late in Solo, Classic and Battle Royale, plus giant scenes. Per phase: average, 95th percentile and worst time per
 // frame; draw calls and triangles (main pass and shadow pass); JS heap and how much the frame allocates; GPU memory estimate.
 // Late game is reached by stepping the match without drawing (player driven by the bot brain), then measured with drawing.
-// node perfprof.js [scenario ...]   env URL, SEC (seconds measured, default 8), PROF=1 (CPU sampling profile: hottest functions),
+// node perfprof.js [scenario ...]   env MAP, URL, SEC (seconds measured, default 8), PROF=1 (CPU sampling profile: hottest functions),
 //   ALLOC=1 (sampled allocation profile: which functions allocate most), OUT (JSON file for the results). Scenarios: solo-early solo-late classic-early classic-late br-early br-late giants solo-giant
 // Each frame yields to the browser (as requestAnimationFrame does): without that the GPU queue backs up and stalls for seconds.
 // Chromium draws with SwiftShader here, so GPU time is not measured: the times are main-thread (CPU) work, which is the part a
@@ -23,9 +23,11 @@ for(const sc of SC){
   // the Suburban City layouts load before a match (playSolo and the Multiplayer buttons wait for them too)
   await E("window.subLoad?Promise.all([subLoad('solo'),subLoad('classic'),subLoad('royale')]).then(()=>1):1");
   // 1. set the scene up (deterministic), fast-forward to the late game where asked
+  const WM=process.env.MAP||'city',md=sc.startsWith('solo')?'solo':sc.startsWith('classic')?'classic':'royale';   // MAP: city, candy or toybox
+  await E(`save.map='${WM}';save.maps=[...new Set([...save.maps,'candy','toybox'])];if('${md}'==='solo')playSolo();else{MATCH.lastMp='';MPN='${WM}';playMP('${md}')}0`);await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});
   const setup=await E(`(()=>{Math.random=(a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296})(7);
     const sc=${JSON.stringify(sc)};const mode=sc.startsWith('solo')?'solo':sc.startsWith('classic')?'classic':'royale';
-    save.map='city';if(mode==='solo')playSolo();else{MATCH={mode,map:'city',lastMp:null};startGame()}if(BRI.on)briEnd();
+    if(BRI.on)briEnd();
     paused=true;pauseDraw=0;window.__noAdapt=true;renderer.setPixelRatio(.5);renderer.setSize(app.clientWidth,app.clientHeight,false);
     player.bot=true;botProfile(player,{s:.5,tier:'me',p:'explorer'});
     const step=n=>{for(let i=0;i<n&&state==='play';i++){T+=1/60;update(1/60,T);if(i%6===0){updateCamera(1/10,T)}}};
@@ -43,7 +45,7 @@ for(const sc of SC){
   const r=await E(`(async()=>{const N=${SEC}*60,ph={upd:[],cam:[],cull:[],fx:[],ovl:[],shadow:[],render:[],frame:[]},calls=[],tris=[],sc=[],st=[],heap=[];let alloc=0,gcs=0,last=performance.memory.usedJSHeapSize;
     const SM=renderer.shadowMap,smr=SM.render.bind(SM);let shT=0,shC=0,shTr=0;SM.render=function(...a){const c0=renderer.info.render.calls,t0=renderer.info.render.triangles,q=performance.now();smr(...a);shT=performance.now()-q;shC=renderer.info.render.calls-c0;shTr=renderer.info.render.triangles-t0};
     const P=()=>performance.now();
-    for(let s=0;s<N&&state==='play';s++){const t0=P();T+=1/60;update(1/60,T);const t1=P();audFrame();updateCamera(1/60,T);lobbyUpdate(1/60);occUpdate(1/60);const t2=P();renderObjs();const t3=P();pFlush(T);if(typeof dbFlush==='function')dbFlush(T);const t4=P();updateOverlay(1/60);const t5=P();
+    for(let s=0;s<N&&state==='play';s++){const t0=P();T+=1/60;update(1/60,T);const t1=P();audFrame();updateCamera(1/60,T);lobbyUpdate(1/60);occUpdate(1/60);const t2=P();renderObjs();const t3=P();pFlush(T);if(typeof dbFlush==='function')dbFlush(T);if(typeof fbFlush==='function')fbFlush(T);const t4=P();updateOverlay(1/60);const t5=P();
       renderer.shadowMap.autoUpdate=true;cloudIM.position.x=((T*2.5)%300)-150;shT=shC=shTr=0;renderFrame(T);const t6=P();fc++;
       ph.upd.push(t1-t0);ph.cam.push(t2-t1);ph.cull.push(t3-t2);ph.fx.push(t4-t3);ph.ovl.push(t5-t4);ph.shadow.push(shT);ph.render.push(t6-t5-shT);ph.frame.push(t6-t0);
       calls.push(renderer.info.render.calls);tris.push(renderer.info.render.triangles);sc.push(shC);st.push(shTr);
@@ -60,7 +62,7 @@ for(const sc of SC){
       const run=(sh)=>{const t=[];for(let i=0;i<16;i++){renderObjs();renderer.shadowMap.autoUpdate=sh;renderer.shadowMap.needsUpdate=sh;const q=P();renderFrame(T);g.finish();t.push(P()-q)}t.sort((a,b)=>a-b);return t[8]};
       run(true);o.gpu1={full:+run(true).toFixed(1),noShadow:+run(false).toFixed(1)};renderer.shadowMap.autoUpdate=true;renderer.setPixelRatio(pr);renderer.setSize(app.clientWidth,app.clientHeight,false)}
     // what the GPU holds: unique geometries (buffers), textures, render targets
-    let gb=0,tb=0;const G=new Set(),Tx=new Set();scene.traverse(m=>{if(m.geometry&&!G.has(m.geometry)){G.add(m.geometry);for(const k in m.geometry.attributes)gb+=m.geometry.attributes[k].array.byteLength;if(m.geometry.index)gb+=m.geometry.index.array.byteLength}
+    let gb=0,tb=0;const G=new Set(),Tx=new Set();scene.traverse(m=>{if(m.geometry&&!G.has(m.geometry)){G.add(m.geometry);for(const k in m.geometry.attributes)gb+=(m.geometry.attributes[k].array||[]).byteLength||0;if(m.geometry.index)gb+=(m.geometry.index.array||[]).byteLength||0}
       if(m.isInstancedMesh){gb+=m.instanceMatrix.array.byteLength;if(m.instanceColor)gb+=m.instanceColor.array.byteLength}
       const ms=m.material?(Array.isArray(m.material)?m.material:[m.material]):[];for(const mt of ms)for(const k in mt){const v=mt[k];if(v&&v.isTexture&&!Tx.has(v)){Tx.add(v);const im=v.image;if(im&&im.width)tb+=im.width*im.height*4*(v.generateMipmaps!==false?1.33:1)}}});
     let meshes=0,vis=0,inst=0;scene.traverse(m=>{if(m.isMesh||m.isPoints||m.isLine){meshes++;if(m.visible){vis++;if(m.isInstancedMesh)inst+=m.count}}});

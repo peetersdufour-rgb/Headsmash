@@ -3,7 +3,44 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (25 December 2026: build 2026-12-25c, released to the live game)
+## Where things stand (27 December 2026: build 2026-12-27a, released to the live game)
+
+Way back to 2026-12-25c: `git checkout 2921071 -- index.html audio assets` on main.
+
+The owner: "add an extra 30 seconds per game … it needs to get progressively longer. By the time I'm at the toy land it should probably take like 4 games. It is pretty laggy as well when I go on low power
+mode … fix the lag without removing any quality … satisfying footstep sounds and upgrade the sound effects to match every single item in the game", and five new characters after the owner and friends.
+
+- **Solo rounds of 3:30** (`SOLO_SEC`), bars 45,000 / 160,000 / 340,000. Simulated (`solosim.js`): a typical player 3 / 5 / 7 rounds, a very good one 1 / 3 / 4; the owner, between the two, about 2 / 3 / 4.
+  Saved bars: a full one stays full, a part-filled one keeps its share (`pgBarScale`).
+- **Every item its own sound**: 544 items sorted by what they are (`tools/sounds/items.py` -> `SNDK`), new sounds in `smash.mp3`, `candy.mp3` and the new `toys.mp3` (`tools/sounds/README.md`). `smKind` picks
+  the sound; `ckMat` still picks the pieces that fly. Before, Candy Kingdom sounded wrong because the sound followed the colour tags of the models and every bigger thing began with a house crash.
+- **Footsteps** of the player only (`footStep`): eight kinds of ground, heavier and slower with size.
+- **Low Power Mode** (`FCAP`, `capStep`): iOS holds browser games at 30 frames a second there; a page cannot change that. The game took it for a slow GPU, went down to the lowest sharpness in three visible steps,
+  threw fewer pieces and remembered it. Now it leaves out three drawings once and watches the clock; still 30 without drawing = the phone's limit, and nothing is lowered. A sharpness lowered by the old rule is
+  forgotten once (`save.prV`). Tested on simulated phones only (`captest.js`), not on a real iPhone.
+- **The crew**: The Philosopher, The Wizard, The Drooler, The Elf and The Giggler, all Mythic.
+- Tests: `sndtest.js`, `captest.js`.
+
+### Before that (26 December 2026: build 2026-12-26d, test copy)
+
+The owner about the third world: "it looks too much like suburban city … I want it to be completely different", "wasnt it supposed to be in someones bedroom", and with the toys from Codex: "I need you to
+do the maps. Can you make sure the floor is really nice evrything looks good … the room doesnt look bad so do it like that".
+
+- **Toybox Town, the third world**, in Solo, Classic and Battle Royale: a child's room. The models are Codex's (207 used), the floor and the three maps are made by `tools/toy_floor.py` (foam puzzle mat, wood,
+  rugs, play paths, race track, train track, drawings) and `tools/toy_pack.py` (where every toy stands, and the files in `assets/toybox`, same format as Candy Kingdom):
+  `python3 tools/toy_pack.py <package> assets/toybox <font.ttf>`. No streets, houses, trees or people. Test copy: `?toybox` opens it at once.
+- **The floor's grain** (`toyFloor`) is worked out in the shader from the place on the floor: the metal channel of a ground colour says what it is made of (foam, wood, wool, paper, crayon).
+- **Things move:** a train on its track and 8 wind-up toys walking (`tyMove`, all from one clock `TOY.t`, so parties agree), and 11 kinds of toys with turning parts (`spinT`: spinners, carousel, fan, propellers).
+- **Breaking:** 23 kinds of loose pieces (bricks, stuffing, gears, springs, cards), a recipe and a sound for each of seven materials (`t_*`).
+- **Solo (26d, owner's choice):** three-minute rounds, bars 35,000 / 75,000 / 140,000 (about two to four rounds each, `solosim.js`), no limit on what one round adds (`PRG.cap` 1). A bar
+  that fills in the middle of a round says so and the round goes on; the new world is shown after the results. The bar is saved at every percent and when the app is hidden or closed
+  (`sbKeep`). Tried in 26c and turned down: ten-minute rounds that ended when the bar was full ("I don't like how you can't break a lot of big stuff because you are forced to leave").
+- **After the owner's first try** ("a lot of the stuff doesn't load in very well", "even when I was at max I couldn't break some stuff"): the last tier asked for exactly the largest size, which a player only creeps up to;
+  it starts at 11.5 now, in every world. In Toybox Town everything gives way at .72 of its tier (`TOYE`). Toys are seen from far (`farSet`) and keep their full model up to 20 times their size away (`TOYL`), instead
+  of 24 units for all: Codex's light models look rough. For giants tiny toys throw no shadow of their own (`SHH`, `LD2`).
+- Test: `toytest.js`.
+
+### Before that (25 December 2026: build 2026-12-25c, released to the live game)
 
 The owner: "remove all the old characters. Implement all of the new characters and replace the old robot with the new one … drag the menu up so I can have almost the full screen of the
 characters … hard to get rare characters and I dont want to be giving them away for free all the time … I also want the wheels to have duplicates … Make the percentages actually accurate. Add a

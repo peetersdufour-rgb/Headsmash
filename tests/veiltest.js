@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const N=+process.env.N||24,PG=process.env
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 await Promise.all(['city','candy'].map(async MAP=>{const c=await b.newContext({viewport:{width:195,height:422},deviceScaleFactor:1,hasTouch:true,isMobile:true});
 await c.addInitScript(m=>{localStorage.clear();localStorage.setItem('headsmash-reset','2');localStorage.setItem('headsmash-world',m);localStorage.setItem('headsmash-save',JSON.stringify({v:6,tut:1,cbt:1,tutR:1,cbtR:1,coins:0,xp:2000,lvClaim:5,owned:['robot'],skin:'robot',
-  map:m,maps:['city','candy'],wbar:{city:35000},wbT:{city:35000},abil:['shield','jump'],gq:'med',mus:false,sfx:false}))},MAP);
+  map:m,maps:['city','candy'],wbar:{city:45000},wbT:{city:45000},abil:['shield','jump'],gq:'med',mus:false,sfx:false}))},MAP);
 const p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(String(e.stack||e).slice(0,300)));await p.goto('http://localhost:8765/'+PG);
 await p.waitForFunction(()=>window.__ev&&__ev("objs.length>0&&figLobbyOk()&&introGone"),null,{timeout:120000,polling:300});
 const E=s=>p.evaluate(s=>__ev(s),s);await E(`MATCH={mode:'classic',map:'${MAP}',lastMp:'classic'};subLoad('classic','${MAP}').then(()=>{startGame();window.__go=1});0`);

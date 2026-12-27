@@ -2,3 +2,5 @@ geo/
 out/
 names.json
 three.min.js
+geoc/
+__pycache__/
