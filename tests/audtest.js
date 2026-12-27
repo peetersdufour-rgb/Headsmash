@@ -16,10 +16,10 @@ try{
   ok(Object.values(offs).every(o=>o>=0&&o<.06),'decoder offsets found from the marker clicks: '+JSON.stringify(offs));
   // every sound the game asks for exists
   // (Candy Kingdom's own sounds are a sprite apart, loaded with that world only: worldtest.js listens to them)
-  await E("window.__cc=0;fetch('audio/candy.json').then(r=>r.json()).then(j=>{window.__cc=j.clips});0");await waitE(P,'!!__cc',15000,'the list of Candy Kingdom\'s sounds');
+  await E("window.__cc=0;Promise.all(['candy','toys'].map(n=>fetch('audio/'+n+'.json').then(r=>r.json()))).then(L=>{window.__cc=Object.assign({},...L.map(j=>j.clips))});0");await waitE(P,'!!__cc',15000,'the list of Candy Kingdom\'s sounds');
   const miss=JSON.parse(await E(`(()=>{const m=[],c=Object.assign({},__cc,AUD.spr.sfx.c,AUD.spr.smash.c);for(const k in SFXD){const D=SFXD[k];if(D.n){for(let i=0;i<D.n;i++)if(!c[k+i])m.push(k+i)}else if(!c[k])m.push(k)}
     for(const k in ABS){const a=ABS[k];if(a&&!SFXD[a[0]])m.push('ABS '+k)}for(const j of['victory','podium','finish','levelup','unlock','ach','mission'])if(!AUD.spr.jingles.c[j])m.push(j);return JSON.stringify(m)})()`));
-  ok(await E("!AUD.spr.candy&&Object.keys(__cc).every(k=>!AUD.spr.sfx.c[k]&&!AUD.spr.smash.c[k])"),'in Suburban City Candy Kingdom\'s sounds are not loaded');
+  ok(await E("!AUD.spr.candy&&!AUD.spr.toys&&Object.keys(__cc).every(k=>!AUD.spr.sfx.c[k]&&!AUD.spr.smash.c[k])"),'in Suburban City the sounds of Candy Kingdom and Toybox Town are not loaded');
   ok(!miss.length,'every sound and tune the game uses is in the sprites'+(miss.length?' (missing '+miss+')':''));
   await sleep(1500);let m=JSON.parse(await E(meter));ok(m.rms>.003,'the lobby music is audible on the output (rms '+m.rms.toFixed(4)+', peak '+m.pk.toFixed(3)+')');
   ok(await E("(()=>{const s=AUD.mus.src,q=s.buffer.sampleRate,c=AUD.spr.lobby.c.loop;return AUD.spr.lobby.buf===s.buffer&&s.loop&&Math.abs(s.loopEnd-s.loopStart-c.d)<2/q&&[s.loopStart,s.loopEnd].every(x=>x*q===Math.round(x*q))&&s.loopStart>.2&&s.loopEnd<s.buffer.duration-.05})()"),'it is the theme: a finished recording that the audio engine repeats by itself, from whole sample to whole sample, never the marker click');

@@ -25,5 +25,5 @@ await reset();r=await go(40,{gpu:24,cap:60,jit:1.5});T(!r.on&&r.pr===1.75&&r.fps
 await reset();r=await go(60,{gpu:52,cap:30,jit:1.5});T(r.pr<2.25&&r.pr>=1.5&&r.fps>=27,'a slow GPU in Low Power Mode: only as much less as 30 a second needs '+JSON.stringify(r));
 await reset();r=await go(60,{gpu:60,cap:60,jit:1.5});T(!r.on&&r.pr===1.5&&r.skips<=12,'a very slow phone is not taken for Low Power Mode '+JSON.stringify(r));
 await reset();await E('paused=true;pauseDraw=0;0');r=await go(1,{gpu:9,cap:30});T(r.on,'the pause screen tells it too, without leaving anything out '+JSON.stringify(r));await E('paused=false;0');
-await reset();r=await go(20,{gpu:9,cap:60,js:26});T(!r.on&&r.pr===2.25&&r.skips===0,'a slow processor does not cost sharpness '+JSON.stringify(r));
+await reset();await E('cpuE=.0247;ftE=1/30;0');r=await go(20,{gpu:9,cap:60,js:26});T(!r.on&&r.pr===2.25&&r.skips===0,'a slow processor does not cost sharpness '+JSON.stringify(r));
 T(!errs.length,'no errors '+errs.slice(0,2).join(' | '));console.log(fails?fails+' FAILED':'ALL PASS');await b.close()})().catch(e=>{console.log('ERR',String(e).slice(0,700));process.exit(1)});

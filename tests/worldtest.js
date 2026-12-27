@@ -15,7 +15,7 @@ if(PART.includes('a')){
   const m0=await mem(p);
   // 1. the bar fills: Candy Kingdom opens, is celebrated and can be chosen
   await p.E('playSolo()');await p.W("state==='play'");T(await p.E("SOLOB.on&&SOLOB.T===45000&&SOLOB.cap===45000"),'the city bar takes 45,000 points, no limit per round');
-  await p.E('player.score=21000');await p.W('SOLOB.got',15000);T((await p.E("save.maps.join()"))==='city,candy','20,000 + 21,000 of 45,000 opens Candy Kingdom: '+await p.E("$('wpN').textContent"));
+  await p.E('player.score=26000');await p.W('SOLOB.got',15000);T((await p.E("save.maps.join()"))==='city,candy','20,000 + 26,000 of 45,000 opens Candy Kingdom: '+await p.E("$('wpN').textContent"));
   await p.E('timeLeft=.05');await p.W("state==='end'");T((await p.E('LASTR.newW.join()'))==='candy','the results name the new world');
   T(await p.W("WARMD.size>=4&&!WARM.size",20000)&&candy(p)===4&&await p.E("!SUBS.candy.kit&&!SUBS.candy.raw&&!SUBS.candy.bin"),'its files came into the browser\'s store, not into memory ('+candy(p)+')');await p.waitForTimeout(4000);
   let up=await p.W("!$('unlock').classList.contains('hide')||!$('lvup').classList.contains('hide')||!$('rvl').classList.contains('hide')",15000);
