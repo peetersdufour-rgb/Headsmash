@@ -53,7 +53,7 @@ T((await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('headsmas
 await p.reload();await p.waitForFunction(()=>window.__ev&&__ev('figLobbyOk()&&introGone'),null,{timeout:120000});
 T((await p.E('save.maps.join()'))==='city,candy'&&(await p.E('save.pendMaps.join()'))==='candy','released: the saved full bar opens Candy Kingdom and queues its celebration');
 await p.E("save.map='candy';playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});T((await p.E('SOLOB.T'))===160000&&(await p.E('timeLeft|0'))>=208,'Candy Kingdom has its own bar and the same time');
-await p.E('player.score=45000');await p.E('endGame()');await p.waitForTimeout(300);T((await p.E('save.wbar.candy'))===45000,'45000 of 160000');
+await p.E('player.score=96000');await p.E('endGame()');await p.waitForTimeout(300);T((await p.E('save.wbar.candy'))===96000,'96000 of 160000');
 T((await p.E("$('rank').textContent"))==='60%','results header shows its bar');
 // its own bar full: the third world opens
 await p.E("$('again').click()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e6');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(2500);
@@ -62,7 +62,7 @@ T((await p.E('save.maps.join()'))==='city,candy,toybox','Candy Kingdom complete:
 p=await page({...base,map:'toybox',maps:['city','candy','toybox'],wbar:{city:45000,candy:160000,toybox:339000}});await p.E("playSolo()");await p.waitForFunction(()=>__ev("state==='play'"),null,{timeout:60000});await p.E('player.score=1e5');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.waitForTimeout(700);
 T((await p.E("$('wpN').textContent"))==='World Complete — Next World Coming Soon'&&(await p.E('save.maps.join()'))==='city,candy,toybox','Toybox Town complete: the next world is coming soon: '+await p.E("$('wpN').textContent"));await p.context().close();
 // no limit per round: one great round fills a whole bar from nothing
-p=await page({...base,maps:['city']});await p.E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(300);await p.E('player.score=36000');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.E('endGame()');await p.waitForTimeout(6000);
+p=await page({...base,maps:['city']});await p.E("MATCH={mode:'solo',map:'city'};startGame()");await p.waitForTimeout(300);await p.E('player.score=46000');await p.waitForFunction(()=>__ev('SOLOB.got'),null,{timeout:10000}).catch(()=>{});await p.E('endGame()');await p.waitForTimeout(6000);
 T((await p.E('save.wbar.city'))===45000&&(await p.E("$('of').textContent"))==='Candy Kingdom unlocked!'&&!/max/i.test(await p.E("$('rsBody').textContent")),'one round can fill a whole bar: '+await p.E("$('of').textContent"));
 await p.E("$('home').click()");await p.waitForTimeout(1500);for(let i=0;i<5&&await p.E("$('unlock').classList.contains('hide')");i++){await p.E("(()=>{const q=[...document.querySelectorAll('#luGo,#rvl button')].find(e=>e.offsetParent);if(q)q.click()})()");await p.waitForTimeout(1500)}
 T(await p.E("!$('unlock').classList.contains('hide')&&$('ulName').textContent==='Candy Kingdom'"),'after the results the new world is shown');await p.context().close();
