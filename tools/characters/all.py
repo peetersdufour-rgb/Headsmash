@@ -1,7 +1,7 @@
 # all.py out.jpg "Title 1" id … -- "Title 2" id … : every character in one picture, sections with a title; a section whose title starts with * gets gold frames
 import sys,json,os
 from PIL import Image,ImageDraw,ImageFont
-d=os.path.dirname(os.path.abspath(__file__));out=sys.argv[1];N=json.load(open(d+'/names.json'));cols=int(os.environ.get('COLS','5'));W=int(os.environ.get('CW','400'));H=int(W*1.12);G=int(W*.04);FN=os.environ.get('FONT',d+'/../tr/fonts/f0.ttf')
+d=os.path.dirname(os.path.abspath(__file__));out=sys.argv[1];N=json.load(open(d+'/names.json'));N.update({k:v[3] for k,v in json.load(open(d+'/auras.json')).items()});cols=int(os.environ.get('COLS','5'));W=int(os.environ.get('CW','400'));H=int(W*1.12);G=int(W*.04);FN=os.environ.get('FONT',d+'/../tr/fonts/f0.ttf')
 secs=[];cur=[]
 for a in sys.argv[2:]+['--']:
     if a=='--':

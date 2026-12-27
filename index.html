@@ -3773,7 +3773,13 @@ const subPrefetch=(m,ks)=>subWarm(m,ks||['classic','royale']);
    Every character is a finished 3D model of its own, made with tools/characters and kept in assets/chars: <id>.f is the full one (yours: the lobby,
    the Locker, your matches), <id>.l the light one (your rivals). A file is fetched when somebody has to be shown and its model is freed again when
    nobody shows it any more (figTrim). Looks only: every character plays exactly the same */
-const CHDIR=new URL('assets/chars/',document.baseURI).href,CHQ='?v=c1',FIGC={},PARTK=['legL','legR','torso','armL','armR','headP'],PIVS=[[-.23,.42,0],[.23,.42,0],[0,.38,0],[-.52,.72,0],[.52,.72,0],[0,.74,0]],figId=k=>k.replace('~lo','');
+const CHDIR=new URL('assets/chars/',document.baseURI).href,CHQ='?v=c2',FIGC={},PARTK=['legL','legR','torso','armL','armR','headP'],PIVS=[[-.23,.42,0],[.23,.42,0],[0,.38,0],[-.52,.72,0],[.52,.72,0],[0,.74,0]],figId=k=>k.replace(/~\w+/,'');
+/* A character can be another one with a glow around it and on it: the same model, two colours and a soft skin of light (<id>.a), as in
+   tools/characters/auras.json. Nobody uses it yet: the crew's rare versions wait for the owner's decision. fk: under which name a model is kept */
+const GLOW={},fk=k=>{const id=figId(k),g=GLOW[id];return g?g[0]+k.slice(id.length):k};
+// who carries something keeps that arm calmer: [left, right]
+const CALM={philo:[.22,.22],giggle:[.25,.25],thewiz:[.16,1],drool:[1,.25]};
+function calmArms(c){const q=CALM[c.id];if(!q)return;const a=c.armL.rotation,b=c.armR.rotation;a.x*=q[0];a.y*=q[0];a.z*=q[0];b.x*=q[1];b.y*=q[1];b.z*=q[1]}
 function chUnpack(u){const L=new DataView(u.buffer,u.byteOffset).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(u.subarray(4,4+L))),R=[];let o=4+L;
   H.n.forEach(([n,m],j)=>{const b=H.b[j],P=new Float32Array(n*3);for(let a=0;a<3;a++){let x=0;const lo=o,hi=o+n,s=b[3+a]/16383;for(let i=0;i<n;i++){const z=u[lo+i]|u[hi+i]<<8;x+=z>>>1^-(z&1);P[i*3+a]=b[a]+x*s}o+=2*n}R.push({P,N:new Int16Array(n*4),A:new Uint8Array(n*8),I:new Uint16Array(m)})});
   for(const {N} of R){const n=N.length/4,p=o,q=o+n,r=o+2*n,s=o+3*n;let a=0,b=0;for(let i=0;i<n;i++){let z=u[p+i]|u[q+i]<<8;a+=z>>>1^-(z&1);z=u[r+i]|u[s+i]<<8;b+=z>>>1^-(z&1);let x=a/511,y=b/511;const c=1-Math.abs(x)-Math.abs(y);if(c<0){const t=x;x=(1-Math.abs(y))*(x<0?-1:1);y=(1-Math.abs(t))*(y<0?-1:1)}const l=32767/Math.sqrt(x*x+y*y+c*c);N[i*4]=x*l;N[i*4+1]=y*l;N[i*4+2]=c*l}o+=4*n}
@@ -3784,14 +3790,14 @@ function figStore(k,H){const o={geo:{},c:H.c,h:H.h,fx:H.fx?1:0};H.p.forEach((p,i
   g.setAttribute('position',new THREE.BufferAttribute(p.P,3));g.setAttribute('normal',new THREE.BufferAttribute(p.N,4,true));at('color',3,0);at('emis',1,3);at('mt',2,4);at('fx',2,6);g.setIndex(new THREE.BufferAttribute(p.I,1));g.computeBoundingSphere();g.userData.keep=true;o.geo[PARTK[i]]=g});return FIGC[k]=o}
 // fetching: up to four at a time, the most urgent first; one that fails is tried again a little later, as long as somebody still asks for it
 let figOnReady=()=>{};const FIGW={q:[],on:new Set(),bad:{},n:{}},FIGP=new Set();
-function figWant(k,urgent){if(!k||FIGC[k]||FIGW.on.has(k)||!chOf(figId(k))||(FIGW.bad[k]||0)>performance.now())return;const i=FIGW.q.indexOf(k);if(i>=0){if(!urgent||!i)return;FIGW.q.splice(i,1)}if(urgent)FIGW.q.unshift(k);else FIGW.q.push(k);figPump()}
+function figWant(k,urgent){k=k&&fk(k);if(!k||FIGC[k]||FIGW.on.has(k)||!chOf(figId(k))||(FIGW.bad[k]||0)>performance.now())return;const i=FIGW.q.indexOf(k);if(i>=0){if(!urgent||!i)return;FIGW.q.splice(i,1)}if(urgent)FIGW.q.unshift(k);else FIGW.q.push(k);figPump()}
 function figPump(){const W=FIGW;while(W.on.size<4&&W.q.length){const k=W.q.shift(),id=figId(k);if(FIGC[k]||W.on.has(k))continue;W.on.add(k);
-  fetch(CHDIR+id+(k===id?'.f':'.l')+'.bin.gz'+CHQ).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(subGunz).then(b=>{W.on.delete(k);W.n[k]=0;if(!FIGC[k])figStore(k,chUnpack(new Uint8Array(b)));
-    for(const c of [...FIGP])if(!c.g.parent)FIGP.delete(c);else if(c.id===id)figFill(c);try{figOnReady(k)}catch(e){showErr(e,'figready')}figPump()})
+  fetch(CHDIR+id+(k===id?'.f':k.endsWith('~au')?'.a':'.l')+'.bin.gz'+CHQ).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(subGunz).then(b=>{W.on.delete(k);W.n[k]=0;if(!FIGC[k])figStore(k,chUnpack(new Uint8Array(b)));
+    for(const c of [...FIGP])if(!c.g.parent)FIGP.delete(c);else if(fk(c.id)===id)figFill(c);try{figOnReady(k)}catch(e){showErr(e,'figready')}figPump()})
     .catch(e=>{W.on.delete(k);const n=W.n[k]=(W.n[k]|0)+1;W.bad[k]=performance.now()+Math.min(3e4,800*Math.pow(2,n));if(n<4)setTimeout(()=>figWant(k),Math.min(3e4,850*Math.pow(2,n)));BOOT.mark('no fig '+k+' '+String(e&&e.message||e).slice(0,40));figPump()})}}
 // waits until the light models of these characters are there (at most ms), then goes on either way
-function figEnsure(ids,ms,go){const t0=performance.now(),f=()=>{const L=ids.filter(id=>!FIGC[id+'~lo']&&!FIGC[id]);if(!L.length||performance.now()-t0>ms){go();return}for(const id of L)figWant(id+'~lo',true);setTimeout(f,60)};f()}
-const figHave=id=>!!FIGC[id]||!!FIGC[id+'~lo'];
+function figEnsure(ids,ms,go){const t0=performance.now(),f=()=>{const L=ids.filter(id=>!figHave(id));if(!L.length||performance.now()-t0>ms){go();return}for(const id of L)figWant(id+'~lo',true);setTimeout(f,60)};f()}
+const figHave=id=>!!FIGC[fk(id)]||!!FIGC[fk(id)+'~lo'];
 function figPreload(){figWant(save.skin+'~lo',true);figWant('robot~lo');figWant(save.skin)}
 // one material for everybody: metal and gloss per point and light of its own; the second one adds the moving effects of the special characters
 // (galaxy, lava, rainbow, ice, hologram). In the lobby one number dims what glows, for blinking
@@ -3808,22 +3814,39 @@ else if(vFx.x>.02){float st,k=clamp(vFx.x,0.,1.);vec3 g=galaxy(vOp,fv,st);fxE=(g
 else if(vFx.x<-.02){float k=clamp(-vFx.x,0.,1.);vec3 q=vOp+fv*.05;float n=fn(q*2.6+fn(q*4.2+uT*.12)*.75),r=abs(n*2.-1.),c=smoothstep(.13,.02,r),w=smoothstep(.42,.0,r);float ro=.55+.6*fn(vOp*11.);fxE=(c*vec3(3.2,1.15,.12)+w*vec3(.5,.05,.0))*k*(.85+.15*sin(uT*1.7+n*9.));diffuseColor.rgb=mix(diffuseColor.rgb,vColor*ro*(1.-c),k);}
 else if(vFx.y>.02){float k=clamp(vFx.y,0.,1.),a=nv*.85+fn(vOp*1.6)*.55+vOp.y*.22+uT*.035;vec3 g=.5+.5*cos(6.2832*(a+vec3(0.,.33,.67)));g=mix(vec3(dot(g,vec3(.33))),g,1.25);fxE=max(g,0.)*(.12+.5*fr)*k*vColor;diffuseColor.rgb=mix(diffuseColor.rgb,vColor*max(g*g,0.),k*.85);}
 else if(vFx.y<-.02){float k=clamp(-vFx.y,0.,1.);vec3 q=vOp+fv*.22;float n=fn(q*2.7+fn(q*2.)*1.3),c=smoothstep(.045,.0,abs(fn(q*2.1+5.)-.5))*.6+smoothstep(.03,.0,abs(fn((vOp+fv*.5)*3.4+1.)-.5))*.35,s=fs((vOp+fv*.1)*13.,.8,.16);vec3 g=mix(vec3(.02,.2,.62),vec3(.2,.72,1.),n);g=mix(g,vec3(.86,.97,1.),clamp(fr*.9+c,0.,1.));fxE=(g*.42+s*vec3(1.2))*k*vColor;diffuseColor.rgb=mix(diffuseColor.rgb,vColor*g*.75,k);}}`;
-function chMat(fx,lob){const k=(fx?2:0)+(lob?1:0);if(CHMAT[k])return CHMAT[k];const m=CHMAT[k]=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.48,metalness:0,clearcoat:.4,clearcoatRoughness:.28,envMapIntensity:.75}),EB=lob?LEB:{value:1};m.envMap=studioEnv();
-  m.onBeforeCompile=sh=>{sh.uniforms.uT=FINT;sh.uniforms.uEB=EB;
-    sh.vertexShader='attribute float emis;attribute vec2 mt;varying float vEm;varying vec2 vMt;'+(fx?'attribute vec2 fx;varying vec2 vFx;varying vec3 vOp;varying vec3 vOv;':'')+'\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor*=vColor;vEm=emis;vMt=mt;'+(fx?'vFx=(fx*255.-128.)/127.;vOp=position;':''));
+function chMat(fx,lob,gl){const k=((fx?2:0)+(lob?1:0))+(gl||'');if(CHMAT[k])return CHMAT[k];const m=CHMAT[k]=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:.48,metalness:0,clearcoat:.4,clearcoatRoughness:.28,envMapIntensity:.75}),EB=lob?LEB:{value:1};m.envMap=studioEnv();
+  m.onBeforeCompile=sh=>{sh.uniforms.uT=FINT;sh.uniforms.uEB=EB;if(gl)sh.uniforms.uGL={value:new THREE.Color(GLOW[gl][1])};
+    sh.vertexShader='attribute float emis;attribute vec2 mt;varying float vEm;varying vec2 vMt;'+(gl?'varying float vGy;':'')+(fx?'attribute vec2 fx;varying vec2 vFx;varying vec3 vOp;varying vec3 vOv;':'')+'\n'+sh.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\nvColor*=vColor;vEm=emis;vMt=mt;'+(gl?'vGy=position.y;':'')+(fx?'vFx=(fx*255.-128.)/127.;vOp=position;':''));
     if(fx)sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec3 d=cameraPosition-(modelMatrix*vec4(transformed,1.)).xyz;vOv=(vec4(d,0.)*modelMatrix).xyz;}');
-    sh.fragmentShader='uniform float uEB;varying float vEm;varying vec2 vMt;\n'+(fx?FXG:'')+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(fx?'vec3 fxE=vec3(0.);'+FXK:'')+'\ndiffuseColor.rgb*=mix(1.,min(uEB,1.),clamp(vEm*25.,0.,1.));')
+    sh.fragmentShader='uniform float uEB;varying float vEm;varying vec2 vMt;\n'+(gl?'uniform vec3 uGL;varying float vGy;'+(fx?'':'uniform float uT;'):'')+(fx?FXG:'')+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(fx?'vec3 fxE=vec3(0.);'+FXK:'')+'\ndiffuseColor.rgb*=mix(1.,min(uEB,1.),clamp(vEm*25.,0.,1.));')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.95,.1,vMt.y);').replace('#include <metalnessmap_fragment>','float metalnessFactor=vMt.x;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat=clamp(vMt.y*vMt.y*1.2,0.,1.)*(1.-vMt.x*.6);')
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor*vEm*2.2*uEB'+(fx?'+fxE':'')+';').replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 Vd=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,Vd)),0.,1.),3.);gl_FragColor.rgb+=fr*.13*vec3(1.,.93,.85)*gl_FragColor.a;}')};
-  m.customProgramCacheKey=()=>'toy'+(fx?1:0);return m}
+      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vColor*vEm*2.2*uEB'+(fx?'+fxE':'')+';').replace('#include <dithering_fragment>','#include <dithering_fragment>\n{vec3 Vd=normalize(vViewPosition);float fr=pow(1.-clamp(abs(dot(normal,Vd)),0.,1.),3.);gl_FragColor.rgb+=fr*.13*vec3(1.,.93,.85)*gl_FragColor.a;'+(gl?'float ed=1.-clamp(abs(dot(normal,Vd)),0.,1.),wv=.5+.5*sin(vGy*3.2-uT*2.6);vec3 g=min(uGL*(.13+.1*wv+.92*ed*ed),1.);gl_FragColor.rgb=mix(gl_FragColor.rgb,1.-(1.-min(gl_FragColor.rgb,1.))*(1.-g),gl_FragColor.a);':'')+'}')};
+  m.customProgramCacheKey=()=>'toy'+(fx?1:0)+(gl?'g':'');return m}
 // a character to put into a scene. lo: the light model. What is not there yet is fetched; until it arrives the other quality or, at worst, Robo-Bonk stands in
-function makeChar(id,lo,lob){if(!chOf(id))id='robot';const g=new THREE.Group(),inner=new THREE.Group(),body=new THREE.Group();g.add(inner);body.scale.setScalar(.9);inner.add(body);const c={g,inner,body,id,want:lo?id+'~lo':id,key:'',lob:!!lob,fig:true,cols:['#cccccc']};
+function makeChar(id,lo,lob){if(!chOf(id))id='robot';const g=new THREE.Group(),inner=new THREE.Group(),body=new THREE.Group();g.add(inner);body.scale.setScalar(.9);inner.add(body);const c={g,inner,body,id,want:fk(lo?id+'~lo':id),key:'',lob:!!lob,fig:true,cols:['#cccccc']};
   PARTK.forEach((k,i)=>{const p=new THREE.Group();p.position.set(...PIVS[i]);body.add(p);c[k]=p});c.head=c.headP;c.eyes=new THREE.Group();c.headP.add(c.eyes);figFill(c);return c}
-function figFill(c){const k=[c.want,c.want===c.id?c.id+'~lo':c.id,'robot~lo','robot'].find(k=>FIGC[k]);if(k&&c.key!==k){const F=FIGC[k],M=chMat(F.fx,c.lob);c.key=k;c.cols=F.c&&F.c.length?F.c:c.cols;
+function figFill(c){const f=fk(c.id),gl=GLOW[c.id],k=[c.want,c.want===f?f+'~lo':f,'robot~lo','robot'].find(k=>FIGC[k]);if(k&&c.key!==k){const F=FIGC[k],M=chMat(F.fx,c.lob,gl&&figId(k)===f?c.id:'');c.key=k;c.cols=F.c&&F.c.length?F.c:c.cols;
     for(const q of PARTK){let m=c[q].userData.fm;if(!m){m=c[q].userData.fm=new THREE.Mesh(F.geo[q],M);m.castShadow=m.receiveShadow=true;m.userData.figPart=1;c[q].add(m)}m.geometry=F.geo[q];if(m.userData.om)m.userData.om=M;else m.material=M}if(c.onFill)c.onFill()}
-  if(c.key!==c.want){figWant(c.want,true);FIGP.add(c)}else FIGP.delete(c)}
+  const au=gl&&!c.aura&&figId(c.key)===f;if(au&&FIGC[f+'~au'])auAdd(c,gl);else if(au)figWant(f+'~au',true);
+  if(c.key!==c.want){figWant(c.want,true);FIGP.add(c)}else if(gl&&!c.aura)FIGP.add(c);else FIGP.delete(c)}
+// the glow: light that hugs the figure, is brightest at its edge, fades outwards and rises like a quiet flame. Two layers of one skin (a bright one
+// close to the figure, a wide soft one); only the far side is drawn, set back a little, so the character stays as it is. uH turns the upper part with the head
+const auMat=(c1,c2,far)=>new THREE.ShaderMaterial({uniforms:{uT:FINT,uF:{value:far},uP:{value:2},uH:{value:new THREE.Matrix4()},uA:{value:new THREE.Color(c1)},uB:{value:new THREE.Color(c2)}},side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+  vertexShader:`attribute float emis;uniform float uT,uF,uP;uniform mat4 uH;varying vec3 vN,vV;varying float vH;
+void main(){vec3 p=position;float t=uT*1.9,an=atan(p.x,p.z);
+// tongues that run up around the figure: soft waves around it and along its height
+float n=.5*sin(an*3.+sin(p.y*1.5-t)*.9+t*.35)*sin(p.y*1.7-t+1.)+.5*sin(an*5.-t*.5+p.y*.8),u=smoothstep(-.2,.95,normal.y),lo=smoothstep(-.42,.5,p.y);
+p+=normal*(.03+.02*n+uF*uP*(.17+.05*n)*(.55+.45*lo))+vec3(0.,u*lo*(.05+.04*n+uF*uP*(.2+.09*n)),0.);
+vec3 g=normal;p=mix(p,(uH*vec4(p,1.)).xyz,emis);g=mix(g,mat3(uH)*g,emis);vH=n;
+vec4 m=modelViewMatrix*vec4(p,1.);vN=normalMatrix*g;vV=-m.xyz;m.xyz*=1.+.55*length(modelViewMatrix[1].xyz)/length(m.xyz);gl_Position=projectionMatrix*m;}`,
+  fragmentShader:`uniform vec3 uA,uB;uniform float uT,uF,uP;varying vec3 vN,vV;varying float vH;
+void main(){float f=abs(dot(normalize(vN),normalize(vV))),a=pow(f,mix(1.7,2.1,uF))*mix(1.7,1.05,uF)*(.9+.1*sin(uT*2.2))*(.92+.14*vH);a=min(a*(.6+.4*uP),1.);
+vec3 c=mix(uB,uA,smoothstep(.05,.8,a));c=mix(c,vec3(1.),.3*(1.-uF)*smoothstep(.6,1.,a));gl_FragColor=vec4(c*a,a*.8);}`});
+const AUHM=new THREE.Matrix4(),AUB=new THREE.Matrix4().makeTranslation(0,-PIVS[5][1]+PIVS[2][1],0),AUA=new THREE.Matrix4().makeTranslation(0,-PIVS[2][1],0);
+function auAdd(c,gl){const g=FIGC[gl[0]+'~au'].geo.torso;if(!g.userData.au){g.userData.au=1;g.boundingSphere.radius+=.9}
+  c.aura=[1,0].map(far=>{const m=new THREE.Mesh(g,auMat(gl[1],gl[2],far));m.position.set(...PIVS[2]);m.renderOrder=far?2:3;m.userData.aura=1;m.onBeforeRender=()=>{const u=m.material.uniforms;u.uH.value.multiplyMatrices(AUHM.multiplyMatrices(AUA,c.headP.matrix),AUB);m.material.uniformsNeedUpdate=true};c.body.add(m);return m})}
 // models nobody shows any more are freed (kept: your own, the stand-in and the next match's rivals)
-function figTrim(used){const keep=new Set([save.skin,save.skin+'~lo','robot~lo',...(NEXTL||[]).map(id=>id+'~lo')]);for(const k in FIGC){if(keep.has(k)||Object.values(FIGC[k].geo).some(g=>used.has(g)))continue;for(const p in FIGC[k].geo)FIGC[k].geo[p].dispose();delete FIGC[k]}}
+function figTrim(used){const keep=new Set([save.skin,save.skin+'~lo','robot~lo',...(NEXTL||[]).map(id=>id+'~lo'),save.skin+'~au'].map(fk));for(const k in FIGC){if(keep.has(k)||Object.values(FIGC[k].geo).some(g=>used.has(g)))continue;for(const p in FIGC[k].geo)FIGC[k].geo[p].dispose();delete FIGC[k]}}
 /* ---- small portraits (leaderboard, party, profile): one picture with everybody's head on the colour of their rarity ---- */
 const AVT={},AVS={im:null,st:0},AVN=12,AVW=84;
 function makeAvatars(){if(AVS.st)return;AVS.st=1;const im=AVS.im=new Image();im.onload=()=>{AVS.st=2;try{heroUI()}catch(e){}if(!$('stats').classList.contains('hide'))try{renderStats()}catch(e){}if(!$('party').classList.contains('hide')&&NET.code)try{ptRoomRender()}catch(e){}};im.onerror=()=>{setTimeout(()=>{AVS.st=0},8000)};im.src=UIB+'heads.webp'+UIQ}
@@ -3998,7 +4021,7 @@ const CHARS=[['robot:Robo-Bonk','cowboy:Cowboy','detective:Detective','panda:Pan
   ['samurai:Samurai','vampire:Vampire','werewolf:Werewolf','yeti:Yeti','cyclops:Cyclops','franken:Frankenstein','dragon:Dragon','wizard:Wizard','goblin:Goblin','genie:Genie','troll:Troll','mino:Minotaur','golem:Golem','unicorn:Unicorn','disco:Disco Ball','mosh:Mosh the Ram'],
   ['phoenix:Phoenix','lavam:Lava Monster','iceg:Ice Giant','king:Golden King','crystal:Crystal Warrior','galaxy:Galaxy Creature','hole:Black Hole','cyborg:Cyborg','reaper:Grim Reaper','cloud:Living Thundercloud','holo:Hologram','vikice:Frost Viking','samneo:Neon Samurai','gorlav:Magma Gorilla','frogpo:Poison Frog','skelcr:Crystal Skeleton','firin:Inferno Chief','scitox:Toxic Scientist','djchr:Chrome DJ','bangol:Golden Banana','pizla:Lava Pizza','pincr:Crystal Pineapple','icera:Rainbow Ice Cream','gobgol:Golden Goblin','minice:Frost Minotaur','ducgo:Golden Duck','toigo:Golden Toilet','cacne:Neon Cactus'],
   ['dragonau:Golden Dragon','dragonla:Lava Dragon','astroga:Galaxy Astronaut','lionsun:Solar Lion','axoga:Galaxy Axolotl','mumgol:Golden Pharaoh','wolfmo:Blood Moon Wolf','yetiau:Aurora Yeti','slimga:Galaxy Slime','magga:Galaxy Magician','donga:Galaxy Donut','wizsh:Shadow Wizard','phofr:Frostfire Phoenix','tednm:Nightmare Teddy','shrga:Galaxy Mushroom','reagf:Ghostfire Reaper','clora:Rainbow Storm','moinf:Inferno Mosh'],
-  ['dragonga:Galaxy Dragon','roboga:Galaxy Bonk','unigal:Galaxy Unicorn','whiho:White Hole','kindi:Diamond King']].flatMap((L,r)=>L.map(x=>{const i=x.indexOf(':');return {id:x.slice(0,i),n:x.slice(i+1),r}}));
+  ['dragonga:Galaxy Dragon','roboga:Galaxy Bonk','unigal:Galaxy Unicorn','whiho:White Hole','kindi:Diamond King','philo:The Philosopher','thewiz:The Wizard','drool:The Drooler','theelf:The Elf','giggle:The Giggler']].flatMap((L,r)=>L.map(x=>{const i=x.indexOf(':');return {id:x.slice(0,i),n:x.slice(i+1),r}}));
 const CHX=new Map(CHARS.map(c=>[c.id,c])),chOf=id=>CHX.get(id),curChar=()=>chOf(save.skin)?save.skin:'robot';
 const TITLES={rookie:'Rookie',street:'Street Smasher',crusher:'City Crusher',wrecker:'Wrecking Ball',demo:'Demolisher',titan:'Titan',master:'Smash Master',legend:'Legend',mythic:'Mythic',
   champ:'Champion',unstop:'Unstoppable',hof:'Hall of Famer',globe:'Globetrotter',giant:'Gentle Giant',dozer:'Bulldozer',cars:'Car Crusher',hunter:'Head Hunter',mpro:'Mission Pro',stars:'Star Collector',
@@ -4349,7 +4372,7 @@ let NEXTL=null;
 function botDraw(n){const pool=CHARS.filter(c=>c.id!==save.skin),W=[10,8,5,1.6,.6,.25],L=[];let sp=0;while(L.length<n&&pool.length){const w=c=>c.r>2&&sp>2?0:W[c.r];let t=pool.reduce((a,c)=>a+w(c),0)*Math.random(),i=0;while(i<pool.length-1&&(t-=w(pool[i]))>0)i++;const c=pool.splice(i,1)[0];if(c.r>2)sp++;L.push(c.id)}return L}
 function botNext(){if(!NEXTL||NEXTL.includes(save.skin))NEXTL=botDraw(19);return NEXTL}
 // the next match's rivals are fetched while the player is still in the menus, a few at a time
-function botWarm(){if(document.hidden||FIGW.on.size||FIGW.q.length||LAB.on)return;const id=botNext().slice(0,botCount()).find(id=>!FIGC[id+'~lo']&&!((FIGW.bad[id+'~lo']||0)>performance.now()));if(id)figWant(id+'~lo')}
+function botWarm(){if(document.hidden||FIGW.on.size||FIGW.q.length||LAB.on)return;const id=botNext().slice(0,botCount()).find(id=>!FIGC[fk(id)+'~lo']&&!((FIGW.bad[id+'~lo']||0)>performance.now()));if(id)figWant(id+'~lo')}
 // the looks of n rivals: the drawn ones whose model has arrived first, so nobody has to be stood in for
 function botLooks(n){const L=botNext();L.sort((a,b)=>figHave(b)-figHave(a));NEXTL=null;const o=L.slice(0,n);while(o.length<n)o.push(pick(CHARS).id);return shuffle(o)}
 // every field is dealt from the same mixture of skill tiers (BOT_TIERS), whatever the player's level, map or record. Counts follow the
@@ -5836,6 +5859,7 @@ function animChar(h,dt,T){const c=h.c,v=Math.hypot(h.vx,h.vz),m=Math.min(1,v/6);
     if(p>=1){h.cel=null;h.g.rotation.x=h.g.rotation.z=0;c.inner.rotation.x=0}
     else if(p>0&&h.stun<=0){const o={y:0,yaw:0,sq:0,lean:0,roll:0,pitch:0,hit:1,snd:false};h.face=lerpA(h.face,Math.atan2(camPos.x-h.x,camPos.z-h.z),Math.min(1,dt*8));e.f(c,p,o);
       h.g.rotation.set(o.pitch,h.face+o.yaw,o.roll);h.g.position.y+=o.y*r+(o.pitch?r*(1-Math.cos(o.pitch)):0);c.inner.scale.set(r*(1+o.sq*.6),r*(1-o.sq),r*(1+o.sq*.6));c.inner.rotation.x=o.lean}}
+  calmArms(c);
   if(h.stars){const dz=h.vul>0&&h.stun<=0;h.stars.visible=h.stun>0||dz;if(h.stars.visible){const y=r*(.75+.25*fy)+r*(dz?1.25:.45),rr=r*(dz?.95:.8),sc=r*(dz?.27:.2);for(let i=0;i<3;i++){const s=h.stars.children[i],a=T*(dz?5.5:4)+i*TAU/3;s.position.set(Math.cos(a)*rr,y+Math.sin(T*6+i)*r*.08,Math.sin(a)*rr);s.rotation.set(0,-a,T*3);s.scale.setScalar(sc)}}
     h.bub.visible=h.prot>0;if(h.prot>0){const s=r*(2.05+Math.sin(T*8)*.05);h.bub.scale.set(s,s*1.05,s);h.bub.position.y=r*1.4;bubMat.opacity=.16+Math.sin(T*10)*.05}}}
 const mix1=(a,b,t)=>a+(b-a)*t;
@@ -6326,7 +6350,7 @@ function cardAsk(k){const u=cardUrl(k);if(!u&&CARDS.st>=2&&!CARDS.q.includes(k)&
 function cardFill(root){root.querySelectorAll('img.cp[data-cp]:not(.on)').forEach(e=>{const u=cardAsk(e.dataset.cp);if(u){e.src=u;e.classList.add('on')}})}
 const cosOpenNow=()=>['locker','shop','buyDlg','lvr','lvup','mis','me','stats'].some(id=>!$(id).classList.contains('hide'));
 function cardStep(){const C=CARDS;C.tm=0;const k=C.q[0];if(!k)return;if(!cosOpenNow()){C.q.length=0;return}const i=k.indexOf(':'),t=k.slice(0,i),a=k.slice(i+1),cid=t==='char'?a:t==='emote'?'robot':'';
-  if(cid&&!FIGC[cid]&&!FIGC[cid+'~lo']){figWant(cid+'~lo');C.tm=setTimeout(cardStep,400);return}C.q.shift();
+  if(cid&&!figHave(cid)){figWant(cid+'~lo');C.tm=setTimeout(cardStep,400);return}C.q.shift();
   try{const {ts}=thumbStudio(),bg=ts.background;ts.background=null;const o=itemObj(t,t==='coins'||t==='xp'?'':a,+a||0,{cid:'robot'});try{ts.add(o.g);o.g.position.y=1.42;o.g.traverse(m=>{if(m.isMesh)m.castShadow=true});o.g.updateMatrixWorld(true);const cam=new THREE.PerspectiveCamera(20,1,.1,60),az=.42,el=.14,d=7.4;
       cam.position.set(Math.sin(az)*Math.cos(el)*d,1.42+Math.sin(el)*d,Math.cos(az)*Math.cos(el)*d);cam.lookAt(0,1.42,0);C.url[k]=artImg(200,200,()=>renderer.render(ts,cam))}finally{ts.remove(o.g);ts.background=bg}rmTrim();cardFill(document)}catch(e){showErr(e,'card '+k);C.url[k]=''}
   if(C.q.length)C.tm=setTimeout(cardStep,40)}
@@ -6902,7 +6926,7 @@ function gmCity(){const a=app.clientWidth/Math.max(1,app.clientHeight),ex=render
     const cb=camera.clone();cb.aspect=a;cb.updateProjectionMatrix();GMA.bg=artImg(150,Math.round(150/a),()=>renderer.render(scene,cb),true)}finally{renderer.toneMappingExposure=ex}GMAc=MAPID}
 const gmFriends=()=>{const l=['panda','pirate','frog'].filter(id=>id!==save.skin);return [l[0],curChar(),l[1]]};
 function gmArtMake(ids){ids=Array.isArray(ids)?ids:['classic','royale','party'];const key=save.skin,open=()=>!$('modes').classList.contains('hide')||!$('evs').classList.contains('hide');
-  const need=[curChar(),...(ids.includes('party')?gmFriends():[])].filter(id=>!FIGC[id]);
+  const need=[curChar(),...(ids.includes('party')?gmFriends():[])].filter(id=>!FIGC[fk(id)]);
   if(need.length){for(const id of need)figWant(id,true);setTimeout(()=>{if(open())gmArtMake(ids)},300);return}
   if(GMAk!==key){for(const k of Object.keys(GMA))if(k!=='city'&&k!=='bg')delete GMA[k];GMAk=key}
   const q=[];if(GMAc!==MAPID&&objs.length)q.push('city');for(const id of ids)if(!GMA[id])q.push(id);if(!q.length)return;
@@ -7571,7 +7595,7 @@ const EMO={
     else if(p<.82){const q=(p-.3)/.52,k=Math.min(1,q*5,(1-q)*5);o.pitch=-PI;o.yaw+=q*q*TAU*3;c.legL.rotation.z=-.55*k;c.legR.rotation.z=.55*k;c.armL.rotation.z=-.5*k;c.armR.rotation.z=.5*k;o.y+=.02}
     else if(p<.95){const q=(p-.82)/.13,e=q*q*(3-2*q);o.pitch=-PI-e*PI;o.y+=Math.sin(q*PI)*.45;o.yaw+=TAU*3}else{const q=(p-.95)/.05;o.sq=.2*Math.sin(q*PI);o.yaw+=TAU*3}}}};
 const emoU=p=>Math.sin(Math.min(1,p*1.15)*PI*.5)*Math.min(1,(1-p)*5);
-function lobbyChar(){const L=LOB,ST=L.stage,id=ST?ST.id:curChar(),full=!!FIGC[id],lo=!full&&!!FIGC[id+'~lo'],W=$('lobWait');if(!full){if(!lo)figWant(id+'~lo',true);figWant(id,lo)}
+function lobbyChar(){const L=LOB,ST=L.stage,id=ST?ST.id:curChar(),full=!!FIGC[fk(id)],lo=!full&&!!FIGC[fk(id)+'~lo'],W=$('lobWait');if(!full){if(!lo)figWant(id+'~lo',true);figWant(id,lo)}
   if(L.id===id&&L.ch&&(L.lo===lo||!full)){W.hidden=true;return}
   if(!full&&!lo){if(L.ch&&L.id!==id){L.root.remove(L.ch.g);L.ch=null;L.id=null}W.hidden=false;return}W.hidden=true;
   // until the full model is there the light one stands in; it then changes over without a new entrance
@@ -7605,6 +7629,7 @@ function charPose(dt,fl){const L=LOB,ST=L.stage,c=L.ch;if(!c)return 0;
   // an occasional emote, or a reaction when tapped
   else if(!L.emo){L.next-=dt;if(L.next<0)lobbyEmote()}
   if(L.emo){const e=EMO[L.emo];L.ep+=dt/e.d;if(L.ep>=1){L.emo=null;L.next=rnd(4,8)}else{o.hit=L.eo.hit;o.snd=L.eo.snd;e.f(c,L.ep,o);L.eo.hit=o.hit}}
+  calmArms(c);
   // pop in with a little spring when the character changes
   if(L.pop<1)L.pop=Math.min(1,L.pop+dt/.45);const pu=L.pop,pp=pu<1?Math.min(1.2,1-Math.pow(1-pu,3)+Math.sin(pu*PI)*.22):1;
   c.g.rotation.set(o.pitch,o.yaw+(1-pu)*(1-pu)*2.6,o.roll);c.g.position.set(ST&&ST.mode==='trail'?TRX:0,L.y0+o.y,0);
@@ -7641,7 +7666,7 @@ function lobbyRender(){if(SETS.on){setRender();return}if(LOB.cov>=.4&&!LOB.draw&
    real shadows in front of a room. The rooms are photographed from 3D models by tools/studio through this same camera
    (assets/ui/room_*.webp), so their floor meets the platform; a reveal draws its own backdrop in the colours of the rarity.
    While a stage is open the city behind the menus is not drawn, and nothing of a stage is drawn during a match. */
-const UIB=new URL('assets/ui/',document.baseURI).href,UIQ='?v=u3';
+const UIB=new URL('assets/ui/',document.baseURI).href,UIQ='?v=u4';
 const SETC={y:1.2,D:12,p:.19,tx:.36,ty:.29,FL:-.42};   // the rooms' camera: at distance D and pitch p from (0,y,0); the pictures cover +-tx, +-ty (tangents); FL: the floor
 // how each stage frames its subject: px kept free above (used when the stage has no header of its own) and below the platform
 const SETL={locker:{top:64,pb:52},reveal:{top:120,pb:230}};

@@ -16,6 +16,8 @@ function save(id,v,R,X){const b=F.pack(plain(R),X),z=zlib.gzipSync(b,{level:9});
 (async()=>{await S.ready;const A=process.argv.slice(2);for(const id of A){const t0=Date.now(),o=S.load(IN,id),a=S.first(o,.0012);
     // full: as fine as an error of .0042 asks for, but 12,000 to 26,000 triangles; light: about 6,500, up to 9,500 for figures with much detail
     const rb=/^robo/.test(id),w=rb?{c:.8,e:.5}:/cyborg|holo/.test(id)?{c:.35,e:.2}:{c:.16};let f=process.env.ONLY==='l'?{e:.005}:S.figure(a,rb?30000:20000,w);if(process.env.ONLY==='l');else if(f.e<.0036&&!w.e)f=S.figure(a,Math.max(12000,20000*f.e/.0042),w);else if(f.e>.0055)f=S.figure(a,26000,w);
+    // many small curls and folds, looked at from close by in the lobby
+    if(/^(giggle|philo|thewiz)$/.test(id))f=S.figure(S.first(o,.0008),id==='giggle'?44000:34000,{c:.12});
     const b=S.first(o,w.e?.003:.004);const v=w.e?{c:.3,e:.15}:{c:.12};let l=S.figure(b,6500,v);if(w.e&&l.t<8500)l=S.figure(b,9000,v);else if(l.e>.016)l=S.figure(b,9500,v);else if(l.e<.009)l=S.figure(b,5200,v);
     // stripes, jewels, scales and tiles: where the lines between colours stand in the way of a small mesh (big error), only those of the face are kept exactly
     if(l.e>.0145)l=S.figure(S.first(o,.004,null,2),9500,{c:.12});

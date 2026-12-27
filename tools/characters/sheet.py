@@ -1,7 +1,7 @@
 # sheet.py out prefix id … : one picture with every character at the same size, two in a row, name underneath
 import sys,json,os
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-d=os.path.dirname(os.path.abspath(__file__));out,pre,ids=sys.argv[1],sys.argv[2],sys.argv[3:];N=json.load(open(d+'/names.json'));cols=int(os.environ.get('COLS','2'));W=int(os.environ.get('CW','720'));H=int(W*float(os.environ.get('AR','1.12')));F=ImageFont.truetype(os.environ.get('FONT',d+'/../tr/fonts/f0.ttf'),int(W*.092))
+d=os.path.dirname(os.path.abspath(__file__));out,pre,ids=sys.argv[1],sys.argv[2],sys.argv[3:];N=json.load(open(d+'/names.json'));N.update({k:v[3] for k,v in json.load(open(d+'/auras.json')).items()});cols=int(os.environ.get('COLS','2'));W=int(os.environ.get('CW','720'));H=int(W*float(os.environ.get('AR','1.12')));F=ImageFont.truetype(os.environ.get('FONT',d+'/../tr/fonts/f0.ttf'),int(W*.092))
 B=[('#8a63ff','#4a22b8'),('#4fb4ff','#1660c4'),('#ff7db5','#c22a72'),('#3fd0ac','#0f7d6a'),('#ffb04d','#cf6012'),('#ff7a6b','#b52a34')]
 RARE=os.environ.get('RARE');B=[('#5a2fd0','#12083f'),('#1d4fb8','#06123f'),('#b8257e','#2a0636'),('#c2491a','#30082a')] if RARE else B
 im={k:Image.open(d+'/out/'+pre+k+'.png').convert('RGBA') for k in ids};bb=[im[k].getchannel('A').point(lambda v:255 if v>200 else 0).getbbox() for k in ids];x0=min(b[0] for b in bb);y0=min(b[1] for b in bb);x1=max(b[2] for b in bb);y1=max(b[3] for b in bb);cx=im[ids[0]].width/2;hw=max(cx-x0,x1-cx)

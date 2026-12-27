@@ -125,36 +125,3 @@ MK('giggle','The Giggler',(()=>{
       let [X,Y]=R2(x-H[0],y-H[1],-.16),Z=z-H[2]-.03;if(len3(X,Y-.3,Z)<.8){const q=hy(X,Z),a=at(X,Z);let m=O(smin(cap(X,Y,Z,0,-.2,0,0,.26,0,.1,.075),ell(X,Y+.2,Z,.12,.09,.12),.04),ST);m=U(m,O(smax(ab(q-.1-.25*(.2-Y))-.022,ab(Y-.19)-.045,.02),ST),.01);
         let c=O(smax(ell(X,Y-.3,Z,.31,.29,.31),.27-Y,.05),CP);c=PT(c,Mx(Y-.285,-(.29-q)),ST2,.012);if(Y<.3)c=PT(c,(ab(fr(a*18/(2*PI))-.5)-.36)*-.12+0*q,ST,.01);for(const p of SP2)c=U(c,O(smax(len3(X-p[0],Y-p[1],Z-p[2])-p[3],ab(ell(X,Y-.3,Z,.31,.29,.31))-.022,.015),ST),.004);d=U(d,U(m,c,.008),.004)}return d},
     leg:s=>(x,y,z)=>{let d=sandal(x,y,z,SK,LE,LE2);let q=smax(cap(x,y,z,.01,.06,0,.015,-.1,.01,.21,.225),-.1-y,.03);d=U(d,O(q,PN),.008);return U(d,O(smax(ab(hy(x-.015,z-.01)-.215)-.035,ab(y+.1)-.055,.03),PN2),.006)}}})());
-
-// things that float around a rare one: letters, bubbles, leaves, sound waves
-const FLOAT=(L)=>(h,x,y,z)=>{for(const f of L)h=f(h,x,y,z);return h};
-const STR=(x0,y0,z0,r,c,a)=>(h,x,y,z)=>{const X=x-x0,Y=y-y0,Z=z-z0;if(len3(X,Y,Z)>r*4)return h;const [u,v]=R2(X,Y,a||0);return U(h,O(smax(poly(u/r,v/r,STARR)*r-.02,ab(Z)-.035,.03),c))};
-const PI3=(x0,y0,z0,k,c,a)=>(h,x,y,z)=>{let X=(x-x0)/k,Y=(y-y0)/k;const Z=z-z0;if(hy(X,Y)>3)return h;[X,Y]=R2(X,Y,a);const d=mn(seg2(X,Y,-1,.72,1,.72),seg2(X,Y,-.42,.72,-.55,-.9),seg2(X,Y,.42,.72,.5,-.9))-.2;return U(h,O(smax(d*k,ab(Z)-.045,.03),c))};
-const PHI=(x0,y0,z0,k,c,a)=>(h,x,y,z)=>{let X=(x-x0)/k,Y=(y-y0)/k;const Z=z-z0;if(hy(X,Y)>3)return h;[X,Y]=R2(X,Y,a);const d=mn(ab(hy(X,Y*1.12)-.72),seg2(X,Y,0,-1.25,0,1.25))-.18;return U(h,O(smax(d*k,ab(Z)-.045,.03),c))};
-const BUB=(x0,y0,z0,r,c)=>(h,x,y,z)=>{const X=x-x0,Y=y-y0,Z=z-z0;if(len3(X,Y,Z)>r*3)return h;let p=O(sph(X,Y,Z,r),c);p=PT(p,Mx(e2(...R2(X+r*.38,Y-r*.42,-.7),r*.26,r*.14),-Z),WHT,.012,.55);return U(h,PT(p,Mx(hy(X-r*.4,Y+r*.45)-r*.09,-Z),WHT,.012,.4))};
-const LFF=(p,d,n,l,c,c2)=>{const f=LEAF(p,d,n,l,l*.5,.045);return (h,x,y,z)=>len3(x-p[0],y-p[1],z-p[2])>l*3?h:LEAVES(h,x,y,z,[f],c,c2)};
-const WAVE=(R,a0,w,r,c)=>(h,x,y,z)=>{const Z=z-.35,q=hy(x,y);if(q<R-.5||q>R+.6)return h;let a=at(y,x)-a0;a-=2*PI*Math.round(a/(2*PI));const t=clamp(a,-w,w),A=a0+t;return U(h,O(len3(x-cos(A)*R,y-sin(A)*R,Z)-r*(1-.35*ab(t)/w),c))};
-
-const HAA=(x0,y0,z0,k,c,a)=>(h,x,y,z)=>{let X=(x-x0)/k,Y=(y-y0)/k;const Z=z-z0;if(hy(X,Y)>4.5)return h;[X,Y]=R2(X,Y,a);const H=X+1.15,A=X-1.1,d=mn(seg2(H,Y,-.6,-1,-.6,1),seg2(H,Y,.6,-1,.6,1),seg2(H,Y,-.6,0,.6,0),seg2(ab(A),Y,0,1,.75,-1),seg2(A,Y,-.45,-.3,.45,-.3))-.27;return U(h,O(smax(d*k,ab(Z)-.055,.03),c))};
-// a ribbon of light winding up around the middle c: from radius R0 to R1, y0 to y1, w turns
-const SWIRL=(c,R0,R1,y0,y1,w,r,ph)=>{const n=Mx(8,Math.round(w*9));return tube([...Array(n)].map((_,i)=>{const t=i/(n-1),a=ph+t*w*2*PI,R=mix(R0,R1,t);return [c[0]+cos(a)*R,mix(y0,y1,t),c[1]+sin(a)*R,.014+(r-.008)*sin(t*PI)]}),n*3)};
-const WITH=(T,part,c)=>(e,x,y,z,n)=>n===part?U(e,O(T(x,y,z)[0],c),.004):e;
-const GLO=(k,e)=>FX(C(k,0,.9),0,e);
-
-RARE('philra','Genius Philosopher','philo',{'#9c1029':C('#a80a2c',.12,.7),'#ffbf2e':FX(C('#ffc02a',.7,.9),0,.1),'#d98708':C('#b87408',.8,.85),'#f0a81e':GLO('#ffb01f',.2),'#fff0cf':C('#fff8e8',0,.5),'#7a4422':C('#ffb929',.8,.85),'#54290f':C('#54290f',.0,.6),'#8a4f28':C('#8a4f28',0,.72),'#5a2f1a':C('#5a1a3a',.1,.8),'#8a4a26':C('#2a3a8a',.1,.8),'#fff3d0':GLO('#ffdf7a',.4)},{rep:[["b:.245})","b:.245,st:1})"]],
-  all:WITH(SWIRL([.34,.47],.42,.3,-.25,.62,1.6,.022,.6),'armR',GLO('#ffc02a',.55)),
-  ex:FLOAT([PHI(1.62,1.0,.75,.15,GLO('#ffc02a',.5),-.2),PI3(-1.52,.62,.35,.15,GLO('#ffc02a',.5),.2),STR(1.3,1.4,.2,.1,GLO('#ffe27a',.55),.3),STR(-1.2,1.28,.2,.08,GLO('#ffe27a',.55),-.3),STR(-1.6,.12,.3,.07,GLO('#ffe27a',.55),.1)])});
-
-RARE('wizra','Cosmic Wizard','thewiz',{'#20257a':FX(C('#8f9cff',0,.8),1),'#12154a':C('#12154a',0,.7),'#ffb929':C('#ffb929',.82,.88),'#ffc83a':GLO('#ffd23a',.45),'#f0ac3a':C('#ffb929',.7,.8),'#c9801e':C('#ffb929',.8,.85),'#8a4a10':C('#c9780f',.8,.8),'#ff9a12':GLO('#ffb01f',.7),'#7a4422':C('#7a4422',0,.7)},{rep:[["b:.245})","b:.245,st:1})"]],
-  all:WITH(SWIRL([-.56,.78],.12,.34,.95,1.75,1.7,.024,.4),'armL',GLO('#b04dff',.55)),
-  ex:ORBS([[1.62,.95,.3,.16],[1.5,.1,.45,.08],[-1.05,1.45,.35,.1],[1.35,1.62,.1,.08],[-.55,2.05,.2,.075]],{p:C('#a05cff',0,.8),p2:C('#d8b0ff',0,.8),p3:C('#6a2fe0',0,.8),r:GLO('#ffc83a',.35),s:GLO('#ffe23a',.5)})});
-
-RARE('drora','Bubble Drooler','drool',{'#5fcfff':FX(C('#6fdcff',.05,1),0,.2,.45),'#26252f':C('#26252f',.05,.6),'#fffdf6':GLO('#ffffff',.6),'#ffcf3a':FX(C('#ffcf3a',0,.85),0,.08),'#7a4422':C('#ffb929',.8,.85)},{rep:[["b:.23})","b:.23,st:1})"],["map(c=>FELT(c))","map(c=>FX(C(c,0,.7),0,.05))"]],
-  ex:FLOAT([BUB(1.45,1.0,.3,.24,FX(C('#d8f0ff',.05,1),0,.05,.6)),BUB(-1.42,1.12,.3,.17,FX(C('#d8f0ff',.05,1),0,.05,.6)),BUB(-1.62,.35,.45,.12,FX(C('#d8f0ff',.05,1),0,.05,.6)),BUB(1.72,.42,.4,.1,FX(C('#d8f0ff',.05,1),0,.05,.6)),BUB(-1.5,-.5,.5,.2,FX(C('#d8f0ff',.05,1),0,.05,.6)),BUB(1.05,1.55,.1,.1,FX(C('#d8f0ff',.05,1),0,.05,.6))])});
-
-RARE('elfra','Enchanted Elf','theelf',{'#25682c':C('#0f7a3a',.15,.8),'#1b4d22':C('#0a3a1e',0,.6),'#5f8f3a':C('#5f9f3a',.05,.6),'#ffbf2e':C('#ffc02a',.82,.9),'#d98708':C('#c98008',.82,.85),'#e8c23a':GLO('#c8ff4a',.35)},{rep:[["b:.24})","b:.24,st:1})"]],
-  all:WITH(SWIRL([0,0],1.2,.98,-.2,.42,1.35,.03,2.4),'torso',GLO('#8dff3a',.5)),
-  ex:FLOAT([[[1.3,1.15,.25],[1,.7,.1],[.1,-.2,1],.2],[[-1.35,1.05,.25],[-.8,.9,.1],[0,.1,1],.19],[[-1.72,-.3,.5],[-.5,1,.1],[.2,0,1],.15],[[1.72,-.35,.5],[.8,.5,.1],[-.2,0,1],.17],[[-.85,1.55,.1],[.6,.9,.1],[0,0,1],.12],[[1.85,.85,.0],[.2,1,.1],[0,0,1],.1]].map(q=>LFF(q[0],q[1],q[2],q[3],GLO('#4dff3a',.3),GLO('#e8ff9a',.6))))});
-
-RARE('gigra','Super Giggler','giggle',{'#e2322b':FX(C('#ff3a2f',0,.85),0,.12),'#fff3dc':GLO('#fff3c0',.2),'#7fd8ff':GLO('#5fd0ff',.3),'#25602c':C('#0f7a3a',.15,.8),'#4f2712':C('#ffb929',.8,.85),'#5c2614':C('#5c2614',0,.75),'#54290f':C('#54290f',0,.7),'#e0c49a':C('#ffb929',.8,.85)},{
-  ex:FLOAT([WAVE(1.5,.95,.24,.05,GLO('#ffc21f',.5)),WAVE(1.72,.95,.21,.05,GLO('#ffc21f',.5)),WAVE(1.42,PI+.42,.24,.045,GLO('#ffc21f',.5)),WAVE(1.64,PI+.42,.22,.045,GLO('#ffc21f',.5)),HAA(1.95,.42,.45,.17,GLO('#ffe23a',.5),.25),HAA(-1.6,.85,.4,.14,GLO('#ffe23a',.5),-.25),STR(-1.05,1.45,.3,.09,GLO('#ffe23a',.5),-.2),STR(1.7,-.2,.4,.08,GLO('#ffe23a',.5),.2)])});

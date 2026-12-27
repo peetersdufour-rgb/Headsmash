@@ -29,7 +29,7 @@ try{
   await E("lockerOpen('char');lkPick('char','dragon');lockerClose();0");ok(await E("curChar()==='dragon'&&save.skin==='dragon'"),'a new character can be put on');
   // 4. another player, not the one playing: coins only; the wheels still have something to win
   await E("peOpen('b');0");await p.fill('#peName',COINS);await click('peSave');await popOn('1,000,000 coins!');ok(await E("PROF.cur==='b'&&pfCur().n==='Ben'&&save.coins===1e6&&save.owned.length===1&&save.wins===2&&!pgMapOpen('candy')"),'the coins-only code: that player is on, with 1,000,000 coins and nothing else new');
-  {const a=JSON.parse(await LS('headsmash-save'));ok(a.coins===1e6&&a.skin==='dragon'&&a.owned.length===119,'the first player keeps the full collection')}
+  {const a=JSON.parse(await LS('headsmash-save'));ok(a.coins===1e6&&a.skin==='dragon'&&a.owned.length===124,'the first player keeps the full collection')}
   await E("sheet('prof',false);shopOpen('b');0");await wait(700);await E("whGo('b');0");await wait(400);await E("if(BUY)$('bdYes').click();0");await W("save.coins===997000&&save.owned.length===2",30000);ok(true,'a spin on the Super Wheel costs 3,000 and wins a character');await W("RV.on||!WX.on",60000);await p.reload();await load();
   // 5. the code again fills the coins up, nothing twice; a new player: code first, then the name
   ok(await E("PROF.cur==='b'&&save.coins===997000&&save.owned.length===2"),'the win is kept');await E("peOpen('b');0");await p.fill('#peName',COINS.toUpperCase());await click('peSave');await popOn('1,000,000 coins!');ok(await E("save.coins===1e6&&save.owned.length===2"),'capitals or not, typed again it fills the coins up');
