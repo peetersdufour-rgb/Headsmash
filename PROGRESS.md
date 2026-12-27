@@ -3,10 +3,10 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (27 December 2026: build 2026-12-27b, play offline)
+## Where things stand (27 December 2026: build 2026-12-27b, play offline, released to the live game)
 
-Way back to 2026-12-27a: `git checkout 38edbcc -- index.html` on main (its three.js and letters came from other servers; `lib/` and `sw.js` can stay, but then also remove `sw.js`'s
-registration by replacing it with one that unregisters itself). The owner: "Yeah add offline play to the main game".
+Way back to 2026-12-27a: `git checkout 38edbcc -- index.html` on main (leave `lib/` and `sw.js`: phones that have them get
+the page from the server first, so they go back too). The owner: "Yeah add offline play to the main game".
 
 - **How it works:** the part "play offline" of `index.html` puts every file the game needs (308, about 50 MB) in a store on the device, quietly from the lobby and never during a match; `sw.js` hands them
   out. The page itself still comes from the server first, so updates arrive as before. The saved page is only replaced when all files of its version are there: a cut-off update leaves the old version whole.
