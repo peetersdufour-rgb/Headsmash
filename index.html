@@ -1443,7 +1443,7 @@ svg.ic{width:1em;height:1em;display:block;flex:none;overflow:visible}
 #unlock .ulimg img{width:min(92%,21.25rem);aspect-ratio:auto;animation:isfloat 3.2s ease-in-out infinite;filter:drop-shadow(0 1.125rem 1.125rem #0b0f2e99) drop-shadow(0 0 1.875rem #ffd23f66)}
 #unlock .ulimg img.flat{width:100%;aspect-ratio:1.6;border-radius:1.5rem;border:.3125rem solid #fff;animation:none;filter:none;box-shadow:0 0 2.5rem #ffd23f99,0 .625rem 0 #0004}
 @keyframes isfloat{50%{transform:translateY(-.625rem)}}
-#unlock .ulsub{margin:-.25rem 0 0;font:900 .875rem Nunito;color:var(--soft)}
+#unlock .ulsub{margin:-.25rem 0 0;font:900 .875rem Nunito;color:var(--soft)}#unlock .ulsub:empty{display:none}#unlock.lock button{pointer-events:none}#unlock[data-r="1"] #ulLater{width:auto;padding-left:1.75rem;padding-right:1.75rem}
 
 /* character mastery */
 </style>
@@ -1847,7 +1847,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <div id="abil" class="sheet hide hid2" role="dialog" aria-modal="true" aria-labelledby="abTitle"><div class="ph"><button class="gback press" data-close="abil" aria-label="Back"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button><h2 class="lil" id="abTitle">Abilities</h2></div>
   <div class="abwrap"><div class="abload"><div id="abSlots"></div><p id="abHint">Tap an ability to put it in slot 1</p></div><div id="abGrid"></div>
   <p class="abnote">You take two abilities into every match. Pick them here before you play: they stay locked in until the match ends.</p></div></div>
-<div id="unlock" class="hide hid2"><div class="rays"></div><div class="conf"></div><div class="ulbox"><h2 class="lil ut">WORLD<br>UNLOCKED!</h2><div class="ulimg"><img id="ulImg" alt=""></div><div class="ulname lil" id="ulName"></div><p class="ulsub" id="ulSub"></p><button class="gb green big" id="ulGo">Play it in Solo</button><button class="sbtn gb white" id="ulLater">Later</button></div></div>
+<div id="unlock" class="hide hid2"><div class="rays"></div><div class="conf"></div><div class="ulbox"><h2 class="lil ut" id="ulT">WORLD<br>UNLOCKED!</h2><div class="ulimg"><img id="ulImg" alt=""></div><div class="ulname lil" id="ulName"></div><p class="ulsub" id="ulSub"></p><button class="gb green big" id="ulGo">Play it in Solo</button><button class="sbtn gb white" id="ulLater">Later</button><p class="ulsub" id="ulTime"></p></div></div>
 <div id="lvup" class="hide hid2" role="dialog" aria-modal="true" aria-labelledby="luT"><div class="rays"></div><canvas id="luC"></canvas><div class="lubox"><h2 class="lil" id="luT">LEVEL UP!</h2><span class="lvb lg"><svg class="ic" aria-hidden="true"><use href="#ic-shield"/></svg><b id="luN">2</b></span><div class="from" id="luFrom"></div><span class="xbar"><i id="luBar"></i><em id="luXp"></em></span><p id="luP" hidden></p><div class="lurw" id="luRw"></div><button class="gb green big" id="luGo">Continue</button></div></div>
 <div id="tutDone" class="hide hid2" role="dialog" aria-modal="true" aria-labelledby="tdT"><div class="rays"></div><canvas id="tdCv"></canvas><div class="lubox"><div class="tdart" id="tdArt"></div><h2 class="lil" id="tdT">TUTORIAL<br>COMPLETE!</h2><p class="tdsub" id="tdSub">You can smash, grow, attack and dodge.<br>Time for a real match!</p>
   <div class="tdrw" id="tdRw"></div><button class="gb green big" id="tdPlay"><svg class="pi" aria-hidden="true"><use href="#i-play"/></svg><span id="tdPlayT">Play First Match</span></button><button class="gb white big" id="tdHome"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Return to Lobby</button></div></div>
@@ -1928,7 +1928,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-27b';
+const BUILD='2026-12-29a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3095,7 +3095,7 @@ function fillGaps(blds){const rr=Math.random;Math.random=srand(9907);try{
   FILLN=objs.length-n0}finally{Math.random=rr}}
 
 /* ---- spawn fairness: score every candidate start point by what a new player can smash right away nearby, keep only the fair middle band ---- */
-const SPAWN={pts:[],med:{},stat:null};
+const SPAWN={pts:[],med:{},stat:null,solo:[]};
 function mgEach(x,z,r,f){const i0=Math.floor((x-r)/CELL),i1=Math.floor((x+r)/CELL),j0=Math.floor((z-r)/CELL),j1=Math.floor((z+r)/CELL);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const a=MG.get(gk(i,j));if(a)for(let n=0;n<a.length;n++)f(a[n])}}
 function startScore(x,z){let nA=0,vA=0,vB=0;const f=o=>{if(!o.alive||o.gone)return;const dx=o.x-x,dz=o.z-z,d2=dx*dx+dz*dz;if(o.need<=.45){if(d2<324){nA++;vA+=o.val}}else if(o.need<=.8&&d2<676)vB+=o.val};gEach(x,z,26,f);mgEach(x,z,26,f);return {nA,vA,vB}}
 function spawnOK0(x,z){if(SUBM)return subLandL(SUBM,x,z)&&subLandL(SUBM,x+5,z)&&subLandL(SUBM,x-5,z)&&subLandL(SUBM,x,z+5)&&subLandL(SUBM,x,z-5);return Math.abs(x)<B-8&&Math.abs(z)<B-8&&Math.hypot(x,z)>=24&&!(ocAt(x,z)&O_WATER)&&district(x,z)!==D_FARM}
@@ -3106,6 +3106,22 @@ function spawnSurvey(){SPAWN.pts=[];if(!MAPS[MAPID].city)return;const q={};
   const vA=P.map(p=>p.vA).sort((a,b)=>a-b),nA=P.map(p=>p.nA).sort((a,b)=>a-b),vB=P.map(p=>p.vB).sort((a,b)=>a-b);SPAWN.med={vA:qn(vA,.5),nA:qn(nA,.5),vB:qn(vB,.5)};
   const m=SPAWN.med;for(const p of P)p.fair=p.vA>=m.vA*.8&&p.vA<=m.vA*1.6&&p.nA>=m.nA*.75&&p.vB>=m.vB*.5;
   const F=P.filter(p=>p.fair).map(p=>p.vA).sort((a,b)=>a-b);SPAWN.stat={all:[qn(vA,.1),qn(vA,.5),qn(vA,.9)],fair:F.length?[qn(F,.1),qn(F,.5),qn(F,.9)]:null,nFair:F.length,n:P.length}}
+// Solo starts somewhere else every time. The layout names one very good start (a lot of small things all round); these are places all over the map that come
+// close to it: small things within a few steps, on the sidewalk or a square rather than in the traffic, nothing solid in the way, 50 m apart. An ordinary
+// street has far less for a beginner's size
+const SOLOSPOT={n:28,near:3,gap:50,clear:2,step:4};
+function solidNear(x,z,g){let hit=false;gEach(x,z,30,o=>{if(hit||!o.alive||o.gone||o.need<=.45)return;const dx=x-o.x,dz=z-o.z,c=Math.cos(o.rot||0),s=Math.sin(o.rot||0);if(Math.abs(dx*c-dz*s)<(o.hx||1)+g&&Math.abs(dx*s+dz*c)<(o.hz||1)+g)hit=true});return hit}
+// in the traffic: outside every block of the city, or on one of the other worlds' roads (centre line and half width)
+function inStreet(L,x,z){if(L.blocks&&L.blocks.length)return!L.blocks.some(b=>Math.abs(x-b.center[0])<b.span[0]/2-.6&&Math.abs(z-b.center[1])<b.span[1]/2-.6);
+  for(const r of L.roads||[]){const p=r.p,n=p.length,w=(r.w+.6)**2;for(let i=0;i<(r.c?n:n-2);i+=2){const a=p[i],b=p[i+1],u=p[(i+2)%n]-a,v=p[(i+3)%n]-b,k=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);if((a+u*k-x)**2+(b+v*k-z)**2<w)return true}}return false}
+function soloSpots(){const S=SUBM&&SUBM.spawns&&SUBM.spawns[0];if(!S||!SUBM.road.length)return[];const X=S.position[0],Z=S.position[2],C=SOLOSPOT,P=[],L=[{x:X,z:Z}],R=SUBM.road,sh=(a,m)=>m>0?Math.min(1,a/m):1;
+  const near=(x,z)=>{let n=0;gEach(x,z,11,o=>{if(o.alive&&!o.gone&&o.need<=.45&&(o.x-x)**2+(o.z-z)**2<121)n++});return n},b=startScore(X,Z),n0=Math.max(6,near(X,Z));
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of R){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])}
+  for(let x=x0;x<=x1;x+=C.step)for(let z=z0;z<=z1;z+=C.step){const n=near(x,z);if(n<C.near||!spawnOK0(x,z)||inStreet(SUBM,x,z))continue;const s=startScore(x,z);P.push({x,z,q:sh(n,n0)+sh(s.nA,b.nA)+sh(s.vA,b.vA)+.5*sh(s.vB,b.vB)})}
+  P.sort((a,b)=>b.q-a.q);for(const p of P){if(L.length>=C.n)break;if(!L.some(o=>Math.hypot(o.x-p.x,o.z-p.z)<C.gap)&&!solidNear(p.x,p.z,C.clear))L.push(p)}return L}
+// one of them, none of the last ones used in this world (remembered on the device, so also after closing the game)
+function soloPick(){const L=SPAWN.solo;if(!L||L.length<2)return null;const K='headsmash-starts';let U={};try{U=JSON.parse(localStorage.getItem(K))||{}}catch(e){}const u=Array.isArray(U[MAPID])?U[MAPID]:[],F=L.map((_,i)=>i).filter(i=>!u.includes(i)),i=pick(F.length?F:L.map((_,i)=>i));
+  U[MAPID]=[i,...u.filter(k=>k!==i)].slice(0,Math.floor(L.length*.6));try{localStorage.setItem(K,JSON.stringify(U))}catch(e){}return L[i]}
 // live check at spawn time (objects may already have been eaten mid-match)
 function fairNow(x,z){const s=startScore(x,z),m=SPAWN.med;return s.vA>=m.vA*.75&&s.nA>=m.nA*.7}
 
@@ -3563,7 +3579,7 @@ function worldClear(){scene.remove(world);for(const g of bGeo){const sh=g.userDa
 // lay: the layout for this kind of match (subKey) of a world that has a pack; without one (or before it has loaded) the city is the
 // procedural town, and that town also stands in for a world whose pack is not here
 function buildWorld(m,lay){if(!MAPS[m])m='city';let nk=lay&&subReady(lay,m)?lay:null;if(!nk&&PACKS[m]&&m!=='city'){m='city';nk=lay&&subReady(lay,m)?lay:null}applyTheme(m);worldClear();MAPID=m;MAPK=nk?m+':'+nk:m;B=300;
-  if(nk)subBuild(nk);else{const blds=buildCity();cityGround(blds)}isetsBuild();mgBuild();cellsBuild();for(const o of movers)o.p0=[o.x,o.z,o.pt,o.dir,o.rot];spawnSurvey()}
+  if(nk)subBuild(nk);else{const blds=buildCity();cityGround(blds)}isetsBuild();mgBuild();cellsBuild();for(const o of movers)o.p0=[o.x,o.z,o.pt,o.dir,o.rot];spawnSurvey();SPAWN.solo=nk==='solo'?soloSpots():[]}
 // the world for a match: built if another one is standing, else every object put back
 function worldUp(m,M){const k=subKey(M),w=subReady(k,m)?m+':'+k:m;if(MAPK!==w||!objs.length)buildWorld(m,k);else resetWorld()}
 // a new round on the same map: put every object back instead of rebuilding the city
@@ -3764,10 +3780,10 @@ function ckMini(L){const c=miniCv(),x=c.getContext('2d'),E=B+12,k=224/(2*E),Q=u=
   for(const r of L.R){if(r.role)continue;const a=SUB.kit.assets[r.id];if(a.db!=='building'||!a.c)continue;x.fillStyle=(a.pal&&a.pal[0])||'#ffd0e0';const w=Math.max(1.6,a.c[0]*2*r.k*k);x.globalAlpha=.75;x.fillRect(Q(r.x)-w/2,Q(r.z)-w/2,w,w)}x.globalAlpha=1;
   for(const r of L.roads){x.beginPath();for(let i=0;i<r.p.length;i+=2)i?x.lineTo(Q(r.p[i]),Q(r.p[i+1])):x.moveTo(Q(r.p[i]),Q(r.p[i+1]));if(r.c)x.closePath();x.strokeStyle='#ffffff';x.lineWidth=Math.max(3,r.w*2*k+1.4);x.stroke();x.strokeStyle=RC[r.s]||RC[1];x.lineWidth=Math.max(1.8,r.w*2*k-.2);x.stroke()}
   for(const p of L.plazas){if(p[2]<5)continue;x.fillStyle='#ff9ec4';x.beginPath();x.arc(Q(p[0]),Q(p[1]),Math.max(2,p[2]*k),0,TAU);x.fill()}miniBase=c}
-// starts on the new layouts: Solo begins at the south-west corner the layout names, Battle Royale shares out its sixteen surveyed
+// starts on the new layouts: Solo begins at a good place that changes every round (soloPick), Battle Royale shares out its sixteen surveyed
 // starts, Classic uses its six for the first six heads; everyone else gets a fair street spot as usual
 function subStarts(){if(!SUBM||!player)return;const S=SUBM.spawns||[];
-  if(MODE.solo&&S[0]){player.x=S[0].position[0];player.z=S[0].position[2];player.face=S[0].yaw||0;for(const h of heads)if(h!==player&&Math.hypot(h.x-player.x,h.z-player.z)<60){for(let n=0;n<40;n++){const p=pick(SUBM.road);if(Math.hypot(p[0]-player.x,p[1]-player.z)>=60){h.x=p[0];h.z=p[1];break}}}return}
+  if(MODE.solo&&S[0]){const q=soloPick();player.x=q?q.x:S[0].position[0];player.z=q?q.z:S[0].position[2];player.face=q?Math.atan2(-q.x,-q.z):S[0].yaw||0;for(const h of heads)if(h!==player&&Math.hypot(h.x-player.x,h.z-player.z)<60){for(let n=0;n<40;n++){const p=pick(SUBM.road);if(Math.hypot(p[0]-player.x,p[1]-player.z)>=60){h.x=p[0];h.z=p[1];break}}}return}
   if(S.length>=heads.length||(!MODE.br&&S.length)){const sl=shuffle(S.slice());for(let i=0;i<Math.min(sl.length,heads.length);i++){heads[i].x=sl[i].position[0];heads[i].z=sl[i].position[2];heads[i].face=sl[i].yaw||0}}}
 // a match waits for its layout: a short loading card, then straight in (nothing to wait for when the world is the one on screen).
 // fail: what to do when it cannot be loaded (by default a match in the city is played on the procedural town)
@@ -6328,7 +6344,17 @@ function sbStart(){const on=!!(MODE&&MODE.solo&&!MATCH.party&&!NET.code&&!TUT.on
 function sbTick(){const S=SOLOB;if(!S.on||!S.T||S.done0||S.got)return;const g=sbGain(),b=Math.min(S.T,S.b0+g),p=b/S.T,pi=Math.floor(p*100+1e-9),capd=g>=S.cap&&b<S.T;
   if(b>=S.T){sbUnlock();return}$('wpB1').style.width=(p*100).toFixed(2)+'%';
   if(pi!==S.pk||capd!==S.capd){const e=$('wpP');if(S.pk>=0&&pi>S.pk)anim(e,[{transform:'scale(1)'},{transform:'scale(1.2)',offset:.35},{transform:'scale(1)'}],300);S.pk=pi;S.capd=capd;e.textContent=pi+'%';sbKeep(b);if(capd)e.insertAdjacentHTML('beforeend','<small>ROUND MAX</small>')}}
-function sbUnlock(){const S=SOLOB;S.got=true;save.wbar[S.m]=S.T;S.newW=pgWorldSync(save);try{persist()}catch(e){}wptDone(S.I,true);try{jingle('unlock')}catch(e){}buzz([20,30,30])}
+function sbUnlock(){const S=SOLOB;S.got=true;save.wbar[S.m]=S.T;S.newW=pgWorldSync(save);try{persist()}catch(e){}wptDone(S.I,true);buzz([20,30,30]);
+  if(S.nx&&!S.I.soon&&pgMapOpen(S.nx))setTimeout(sbPop,650,S.I);else try{jingle('unlock')}catch(e){}}
+// the world is complete: the round stands still and the next world shows itself, with the choice to go there at once or to play the round to its end.
+// (A round that is over before it shows: the results and the celebration after them do it instead.) The buttons wait a moment, as a finger is on the screen
+function sbPop(I){const S=SOLOB;if(state!=='play'||!S.on||S.I!==I)return;if(paused){setTimeout(sbPop,400,I);return}
+  paused=true;joy.on=false;joy.dx=joy.dy=0;$('joy').style.display='none';for(const k in keys)keys[k]=false;const u=$('unlock');u.classList.add('lock');setTimeout(()=>u.classList.remove('lock'),800);
+  ulShow(S.nx,S.newW.includes(S.nx)?1:2)}
+function sbPopEnd(go){const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);$('unlock').classList.add('hide');if(!go){persist();paused=false;return}
+  // on to the next world: the round ends here and pays what it earned, like a finished one
+  LASTR=matchPay(1,null,false);earned=LASTR.r.coins;if(earned>0)payTx='Round rewards: +'+fmt(earned)+' coins';paused=false;state='end';abReset();SPEC=null;for(const id of['hud','mini','abBar','dead'])$(id).classList.add('hide');$('hud').classList.remove('solo');$('tm').classList.remove('hot');$('toast').classList.remove('on');toastT=0;
+  for(const q of pops)q.el.remove();pops.length=0;try{clearHeads()}catch(e){}coinsUI();heroUI();save.map=m;persist();playSolo()}
 // the bar is saved during the round too, at every percent: closing the app in the middle loses nothing
 function sbKeep(b){const S=SOLOB;b=Math.floor(b);if(S.on&&S.T&&b>(save.wbar[S.m]|0)){save.wbar[S.m]=Math.min(b,S.T);persist()}
   if(b>=S.T*.5&&S.nx&&!S.I.soon&&!S.wm){S.wm=1;subWarm(S.nx,['solo'])}}   // the next world's files are fetched on the way, so its lobby is quick
@@ -7139,7 +7165,9 @@ function luShow(title,L0,L1,rws,note){const u=$('lvup');cardsLoad();$('luT').tex
   u.classList.remove('hide');initAudio();jingle('levelup');buzz([30,40,60]);setTimeout(()=>{bar.style.transition='width 1s cubic-bezier(.3,.8,.3,1)';bar.style.width=I.p*100+'%'},350);
   let L=L0;const step=()=>{if(L>=L1||u.classList.contains('hide'))return;L++;n.textContent=L;n.classList.remove('flip');void n.offsetWidth;n.classList.add('flip');sfx('tick',{v:1.4,r:Math.min(1.5,1+(L-L0)*.05)});setTimeout(step,Math.max(180,600/(L1-L0)))};setTimeout(step,500);
   confetti($('luC'),2600)}
-function ulShow(m){const u=$('unlock'),im=$('ulImg');let src=ISLE[m];if(!src)try{src=isleMake(m)}catch(e){}im.src=src||mapThumb(m);im.classList.toggle('flat',!src);$('ulName').textContent=MAPS[m].n;$('ulSub').textContent=(i=>i>0?'You filled the '+MAPS[MAPORDER[i-1]].n+' bar!':'A new world to smash')(MAPORDER.indexOf(m));
+// inR: during a round, 1 when it has just been opened, 2 when it already was
+function ulShow(m,inR){const u=$('unlock'),im=$('ulImg');let src=ISLE[m];if(!src)try{src=isleMake(m)}catch(e){}im.src=src||mapThumb(m);im.classList.toggle('flat',!src);$('ulName').textContent=MAPS[m].n;$('ulSub').textContent=(i=>i>0?'You filled the '+MAPS[MAPORDER[i-1]].n+' bar!':'A new world to smash')(MAPORDER.indexOf(m));
+  u.dataset.r=inR?'1':'';$('ulT').innerHTML=inR===2?'WORLD<br>COMPLETE!':'WORLD<br>UNLOCKED!';$('ulGo').textContent=inR?'Play Next World':'Play it in Solo';$('ulLater').textContent=inR?'Keep Smashing':'Later';$('ulTime').textContent=inR?clockTxt(timeLeft)+' left in this round':'';
   u.dataset.m=m;u.classList.remove('hide');u.classList.remove('pop');void u.offsetWidth;u.classList.add('pop');initAudio();jingle('unlock');buzz([30,40,60])}
 // shows the next queued celebration; true while one is up
 function pgCelebrate(){if(RV.on||!$('lvup').classList.contains('hide')||!$('unlock').classList.contains('hide'))return true;const s=save;
@@ -7154,8 +7182,8 @@ function pgCelebrateSoon(n){n=n||0;if(n>120)return;if(!introGone)n=0;if(introGon
 const pgScreen=()=>state+[...document.querySelectorAll('#whs:not(.hide),#whx:not(.hide),#buyDlg:not(.hide),#rvl:not(.hide),.sheet:not(.hide)')].map(e=>e.id).join();
 function pgCelebrateNext(){const was=pgScreen();setTimeout(()=>{if(pgScreen()===was)pgCelebrate();else pgCelebrateSoon()},250)}
 $('luGo').addEventListener('click',()=>{if(CEL==='f')delete save.fresh;else if(CEL==='l')save.pend=[];persist();$('lvup').classList.add('hide');menuUI();pgCelebrateNext()});
-$('ulLater').addEventListener('click',()=>{const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);persist();$('unlock').classList.add('hide');menuUI();pgCelebrateNext()});
-$('ulGo').addEventListener('click',()=>{const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);if(pgMapOpen(m))save.map=m;persist();$('unlock').classList.add('hide');
+$('ulLater').addEventListener('click',()=>{if($('unlock').dataset.r&&state==='play'){sbPopEnd(false);return}const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);persist();$('unlock').classList.add('hide');menuUI();pgCelebrateNext()});
+$('ulGo').addEventListener('click',()=>{if($('unlock').dataset.r&&state==='play'){sbPopEnd(true);return}const m=$('unlock').dataset.m;save.pendMaps=save.pendMaps.filter(x=>x!==m);if(pgMapOpen(m))save.map=m;persist();$('unlock').classList.add('hide');
   if(state==='end'||state==='menu'){abReset();$('end').classList.add('hide');try{clearHeads()}catch(e){}playSolo()}});
 /* ================= world map islands: a small low-poly diorama per map, drawn once into a picture with a transparent background =================
    Menu art only: nothing here touches the playable maps. Each island is built, rendered twice (on black and on white, which gives the
@@ -7861,12 +7889,15 @@ function startGame(){initAudio();if(!MAPS[MATCH.map])MATCH.map='city';const MM=M
   timeLeft=MODE.solo?soloSec(MM):MAPS[MM].time;$('abBar').classList.toggle('solo',!!MODE.solo);state='play';$('start').classList.add('hide');$('end').classList.add('hide');cosCloseAll();$('hud').classList.remove('hide');$('mini').classList.remove('hide');$('abBar').classList.remove('hide');
   CAMZ.h=null;CAMZ.zf=1;camPos.set(player.x,40,player.z+40);camLook.set(player.x,0,player.z);hudT=0;hudReset();pgMatchStart();sbStart();brStart();
   // regular Multiplayer matches are against the computer for now, and say so (Battle Royale's intro card says it too)
-  if(!MODE.solo&&!MATCH.party&&!NET.code&&!TUT.on&&!Z.on){toastQ=0;toast((MODE.pn||MODE.n)+' · vs AI opponents')}}
+  if(!MODE.solo&&!MATCH.party&&!NET.code&&!TUT.on&&!Z.on){toastQ=0;toast((MODE.pn||MODE.n)+' · vs AI opponents')}if(payTx){toastQ=0;toast(payTx);payTx=''}}
+// what a match pays and counts for (place n; R: the host's word in a party; br: Battle Royale)
+const matchPay=(n,R,br)=>pgMatchEnd({rank:n,n:heads.length,score:player.score,mode:MODE.id,map:MAPID,char:curChar(),atk:R?R.atk:player.cbH,atkT:R?R.atkT:player.cbA,dg:R?R.dg:player.cbD,elim:R?R.elim:player.kills|0,noMM:!!(R&&R.noMM),pty:!!(MATCH.party||NET.code),surv:br?(player.out&&player.svT?player.svT:Z.T):0});
+let payTx='';   // said at the start of the next round: what the one before it paid (when there were no results in between)
 function endGame(R){if(state!=='play')return;BOOT.mark('match end');   // once per match: a match pays its rewards one time only
   R=R&&typeof R.rank==='number'?R:null;if(NET.h)netHostEnd();const br=Z.on;abReset();state='end';joy.on=false;$('joy').style.display='none';$('dead').classList.add('hide');$('mini').classList.add('hide');$('abBar').classList.add('hide');
   // Classic modes rank by score; Battle Royale by the order of elimination (the survivor is first)
   const sol=!!(SOLOB.on&&MODE.solo),rk=[...heads].sort((a,b)=>b.score-a.score),n=R?R.rank:br?(player.out?player.place:Math.max(1,brLeft()>1?brLeft():1)):rk.indexOf(player)+1;brStop();audEnd(sol?1:n,br);
-  LASTR=pgMatchEnd({rank:n,n:heads.length,score:player.score,mode:MODE.id,map:MAPID,char:curChar(),atk:R?R.atk:player.cbH,atkT:R?R.atkT:player.cbA,dg:R?R.dg:player.cbD,elim:R?R.elim:player.kills|0,noMM:!!(R&&R.noMM),pty:!!(MATCH.party||NET.code),surv:br?(player.out&&player.svT?player.svT:Z.T):0});earned=LASTR.r.coins;coinsUI();heroUI();
+  LASTR=matchPay(n,R,br);earned=LASTR.r.coins;coinsUI();heroUI();
   // Solo has no places: the header shows the world bar instead, and you always celebrate
   const SB=LASTR.bar;$('end').classList.toggle('solo',!!SB);if(SB&&SB.nx&&!SB.soon&&PACKS[SB.nx]&&SB.b1>=SB.T*.35)subWarm(SB.nx,['solo']);   // the next world is getting close: its files come in now
   if(SB){const W=MAPS[SB.m],nw=LASTR.newW[0];$('rsBest').textContent='Round over · '+(W?W.n:'');$('rank').textContent=SB.T?pctB(SB.b1/SB.T):'★';
@@ -7874,7 +7905,7 @@ function endGame(R){if(state!=='play')return;BOOT.mark('match end');   // once p
   else{$('rsBest').textContent='You finished';$('rank').textContent='#'+n;$('of').textContent=n===1?(br?'Last one standing!':'Biggest in town!'):'out of '+heads.length+' competitors'}
   $('hud').classList.add('hide');$('hud').classList.remove('solo');$('tags').style.visibility='hidden';
   try{rsPrep(LASTR)}catch(e){showErr(e,'results')}try{celStart(SB?1:n,br,SB?[player]:rk)}catch(e){}celShow.t=setTimeout(celShow,player&&player.cel?1250:700);
-  setTimeout(()=>{if(state==='end'&&$('end').classList.contains('hide'))addEventListener('pointerdown',celShow,true)},200);if(NET.code)ptEndUI();else ptEndUI2()}
+  setTimeout(()=>{if(state==='end'&&$('end').classList.contains('hide'))addEventListener('pointerdown',celShow,true)},200);if(NET.code)ptEndUI();else{ptEndUI2();if(SB&&SB.nx&&!SB.soon&&!SB.done0&&SB.b1>=SB.T&&pgMapOpen(SB.nx)){$('again').textContent='Play Next World';$('again').dataset.nx=SB.nx}}}
 // the end of a match: you celebrate for a moment (your victory emote when you finish in the top three) and so does the winner, while
 // the camera comes closer; the results follow, and a tap brings them at once
 function celStart(n,br,rk){const P=player,win=br?heads.find(h=>!h.out):rk[0];
@@ -7883,7 +7914,7 @@ function celStart(n,br,rk){const P=player,win=br?heads.find(h=>!h.out):rk[0];
 function celShow(e){removeEventListener('pointerdown',celShow,true);clearTimeout(celShow.t);if(state!=='end'||!$('end').classList.contains('hide'))return;
   if(e){const sw=ev=>{ev.stopPropagation();ev.preventDefault()};addEventListener('click',sw,{capture:true,once:true});setTimeout(()=>removeEventListener('click',sw,true),700)}
   $('end').classList.remove('hide');rsPlay()}
-$('play').addEventListener('click',()=>playSolo());$('again').addEventListener('click',()=>{if(NET.code)ptBackToRoom();else if(MATCH.mode==='solo')playSolo();else playMP(MATCH.mode)});
+$('play').addEventListener('click',()=>playSolo());$('again').addEventListener('click',()=>{const nx=$('again').dataset.nx;if(NET.code)ptBackToRoom();else if(MATCH.mode==='solo'){if(nx&&pgMapOpen(nx)){save.pendMaps=save.pendMaps.filter(x=>x!==nx);save.map=nx;persist()}playSolo()}else playMP(MATCH.mode)});
 $('home').addEventListener('click',()=>{if(NET.code){ptLeave();ptLeaveLocal()}ptEndUI2();rsStop();abReset();SPEC=null;state='menu';$('end').classList.add('hide');$('start').classList.remove('hide');homeWorld();clearHeads();heroUI();menuUI();
   if(LASTR&&LASTR.r.rank===1&&save.emote)setTimeout(()=>{if(state==='menu'&&!coverOpen())lobbyEmote(save.emote,true)},450);pgCelebrateSoon()});
 /* ================= tutorial: the first press of Play teaches the game by playing it (about 60-90 seconds) ================= */
@@ -8113,7 +8144,7 @@ function leaveMatch(){if(LAB.on){labExit();return}if(state==='play')sbBank();SOL
 $('pauseBtn').addEventListener('click',pauseGame);$('pzResume').addEventListener('click',resumeGame);
 $('pzLeave').addEventListener('click',()=>{const t=TUT.on,p=!!NET.M,ph=p&&NET.M.host;$('pzQh').textContent=p?(ph?'Close the party?':'Leave the party?'):t?'Leave tutorial?':SOLOB.on?'Leave round?':'Leave match?';
   $('pzQ').textContent=p?(ph?'The match ends for everyone and the party closes.':'A bot takes your place in this match, and you leave the party.'):t?'You can play it again any time from Settings.':SOLOB.on?(SOLOB.T&&!SOLOB.done0?'Your '+MAPS[SOLOB.m].n+' bar is saved. You start small again next time.':'You start small again next time.'):'Are you sure you want to leave? Your current match progress will be lost.';$('pzConfirm').classList.remove('hide')});$('pzNo').addEventListener('click',()=>$('pzConfirm').classList.add('hide'));$('pzYes').addEventListener('click',leaveMatch);
-addEventListener('keydown',e=>{if(state!=='play'||e.repeat)return;const k=e.key;if(k!=='Escape'&&k!=='p'&&k!=='P')return;e.preventDefault();
+addEventListener('keydown',e=>{if(state!=='play'||e.repeat)return;const k=e.key;if(k!=='Escape'&&k!=='p'&&k!=='P'||!$('unlock').classList.contains('hide'))return;e.preventDefault();
   if(!paused&&!NET.pz)pauseGame();else if(!$('pzConfirm').classList.contains('hide'))$('pzConfirm').classList.add('hide');else resumeGame()});
 // switching away from the app mid-match pauses it, so nobody gets squashed while they are gone
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!paused)pauseGame()});
@@ -9028,10 +9059,10 @@ function netPzOff(){if(!NET.pz)return;NET.pz=false;$('pause').classList.add('hid
 function netQuit(){netTeardownQuiet();ptLeave();ptLeaveLocal()}
 function netTeardownQuiet(){NET.M=null;NET.g=NET.h=NET.w=false;netPzOff();$('ptCd').classList.add('hide');netLoad(false);document.body.classList.remove('inparty')}
 /* ---- results after a party match ---- */
-function ptEndUI(){const p=!!NET.code;$('again').textContent=p?'Back to Party':'Play again';$('home').lastChild.textContent=p?'Leave Party':'Return to Lobby';if(p)ptSend({t:'me',me:Object.assign(ptMe(),{busy:1})})}
+function ptEndUI(){const p=!!NET.code;$('again').dataset.nx='';$('again').textContent=p?'Back to Party':'Play again';$('home').lastChild.textContent=p?'Leave Party':'Return to Lobby';if(p)ptSend({t:'me',me:Object.assign(ptMe(),{busy:1})})}
 function ptResultsOff(){rsStop();abReset();SPEC=null;state='menu';$('end').classList.add('hide');$('start').classList.remove('hide');homeWorld();clearHeads();heroUI();menuUI()}
 function ptBackToRoom(){ptResultsOff();ptSend({t:'me',me:ptMe()});ptEndUI2();if(NET.code)ptRoomOpen();else partyOpen()}
-function ptEndUI2(){$('again').textContent='Play again';$('home').lastChild.textContent='Return to Lobby'}
+function ptEndUI2(){$('again').textContent='Play again';$('again').dataset.nx='';$('home').lastChild.textContent='Return to Lobby'}
 requestAnimationFrame(loop);setTimeout(dbLoad,900);
 }
 </script>
