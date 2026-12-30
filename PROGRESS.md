@@ -3,7 +3,7 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (30 December 2026: build 2026-12-30a, on the test copy)
+## Where things stand (30 December 2026: build 2026-12-30a, released to the live game)
 
 Way back to 2026-12-29a on main: `git checkout 04e30fc -- index.html manifest.webmanifest`. The owner: a friend's iPhone 15 had "a small rectangle on the top left" as loading screen and a wheel that jumped
 to its prize; "most people's phones … doesn't fill up their phone completely … even when they add it as an app".
