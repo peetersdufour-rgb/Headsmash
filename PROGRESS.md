@@ -3,7 +3,14 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (30 December 2026: build 2026-12-30b, on the test copy)
+## Where things stand (30 December 2026: build 2026-12-30c, on the test copy)
+
+- **Locker: a tab Abilities** (between Characters and Trails): the two slots on top, every ability below; a tap puts it in the chosen slot. The two round buttons on the home screen open it at their own slot; the separate screen
+  for abilities is gone. Same six abilities, same rules, choices kept. `node tests/ablktest.js`.
+- Next, once the owner has chosen: more abilities, opened by player level and bought with coins, the last at level 20.
+- Everything of 30b below is in it.
+
+## Before that (30 December 2026: build 2026-12-30b, on the test copy)
 
 Way back to 2026-12-30a on main: `git checkout 6526054 -- index.html`. The owner sent a photo of a friend's iPhone 15: the game as a narrow box in the upper half of the screen, under the clock (the wheel works now).
 
