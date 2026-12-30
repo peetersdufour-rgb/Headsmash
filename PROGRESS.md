@@ -3,7 +3,17 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (27 December 2026: build 2026-12-27b, play offline, released to the live game)
+## Where things stand (29 December 2026: build 2026-12-29a, released to the live game)
+
+Way back to 2026-12-27b on main: `git checkout e1027e8 -- index.html`. The owner: "if someone completes a world in game that it pops up like you've unlocked the next world … show the next map
+and then have two options: play next world or keep smashing. Also change up the spawn points in solo everytime you press play".
+
+- **World completed in a round** (`sbUnlock`, `sbPop`, `sbPopEnd`): the round stands still, the celebration screen shows the next world with Play Next World / Keep Smashing. Next: the round is paid as a
+  finished one (`matchPay`; said at the start of the next round) and the next world starts. Keep: the round goes on; its results then offer Play Next World in place of Play again. The last world has no pop-up.
+- **Solo starts** (`soloSpots`, `soloPick`): up to 28 places per world, 50 m apart, picked from the map itself: small things within a few steps, not in the traffic. None of the last ones used comes back
+  (`headsmash-starts` on the device). Simulated scores stay close to those from the old fixed start (`SUBM.spawns[0]`, still one of the places, and still where the tutorial is).
+
+## Before that (27 December 2026: build 2026-12-27b, play offline, released to the live game)
 
 Way back to 2026-12-27a: `git checkout 38edbcc -- index.html` on main (leave `lib/` and `sw.js`: phones that have them get
 the page from the server first, so they go back too). The owner: "Yeah add offline play to the main game".
