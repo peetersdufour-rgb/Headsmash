@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #rotOv svg{width:6rem;height:6rem;filter:drop-shadow(0 .375rem 0 #0b0f2e66)}#rotOv .rph{transform-origin:2rem 1.75rem;animation:rph 2.4s cubic-bezier(.5,0,.3,1) infinite}@keyframes rph{0%,22%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
 #rotOv b{font:400 1.75rem/1.05 'Lilita One',Nunito,sans-serif;letter-spacing:.025rem;text-shadow:0 .1875rem 0 #0b0f2e}#rotOv small{font:800 .9375rem Nunito,sans-serif;color:#c9d0ff}
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#rotOv{display:flex}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#intro .ld{opacity:1!important}#intro .sk{opacity:.75!important}}
 /* on the test copy only: a small label beside the logo, out of the way of everything that can be tapped */
 #testTag{position:absolute;left:.625rem;top:calc(var(--st) + 6.75rem);z-index:5;font:800 .5625rem/1.25 system-ui,sans-serif;letter-spacing:.04em;text-align:left;white-space:pre;color:#fff;background:#e0245ecc;border:0;border-radius:.5rem;padding:.25rem .4375rem}
 #lab{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:60;font:800 .8125rem/1.2 Nunito,system-ui,sans-serif;color:#20184a}
@@ -96,6 +96,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <div id="intro"><div class="tp"><div class="tb"><img src="assets/ui/title_sky.webp?v=1" alt=""><img class="th" src="assets/ui/title_hero.webp?v=3" alt=""><img class="tc" src="assets/ui/title_city.webp?v=1" alt=""></div></div><div class="ld"><i></i><i></i><i></i></div><div class="tt out" role="button" aria-label="Tap to start"><b>Tap to start</b></div><div class="fl"></div><div class="sk">Tap to skip</div></div>
   <script>/* the start picture (9:16) fills the screen, and shows as soon as all three layers are there */(()=>{const t=document.querySelector('#intro .tp'),b=t.firstChild;
   t.z=()=>{const w=t.clientWidth,h=t.clientHeight,W=Math.max(w,h*.5625)+2,H=W/.5625;b.style.cssText='left:'+(w-W)/2+'px;top:'+(h-H)*.7+'px;width:'+W+'px;height:'+H+'px'};t.z();addEventListener('resize',t.z);
+  // a phone may open the page in a smaller box first and give it the whole screen later, without telling the window
+  if(window.ResizeObserver)new ResizeObserver(t.z).observe(t);else for(const k of[50,250,600,1200,2500])setTimeout(t.z,k);
   Promise.all([...t.querySelectorAll('img')].map(i=>i.decode?i.decode():new Promise((a,b)=>{i.onload=a;i.onerror=b}))).then(()=>t.classList.add('in'),()=>{})})()</script>
 
 <style>
@@ -1928,7 +1930,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-29a';
+const BUILD='2026-12-30a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -6744,8 +6746,8 @@ function whSpin(k){const s=save,X=WX,T=WHTH[k];if(X.on||!WHV.raf||(k==='d'?!whlL
   const key=whRoll(k),p=whP(key),src=WLN[k],c0=s.coins;if(k==='d')s.wl.d.n=(s.wl.d.n|0)+1;else{s.coins-=T.p;s.st.spent=(s.st.spent|0)+T.p}s.wl.c=(s.wl.c|0)+1;s.st.spins=(s.st.spins|0)+1;const c1=s.coins;
   const got=pgGive(p,src),res=got.dup?{t:p.t,id:p.id,dup:got.n,src}:{t:got.t,id:got.id,n:got.n,src};if(!got.id)s.rv.push(res);persist();   // the prize is the player's from here on
   // the prize stands 42 to 56 places further on. It stops 35 units before to 43 units past the middle of its card, evenly random, which keeps the pointer clear of the pegs
-  const P=WHV.P[k],off=(-35+78*whRnd(1e6)/1e6)/WHR,a0=P.rot,pull=.075,j0=Math.round(-a0/WHA),i=j0-42-whRnd(15),tot=-i*WHA+off-(a0-pull),sl0=WHSLOW();P.st.set(i,key);
-  const r=P.cv.getBoundingClientRect(),ar=app.getBoundingClientRect(),sec=P.cv.closest('.wsec').getBoundingClientRect();Object.assign(X,{on:true,k,P,sl:j=>whSlot(P,k,j),i,j0,res,c0,c1,a0,pull,tot,ph:1,t:0,z:0,sp:1,m:0,rot:a0,lr:a0,pt:[],T:sl0?.01:clamp(2.5+tot/WHA*.045,3.7,5.6),R:{x:sec.left-ar.left,y:sec.top-ar.top,w:sec.width,h:sec.height},G:{x:r.left-ar.left,y:r.top-ar.top,w:r.width,h:r.height}});
+  const P=WHV.P[k],off=(-35+78*whRnd(1e6)/1e6)/WHR,a0=P.rot,pull=.075,j0=Math.round(-a0/WHA),i=j0-42-whRnd(15),tot=-i*WHA+off-(a0-pull);P.st.set(i,key);
+  const r=P.cv.getBoundingClientRect(),ar=app.getBoundingClientRect(),sec=P.cv.closest('.wsec').getBoundingClientRect();Object.assign(X,{on:true,k,P,sl:j=>whSlot(P,k,j),i,j0,res,c0,c1,a0,pull,tot,ph:1,t:0,z:0,sp:1,m:0,rot:a0,lr:a0,pt:[],T:clamp(2.5+tot/WHA*.045,3.7,5.6),R:{x:sec.left-ar.left,y:sec.top-ar.top,w:sec.width,h:sec.height},G:{x:r.left-ar.left,y:r.top-ar.top,w:r.width,h:r.height}});
   X.st=(parseFloat(getComputedStyle(SAFE).paddingTop)||0)+(BLURT?15*UI:0);$('whx').className='w'+k;$('whxT').textContent=WLN[k];if(c1!==c0)coinsRoll(c0,c1);shUI();initAudio();buzz(20);X.sn=null;X.pi=0;for(let j=j0+4;j>=i-5;j--)whImg(X.sl(j))}
 // with the time left in a frame: the cards that come next
 function whAhead(ms){const X=WX,T0=performance.now(),c=Math.round(-X.rot/WHA);X.pi=Math.max(X.pi,X.j0-c);while(X.j0+4-X.pi>=X.i-5&&performance.now()-T0<ms)whSpr(X.sl(X.j0+4-X.pi++),true)}
@@ -7851,7 +7853,7 @@ let ulQ=[],LASTR=null;
    window gets a 9:16 stage. --ah and --aw are hundredths of the game's height and width ---- */
 const PWA=!!(navigator.standalone||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)));
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-let UI=1;const FIT={w:0,h:0},IAPP=PWA&&IOS&&!!window.screen;
+let UI=1;const FIT={w:0,h:0},IAPP=PWA&&IOS&&!!window.screen,IPHO=IAPP&&/iP(hone|od)/.test(navigator.userAgent);
 // the parts of the screen that belong to the phone (camera cut-out, clock, home bar), read from a probe because only the style sheet knows them
 const SAFE=(()=>{const e=document.createElement('i');e.setAttribute('aria-hidden','true');e.style.cssText='position:absolute;left:0;top:0;width:0;height:0;box-sizing:content-box;visibility:hidden;pointer-events:none;padding:var(--st0,env(safe-area-inset-top,0px)) 0 env(safe-area-inset-bottom,0px)';document.body.appendChild(e);return e})();
 // a home-screen app on an iPhone always lies under the clock; the newest ones also blur the page a little below it, so the first row starts under that
@@ -7860,7 +7862,8 @@ if(IAPP){const d=document.documentElement.style;d.setProperty('--st0','max(env(s
 function fitApp(){const de=document.documentElement,ae=document.activeElement;let W=window.innerWidth||de.clientWidth,H=window.innerHeight||de.clientHeight;if(!(W>0&&H>0))return false;
   // an iPhone's home-screen app may be told one status bar too little, so its height comes from the screen. Nowhere else: an Android screen
   // also counts the system's own bars, which are not the game's to draw on
-  const S=IAPP?(W<=H?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height)):0,full=IAPP&&S>=H&&S-H<=64;if(full)H=S;
+  // (on an iPhone an app from the home screen always has all of it, whatever the page is told while it opens; an iPad can share its screen)
+  const s0=IAPP?Math.min(screen.width,screen.height):0,s1=IAPP?Math.max(screen.width,screen.height):0,S=IAPP?(W<=H?s1:s0):0;if(IPHO&&s0>0){H=S;W=W<=s0?s0:s1}else if(IAPP&&S>=H&&S-H<=64)H=S;
   if(FIT.w===W&&H<FIT.h*.8&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return false;   // the keyboard is open: keep the picture as it is
   const w=W/H>.86?Math.round(H*.5625):W,u=Math.min(w/390,(H-Math.min(SAFE.offsetHeight,H*.2))/(BLURT?655:640)),st=app.style;if(FIT.w===W&&FIT.h===H&&Math.abs(UI-u)<1e-4)return false;FIT.w=W;FIT.h=H;UI=u;
   de.style.fontSize=(16*u).toFixed(4)+'px';de.style.setProperty('--ah',(H/100).toFixed(4)+'px');de.style.setProperty('--aw',(w/100).toFixed(4)+'px');st.width=w+'px';st.height=H+'px';
@@ -7874,7 +7877,9 @@ function refit(){const c=fitApp();if(c||app.clientHeight!==refit.h){refit.h=app.
 fitApp();addEventListener('resize',()=>{fitApp();resize()});for(const ev of['pageshow','orientationchange','focus'])addEventListener(ev,()=>{refit();setTimeout(refit,300)});
 for(const t of[50,250,600,1200,2500,5000])setTimeout(refit,t);if(window.visualViewport)visualViewport.addEventListener('resize',refit);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refit();setTimeout(refit,300);setTimeout(refit,1000)}});
-if(PWA){addEventListener('scroll',()=>window.scrollTo(0,0),{passive:true});setInterval(refit,2000)}
+if(PWA)addEventListener('scroll',()=>window.scrollTo(0,0),{passive:true});setInterval(refit,2000);
+// an Android phone in the browser: the first tap hides the browser's bars, so the game has the whole screen (an iPhone's browser does not allow it)
+if(!IOS&&!PWA&&window.matchMedia&&matchMedia('(pointer:coarse)').matches&&/Android/.test(navigator.userAgent)&&document.documentElement.requestFullscreen)addEventListener('click',()=>{try{const q=document.documentElement.requestFullscreen({navigationUI:'hide'});if(q&&q.catch)q.catch(()=>{})}catch(e){}},{once:true,capture:true});
 
 /* ================= flow ================= */
 function clearFx(){dbClear();fbClear();PK.fill(0);for(let i=0;i<PN;i++)PK[i*4+1]=-1;pAll=true;for(const d of RG){d.l=0;d.m.visible=false}}
