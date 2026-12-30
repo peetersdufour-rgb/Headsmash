@@ -3,7 +3,7 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (29 December 2026: build 2026-12-29a, on the test copy)
+## Where things stand (29 December 2026: build 2026-12-29a, released to the live game)
 
 Way back to 2026-12-27b on main: `git checkout e1027e8 -- index.html`. The owner: "if someone completes a world in game that it pops up like you've unlocked the next world … show the next map
 and then have two options: play next world or keep smashing. Also change up the spawn points in solo everytime you press play".
