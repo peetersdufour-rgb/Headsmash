@@ -3,7 +3,16 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (30 December 2026: build 2026-12-30a, released to the live game)
+## Where things stand (30 December 2026: build 2026-12-30b, on the test copy)
+
+Way back to 2026-12-30a on main: `git checkout 6526054 -- index.html`. The owner sent a photo of a friend's iPhone 15: the game as a narrow box in the upper half of the screen, under the clock (the wheel works now).
+
+- **An iPhone's home-screen app opened as if by a computer** (`deskFit`): the phone calls itself a Mac (most likely Safari's setting "Request Desktop Website"), so the rule of 30a for iPhones did not count, and the page was told
+  about half the height. Known by the shape of the screen now; the size comes from the screen, less the clock's strip. Also for a page laid out 980 wide and shrunk (fewer pixels drawn then). iPads stay as they were.
+- **Settings** ends with one small line: version and the sizes the phone reports. A screenshot of it explains a wrong picture.
+- `node tests/scrtest.js desk`; 30a gives the box of the photo there. Not tried on a real iPhone; that the setting is the cause is a guess that fits.
+
+## Before that (30 December 2026: build 2026-12-30a, released to the live game)
 
 Way back to 2026-12-29a on main: `git checkout 04e30fc -- index.html manifest.webmanifest`. The owner: a friend's iPhone 15 had "a small rectangle on the top left" as loading screen and a wheel that jumped
 to its prize; "most people's phones … doesn't fill up their phone completely … even when they add it as an app".
