@@ -3,7 +3,18 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (29 December 2026: build 2026-12-29a, released to the live game)
+## Where things stand (30 December 2026: build 2026-12-30a, on the test copy)
+
+Way back to 2026-12-29a on main: `git checkout 04e30fc -- index.html manifest.webmanifest`. The owner: a friend's iPhone 15 had "a small rectangle on the top left" as loading screen and a wheel that jumped
+to its prize; "most people's phones … doesn't fill up their phone completely … even when they add it as an app".
+
+- **Start picture:** it was measured once and on the window's `resize` only. A page that opens in a small box and gets the whole screen later, without that event, kept a small picture. It follows its own box now (ResizeObserver).
+- **iPhone app:** always the size of the screen (`IPHO` in `fitApp`). Before, only when the page was told at most 64 units too little; more left a strip at the bottom. The size is checked every 2 s in the browser too.
+- **Android:** the home screen app asks for full screen (`display_override`), in the browser the first tap does. An iPhone's browser keeps its bars: only the home screen app fills the screen there.
+- **Reduce Motion** (an iPhone setting): the wheel turns like for everybody (it was skipped), and the loading dots show.
+- `tests/scrtest.js`; with `PAGE=<old index.html>` it shows the old faults. Not tried on a real iPhone.
+
+## Before that (29 December 2026: build 2026-12-29a, released to the live game)
 
 Way back to 2026-12-27b on main: `git checkout e1027e8 -- index.html`. The owner: "if someone completes a world in game that it pops up like you've unlocked the next world … show the next map
 and then have two options: play next world or keep smashing. Also change up the spawn points in solo everytime you press play".
