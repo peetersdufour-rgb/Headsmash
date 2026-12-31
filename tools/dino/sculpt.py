@@ -123,3 +123,87 @@ def build(solids,q=1.):
             f=F[M==k]
             if len(f):o.setdefault(mt,[]).append((V[f].reshape(-1,3),N[f].reshape(-1,3)))
     return {m:(np.vstack([x[0] for x in L]),np.vstack([x[1] for x in L])) for m,L in o.items()}
+
+# ---- the darker, wilder look: colours that run into each other, small sharp eyes, single leaves ----
+def lin(h):
+    c=np.array([int(h[i:i+2],16)/255 for i in(1,3,5)]);return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
+cl=lambda x:np.clip(x,0,1)
+sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(cl((x-a)/(b-a)))
+def tapbox(p,A0,A1,h0,h1,r,k=0):
+    """a box from A0 to A1 whose half width and half height change on the way: skulls, jaws"""
+    A0,A1=np.array(A0,float),np.array(A1,float);d=A1-A0;L=np.linalg.norm(d);d/=L;up=np.array((0,1.,0));up=up-d*(up@d);up/=np.linalg.norm(up);sd=np.cross(up,d);q=[p[i]-A0[i] for i in range(3)]
+    z=q[0]*d[0]+q[1]*d[1]+q[2]*d[2];y=q[0]*up[0]+q[1]*up[1]+q[2]*up[2];x=q[0]*sd[0]+q[1]*sd[1]+q[2]*sd[2];t=np.clip(z/L,0,1);t=t**(1+k)
+    a=np.abs(x)-(h0[0]+(h1[0]-h0[0])*t)+r;b=np.abs(y)-(h0[1]+(h1[1]-h0[1])*t)+r;c=np.abs(z-L/2)-L/2+r
+    return np.sqrt(np.maximum(a,0)**2+np.maximum(b,0)**2+np.maximum(c,0)**2)+np.minimum(np.maximum(np.maximum(a,b),c),0)-r
+class P:
+    """a finished piece: triangles with their own colours. kind: which surface (skin, bark, rock, leaf, horn, eye, wet, lava)"""
+    def __init__(s,V,N,C,kind):s.V,s.N,s.C,s.kind=np.asarray(V,float).reshape(-1,3),np.asarray(N,float).reshape(-1,3),np.asarray(C,float).reshape(-1,3),kind
+def ball(c,r,R,col,kind,m=12,n=18):
+    R=np.eye(3) if R is None else R;r=np.array((r,)*3 if np.isscalar(r) else r,float);V=[];F=[]
+    for i in range(m+1):
+        for j in range(n):t=np.pi*i/m;a=2*np.pi*j/n;V.append((np.sin(t)*np.cos(a),np.cos(t),np.sin(t)*np.sin(a)))
+    for i in range(m):
+        for j in range(n):
+            a,b,c_,d=i*n+j,i*n+(j+1)%n,(i+1)*n+j,(i+1)*n+(j+1)%n
+            if i:F.append((a,b,d))
+            if i<m-1:F.append((a,d,c_))
+    U_=np.array(V);N=U_/r;N/=np.linalg.norm(N,axis=1,keepdims=True);V=(U_*r)@R.T+np.array(c,float);N=N@R.T;F=np.array(F);cc=col(U_[F].reshape(-1,3)) if callable(col) else np.tile(lin(col),(len(F)*3,1));return P(V[F],N[F],cc,kind)
+def basis(d,up=(0,1,0)):
+    d=np.array(d,float);d/=np.linalg.norm(d);x=np.cross(up,d);x/=np.linalg.norm(x);return np.stack([x,np.cross(d,x),d],1)
+def eye(c,r,look,iris='#e8a11c',ring='#7c2c08'):
+    """an eyeball on both sides, with a slit for a pupil"""
+    o=[]
+    for s in(-1,1):
+        B=basis((look[0]*s,look[1],look[2]));C=(c[0]*s,c[1],c[2]);a,b=lin(iris),lin(ring);o.append(ball(C,r,B,lambda u:a+(b-a)*sm(.95,.62,u[:,2:3]),'eye',14,20))
+        o.append(ball(np.array(C)+B[:,2]*r*.8,(r*.15,r*.62,r*.24),B,'#050403','eye',8,10));o.append(ball(np.array(C)+B@np.array((.3*s*-1,.36,.86))*r,r*.13,None,'#ffffff','eye',6,8))
+    return o
+def lids(q,c,r,look,open_=(.42,.55),tilt=.35):
+    """thick skin over and under the eye; tilt: how grim"""
+    B=basis(look);l=loc(q,c,B);d=ell(q,c,r*1.3);up=l[1]-l[2]*0-tilt*l[0]*np.sign(1)-open_[0]*r;lo=-l[1]-open_[1]*r;return np.maximum(d,-np.maximum(up,lo))
+def cones(L,m='horn',col='#cdbf9b',tip=None,seg=7,ring=3):
+    """many teeth, claws, spikes at once: (from, to, thickness, bend)"""
+    V=[];N=[];C=[];c0,c1=lin(col),lin(tip or col)
+    for a,b,r,bend in L:
+        a,b=np.array(a,float),np.array(b,float);bend=np.array(bend,float);pr=None
+        for k in range(ring+1):
+            t=k/ring;c=a+(b-a)*t+bend*(t*(1-t)*4*.5);T=(b-a)+bend*(1-2*t)*2;T/=np.linalg.norm(T);B=basis(T,(1,0,0) if abs(T[1])>.9 else (0,1,0));w=r*(1-t)**.8+1e-4
+            ang=np.arange(seg)*2*np.pi/seg;n=np.cos(ang)[:,None]*B[:,0]+np.sin(ang)[:,None]*B[:,1];cur=(c+n*w,n,c0+(c1-c0)*t)
+            if pr:
+                for j in range(seg):
+                    i=(j+1)%seg;Q=[(pr,j),(pr,i),(cur,i),(pr,j),(cur,i),(cur,j)]
+                    for g,x in Q:V.append(g[0][x]);N.append(g[1][x]);C.append(g[2])
+            pr=cur
+    return P(V,N,C,m)
+def blade(a,d,up,L,W,cols,droop=.3,seg=3,fold=.25,wide=.42):
+    """one leaf or feather: from a along d, L long, W wide; cols: middle, edge"""
+    a=np.array(a,float);B=basis(d,up);V=[];N=[];C=[];pr=None
+    for k in range(seg+1):
+        t=k/seg;w=W*(np.sin(np.pi*min(1,t**(.6/wide*.6)))+.06) if k<seg else 0;c=a+B[:,2]*L*t-np.array(up,float)*droop*L*t*t;T=B[:,2]-np.array(up,float)*droop*2*t;T/=np.linalg.norm(T);n=np.cross(T,B[:,0]);n/=np.linalg.norm(n);l=c-B[:,0]*w+n*w*fold;r=c+B[:,0]*w+n*w*fold;cur=(l,c,r,n,t)
+        if pr is not None:
+            for x,y,z in((pr,0,1),(pr,1,2)) and [(0,1,-1),(1,2,1)]:
+                nn=[]
+                for g in(pr,cur):m=g[3]+B[:,0]*(-z)*fold*0;nn.append(m)
+                for g,i in((pr,x),(pr,y),(cur,y),(pr,x),(cur,y),(cur,x)):V.append(g[i]);N.append(g[3]+B[:,0]*(i-1)*-.35);C.append(cols[0] if i==1 else cols[1])
+        pr=cur
+    return V,N,C
+def leaves(L,kind='leaf'):
+    V=[];N=[];C=[]
+    for x in L:V+=x[0];N+=x[1];C+=x[2]
+    N=np.array(N);N/=np.linalg.norm(N,axis=1,keepdims=True);return P(V,N,C,kind)
+class K_(S):
+    """a solid with running colours: tone = [(how much (p, n) 0..1, colour)]"""
+    def __init__(s,f,col,kind,tris,bx,tone=(),paint=(),n=2.2e6):S.__init__(s,f,col,tris,bx,[(a,b,w) for a,b,w,*_ in paint],n);s.kind=kind;s.tone=tone;s.kinds=[kind]+[(x[3] if len(x)>3 else kind) for x in paint]
+def pieces(L,q=1.):
+    o=[]
+    for s in L:
+        if isinstance(s,P):o.append(s);continue
+        V,F,M,N=mesh(s,q);fc=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]])
+        if np.sum(fc*N[F].sum(1))<0:F=F[:,::-1]
+        for k,c in enumerate([s.mat]+[x[1] for x in s.paint]):
+            f=F[M==k]
+            if not len(f):continue
+            v,n=V[f].reshape(-1,3),N[f].reshape(-1,3);C=np.tile(lin(c),(len(v),1))
+            if k==0:
+                for fn,c2 in s.tone:w=cl(fn([v[:,0],v[:,1],v[:,2]],n))[:,None];C=C+(lin(c2)-C)*w
+            o.append(P(v,n,C,s.kinds[k]))
+    return o
