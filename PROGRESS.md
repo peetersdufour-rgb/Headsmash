@@ -3,10 +3,10 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (31 December 2026: build 2026-12-31d, on the test copy; the live game is 2026-12-31b)
+## Where things stand (31 December 2026: build 2026-12-31e, on the test copy; the live game is 2026-12-31b)
 
-- **Dino Island, a small test area** for map 4: the test copy with `?dino`. Ten approved models and five fillers in light versions, an island to walk around and smash, three kinds of dinosaurs walking about. It is there to judge the look
-  (dark and realistic next to the soft characters) and the speed on a phone before the remaining models are made. Nothing changes for players: without that address, and on the live address, none of it is there. How it is made: `tools/dino/README.md`.
+- **Dino Island, a small test area** for map 4, on the normal test link. Ten approved models and five fillers in light versions, an island to walk around and smash, three kinds of dinosaurs walking about. It is there to judge the look
+  (dark and realistic next to the soft characters) and the speed on a phone before the remaining models are made. Nothing changes for players: on the live address none of it is there. How it is made: `tools/dino/README.md`.
 - Not there yet: own sounds and loose pieces, an erupting volcano, other animals and plants, Multiplayer layouts. Not tried: a real iPhone.
 
 ## Before that (31 December 2026: build 2026-12-31b, released to the live game)
