@@ -63,6 +63,9 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | abpow.js | the eight abilities bought with coins: what each does, stopped halfway, all pairs, rivals using them; `a`, `b`, `c` are parts to run side by side |
 | abbal.js | whole matches of equal rivals with random pairs: the score of those who carried each ability against the mean. `node abbal.js <matches> <skill> <city\|candy>`, slow |
 | ptab.js | the same eight in a party of two: used by the guest and by the host, seen on the other screen (party server on 8787) |
+| mdltest.js | worlds from the internet: `a` the trial world from the list to playing it from the device, `b` damaged, cut-off, unsafe and newer ones, `c` as a store app, no database, data saver, `d` unlocking, taken away and back, `e` pictures (own web server; parts side by side) |
+| ptmap.js | a party in a world only the host has: the guest gets it in the waiting room, with `late` at the start of the match (site on 8765, party server on 8787) |
+| wkmdl.js | a world from the internet in real WebKit, played from the device (as wkoff.js) |
 | scrtest.js | `box`: a page that opens in a small box and gets the whole screen later; `app`: iPhone apps that are told too little height; `desk`: an iPhone app opened as if by a computer; `droid`: an Android browser goes full screen with the first tap; `wheel`: with Reduce Motion the wheel still turns. `PAGE=<old index.html>` shows the faults of an older version |
 | gztest.js | The city's models load from the small gzip file on every phone: unpacked by the browser, or by the page's own reader where it has none (iPhones before iOS 16.4), and from the big file if the small one is missing; the same bytes in all three cases |
 | hostcheck2.js | The published page in a browser (address and a local three.js as arguments): the start plays to its end, Locker and Shop open, no page errors, no missing files |
