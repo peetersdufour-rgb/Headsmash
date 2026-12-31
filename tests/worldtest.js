@@ -74,6 +74,6 @@ if(PART.includes('c')){
   // 10. a save that points at a world it has not opened, or that is not out
   for(const m of['candy','tropical']){const p=await page({map:m,wbar:{city:100}});await p.W("objs.length>0");await p.E('playSolo()');T(await p.W("state==='play'")&&(await p.E('MAPID'))==='city',m+' chosen but not open: Solo plays Suburban City');await p.context().close()}
   // 11. ?candy opens Candy Kingdom for a try, on the test copy only (site/test is a link to the site itself)
-  for(const [u,want] of[['http://localhost:8765/test/index.html?candy','city,candy'],['http://localhost:8765/index.html?candy','city']]){const p=await page({map:'city',wbar:{city:100}},{url:u});await p.W("objs.length>0");const q=await p.E("save.maps.join()+'|'+save.map+'|'+save.wbar.city");
-    T(q===(want==='city'?'city|city|100':'city,candy|candy|100'),u.replace(/.*8765/,'')+': '+q);if(want!=='city')T(await p.W("MAPK==='candy:solo'",60000),'  and it stands behind the menus');T(p.errs.length===0,'  no page errors '+p.errs.slice(0,2));await p.context().close()}}
+  for(const [u,want] of[['http://localhost:8765/test/index.html?candy','city,dino,candy'],['http://localhost:8765/index.html?candy','city']]){const p=await page({map:'city',wbar:{city:100}},{url:u});await p.W("objs.length>0");const q=await p.E("save.maps.join()+'|'+save.map+'|'+save.wbar.city");
+    T(q===(want==='city'?'city|city|100':'city,dino,candy|candy|100'),u.replace(/.*8765/,'')+': '+q);if(want!=='city')T(await p.W("MAPK==='candy:solo'",60000),'  and it stands behind the menus');T(p.errs.length===0,'  no page errors '+p.errs.slice(0,2));await p.context().close()}}
 await b.close();console.log(bad?bad+' FAILED':'ALL PASS',ok)})();
