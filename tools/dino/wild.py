@@ -283,4 +283,37 @@ def grass():
     R=np.random.RandomState(12);FE=[];g=[lin(x) for x in('#1b2c10','#3f5a1f','#6b7030')]
     for i in range(46):a=R.uniform(0,6.28);r=np.sqrt(R.rand())*.75;FE.append(blade((np.cos(a)*r,-.03,np.sin(a)*r),(np.cos(a)*.5+R.normal(0,.2),1,np.sin(a)*.5+R.normal(0,.2)),(np.sin(a),.2,np.cos(a)),R.uniform(.35,1.0),.035,(g[0],g[1+(i%5==0)]),.45,3,.2))
     return [leaves(FE)]
-MODELS=dict(trex=('T. Rex',trex,15),longneck=('Long-Neck',longneck,28),trike=('Triceratops',trike,10),runner=('Raptor',runner,3.4),turtle=('Armored Tortoise',turtle,7),palm=('Palm Tree',palm,10),jungle=('Jungle Giant',jungle,26),flower=('Biting Plant',flower,5),nest=('Nest',nest,3),volcano=('Volcano',volcano,130),fern=('Fern',fern,1.8),rock=('Rock',rock,2.4),grass=('Grass',grass,.7))
+def shroom():
+    o=[];R=np.random.RandomState(3)
+    for x,z,k in((0,0,1.),(.62,.3,.62),(-.5,.42,.5),(.2,-.55,.42)):
+        a=R.uniform(-.12,.12);t=(x+a*k,1.05*k,z);o.append(P(*tubemesh([(x,0,z,.17*k),(x+a*.4*k,.5*k,z,.12*k),t+(.1*k,)],'#a99c80',7),'horn'))
+        cap=lambda p,t=t,k=k:smax(ell(p,(t[0],t[1]-.08*k,t[2]),(.62*k,.5*k,.62*k)),t[1]-.02*k-p[1],.08*k)
+        o.append(K_(cap,'#3a5f6b','horn',520,((t[0]-.8*k,t[1]-.3*k,t[2]-.8*k),(t[0]+.8*k,t[1]+.7*k,t[2]+.8*k)),[(lambda p,n,t=t,k=k:sm(.35,.0,np.hypot(p[0]-t[0],p[2]-t[2])/k)*.7,'#16242e'),(lambda p,n:sm(-.1,-.7,n[:,1]),'#6fd0b4'),(lambda p,n:sm(.45,.7,noise(p,6,4))*.9,'#8fd8c0')],n=2e5))
+    return o
+def crystal():
+    V=[];N=[];C=[];R=np.random.RandomState(5);c0,c1=lin('#2a0f2c'),lin('#b04a9c')
+    for i in range(9):
+        a=i*2.4;r=.16+.38*(i/9);L=R.uniform(.8,1.9)*(1-.35*i/9)+.25;w=.12+.13*L*.5;d=np.array((np.sin(a)*.5*r*2,1,np.cos(a)*.5*r*2));d/=np.linalg.norm(d);B=basis(d,(1,0,0));b=np.array((np.sin(a)*r,-.05,np.cos(a)*r));Q=[b+(np.cos(k*1.0472)*B[:,0]+np.sin(k*1.0472)*B[:,1])*w for k in range(6)];U_=[q+d*L*.78 for q in Q];T=b+d*L
+        for k in range(6):
+            j=(k+1)%6
+            for t,c in(((Q[k],Q[j],U_[j]),(c0,c0,c1)),((Q[k],U_[j],U_[k]),(c0,c1,c1)),((U_[k],U_[j],T),(c1,c1,c1*1.5))):
+                n=np.cross(t[1]-t[0],t[2]-t[0]);n/=np.linalg.norm(n);n=n*np.sign(n@(t[0]-b-d*((t[0]-b)@d))) if abs(n@(t[0]-b-d*((t[0]-b)@d)))>1e-6 else n
+                V+=list(t);N+=[n]*3;C+=list(c)
+    return [P(V,N,C,'wet')]
+def bones():
+    o=[];
+    for i in range(7):
+        z=-1.5+i*.5;h=1.35*np.sin(.5+i*.36)+.35
+        for s in(-1,1):o.append(P(*tubemesh(spline([(0,h*.92,z,.07),(s*h*.55,h*.98,z+.05,.075),(s*h*.78,h*.45,z+.14,.06),(s*h*.5,.02,z+.3,.03)],3),'#a89a78',5),'horn'))
+    o.append(P(*tubemesh([(0,.35,-3.1,.05),(0,.85,-2.2,.1),(0,1.35,-1.1,.15),(0,1.6,0,.16),(0,1.35,1.2,.14),(0,.8,2.0,.12)],'#b8aa86',6),'horn'))
+    sk=K_(lambda p:(lambda q:smax(smax(U(.1,box(p,(0,.55,2.45),(.42,.36,.42),.2),tapbox(p,(0,.5,2.6),(0,.32,3.7),(.36,.3),(.2,.14),.1)),-ell(q,(.36,.68,2.62),(.2,.17,.2)),.05),-ell(q,(.12,.5,3.5),(.08,.08,.12)),.03))(mir(p)),'#b8aa86','horn',900,((-.6,0,1.9),(.6,1.1,3.9)),[(lambda p,n:sm(.35,.1,p[1])*.6,'#4a3d2a')],n=5e5)
+    return o+[sk,cones([((s*(.3-.12*i/6),.36-.02*i,2.8+i*.13),(s*(.29-.12*i/6),.12,2.8+i*.13),.045,(0,0,0)) for s in(-1,1) for i in range(7)],'horn','#cdbf9b')]
+def log():
+    f=lambda p:smax(rc(p,(-1.9,.42,0),(1.9,.38,.1),.46,.38)+.05*noise(p,3,2),-rc(p,(-2.6,.46,0),(-1.3,.44,0),.3,.2),.05)
+    R=np.random.RandomState(2);g=[lin('#22330f'),lin('#4e6a22')]
+    FE=[blade((x,.78,R.uniform(-.2,.2)),(R.normal(0,.6),1,R.normal(0,.6)),(R.normal(),.1,R.normal()),R.uniform(.25,.5),.06,(g[0],g[1]),.5,3,.2) for x in R.uniform(-1.5,1.6,26)]
+    return [K_(f,'#4b3a2a','bark',1500,((-2.5,-.2,-.7),(2.5,1.1,.7)),[(lambda p,n:sm(.2,.8,n[:,1]+.3*noise(p,2,4))*.85,'#3d5220'),(lambda p,n:sm(-1.9,-2.2,p[0])*.7,'#8a6d48')],n=6e5),P(*tubemesh([(.6,.6,0,.16),(.9,1.2,.1,.09),(.85,1.55,.12,.05)],'#4b3a2a',6),'bark'),leaves(FE)]
+def egg():
+    f=lambda p:ell([p[0],np.where(p[1]>.62,(p[1]-.62)*.78,p[1]-.62),p[2]],(0,0,0),(.55,.62,.55))
+    return [K_(f,'#9c9276','horn',500,((-.8,-.1,-.8),(.8,1.7,.8)),[(lambda p,n:sm(.15,.4,noise(p,7,3))*.85,'#46402a'),(lambda p,n:sm(.5,.1,p[1])*.6,'#3a3020')],n=2e5)]
+MODELS=dict(trex=('T. Rex',trex,15),longneck=('Long-Neck',longneck,28),trike=('Triceratops',trike,10),runner=('Raptor',runner,3.4),turtle=('Armored Tortoise',turtle,7),palm=('Palm Tree',palm,10),jungle=('Jungle Giant',jungle,26),flower=('Biting Plant',flower,5),nest=('Nest',nest,3),volcano=('Volcano',volcano,130),fern=('Fern',fern,1.8),rock=('Rock',rock,2.4),grass=('Grass',grass,.7),shroom=('Glow Shrooms',shroom,1.3),crystal=('Crystals',crystal,2.2),bones=('Old Bones',bones,2.4),log=('Fallen Log',log,1.7),egg=('Dino Egg',egg,1.1))
