@@ -3,7 +3,7 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (31 December 2026: build 2026-12-31b, on the test copy)
+## Where things stand (31 December 2026: build 2026-12-31b, released to the live game)
 
 Way back to 2026-12-31a on main: `git checkout e18998f -- index.html`. The owner is getting ready for the App Store and Google Play and asked for new maps without a store update: "build the map downloader", and "under the
 multiplayer screen remove the thing that says against ai opponents".
