@@ -3,7 +3,7 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (30 December 2026: build 2026-12-30c, on the test copy)
+## Where things stand (31 December 2026: build 2026-12-30c, released to the live game)
 
 - **Locker: a tab Abilities** (between Characters and Trails): the two slots on top, every ability below; a tap puts it in the chosen slot. The two round buttons on the home screen open it at their own slot; the separate screen
   for abilities is gone. Same six abilities, same rules, choices kept. `node tests/ablktest.js`.
