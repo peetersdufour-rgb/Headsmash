@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
 <link rel="icon" type="image/png" href="icon-192.png?v=5">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'],W=localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world');if(W==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else if(W==='toybox'){PRE.d='toybox';PRE.v='1.0.0';F.push('solo.bin.gz')}else F.push('far.json','far.bin.gz');for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
+<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'],W=localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world');if(W==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else if(W==='toybox'){PRE.d='toybox';PRE.v='1.0.0';F.push('solo.bin.gz')}else if(!W||W==='city')F.push('far.json','far.bin.gz');else F=[];for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
 <link rel="preload" href="lib/fonts/lilita.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="lib/fonts/nunito.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>/* the letters: Lilita One and Nunito (SIL Open Font License, lib/fonts) */
@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-31a';
+const BUILD='2026-12-31b';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -2288,7 +2288,7 @@ function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multi
   for(let i=0;i<6;i++){const p=FRU.planes[i];PLA[i*4]=p.normal.x;PLA[i*4+1]=p.normal.y;PLA[i*4+2]=p.normal.z;PLA[i*4+3]=p.constant}
   const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;FARD=scene.fog?scene.fog.far:camera.far;
   // the clouds float higher for a giant, whose camera would otherwise look down through them
-  {const A=cloudIM.instanceMatrix.array,S=CLD.src,ox=cloudIM.position.x,oy=cloudIM.position.y=state!=='menu'&&!BRI.on&&!INT.on?Math.max(0,cy-88):0;let k=0;for(let i=0;i<CLD.n;i++){const o=i*16,x=S[o+12]+ox,y=S[o+13]+oy,z=S[o+14],R=Math.hypot(S[o],S[o+1],S[o+2])*1.1;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(S.subarray(o,o+16),k*16);k++}cloudIM.count=k;cloudIM.visible=k>0&&MAPID!=='toybox';if(k)upd(cloudIM.instanceMatrix,k*16)}
+  {const A=cloudIM.instanceMatrix.array,S=CLD.src,ox=cloudIM.position.x,oy=cloudIM.position.y=state!=='menu'&&!BRI.on&&!INT.on?Math.max(0,cy-88):0;let k=0;for(let i=0;i<CLD.n;i++){const o=i*16,x=S[o+12]+ox,y=S[o+13]+oy,z=S[o+14],R=Math.hypot(S[o],S[o+1],S[o+2])*1.1;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(S.subarray(o,o+16),k*16);k++}cloudIM.count=k;cloudIM.visible=k>0&&lookOf(MAPID)!=='toys';if(k)upd(cloudIM.instanceMatrix,k*16)}
   for(const f of FOREST){const A=f.im.instanceMatrix.array,Q=f.sp;let k=0;for(let i=0;i<f.n;i++){const x=Q[i*4],y=Q[i*4+1],z=Q[i*4+2],R=Q[i*4+3],dx=x-cx,dz=z-cz;if(dx*dx+dz*dz>(FARD+R)*(FARD+R))continue;let out=false;for(let p=0;p<24;p+=4)if(PLA[p]*x+PLA[p+1]*y+PLA[p+2]*z+PLA[p+3]<-R){out=true;break}if(out)continue;A.set(f.src.subarray(i*16,i*16+16),k*16);k++}f.im.count=k;f.im.visible=k>0;if(k)upd(f.im.instanceMatrix,k*16)}
   for(let i=0;i<ISL.length;i++){const s=ISL[i];s.n=s.fn=0;s.sh=false}blobN=0;
   for(let i=0;i<CL.length;i++){const c=CL[i],hy=c.mh*.5,R=CELL*.72+c.mb+hy,dx=c.x-cx,dy=hy-cy,dz=c.z-cz,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d-R>Math.min(FARD,c.mc*LODK))continue;
@@ -3606,7 +3606,9 @@ function resetWorld(){TOY.t=0;dying=[];goneL=[];growing=[];FADE.length=0;MAGL.le
    paint and are drawn through the same per-template instance sets as everything else. A pack is about 30 MB once unpacked, so only the
    one on screen is kept: on the way to the other world its files are fetched first, then the old pack goes, then the new one is unpacked. */
 const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.4.0'],toybox:['toybox','1.0.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
-const subNew=m=>({m,v:PACKS[m][1],base:new URL('assets/'+PACKS[m][0]+'/',document.baseURI).href,kit:null,raw:null,bin:null,zraw:null,zbin:null,kp:null,op:null,lay:{},lp:{},g:[],tp:{},mat:CM.n,err:''});
+// DLM: the worlds that came later over the internet (see "worlds from the internet"). lookOf: whose material, pieces and sounds a world uses
+const DLM={},LKB={candy:'candy',toys:'toybox'},lookOf=m=>DLM[m]?DLM[m].look:m==='toybox'?'toys':m==='candy'?'candy':'city';
+const subNew=m=>({m,v:PACKS[m][1],base:DLM[m]?DLM[m].base:new URL('assets/'+PACKS[m][0]+'/',document.baseURI).href,kit:null,raw:null,bin:null,zraw:null,zbin:null,kp:null,op:null,lay:{},lp:{},g:[],tp:{},mat:CM.n,err:''});
 const SUBS={};for(const m in PACKS)SUBS[m]=subNew(m);
 let SUB=SUBS.city,subWant='city',SUBM=null,DECO=[];   // SUB: the pack in use; subWant: the world last asked for; SUBM: the layout being played (null in a procedural world); DECO: roads and scenery (drawn, never hit)
 const subKey=M=>M&&M.br?'royale':M&&M.solo?'solo':'classic';
@@ -3614,10 +3616,12 @@ const subKey=M=>M&&M.br?'royale':M&&M.solo?'solo':'classic';
 // One that is still on its way when it is needed is waited for instead of being fetched twice
 const FARF=['far.json','far.bin.gz'];   // the city's far models (tools/suburban_far.mjs). They keep the pack's version: give them a new name when they change
 const WARM=new Map(),WARMD=new Set(),SUBBAD=new Set();   // SUBBAD: worlds whose files would not unpack: the next try gets them from the server, not from the store
-function subWarm(m,ks){const S=SUBS[m];if(!S||navigator.connection&&navigator.connection.saveData)return;const L=S.kit?[]:['kit.json','kit.bin.gz',...(m==='city'?FARF:[])];for(const k of ks)if(!S.lay[k])L.push(k+'.json',...(m==='city'?[]:[k+'.bin.gz']));
+function subWarm(m,ks){const S=SUBS[m];if(!S||DLM[m]||navigator.connection&&navigator.connection.saveData)return;const L=S.kit?[]:['kit.json','kit.bin.gz',...(m==='city'?FARF:[])];for(const k of ks)if(!S.lay[k])L.push(k+'.json',...(m==='city'?[]:[k+'.bin.gz']));
   for(const f of L){const u=S.base+f+'?v='+S.v;if(WARMD.has(u)||WARM.has(u))continue;const p=fetch(u,{cache:'force-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});WARM.set(u,p);p.then(()=>{WARMD.add(u);WARM.delete(u)},()=>WARM.delete(u))}}
 // a file of a pack: from the head start the page gave it, from the browser's store (its address names its version, so a stored copy is right), or from the server
-function subGet(S,f,bin){const u=S.base+f+'?v='+S.v,W=WARM.get(u);if(W)return W.then(b=>bin?b.slice(0):JSON.parse(new TextDecoder().decode(b))).catch(()=>{WARM.delete(u);return subGet(S,f,bin)});
+function subGet(S,f,bin){const D=DLM[S.m];if(!D)return subNet(S,f,bin);const as=b=>bin?b:JSON.parse(new TextDecoder().decode(b)),bad=SUBBAD.has(S.m);
+  return(bad?Promise.resolve(null):mdbGet(D,f)).then(b=>b?as(b):subNet(S,f,1).then(b=>{if(bad)mdbPut(D,f,b.slice(0)).catch(()=>{});return as(b)}))}
+function subNet(S,f,bin){const u=S.base+f+'?v='+S.v,W=WARM.get(u);if(W)return W.then(b=>bin?b.slice(0):JSON.parse(new TextDecoder().decode(b))).catch(()=>{WARM.delete(u);return subNet(S,f,bin)});
   const P=window.PRE&&PRE.d===PACKS[S.m][0]&&PRE.v===S.v&&PRE[f],go=()=>fetch(u,{cache:SUBBAD.has(S.m)?'reload':'force-cache'}).then(r=>r.ok?r:fetch(u,{cache:'reload'}));if(P)PRE[f]=null;
   return(P?P.then(r=>r.ok?r:go(),go):go()).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()})}
 // the big files come gzipped and are unpacked by the browser (iOS 16.4 and later), else by gunz() in a worker (here where none can start), so older phones do not
@@ -3666,7 +3670,7 @@ function ckKit(j){let o=0;const G=j.G=[];j.geoms=j.geoms.map(r=>{const q={v:r[0]
 function farKit(S,j,z){const F=z[0].far;for(const id in F){const a=j.assets[id],r=F[id];if(!a)continue;const g=j.geoms[a.g];a.z=j.geoms.length;j.geoms.push({v:r[0],i:r[1],op:r[2],on:r[3],oc:r[4],or:r[5],oi:r[6],c:g.c,s:g.s,z:1})}S.zraw=z[1]}
 // step 2: unpacked and ready to build. When it is another world's turn, the one on screen goes first, with its pack
 function subOpen(k,m){const S=SUBS[m],L=S.lay[k];if(SUB!==S){const O=SUB;worldClear();SUB=S;subDrop(O);audWorld()}
-  if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>S.zraw?subGunz(S.zraw).then(z=>{S.zbin=z;return b},()=>b):b).then(b=>{S.raw=S.zraw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;{const t=m==='toybox';palCalm(S.kit.mats,t?.9:.86);palCalm(S.kit.gmats,t?.92:.78);palSet(CM.p,S.kit.mats);palSet(t?CM.pt:CM.pg,S.kit.gmats)}dbLoad(m)}}).catch(e=>{SUBBAD.add(m);S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
+  if(!S.op)S.op=(S.kit.fmt===2?ckWork(S.raw,S.kit.G,S.kit.sec):subGunz(S.raw).catch(e=>{if(m==='city')return subGet(S,'kit.bin',1);throw e})).then(b=>S.zraw?subGunz(S.zraw).then(z=>{S.zbin=z;return b},()=>b):b).then(b=>{S.raw=S.zraw=null;S.bin=b;if(S.kit.fmt===2){S.mat=CM.p;{const t=lookOf(m)==='toys';palCalm(S.kit.mats,t?.9:.86);palCalm(S.kit.gmats,t?.92:.78);palSet(CM.p,S.kit.mats);palSet(t?CM.pt:CM.pg,S.kit.gmats)}dbLoad(m)}}).catch(e=>{SUBBAD.add(m);S.op=S.kp=null;S.kit=null;S.err=String(e);throw e});
   if(L.raw&&!L.op)L.op=ckWork(L.raw,L.gnd.flatMap(r=>[r[0],r[1]]),L.gsec).then(b=>{L.raw=null;L.gb=b}).catch(e=>{SUBBAD.add(m);S.lay[k]=S.lp[k]=null;S.err=String(e);throw e});
   return Promise.all([S.op,L.op]).then(r=>{SUBBAD.delete(m);return r})}
 // a pack goes: its models on the graphics chip, their instance sets and what was cut from them
@@ -4144,7 +4148,7 @@ function pgDefaults(s){s.xp=Math.max(0,Math.round(+s.xp||0));s.lvClaim=Math.max(
   s.st.br=Object.assign({n:0,pl:0,t3:0,best:0,sv:0,svx:0},s.st.br&&typeof s.st.br==='object'?s.st.br:{});
   for(const k of['mm','bestM','bestW'])if(!s[k]||typeof s[k]!=='object')s[k]={};delete s.cm;delete s.cmC;
   s.wp=Math.max(0,Math.round(+s.wp||0));
-  if(!s.wbar||typeof s.wbar!=='object'){s.wbar={};s.wbT=null;pgBarMigrate(s)}else pgBarScale(s);s.wbT=Object.assign({},PRG.bar);for(const m in s.wbar)s.wbar[m]=PRG.bar[m]?clamp(Math.round(+s.wbar[m]||0),0,PRG.bar[m]):0;pgBarKeep(s);
+  if(!s.wbar||typeof s.wbar!=='object'){s.wbar={};s.wbT=null;pgBarMigrate(s)}else pgBarScale(s);s.wbT=Object.assign({},s.wbT,PRG.bar);for(const m in s.wbar)s.wbar[m]=PRG.bar[m]?clamp(Math.round(+s.wbar[m]||0),0,PRG.bar[m]):MAPS[m]?0:Math.max(0,Math.round(+s.wbar[m]||0));pgBarKeep(s);
   // wl: the wheels. d: the free one (the day it was last opened, spins used that day), c: spins ever, so two open windows cannot mix up
   if(!s.wl||typeof s.wl!=='object')s.wl={};if(!s.wl.d||typeof s.wl.d!=='object')s.wl.d={};const w0=s.wl.d,w1=s.wh&&typeof s.wh==='object'?s.wh:{};if(w0.d==null){w0.d=w1.d|0;w0.n=w1.n|0}delete s.wh;delete s.dc;delete s.wl.s;delete s.wl.e;delete w0.sl;
   if(!chOf(s.skin)||!s.owned.includes(s.skin))s.skin='robot';if(!s.wrw||typeof s.wrw!=='object')s.wrw={};
@@ -4187,6 +4191,35 @@ function pgMigrate7(s){let n=0;for(const [k,l] of[['c','owned'],['a','accs']])OL
 const WRW={city:[[.25,{t:'coins',n:250}],[.5,{t:'coins',n:350}],[.75,{t:'coins',n:500}],[1,{t:'coins',n:1000}]],
   candy:[[.25,{t:'coins',n:400}],[.5,{t:'coins',n:600}],[.75,{t:'coins',n:800}],[1,{t:'coins',n:1500}]],
   toybox:[[.25,{t:'coins',n:500}],[.5,{t:'coins',n:750}],[.75,{t:'coins',n:1000}],[1,{t:'coins',n:2000}]]};
+/* ---- worlds from the internet, part 1: a world as data. Its models and layouts are the same files the worlds in assets/ have; everything else the game
+   needs to know about it (name, colours, bar, stars, rewards, icon) is a short entry in maps/maps.json, made by tools/add_map.py. Nothing in it is ever
+   run: every value is checked here and whatever does not fit is left out. The entries of the worlds on this device are kept in localStorage
+   (headsmash-maps), their files in a database (IndexedDB), so they are there without internet. Part 2, the downloading, is near the end. ----
+   MAPAPI: raise it when a world can need something this game did not have before; an older game then says "update" and leaves the world alone */
+const MAPAPI=1,MDLK='headsmash-maps',MDLF=['kit.json','kit.bin.gz',...['solo','classic','royale'].flatMap(k=>[k+'.json',k+'.bin.gz'])],MDLP=['isle.webp','thumb.webp'],MDLHOME='https://peetersdufour-rgb.github.io/Headsmash/';
+const MAPSRV=window.Capacitor||!/^https?:$/.test(location.protocol)?MDLHOME+'maps/':new URL('maps/',document.baseURI).href;   // the app from a store asks the website; the website asks itself
+function mdlLike(t,v){return typeof t==='string'?(t[0]==='#'&&typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:t):typeof t==='number'?(Number.isFinite(v)?clamp(v,0,10):t):Array.isArray(t)?(Array.isArray(v)&&v.length&&v.length<=12?v.map(x=>mdlLike(t[0],x)):t):t}
+// a checked entry, or null
+function mdlClean(e){try{const num=(v,a,b)=>{if(!Number.isFinite(v)||v<a||v>b)throw 0;return Math.round(v)},look=e.look;if(!/^[a-z][a-z0-9]{2,11}$/.test(e.id)||!LKB[look]||!/^[A-Za-z0-9][A-Za-z0-9 '!-]{1,21}$/.test(e.n)||!/^(\.\.\/assets\/)?[a-z0-9_-]+\/$/.test(e.dir))return null;
+    const txt=(v,d)=>typeof v==='string'&&/^[A-Za-z0-9 '!-]{2,28}$/.test(v)?v:d,files={};for(const f of[...MDLF,...MDLP]){const x=e.files[f];if(!x){if(MDLP.includes(f))continue;return null}if(!/^[0-9a-f]{64}$/.test(x[1]))return null;files[f]=[num(x[0],1,4e7),x[1]]}
+    const T0=MAPS[LKB[look]].T,T={};for(const k in T0)T[k]=mdlLike(T0[k],(e.T||{})[k]);if(!Array.isArray(e.rw)||e.rw.length!==4)return null;
+    return {id:e.id,rev:num(e.rev,1,1e6),no:num(e.no,1,1e4),look,n:e.n,T,files,dir:e.dir,base:new URL(e.dir,MAPSRV).href,bar:num(e.bar,1e4,1e7),bld:num(e.stars.bld,1,1e4),score:num(e.stars.score,1,1e7),objs:num(e.stars.objs,1,1e5),rw:e.rw.map(c=>num(c,0,5000)),
+      title:txt(e.title,e.n+' Star'),load:txt(e.load,'Building the world'),ic:typeof e.ic==='string'&&e.ic.length<4e4&&/^data:image\/(webp|png);base64,[A-Za-z0-9+/=]+$/.test(e.ic)?e.ic:''}}catch(x){return null}}
+// the world joins the others: after the last open one, in the order of their numbers
+function mapAdd(D){const id=D.id;if(MAPS[id]&&!DLM[id])return false;const nw=!DLM[id];DLM[id]=D;
+  if(nw){let i=MAPORDER.findIndex(m=>!PLAYABLE.includes(m)||DLM[m]&&DLM[m].no>D.no);MAPORDER.splice(i<0?MAPORDER.length:i,0,id);PLAYABLE.push(id)}
+  MAPS[id]={n:D.n,req:7500,time:120,city:true,ic:D.ic?'i-m-'+id:MAPS[LKB[D.look]].ic,T:D.T};PACKS[id]=[id,String(D.rev)];SUBS[id]=subNew(id);SUBTX[id]=D.load;PRG.bar[id]=D.bar;for(const k of['bld','score','objs'])PRG.mm[k][id]=D[k];
+  TITLES['mm_'+id]=D.title;ICONS['mi_'+id]=[MAPS[id].ic,D.n];WRW[id]=D.rw.map((n,i)=>[(i+1)/4,{t:'coins',n}]);
+  if(D.ic){const N='http://www.w3.org/2000/svg',old=document.getElementById('i-m-'+id),y=document.createElementNS(N,'symbol'),im=document.createElementNS(N,'image');if(old)old.remove();y.id='i-m-'+id;y.setAttribute('viewBox','0 0 48 48');for(const[k,v]of[['width',48],['height',48],['href',D.ic]])im.setAttribute(k,v);y.appendChild(im);document.getElementById('i-m-toybox').parentNode.appendChild(y)}return true}
+// the files on the device: '<world>/<version>/<file>'
+const MDB={p:null},mdbOpen=()=>MDB.p||(MDB.p=new Promise((ok,no)=>{const q=indexedDB.open((TESTB?'hs-test-':'')+'headsmash-maps',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>{q.result.onclose=q.result.onversionchange=()=>{q.result.close();MDB.p=null};ok(q.result)};q.onerror=()=>no(q.error);q.onblocked=()=>no(Error('blocked'))}).catch(e=>{MDB.p=null;throw e}));
+const mdbDo=(mode,f)=>mdbOpen().then(d=>new Promise((ok,no)=>{const t=d.transaction('f',mode),q=f(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error||Error('store'))})),mdbKey=(D,f)=>D.id+'/'+D.rev+'/'+f;
+const mdbGet=(D,f)=>mdbDo('readonly',o=>o.get(mdbKey(D,f))).then(b=>b instanceof ArrayBuffer&&b.byteLength===D.files[f][0]?b:null).catch(()=>null),mdbPut=(D,f,b)=>mdbDo('readwrite',o=>o.put(b,mdbKey(D,f)));
+const mdlList=()=>{try{const L=JSON.parse(localStorage.getItem(MDLK)||'[]');return Array.isArray(L)?L:[]}catch(e){return[]}},mdlKeep=L=>localStorage.setItem(MDLK,JSON.stringify(L));
+// ?newworld on the test copy: a trial world (Toybox Town under another name) to see the whole way it goes; ?newworld=off takes it away again
+const MDLT=TESTB&&/[?&]newworld(=|&|$)/.test(location.search)?/[?&]newworld=off/.test(location.search)?-1:1:0;if(MDLT<0)mdlKeep(mdlList().filter(e=>e&&e.id!=='demo'));
+for(const e of mdlList()){const D=mdlClean(e);if(D)try{mapAdd(D)}catch(x){console.warn('world',e.id,x)}}
+
 function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
 
 /* ---- granting: one place, so nothing can be given twice; each caller records its claim in the same save write ---- */
@@ -4538,7 +4571,7 @@ function dbDecode(r,b){const n=r.v,P=new Int16Array(b,r.op,n*3),N=new Int8Array(
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
   g.setAttribute('rme',new THREE.BufferAttribute(e,3));g.setIndex(new THREE.BufferAttribute(I.slice(),1));g.userData.rest=clamp(Math.min(...d)/m*.5,.06,.5);return g}
 LOWP=true;const DBG=RB(1,1,1,.12);LOWP=false;dbPool('cube',dbFall(DBG),520);dbPool('tet',dbFall(G.tet),320);
-function dbLoad(m){const ck=m==='candy'||m==='toybox',K=m==='toybox'?'tk':ck?'ck':'ok';if(DBR[K])return;DBR[K]=1;const b=new URL(ck?'assets/'+m+'/fx.':'assets/fx/debris.',document.baseURI).href,q='?v='+(ck?PACKS[m][1]:SUBV),get=(f,bin)=>fetch(b+f+q).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()});
+function dbLoad(m){const lk=lookOf(m),ck=lk!=='city',K=lk==='toys'?'tk':ck?'ck':'ok';if(ck)m=LKB[lk];if(DBR[K])return;DBR[K]=1;const b=new URL(ck?'assets/'+m+'/fx.':'assets/fx/debris.',document.baseURI).href,q='?v='+(ck?PACKS[m][1]:SUBV),get=(f,bin)=>fetch(b+f+q).then(r=>{if(!r.ok)throw Error(f+' HTTP '+r.status);return bin?r.arrayBuffer():r.json()});
   Promise.all([get('json'),get('bin',1)]).then(([j,bin])=>{for(const k in j.fx){const f=j.fx[k];if(DBCAP[k]&&!DBR.p[k])dbPool(k,dbDecode(j.geoms[f.g],bin),DBCAP[k])}DBR[K]=2})
     .catch(e=>{DBR[K]=-1;console.warn('debris pack:',e)})}
 // one piece: its shape, where it starts, how it is thrown, its size (longest side, metres), how long it lives, a colour (linear) and how
@@ -5108,7 +5141,7 @@ let audOC=null;const audOff=()=>audOC||(audOC=new (window.OfflineAudioContext||w
 function audDec(b){return new Promise((ok,no)=>{try{const p=(AUD.ac||audOff()).decodeAudioData(b,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
 function audDrop(n){delete AUD.spr[n];delete AUD.ld[n]}
 // a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens; its theme is fetched ahead
-const audWK=()=>SUB===SUBS.toybox?'toys':SUB===SUBS.city?'':'candy';
+const audWK=()=>{const k=lookOf(SUB.m);return k==='city'?'':k};
 function audWorld(){const w=audWK();for(const n of['candy','toys'])if(n===w)audLoad(n);else audDrop(n);if(AUD.ac&&save.mus!==false)setTimeout(()=>audRaw(mapMus()),3000)}
 // every sprite starts with a click at a known moment: where the decoder put it tells its start delay
 // (decoders differ: Chrome trims the MP3 encoder delay, WebKit leaves about 25 ms). Only the marker's own slot is searched, before the first clip
@@ -7081,12 +7114,12 @@ const GMDEC={royale:'<svg class="gdec" viewBox="0 0 360 160" preserveAspectRatio
   wreck:'<svg class="gdec" viewBox="0 0 360 160" preserveAspectRatio="none" aria-hidden="true"><g fill="#ffe08a" opacity=".32"><path d="M260 80l-60-50 34 44-70 6 70 12-40 44 66-36 10 60 14-60 56 30-36-46 70-14-72-6 30-50z"/></g></svg>',
   classic:'<svg class="gdec" viewBox="0 0 360 160" preserveAspectRatio="none" aria-hidden="true"><g fill="#ffffff" opacity=".22"><circle cx="300" cy="40" r="46"/><circle cx="250" cy="70" r="26"/></g></svg>'};
 const GMORD=['classic','royale','giant','speed','wreck'];   // every mode a party host can pick (the Multiplayer screen shows Classic and Battle Royale)
-// The Multiplayer screen: exactly three cards. Classic and Battle Royale are played against AI opponents (said on the card); Private Party is online with friends
+// The Multiplayer screen: exactly three cards. Classic and Battle Royale are played against AI opponents (said when the match starts); Private Party is online with friends
 const MPC={classic:{t:'Classic',s:'2 Minutes • Highest Score Wins',ic:'i-stats',ai:1},royale:{t:'Battle Royale',s:'16 Competitors • Last One Standing',ic:'i-crown',ai:1},
   party:{t:'Private Party',s:'Create or Join a Room with Friends',ic:'i-users'}};
 function mpCard(id){const C=MPC[id];
   return `<button class="gmc mpc m-${id}" data-mp="${id}" aria-label="${esc(C.t)}: ${esc(C.s.replace(/ • /g,', '))}. ${C.ai?'Against AI opponents':'Online with friends'}. Play"><span class="gbg"><span class="gcity"></span>${GMDEC[id]||''}</span><span class="gart" data-art="${id}"></span>
-    <span class="mtag">${ICO(C.ai?'i-chars':'i-users')}${C.ai?'VS AI OPPONENTS':'ONLINE WITH FRIENDS'}</span>
+    ${C.ai?'':`<span class="mtag">${ICO('i-users')}ONLINE WITH FRIENDS</span>`}
     <span class="mtx"><span class="mmed">${ICO(C.ic)}</span><span class="mtt"><b class="gn">${esc(C.t)}</b><small>${esc(C.s)}</small></span></span>
     <span class="mplay">${ICO('i-play')}PLAY</span></button>`}
 function modesRender(){$('modeBody').innerHTML=['classic','royale','party'].map(mpCard).join('');gmArtFill($('modeBody'))}
@@ -7575,7 +7608,7 @@ const ISB=(()=>{const V3=THREE.Vector3,TA=Math.PI*2;let G=null,MAT={},GEOS=[];
     finally{renderer.setScissorTest(false);renderer.toneMapping=tmS;renderer.toneMappingExposure=teS;if(sun.shadow.map)sun.shadow.map.dispose();for(const g of GEOS)g.dispose();for(const k in MAT)MAT[k].dispose();G=null;GEOS=[];MAT={};resize()}
     return url}
   return {make}})();
-function isleMake(m){if(!ISLE[m]){const u=ISB.make(m);if(u)ISLE[m]=u}return ISLE[m]}
+function isleMake(m){if(!ISLE[m]){const u=ISB.make(m)||(DLM[m]?mapThumb(m):null);if(u)ISLE[m]=u}return ISLE[m]}
 /* ---- world map: the islands float up the sky along a winding path, Suburban City at the bottom; tap one for its preview ---- */
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 // island pictures are drawn when first needed, one per frame
@@ -7607,7 +7640,7 @@ function renderMaps(){mapPrevClose();const sc=$('mapScroll'),W=sc.clientWidth||a
   const LV=MAPORDER.filter(mapLive),fm=wbFront(),W8=wbInfo(fm),nx=W8.nx,end=W8.done&&W8.soon;
   $('mapProg').innerHTML=`<div class="r1">${ICO(MAPS[fm].ic)}<b>${esc(MAPS[fm].n)}</b><em class="mpct">${W8.T?pctB(W8.p):'Final world'}</em><span class="mst">${ICO('i-star')}${LV.reduce((a,m)=>a+mmStars(m),0)} / ${LV.length*MMS.length}</span></div>`+
     (W8.T?`<span class="xbar wpb${end?' full':''}"><i style="width:${W8.p*100}%"></i></span>`:'')+
-    `<p class="mpwhy">${ICO(end?'i-check':'i-play')}<span>${end?'<b>'+WDONE+'</b>':!nx?'<b>Every world unlocked!</b>':W8.soon?'Solo rounds fill this bar, and it is never lost. New worlds are on their way.':'Solo rounds fill this bar, and it is never lost. A full bar opens <b>'+esc(MAPS[nx].n)+'</b>.'}</span></p>`;
+    `<p class="mpwhy">${ICO(end?'i-check':'i-play')}<span>${end?'<b>'+WDONE+'</b>':!nx?'<b>Every world unlocked!</b>':W8.soon?'Solo rounds fill this bar, and it is never lost. New worlds are on their way.':'Solo rounds fill this bar, and it is never lost. A full bar opens <b>'+esc(MAPS[nx].n)+'</b>.'}</span></p><p class="mpwhy" id="mdlMsg" hidden></p>`;mdlSay();
   const ci=Math.max(0,MAPORDER.indexOf(cur));sc.scrollTop=Math.max(0,P[ci][1]-sc.clientHeight*.52);
   [cur,...MAPORDER.filter(m=>m!==cur).sort((a,b)=>Math.abs(MAPORDER.indexOf(a)-ci)-Math.abs(MAPORDER.indexOf(b)-ci))].forEach(isleWant)}
 // preview: the picture, what it takes to open it, its five stars, and select
@@ -8402,7 +8435,7 @@ function introLogo(){const g=new THREE.Group(),uG={value:-99},geos=[],mats=[],le
   try{const A=accGeo('ac_crown').geo,c=new THREE.Mesh(A,accMat()),h=lets[8].o,p=new THREE.Group();c.position.y=-1.66;c.castShadow=true;p.add(c);p.scale.setScalar(.3);p.position.set(.3,1.02,-.06);p.rotation.set(.12,-.2,-.34);h.add(p)}catch(e){}
   return {g,lets,uG,w:w+.9,h:9.4,dispose(){scene.remove(g);for(const q of geos)q.dispose();for(const m of mats)m.dispose()}}}
 // the road it lands on: cracks running out from its foot (a light edge under a dark gap) and a rim of slabs tilted up around it
-function introRoad(){const iw=inWld(),ty=iw==='toybox',ck=iw!=='city',g=new THREE.Group(),R=srand(7),q=(a,b)=>a+(b-a)*R(),C=c=>new THREE.Color(c).convertSRGBToLinear(),A=[[],[]];
+function introRoad(){const iw=inWld(),ty=lookOf(iw)==='toys',ck=iw!=='city',g=new THREE.Group(),R=srand(7),q=(a,b)=>a+(b-a)*R(),C=c=>new THREE.Color(c).convertSRGBToLinear(),A=[[],[]];
   const run=(x,z,a,len,w,sub)=>{const n=sub?4:7;let px=x,pz=z,pa=a;for(let i=0;i<n;i++){const na=a+q(-.45,.45),l=len/n*q(.75,1.25),nx=px+Math.cos(na)*l,nz=pz+Math.sin(na)*l,w0=w*(1-i/n),w1=w*(1-(i+1)/n),ox=-Math.sin(pa),oz=Math.cos(pa),mx=-Math.sin(na),mz=Math.cos(na);
       for(const[k,e,d]of[[0,.16,.1],[1,0,0]]){const s0=w0+e*(1-i/n),s1=w1+e*(1-(i+1)/n);A[k].push(px+ox*s0+d,pz+oz*s0+d,px-ox*s0+d,pz-oz*s0+d,nx+mx*s1+d,nz+mz*s1+d,nx-mx*s1+d,nz-mz*s1+d)}
       if(!sub&&i>0&&i<5&&R()<.62)run(nx,nz,na+(R()<.5?-1:1)*q(.6,1.1),len*q(.2,.4),w1*.75,1);px=nx;pz=nz;pa=na}};
@@ -8539,8 +8572,8 @@ const OFFT=[...document.querySelectorAll('script[src],link[rel=icon],link[rel=ap
 function offList(){const A=[...OFFT],B=[],pack=(L,m,ks)=>{const S=SUBS[m],b=S.base,q='?v='+S.v,c=m==='city';for(const f of ['kit.json','kit.bin.gz',...(c?FARF:[])])L.push(b+f+q);for(const k of ks){L.push(b+k+'.json'+q);if(!c)L.push(b+k+'.bin.gz'+q)}
     const d=new URL(c?'assets/fx/debris.':'assets/'+m+'/fx.',document.baseURI).href;L.push(d+'json'+q,d+'bin'+q)},aud=(L,n)=>{const f=new URL(AUD.dir+(MUSF[n]||n),document.baseURI).href;L.push(f+'.json'+AUD.q,f+'.mp3'+AUD.q)},ch=(L,id,k)=>L.push(CHDIR+id+k+'.bin.gz'+CHQ);
   for(const f of['cards.json','cards.bin','heads.webp','room_locker.webp','room_shop.webp'])A.push(UIB+f+UIQ);for(const n of['sfx','smash','jingles','cues','intro','lobby'])aud(A,n);
-  const W=PACKS[save.map]?save.map:'city',me=figId(save.skin);pack(A,W,['solo']);if(W!=='city'){aud(A,W==='toybox'?'toys':'candy');pack(B,'city',['solo'])}for(const id of new Set(['robot',me]))ch(A,id,'.f');
-  for(const m in PACKS)pack(B,m,['solo','classic','royale']);aud(B,'candy');aud(B,'toys');for(const k of['.l','.f'])for(const c of CHARS)ch(B,c.id,k);
+  const W=PACKS[save.map]&&!DLM[save.map]?save.map:'city',lk=lookOf(save.map),me=figId(save.skin);pack(A,W,['solo']);if(lk!=='city')aud(A,lk);if(W!=='city')pack(B,'city',['solo']);for(const id of new Set(['robot',me]))ch(A,id,'.f');
+  for(const m in PACKS)if(!DLM[m])pack(B,m,['solo','classic','royale']);aud(B,'candy');aud(B,'toys');for(const k of['.l','.f'])for(const c of CHARS)ch(B,c.id,k);
   const a=new Set(A);return [[...a],[...new Set(B)].filter(u=>!a.has(u))]}
 const offSay=st=>{OFF.st=st;if(!$('settings').classList.contains('hide'))offUI()};
 function offUI(){$('offSec').hidden=!OFF.ok;tglSet('offBtn',offOn());$('offT').textContent=!offOn()?'Off. The game needs the internet to start':OFF.st==='ready'?'Ready! The whole game works without internet':OFF.st==='full'?'Not enough free space on this device':
@@ -8561,6 +8594,42 @@ async function offRun(){if(!OFF.ok||OFF.run||!offOn())return;const my=OFF.run=++
     else if(OFF.run===my){offSay('wait');again=1}}
   catch(e){if(OFF.run!==my)return;OFF.why=String(e);if(e&&e.name==='QuotaExceededError')offSay('full');else{offSay('wait');again=1}}
   if(OFF.run!==my)return;OFF.run=0;if(again)offRun.t=setTimeout(offRun,60000)}
+/* ================= worlds from the internet, part 2: getting them =================
+   From the lobby the game reads maps/maps.json. A world it does not have, or a newer version of one, comes in file by file (never during a match; a download
+   that was cut off goes on where it stopped), every file is checked against its fingerprint, and only when all are there does the world join the others. A
+   newer version of a world that is on screen waits for the next start. "off" in the list takes a world away again if something is wrong with it; what
+   the player did there stays in the save */
+const MDL={run:null,at:0,id:'',n:'',got:0,all:0,old:'',why:'',now:0,bad:{}},mdlRev=m=>DLM[m]?DLM[m].rev:0;
+function mdlSay(){const e=$('mdlMsg');if(!e)return;const t=MDL.id?'Getting a new world: '+MDL.n+' '+Math.floor(MDL.got/Math.max(1,MDL.all)*100)+'%':MDL.old?'A new world is out! Update Head Smash to play '+MDL.old+'.':'';e.hidden=!t;if(t)e.innerHTML=ICO('i-maps')+'<span>'+esc(t)+'</span>'}
+const mdlGo=()=>new Promise(ok=>{const f=()=>MDL.now||state==='menu'&&introGone&&!document.hidden?ok():setTimeout(f,700);f()});
+async function mdlHash(b){if(!(window.crypto&&crypto.subtle))return'';return[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const mdlUrl=(D,f)=>(MDLP.includes(f)?MAPSRV+D.id+'/':D.base)+f+'?v='+D.rev;
+async function mdlFile(D,f){const c=new AbortController(),t=setTimeout(()=>c.abort(),90000);try{const r=await fetch(mdlUrl(D,f),{cache:'no-store',signal:c.signal});if(!r.ok)throw Error(f+' HTTP '+r.status);const b=await r.arrayBuffer();if(b.byteLength!==D.files[f][0])throw Error(f+' size');const h=await mdlHash(b);if(h&&h!==D.files[f][1])throw Error(f+' check');return b}finally{clearTimeout(t)}}
+async function mdlGet(e,D){MDL.id=D.id;MDL.n=D.n;MDL.got=0;MDL.all=0;const F=Object.keys(D.files);for(const f of F)MDL.all+=D.files[f][0];mdlSay();
+  try{let st=!(navigator.connection&&navigator.connection.saveData);   // no room or no database, or data is being saved: the world is played straight from the internet
+    for(const f of F){if(!st)break;if(!await mdbGet(D,f)){await mdlGo();const b=await mdlFile(D,f);try{await mdbPut(D,f,b)}catch(x){MDL.why=String(x);st=false}}MDL.got+=D.files[f][0];mdlSay()}
+    await mdlGo();mdlKeep([...mdlList().filter(x=>x&&x.id!==D.id),e]);MDL.id='';
+    if(DLM[D.id]&&(SUB.m===D.id||subWant===D.id||NET.M))return;const nw=!DLM[D.id];if(mapAdd(D))await mdlIn(D,nw)}
+  finally{MDL.id='';mdlSay()}}
+// it is here (its pictures first, so whatever pops up can show them): bars that were full already open it, and the screens show it
+async function mdlIn(D,nw){RSRC['title:mm_'+D.id]='3 stars on '+D.n;RSRC['icon:mi_'+D.id]='5 stars on '+D.n;await mdlPics(D);if(!nw)return;pgBarKeep(save);if(D.id==='demo'&&!save.maps.includes('demo')){save.maps.push('demo');save.pendMaps.push('demo')}pgWorldSync();persist();
+  if(state!=='menu')return;menuUI();if(!$('maps').classList.contains('hide'))renderMaps();if(NET.code)return;if(save.pendMaps.includes(D.id)&&introGone&&!document.querySelector('.sheet:not(.hide)'))pgCelebrate();else toastPop('New world: '+D.n+'!',2800)}
+async function mdlPics(D){for(const f of MDLP)if(D.files[f])try{const b=await mdbGet(D,f)||await mdlFile(D,f),u=URL.createObjectURL(new Blob([b],{type:'image/webp'}));if(f==='isle.webp'){ISLE[D.id]=u;isleShow(D.id)}else MTHUMB[D.id]=u}catch(e){}}
+async function mdlList2(){const L=[],one=async f=>{const r=await fetch(MAPSRV+f+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(f+' HTTP '+r.status);const j=await r.json();if(!j||j.v!==1||!Array.isArray(j.maps))throw Error(f);L.push(...j.maps);return j};
+  const j=await one('maps.json');if(MDLT>0||mdlList().some(e=>e&&e.id==='demo'))await one('demo.json').catch(()=>{});return {L,off:Array.isArray(j.off)?j.off:[]}}
+function mdlCheck(force){if(MDL.run)return MDL.run;const now=Date.now();if(navigator.onLine===false||!force&&now-MDL.at<1800e3)return Promise.resolve();MDL.at=now;
+  return MDL.run=(async()=>{const {L,off}=await mdlList2(),Q=[],want=new Set();MDL.old='';
+    if(off.length){const k=mdlList(),r=k.filter(e=>e&&!off.includes(e.id));if(r.length!==k.length)mdlKeep(r)}
+    for(const e of L){if(!e||off.includes(e.id))continue;if(e.api>MAPAPI){if(typeof e.n==='string'&&!MAPS[e.id])MDL.old=e.n.slice(0,22);continue}const D=mdlClean(e);if(!D||MAPS[D.id]&&!DLM[D.id])continue;want.add(D.id+'/'+D.rev);const h=mdlList().find(x=>x&&x.id===D.id);if(!h||h.rev<D.rev)Q.push([e,D])}
+    // files of worlds or versions that are not used any more
+    for(const e of mdlList())if(e)want.add(e.id+'/'+e.rev);for(const m in DLM)want.add(m+'/'+DLM[m].rev);
+    try{for(const k of await mdbDo('readonly',o=>o.getAllKeys()))if(!want.has(String(k).split('/').slice(0,2).join('/')))await mdbDo('readwrite',o=>o.delete(k))}catch(e){}
+    Q.sort((a,b)=>a[1].no-b[1].no);for(const [e,D] of Q)await mdlGet(e,D)})().catch(e=>{MDL.why=String(e);MDL.at=Date.now()-1500e3}).then(()=>{MDL.run=null;mdlSay()})}   // did not work: again in five minutes
+// a party needs this world now (rev: the version the host plays)
+async function mdlWant(id,rev){const ok=()=>mapLive(id)&&(!rev||mdlRev(id)===rev);if(ok())return true;MDL.now++;try{for(let i=0;i<2&&!ok();i++)await mdlCheck(true)}finally{MDL.now--}return ok()}
+{const k=setInterval(()=>{if(introGone&&state==='menu'&&figLobbyOk()&&performance.now()>6000){clearInterval(k);for(const m in DLM)mdlPics(DLM[m]);mdlCheck(true);setInterval(()=>{if(state==='menu'&&!document.hidden)mdlCheck()},60000)}},1200)}
+addEventListener('online',()=>{if(MDL.why)mdlCheck(true)});
+
 function offTell(k){if(state==='menu'&&introGone&&!document.hidden&&!document.querySelector('.sheet:not(.hide)'))toastPop('You can now play without internet!',2800);else if((k|0)<200)setTimeout(offTell,1500,(k|0)+1)}
 async function offStart(){const N=navigator.serviceWorker;if(!N||!window.caches||!window.isSecureContext)return;OFF.name='headsmash-files:'+new URL(OFFP).pathname;OFF.ok=true;
   if(!offOn())return offUI();try{await N.register('sw.js')}catch(e){OFF.ok=false;OFF.why=String(e);return offUI()}
@@ -8726,7 +8795,8 @@ function ptMembers(L){return (Array.isArray(L)?L:[]).slice(0,PT_MAX).map(x=>{con
   return {pid:String(x.pid||''),host:!!x.host,on:!!x.on,me:{name:ptName(me.name),skin:s,lvl:ptNum(me.lvl,1,999,1)|0,trail:TRAILS[me.trail]?me.trail:'',
     title:String(me.title||'').slice(0,28),ab:ptAb(me.ab),frame:FRAMES[me.frame]?me.frame:'',banner:BANNERS[me.banner]?me.banner:'',busy:!!me.busy}}})}
 const ptModeOk=m=>!!MODES[m]&&!MODES[m].solo;   // a party plays a Multiplayer mode, never Solo (only Solo earns World Points)
-function ptCfg(c){c=c||{};return {mode:ptModeOk(c.mode)?c.mode:'classic',map:liveMap(c.map)}}
+function ptCfg(c){c=c||{};if(c.map&&c.map!==liveMap(c.map)&&NET.role==='guest')mdlWant(c.map).then(k=>{if(k&&NET.code&&NET.role==='guest'&&NET.cfg&&NET.cfg.raw===c.map){NET.cfg.map=c.map;ptRoomRender()}});   // the host has a world this device does not have yet
+  return {mode:ptModeOk(c.mode)?c.mode:'classic',map:liveMap(c.map),raw:c.map}}
 const PTERR={invalid:'That code doesn\'t look right. Room codes are six digits.',notfound:'No party with that code. Check the code with the host.',expired:'That party has closed. Ask the host for a new code.',
   full:'That party is full (8 players).',started:'That party is in a match right now. Try again when it ends.',version:'This game and the party server are different versions. Reload the game to update.',
   build:'You and the host are on different versions of Head Smash. Both of you: reload the game, then try again.',rate:'Too many tries. Wait a minute, then try again.',busy:'The party server is busy. Try again in a moment.',
@@ -8939,7 +9009,7 @@ function netHostSetup(){if(NET.role!=='host'||NET.M||state!=='menu')return netLo
   for(const h of heads){const e=ro[h.hi];if(e.b){botProfile(h,e.p);e.ab=h.ab.slice()}
     else if(h!==player){const ab=h.ab.slice();botProfile(h,{s:.6,tier:'average',p:'grazer'});abInit(h,ab);h.bot=false;h.net=e.pid;h.nin=[0,0,0];h.nact=[];h.nseq=0;h.nrx=0;h.noff=false;M.pid2h.set(e.pid,h);M.need.add(e.pid)}}
   spawnAll();NET.h=true;NET.w=true;netMatchUI(map);
-  ptSend({t:'start',d:{v:1,map,mode,ro:ro.map(e=>({n:e.n,s:e.s,tr:e.tr,fx:'',ab:e.ab,pid:e.pid,b:e.b})),sp:heads.map(h=>[nq2(h.x),nq2(h.z),nq2(h.face)]),fp:netFP(),tl:nq1(timeLeft),z:Z.on?netZoneArr():null}});
+  ptSend({t:'start',d:{v:1,map,mv:mdlRev(map),mode,ro:ro.map(e=>({n:e.n,s:e.s,tr:e.tr,fx:'',ab:e.ab,pid:e.pid,b:e.b})),sp:heads.map(h=>[nq2(h.x),nq2(h.z),nq2(h.face)]),fp:netFP(),tl:nq1(timeLeft),z:Z.on?netZoneArr():null}});
   netLoad('Waiting for players…','');if(!M.need.size)netGoSend()}
 function netGoSend(){const M=NET.M;if(!M||M.went)return;M.went=true;const n=Z.on?BRI.len:NETR.cd;ptSend({t:'g',d:{k:'go',n}});netCount(n)}
 function ptHostReady(from){const M=NET.M;if(!M||!M.host)return;M.ready.add(from);
@@ -9007,7 +9077,9 @@ function netHostEnd(){const M=NET.M;if(!M||!M.host)return;netFlush();const br=Z.
   ptSend({t:'end',d:{st,br:br?1:0}});NET.h=false;NET.M=null;NET.w=false;netPzOff();document.body.classList.remove('inparty')}
 
 /* ---------------- a guest ---------------- */
-function ptGuestStart(d){if(NET.role!=='guest')return;
+function ptGuestStart(d,again){if(NET.role!=='guest')return;
+  if(d&&typeof d.map==='string'&&(!MAPS[d.map]||mdlRev(d.map)!==(d.mv|0))){const code=NET.code;if(!again){netLoad('Getting the new world…','');mdlWant(d.map,d.mv|0).then(()=>{if(NET.code===code)ptGuestStart(d,1)});return}
+    netLoad(false);ptMsg('p-wifi','This world is not on your device yet','Check your connection and restart Head Smash, the host too. Then join again.',[['OK','white']]);return}
   const ok=d&&typeof d==='object'&&MAPS[d.map]&&ptModeOk(d.mode)&&Array.isArray(d.ro)&&Array.isArray(d.sp)&&d.ro.length>0&&d.ro.length<=32,me=ok?d.ro.findIndex(e=>e&&e.pid===NET.you):-1;
   if(me<0){ptMsg('p-wifi','The match could not start','Something in the host\'s match didn\'t arrive. Ask the host to try again.',[['OK','white']]);return}
   if(NET.M)netTeardown();if(state==='end')ptResultsOff();else if(state==='play')leaveMatch();
