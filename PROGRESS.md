@@ -3,7 +3,7 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (31 December 2026: build 2026-12-31a, on the test copy)
+## Where things stand (31 December 2026: build 2026-12-31a, released to the live game)
 
 Way back to 2026-12-30c on main: `git checkout ac187f8 -- index.html`. The owner: "I need to add more [abilities] and you need to be certain level to unlock but … after level 20 you can unlock everything it's just coins", then "Yes build all eight".
 
