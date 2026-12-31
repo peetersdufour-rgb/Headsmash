@@ -1,0 +1,3 @@
+{"id":"demo","n":"Test World","no":4,"look":"toys","dir":"../assets/toybox/",
+ "T":{"skyTop":"#5b4bd0","skyHor":"#ffc9e6","sun":"#ffe6c8","hemiS":"#f3e4ff"},
+ "bar":400000,"stars":{"bld":60,"score":20000,"objs":800},"rw":[500,750,1000,2000],"title":"Test Boss","load":"Trying out a new world"}

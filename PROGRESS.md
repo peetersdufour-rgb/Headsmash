@@ -3,7 +3,23 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (31 December 2026: build 2026-12-31a, released to the live game)
+## Where things stand (31 December 2026: build 2026-12-31b, released to the live game)
+
+Way back to 2026-12-31a on main: `git checkout e18998f -- index.html`. The owner is getting ready for the App Store and Google Play and asked for new maps without a store update: "build the map downloader", and "under the
+multiplayer screen remove the thing that says against ai opponents".
+
+- **Worlds from the internet.** The game reads `maps/maps.json` from the lobby. A world it does not have comes in file by file, never during a match; each file is checked (size, SHA-256); a cut-off download goes on where it
+  stopped; only when all are there does the world join the others, after Toybox Town. Then it plays without internet (IndexedDB `headsmash-maps`, the entries in localStorage `headsmash-maps`). Code: "worlds from the internet"
+  part 1 (`mdlClean`, `mapAdd`, `mdbGet`) and part 2 (`mdlCheck`, `mdlGet`). Entries are data only, every value is checked and nothing in them is run (Apple 2.5.2: no downloaded code).
+- **Putting a world online:** the pack from `tools/candy_pack.py` or `tools/toy_pack.py`, `world.json` and three pictures in `maps/<id>/`, then `python3 -I tools/add_map.py maps/<id>`. `--off` takes one away from everybody; what
+  players did there stays in their saves. A world looks and sounds like Candy Kingdom or Toybox Town (`look`). One that needs new code needs a new version of the game: raise `MAPAPI`, name it as `api`; older games say "Update Head Smash".
+- **In an app from a store** the list comes from the website (`MDLHOME`), on the website from the page's own folder: one upload serves both.
+- **Parties:** a guest without the host's world gets it in the waiting room, or at the start of the match; both must have the same version (`mv`).
+- **Trying it:** the test copy with `?newworld` gets "Test World" (Toybox Town under another name, `maps/demo`); `?newworld=off` removes it. The live game never sees it.
+- **Multiplayer screen:** no label on Classic and Battle Royale. The short line when a match starts still says "vs AI opponents".
+- Tests: `mdltest.js a..e`, `ptmap.js` (also with `late`). Not tried: a real iPhone, a real store app (not packaged yet; the party server will have to allow the app's address then).
+
+## Before that (31 December 2026: build 2026-12-31a, released to the live game)
 
 Way back to 2026-12-30c on main: `git checkout ac187f8 -- index.html`. The owner: "I need to add more [abilities] and you need to be certain level to unlock but … after level 20 you can unlock everything it's just coins", then "Yes build all eight".
 

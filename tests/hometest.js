@@ -30,10 +30,10 @@ try{
   ok(await E("$('start').querySelectorAll('button').length")<=14,'no extra buttons ('+await E("$('start').querySelectorAll('button').length")+')');
   // ---- the Multiplayer screen ----
   await tap('#mpBtn');ok(await vis(P,'modes'),'MULTIPLAYER opens the Multiplayer screen');
-  const C=JSON.parse(await E("JSON.stringify([...document.querySelectorAll('#modeBody [data-mp]')].map(c=>({id:c.dataset.mp,t:c.querySelector('.gn').textContent,s:c.querySelector('.mtt small').textContent,tag:c.querySelector('.mtag').textContent,play:c.querySelector('.mplay').textContent})))"));
+  const C=JSON.parse(await E("JSON.stringify([...document.querySelectorAll('#modeBody [data-mp]')].map(c=>({id:c.dataset.mp,t:c.querySelector('.gn').textContent,s:c.querySelector('.mtt small').textContent,tag:(c.querySelector('.mtag')||{textContent:''}).textContent,play:c.querySelector('.mplay').textContent})))"));
   ok(C.length===3&&C.map(c=>c.id).join()==='classic,royale,party','exactly three cards: '+C.map(c=>c.t).join(', '));
   ok(C[0].s==='2 Minutes • Highest Score Wins'&&C[1].s==='16 Competitors • Last One Standing'&&C[2].s==='Create or Join a Room with Friends','card lines: '+C.map(c=>c.s).join(' | '));
-  ok(/VS AI/.test(C[0].tag)&&/VS AI/.test(C[1].tag)&&/FRIENDS/.test(C[2].tag),'Classic and Battle Royale say they are against AI; Party says friends');
+  ok(!C[0].tag&&!C[1].tag&&/FRIENDS/.test(C[2].tag),'no label on Classic and Battle Royale; Party says friends');
   ok(C.every(c=>/PLAY/.test(c.play)),'each card has a PLAY button');
   ok(await E("$('modes').querySelector('.mpsub').textContent==='Choose Your Game Mode'&&!$('modes').querySelector('.dock,.nav')"),'subtitle "Choose Your Game Mode", no bottom tabs');
   await P.p.click('#modes .gback');await sleep(700);ok(await E("$('modes').classList.contains('hide')&&!$('start').classList.contains('hide')"),'back returns to the home screen');
