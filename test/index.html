@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-31d';
+const BUILD='2026-12-31e';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3451,7 +3451,7 @@ const MAPORDER=['city','candy','toybox','tropical','frozen','neon','royal'];
 // The worlds open for play. The others stay in the game exactly as they are (files, unlocks, points, stars) and show "Coming soon".
 // To release a world, add its id here: Solo, Multiplayer, events, parties, missions and the Worlds page all go by this list, and a world
 // whose bar was already filled (or that was already open) opens for that player on the next start.
-const PLAYABLE=['city','candy','toybox'],mapLive=m=>!!MAPS[m]&&PLAYABLE.includes(m),liveMap=m=>mapLive(m)?m:PLAYABLE[0];
+const PLAYABLE=['city','candy','toybox'],mapLive=m=>!!MAPS[m]&&PLAYABLE.includes(m),mpLive=m=>mapLive(m)&&!(DLM[m]&&DLM[m].net),liveMap=m=>mpLive(m)?m:PLAYABLE[0];
 const BU={lit:{value:.9},litCol:{value:new THREE.Color('#ffd890')}};
 let HEMI=HEMI0;
 function applyTheme(m){const T=MAPS[m].T;THEME=T;
@@ -4255,8 +4255,8 @@ const mdlList=()=>{try{const L=JSON.parse(localStorage.getItem(MDLK)||'[]');retu
 const MDLT=TESTB&&/[?&]newworld(=|&|$)/.test(location.search)?/[?&]newworld=off/.test(location.search)?-1:1:0;if(MDLT<0)mdlKeep(mdlList().filter(e=>e&&e.id!=='demo'));
 for(const e of mdlList()){const D=mdlClean(e);if(D)try{mapAdd(D)}catch(x){console.warn('world',e.id,x)}}
 
-// ?dino on the test copy: the test area of Dino Island (maps/dinotest), straight from the website and only while that address is open
-const DNT=TESTB&&/[?&]dino(=|&|$)/.test(location.search);
+// the test copy only: the test area of Dino Island (maps/dinotest), open from the start, straight from the website; Solo only so far
+const DNT=TESTB;
 if(DNT)try{mapAdd({id:'dino',net:1,rev:1,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:400000,bld:30,score:20000,objs:800,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
   T:Object.assign({},MAPS.candy.T,{skyTop:'#2b2f55',skyHor:'#d98a5c',sun:'#ffd2a6',sunI:2.3,hemiS:'#a9b4dc',hemiG:'#4a4030',hemiI:.42,envI:.34,expo:.98,bloom:.24,water:'#1d5560',cloud:'#8d7480',candy:false})});MAPS.dino.ic='i-m-tropical';MTHUMB.dino=DLM.dino.base+'thumb.webp'}catch(x){console.warn('dino',x)}
 
@@ -4440,7 +4440,7 @@ const SOLO_BOTS=11,SOLO_SQ=1.05;
 const SOLO_SEC=210,SOLO_T={},soloSec=m=>SOLO_T[m]||SOLO_SEC;
 // the world of the next Multiplayer match
 let MPN='';function mpNext(){return MPN=MPN&&mapLive(MPN)&&MPN!==MATCH.lastMp?MPN:rndWorld()}
-function rndWorld(){const a=MAPORDER.filter(mapLive),l=a.filter(m=>m!==MATCH.lastMp);return l.length?pick(l):a[0]||'city'}
+function rndWorld(){const a=MAPORDER.filter(mpLive),l=a.filter(m=>m!==MATCH.lastMp);return l.length?pick(l):a[0]||'city'}
 
 /* ---- the end of a match: the one entry point that records and pays everything ---- */
 const ordTxt=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
@@ -5416,7 +5416,7 @@ const SAVE0=()=>({coins:300,owned:['robot'],skin:'robot',best:0,map:'city'}),sav
 try{Object.assign(save,JSON.parse(localStorage.getItem(saveKey())||'{}'))}catch(e){}
 if(pgMigrate())persist();
 // test copy only: with ?candy or ?toybox in the address that world is open from the start and chosen, so it can be tried without filling the bars before it
-if(DNT){if(!save.maps.includes('dino'))save.maps.push('dino');save.map='dino'}
+if(DNT&&DLM.dino){if(!save.maps.includes('dino'))save.maps.push('dino');if(!save.dnT){save.dnT=1;save.map='dino';persist()}}   // chosen once, so the first start shows it
 for(const m of['candy','toybox'])if(TESTB&&new RegExp('[?&]'+m+'(=|&|$)').test(location.search)&&!save.maps.includes(m)){save.maps.push(m);save.map=m;persist()}
 if(!save.owned.includes('robot'))save.owned.push('robot');if(!chOf(save.skin))save.skin='robot';if(!pgMapOpen(save.map))save.map='city';
 if(!GQ[save.gq])save.gq=save.gfx==='fast'?'med':'auto';delete save.gfx;
@@ -8943,7 +8943,7 @@ function ptRoomRender(){if($('proom').classList.contains('hide')||!NET.code)retu
       ${host&&!m.host?`<button class="pkick" data-kick="${esc(m.pid)}" aria-label="Remove ${esc(m.me.name)} from the party">${ICO('p-kick')}</button>`:''}</div>`});
   for(let i=L.length;i<NET.max;i++)rows.push(`<div class="pre">${ICO('p-bot')}<span>${i===L.length?'Waiting for friends…<br><small>A bot plays here if nobody joins</small>':'Open place'}</span></div>`);
   $('prList').innerHTML=rows.join('');
-  const mb=`linear-gradient(${MODEBG[NET.cfg.mode]||MODEBG.classic})`,th=mapThumb(NET.cfg.map),mapN=MAPORDER.filter(mapLive).length;
+  const mb=`linear-gradient(${MODEBG[NET.cfg.mode]||MODEBG.classic})`,th=mapThumb(NET.cfg.map),mapN=MAPORDER.filter(mpLive).length;
   $('prSet').innerHTML=`<button class="prc" id="prMode" style="--g:${mb}" ${host?'':'disabled'}><small>Mode</small><b>${ICO(M.ic)}${esc(M.pn||M.n)}</b>${host?'<span class="pch">Change</span>':''}</button>
     <button class="prc" id="prMap" ${host&&mapN>1?'':'disabled'}><span class="pimg" style="background-image:url(${th})"></span><small>Map</small><b>${ICO(MP.ic)}${esc(MP.n)}</b>${host&&mapN>1?'<span class="pch">Change</span>':''}</button>`;
   const F=$('prFoot');
@@ -8966,7 +8966,7 @@ $('prShare').addEventListener('click',async()=>{tick();const c=NET.code,t='Join 
 function ptPickOpen(k){const B=$('ppB');$('ppT').textContent=k==='mode'?'Game Mode':'Map';
   if(k==='mode')B.innerHTML=GMORD.filter(id=>MODES[id]).map(id=>{const M=MODES[id],C=MCARD[id]||{t:M.d},on=NET.cfg.mode===id;
     return `<button class="ppo${on?' on':''}" data-pm="${id}"><span class="pi" style="--g:linear-gradient(${MODEBG[id]||MODEBG.classic})">${ICO(M.ic)}</span><span class="pt"><b>${esc(M.pn||M.n)}</b><small>${esc(C.t)}</small></span>${on?ICO('i-check','ok'):''}</button>`}).join('');
-  else B.innerHTML=MAPORDER.filter(mapLive).map(id=>{const P=MAPS[id],on=NET.cfg.map===id;
+  else B.innerHTML=MAPORDER.filter(mpLive).map(id=>{const P=MAPS[id],on=NET.cfg.map===id;
     return `<button class="ppo${on?' on':''}" data-pp="${id}"><span class="pi" style="background:url(${mapThumb(id)}) center/cover">${''}</span><span class="pt"><b>${esc(P.n)}</b><small>${id===NET.cfg.map?'Selected':'Tap to play here'}</small></span>${on?ICO('i-check','ok'):''}</button>`}).join('');
   $('ptPick').classList.remove('hide')}
 function ptPickClose(){$('ptPick').classList.add('hide')}
