@@ -10,7 +10,7 @@ try{
   ok(pn.rw,'the level bar shows a picture of the next reward');
   ok(pn.wp==='60%'&&pn.wn==='Suburban City','PLAY SOLO shows the world\'s progress (21,000 old World Points move onto the bar as 60%): '+pn.wn+' '+pn.wp);
   ok(Math.abs(parseFloat(pn.bar)-pn.W.p*100)<.01&&pn.W.p>.5&&pn.W.p<.7,'its bar is at '+pn.bar);
-  const back=async()=>{await E("if(!$('shop').classList.contains('hide'))shopClose();if(!$('locker').classList.contains('hide'))lockerClose();for(const id of['me','lvr','maps','mis','evs','abil','stats','settings','modes','party','locker','shop'])if(!$(id).classList.contains('hide'))sheet(id,false);$('ptMsg').classList.add('hide');0");await sleep(700)};
+  const back=async()=>{await E("if(!$('shop').classList.contains('hide'))shopClose();if(!$('locker').classList.contains('hide'))lockerClose();for(const id of['me','lvr','maps','mis','evs','stats','settings','modes','party','locker','shop'])if(!$(id).classList.contains('hide'))sheet(id,false);$('ptMsg').classList.add('hide');0");await sleep(700)};
   const tap=async(sel,ms)=>{await P.p.click(sel,{force:true});await sleep(ms||900)};
   // ---- every button ----
   await tap('#profBtn');ok(await vis(P,'me'),'profile chip opens the profile');await back();
@@ -21,7 +21,7 @@ try{
   await P.p.click('#mis [data-mt=a]');await sleep(300);ok(await E("!$('mis').classList.contains('hide')&&misTab==='a'&&document.querySelectorAll('#misBody .ach').length>30"),'with the achievements in a tab of the same page');await back();
   ok(await E("!['achBtn','evBtn','rwBtn','skPrev','skNext','wjPanel'].some(i=>$(i))&&!$('start').querySelector('#lvInf,#wjInf')"),'no buttons for achievements, events and rewards, no arrows beside the character');
   const ab=await E("JSON.stringify([$('lsl0').dataset.id,$('lsl1').dataset.id,abLoadout()])");const A=JSON.parse(ab);ok(A[0]===A[2][0]&&A[1]===A[2][1],'the two round buttons show the equipped abilities: '+A[0]+', '+A[1]);
-  await tap('#lsl0');ok(await vis(P,'abil'),'ability button opens the abilities');await back();
+  await tap('#lsl0');ok(await vis(P,'locker')&&await E("LK.tab==='abil'&&!!document.querySelector('#abGrid .abcard')"),'ability button opens the abilities in the Locker');await back();
   await tap('#heroName');ok(await vis(P,'locker')&&await E("LOB.stage&&LOB.stage.set==='locker'"),'the name opens the Locker');await back();
   for(const [sel,id] of [['.dock [data-open="shop"]','shop'],['.dock [data-open="locker"]','locker']]){await tap('#start '+sel);ok(await vis(P,id),'tab opens '+id);await back()}
   await tap('#mapsBtn');ok(await vis(P,'maps')&&await E("$('mapsT')?/Worlds/.test($('mapsT').textContent):true"),'Worlds tab opens Worlds');await back();
