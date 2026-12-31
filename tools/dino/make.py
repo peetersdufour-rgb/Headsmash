@@ -5,7 +5,7 @@ for m in('beasts','plants','things'):
     if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),m+'.py')):MODELS.update(__import__(m).MODELS)
 sculpt.FINE=float(os.environ.get('FINE',2.2));out,q=sys.argv[1],float(sys.argv[2]) if len(sys.argv)>2 else 1;os.makedirs(out,exist_ok=True)
 for i in sys.argv[3:] or MODELS:
-    t=time.time();n,fn,h=MODELS[i];L=fn();Q=pieces(L,q);H=max(x.V[:,1].max() for x in Q);W=[s for s in L if not isinstance(s,P) or hasattr(s,'f')];parts={};b={}
+    t=time.time();n,fn,h=MODELS[i];sculpt.CUR=i;L=fn();Q=pieces(L,q);H=max(x.V[:,1].max() for x in Q);W=[s for s in L if not isinstance(s,P) or hasattr(s,'f')];parts={};b={}
     for x in Q:
         U_,inv=np.unique(np.round(np.hstack([x.V,x.N]),4),axis=0,return_inverse=True);u,nn=U_[:,:3],U_[:,3:];ao=np.zeros(len(u));ws=0
         for k,d in enumerate((.012,.03,.07,.14)):

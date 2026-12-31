@@ -3,6 +3,7 @@ import sys,os
 import numpy as np,sculpt
 from sculpt import *
 FAR=sys.argv[2]=='far';KT=float(os.environ.get('KT',.05 if FAR else .2))
+HI=dict(mount=4,mount2=4,mount3=5,mount4=4,spire=3.4,spire2=3.4,rarch=2.6,fall=2.4,smallvol=2.4,smallvol2=2.4,boulder=1,lavarock=2.4,lavarock2=2.2,rock2=1.7,rock3=1.7,rock4=1.7,sandrock=1.7,snowrock=1.7,volcano=1.6)   # big stone shows its corners: a larger share
 ball0,cones0=sculpt.ball,sculpt.cones
 def ball(c,r,R,col,kind,m=12,n=18):
     big=float(np.max(r));return ball0(c,r,R,col,kind,max(3,min(m,round(m*(.34 if FAR else .5)))),max(4,min(n,round(n*(.3 if FAR else .45)))))
@@ -18,7 +19,7 @@ def blade(a,d,up,L,W,cols,droop=.3,seg=3,fold=.25,wide=.42):
 leaves0=sculpt.leaves
 def leaves(L,kind='leaf'):return leaves0((L[::5] if FAR else L[::2]) if len(L)>70 else L[::2] if FAR and len(L)>12 else L,kind)
 init0=S.__init__
-def init(s,f,mat,tris,bx,paint=(),n=2.2e6):init0(s,f,mat,max(40,int(tris*KT)),bx,[] if FAR else paint,n)
+def init(s,f,mat,tris,bx,paint=(),n=2.2e6):init0(s,f,mat,max(40,int(tris*min(1,KT*HI.get(sculpt.CUR,1)))),bx,[] if FAR else paint,n)
 S.__init__=init
 for k,v in dict(ball=ball,cones=cones,blade=blade,leaves=leaves).items():setattr(sculpt,k,v)
 sculpt.FINE=9.;sculpt.FARM=FAR

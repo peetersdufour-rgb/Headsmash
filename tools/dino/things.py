@@ -118,9 +118,9 @@ def quad():
     o=[];c='#a03a1c'
     for s in(-1,1):
         for z in(.68,-.68):o+=wheel((s*.56,.36,z),.36,.32,s);o+=[bx((s*.5,.8,z),(.24,.04,.36),c,'horn',rot(rz=-s*.15),.02,'#c05030')]
-    o+=[bx((0,.62,0),(.24,.16,.85),'#262422'),bx((0,.92,-.25),(.2,.1,.5),'#1c1a18','skin',None,.05),bx((0,.94,.45),(.24,.14,.26),c,'horn',rot(rx=.25),.05,'#c05030'),tb([(-.42,1.3,.2,.03),(0,1.18,.36,.035),(.42,1.3,.2,.03)],'#262422',4),tb([(0,.9,.5,.04),(0,1.18,.36,.035)],'#262422',4),*[cy((s*.2,.9,.72),(s*.2,.9,.8),.08,.08,'#262422','horn',8,top='#e8d9a0') for s in(-1,1)]]
+    o+=[bx((0,.62,0),(.24,.16,.85),'#262422'),bx((0,.74,.62),(.3,.16,.3),c,'horn',None,.06,'#c05030'),*[bx((s*.4,.42,z),(.16,.05,.06),'#262422') for s in(-1,1) for z in(-.68,.68)],bx((0,.92,-.25),(.2,.1,.5),'#1c1a18','skin',None,.05),bx((0,.94,.45),(.24,.14,.26),c,'horn',rot(rx=.25),.05,'#c05030'),tb([(-.42,1.3,.2,.03),(0,1.18,.36,.035),(.42,1.3,.2,.03)],'#262422',4),tb([(0,.9,.5,.04),(0,1.18,.36,.035)],'#262422',4),*[cy((s*.2,.9,.72),(s*.2,.9,.8),.08,.08,'#262422','horn',8,top='#e8d9a0') for s in(-1,1)]]
     return jo(o+ln([((x,1.0,-.95),(x,1.0,-.5)) for x in(-.3,-.1,.1,.3)]+[((-.32,1.0,-.95),(.32,1.0,-.95))],'#262422',.02))
-def tent(c='#8a7a4e',c2='#5e5432',big=0):
+def tent(c='#b09c68',c2='#7c6e44',big=0):
     def g_():
         L,w,h=(3.4,2.3,3.0) if big else (1.7,1.35,1.9);o=[];V=[];N=[];C=[]
         def qd(a,b,c_,d,k,n):V.extend([a,b,c_,a,c_,d]);N.extend([n]*6);C.extend([lin(c2)*k]*2+[lin(c)*k]+[lin(c2)*k]+[lin(c)*k]*2)
@@ -247,7 +247,7 @@ def cabin():
 def digger():
     c='#c08a1c';t='#dca83a';D='#262422';o=[]
     for s in(-1,1):o+=[bx((s*1.05,.45,0),(.3,.42,1.55),D,'rock',None,.18),*[cy((s*1.3,.42,z),(s*1.38,.42,z),.26,.26,'#6a6458','horn',9) for z in(-1.1,-.35,.4,1.1)]]
-    o+=[bx((0,.95,0),(.7,.16,.7),D),bx((0,1.55,-.45),(1.15,.45,1.15),c,'horn',None,.08,t),bx((-.6,2.35,.35),(.5,.75,.6),c,'horn',None,.06,t),bx((-.6,2.45,.96),(.42,.55,.02),'#5a7478','wet',None,0,'#98b0b0'),bx((-1.11,2.45,.4),(.02,.5,.42),'#5a7478','wet',None,0,'#98b0b0')]
+    o+=[bx((0,.95,0),(.7,.16,.7),D),bx((.35,1.6,.55),(.3,.4,.45),D),bx((0,1.55,-.45),(1.15,.45,1.15),c,'horn',None,.08,t),bx((-.6,2.35,.35),(.5,.75,.6),c,'horn',None,.06,t),bx((-.6,2.45,.96),(.42,.55,.02),'#5a7478','wet',None,0,'#98b0b0'),bx((-1.11,2.45,.4),(.02,.5,.42),'#5a7478','wet',None,0,'#98b0b0')]
     for a,b,w,h in(((.35,1.7,.5),(.35,4.6,2.9),.17,.24),((.35,4.6,2.9),(.35,2.4,4.7),.14,.2)):
         a,b=np.array(a),np.array(b);R=basis(b-a);o.append(bx((a+b)/2,(w,h,np.linalg.norm(b-a)/2),c,'horn',R,.05,t))
     o+=ln([((.35,2.2,1.6),(.35,3.8,2.5)),((.35,4.9,2.6),(.35,3.4,4.1))],'#c8c4b8',.07,6)+[bx((.35,1.95,4.75),(.5,.4,.42),'#4a4844','horn',rot(rx=.5),.05,None,(1,.7)),cones([((.35+x,1.65,5.0),(.35+x,1.3,5.2),.08,(0,0,0)) for x in(-.36,-.12,.12,.36)],'horn','#8a8478',None,4,1)];return jo(o)
@@ -325,7 +325,7 @@ def boulder(seed,c='#4b4a47',top='#36491d',low='#1c1b18',flat=1.,cuts=16,ta=.9,c
             if two:d=np.minimum(d,ell(p,b,(.8,.6*flat,.7)))
             for v,k in C:d=smax(d,p[0]*v[0]+(p[1]-.5*flat)*v[1]+p[2]*v[2]-k*(size[0]*abs(v[0])+size[1]*flat*abs(v[1])+size[2]*abs(v[2]))/1.25,.05)
             return d+.05*noise(p,5,4)+.05*np.abs(noise(p,2,3))
-        return [K_(f,c,'rock',tris,((-2,-.1,-1.8),(2.4,2.2*max(1,flat),1.8)),[(lambda p,n:sm(.3,-.6,n[:,1]+.4*noise(p,2,4))*.6,low),(lambda p,n:sm(.35,.85,n[:,1]+.35*noise(p,2,6))*ta,top)],[(lambda p:.1-np.abs(noise(p,1.7,12+seed,2)),crc,.12,'lava')] if cr else [],n=6e5)]
+        return [K_(f,c,'rock',tris,((-2,-.1,-1.8),(2.4,2.2*max(1,flat),1.8)),[(lambda p,n:sm(.3,-.6,n[:,1]+.4*noise(p,2,4))*.6,low),(lambda p,n:sm(.35,.85,n[:,1]+.35*noise(p,2,6))*ta,top)],[(lambda p:.055-np.abs(noise(p,1.7,12+seed,2)),crc,.08,'lava')] if cr else [],n=6e5)]
     return g_
 def basalt():
     o=[];R=np.random.RandomState(3)
@@ -354,7 +354,7 @@ def mount(seed,c,mid,top,snow=.6,h=14.,cr=0,cap=None):
         f=lambda p:np.maximum((p[1]-hh(p[0],p[2]))*.5,-p[1]-.1)
         T=[(lambda p,n:sm(.1,.7,noise(p,.6,seed+4)+.4*np.sin(p[1]*2.2))*.6,mid),(lambda p,n:sm(.62,.82,n[:,1]+.2*noise(p,1,5))*sm(h*.55,h*.3,p[1])*.9,'#3a4c22')]
         if snow:T.append((lambda p,n:sm(h*(1-snow)-1,h*(1-snow)+1.5,p[1]+1.2*noise(p,.8,7))*sm(.25,.55,n[:,1]+.1)*.97,top))
-        return [K_(f,c,'rock',3600,((-12.6,-.05,-12.6),(12.6,h+1.2,12.6)),T,[(lambda p:.17-np.abs(noise(p,.55,11,2)),'#ff4a0c',.35,'lava')] if cr else [],n=2.6e6)]
+        return [K_(f,c,'rock',3600,((-12.6,-.05,-12.6),(12.6,h+1.2,12.6)),T,[(lambda p:.085-np.abs(noise(p,.55,11,2)),'#ff4a0c',.2,'lava')] if cr else [],n=2.6e6)]
     return g_
 def smallvol(seed=2,smoke=1):
     def g_():
@@ -440,7 +440,9 @@ def clam():
     f=lambda s:(lambda p:(lambda q:smax(np.abs(ell(q,(0,0,.35),(1.05,.5+.05*np.cos(np.arctan2(p[0],p[2]+.6)*11),1.0)))-.05,-q[1]*1.,.03))((lambda r:[r[0],r[1]*s,r[2]])(loc(p,(0,.42,-.5),rot(rx=-.42 if s>0 else .0)))))
     return [K_(f(1),'#c8b8a0','horn',600,((-1.2,.2,-1.3),(1.2,1.9,1.3)),[(lambda p,n:sm(.2,.8,np.sin(np.arctan2(p[0],p[2]+.6)*11))*.6,'#7a4a5a')],n=4e5),K_(f(-1),'#c8b8a0','horn',600,((-1.2,-.2,-1.3),(1.2,.7,1.4)),[(lambda p,n:sm(.2,.8,np.sin(np.arctan2(p[0],p[2]+.6)*11))*.6,'#7a4a5a')],n=4e5),ball((0,.42,.15),.24,None,'#f0e8e4','eye',8,11),ball((0,.3,.0),(.8,.12,.75),None,'#b86a78','wet',5,10)]
 def conch():
-    o=[tb([(np.cos(t)*(.62-.045*t)*.6,.42+.0*t,-.7+.115*t,max(.03,.42-.035*t)) for t in np.linspace(0,11,18)],'#c8946a',7,'horn'),cones([((0,.45,-.55),(0,.3,1.05-2.4),.3,(0,0,0))],'horn','#e0b890','#a86a4a',7,3),ball((.3,.4,-.6),(.3,.34,.42),None,'#d87a6a','wet',6,9)];return o
+    """a big sea shell lying on its side: whorls getting smaller to the tip, knobs around them, pink inside"""
+    W=[(.18,.62),(-.32,.5),(-.72,.37),(-1.03,.26),(-1.27,.17),(-1.45,.09)];f=lambda p:np.minimum(U(.06,*[ell(p,(0,.55,z),(r,r,r*.62)) for z,r in W]),U(.1,ell(p,(.12,.45,.55),(.42,.42,.75)),ell(p,(.3,.3,.35),(.5,.3,.5))))
+    return [K_(lambda p:smax(f(p),-ell(p,(.42,.38,.55),(.26,.2,.5)),.05)+.02*noise(p,6,2),'#c08a5c','horn',900,((-.9,-.12,-1.7),(1.1,1.4,1.5)),[(lambda p,n:sm(.2,.7,np.sin(p[2]*13+1.2*p[1]))*.6,'#e6cfa6'),(lambda p,n:sm(.05,-.06,ell(p,(.42,.38,.55),(.36,.3,.6)))*.95,'#d0705e')],n=6e5),cones([((np.cos(a)*.56,.55+np.sin(a)*.56,.12),(np.cos(a)*.78,.55+np.sin(a)*.78,.02),.1,(0,0,0)) for a in np.linspace(.2,3.0,6)],'horn','#c08a5c','#f0e0c0',5,1)]
 def star(c='#b85a2c'):return lambda:[K_(lambda p:(lambda a,r:smax(r-(.32+.5*np.abs(np.cos(a*2.5))**3),np.abs(p[1]-.1)-.13*np.clip(1.15-r,0,1),.06))(np.arctan2(p[2],p[0]),np.hypot(p[0],p[2]))+.015*noise(p,9,2),c,'horn',340,((-1,-.1,-1),(1,.4,1)),[(lambda p,n:sm(.3,.6,noise(p,12,3))*.7,'#e8c090')],n=2e5)]
 def drift():
     f=lambda p:U(.12,tube(p,[(-2.0,.22,0,.13),(-.8,.35,.15,.24),(.6,.3,-.1,.26),(1.8,.55,.1,.14),(2.4,1.0,.2,.05)],4),tube(p,[(-.4,.3,.1,.16),(-.7,.9,.3,.1),(-1.1,1.4,.2,.04)],3),tube(p,[(.9,.35,0,.14),(1.2,.3,-.6,.1),(1.6,.5,-1.1,.04)],3))+.03*noise(p,5,2);return [K_(f,'#a09078','bark',700,((-2.3,-.05,-1.3),(2.6,1.6,.7)),[(lambda p,n:sm(.2,.9,-noise(p,4,4))*.6,'#5a4c3c')],n=5e5)]

@@ -149,7 +149,9 @@ def ball(c,r,R,col,kind,m=12,n=18):
             if i<m-1:F.append((a,d,c_))
     U_=np.array(V);N=U_/r;N/=np.linalg.norm(N,axis=1,keepdims=True);V=(U_*r)@R.T+np.array(c,float);N=N@R.T;F=np.array(F);cc=col(U_[F].reshape(-1,3)) if callable(col) else np.tile(lin(col),(len(F)*3,1));return P(V[F],N[F],cc,kind)
 def basis(d,up=(0,1,0)):
-    d=np.array(d,float);d/=np.linalg.norm(d);x=np.cross(up,d);x/=np.linalg.norm(x);return np.stack([x,np.cross(d,x),d],1)
+    d=np.array(d,float);d/=max(np.linalg.norm(d),1e-9);x=np.cross(up,d)
+    if x@x<1e-8:x=np.cross((.1,.2,1.) if abs(d[2])<.9 else (1.,.1,.2),d)
+    x/=max(np.linalg.norm(x),1e-9);return np.stack([x,np.cross(d,x),d],1)
 def eye(c,r,look,iris='#e8a11c',ring='#7c2c08'):
     """an eyeball on both sides, with a slit for a pupil"""
     o=[]
