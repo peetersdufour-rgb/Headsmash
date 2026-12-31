@@ -3,11 +3,14 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (31 December 2026: build 2026-12-31e, on the test copy; the live game is 2026-12-31b)
+## Where things stand (31 December 2026: build 2026-12-31f, on the test copy; the live game is 2026-12-31b)
 
-- **Dino Island, a small test area** for map 4, on the normal test link. Ten approved models and five fillers in light versions, an island to walk around and smash, three kinds of dinosaurs walking about. It is there to judge the look
-  (dark and realistic next to the soft characters) and the speed on a phone before the remaining models are made. Nothing changes for players: on the live address none of it is there. How it is made: `tools/dino/README.md`.
-- Not there yet: own sounds and loose pieces, an erupting volcano, other animals and plants, Multiplayer layouts. Not tried: a real iPhone.
+- **Dino Island (map 4), the full island**, on the normal test link. The owner: "way way bigger", "change the world icon it's still a picture", "add more variety too like jeeps and other things". The biggest world so far (about 980 x 860 m):
+  227 different models in 443 kinds with their sizes, 13,808 things, 63 walkers (two jeeps drive), ten areas (jungle, flower valley, swamp, desert, snow, lava land, beach, camp, temple, river land).
+- **New in the game:** a real 3D world icon (`ISB.dino`), lava streams and rivers, the volcano erupts every half minute (`dnSkyStep`) and can be smashed at the largest size, pterosaurs in the sky (only to look at), its own minimap with the areas (`dnMini`).
+- **Numbers:** bar 550,000 from simulated rounds (best rival 37,000 to 43,500 points a round); a step .2 to .6 ms, 61 to 217 draw calls, up to 535,000 triangles; pack 6.5 MB in memory, 2.6 MB to download.
+- Nothing changes for players: on the live address none of it is there. How it is made: `tools/dino/README.md`.
+- Not there yet: own sounds and loose pieces (the city's for now), Multiplayer layouts (Classic, Battle Royale). Not tried: a real iPhone.
 
 ## Before that (31 December 2026: build 2026-12-31b, released to the live game)
 
