@@ -21,9 +21,9 @@ init0=S.__init__
 def init(s,f,mat,tris,bx,paint=(),n=2.2e6):init0(s,f,mat,max(40,int(tris*KT)),bx,[] if FAR else paint,n)
 S.__init__=init
 for k,v in dict(ball=ball,cones=cones,blade=blade,leaves=leaves).items():setattr(sculpt,k,v)
-sculpt.FINE=9.
+sculpt.FINE=9.;sculpt.FARM=FAR
 import wild
 tb0=wild.tubemesh
 wild.tubemesh=lambda pts,col,seg=8:tb0(pts[::2]+[pts[-1]] if FAR and len(pts)>6 and isinstance(pts,list) else pts,col,min(seg,3 if FAR else 5))
-sys.argv=['make.py',sys.argv[1],'.12' if FAR else '.35']+(sys.argv[3:] or list(wild.MODELS));os.environ['FINE']='9'
+sys.argv=['make.py',sys.argv[1],'.12' if FAR else '.35']+sys.argv[3:];os.environ['FINE']='9'
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'make.py')).read())
