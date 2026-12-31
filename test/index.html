@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-31e';
+const BUILD='2026-12-31f';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -2227,18 +2227,19 @@ CM.p=PALOK?palMat():CM.n;CM.pg=PALOK?palMat():CM.n;
 // Dino Island's paint (tools/dino): the metal channel says what a colour is made of (1 skin, 2 bark, 3 rock, 4 leaf, 5 horn, 6 wet, 7 eye, 8 lava, 10 ground, 13 sea).
 // Skin, bark and rock get their scales, furrows and cracks from one small picture (surface.webp: red, green, blue the height of each) laid on from three
 // sides, leaves sway, and the walkers' legs swing (w: hip height, height from where the leg is free, where the front legs begin, how far, how fast)
-const DNO={uT:{value:0},uS:{value:null},L:[],m:null};
+const DNO={uT:{value:0},uS:{value:null},uP:{value:null},L:[],m:null},DPAL=PALOK&&renderer.capabilities.isWebGL2;   // uP: the models' colours, up to 256 of them, too many for a table in the shader: a picture of one row (without WebGL 2: vertex by vertex)
 function dinoMat(kind,w){const m=palMat(),f=m.onBeforeCompile,key='dn'+kind+(w?'w':'');m.side=kind==='g'?THREE.FrontSide:THREE.DoubleSide;m.extensions={derivatives:true};m.userData.dn=1;m.customProgramCacheKey=()=>key;const uw={value:new THREE.Vector4(...(w||[0,0,0,0]).slice(0,4))},uf={value:w?w[4]:0};
-  m.onBeforeCompile=sh=>{f(sh);sh.uniforms.uDT=DNO.uT;sh.uniforms.uDS=DNO.uS;sh.uniforms.uDW=uw;sh.uniforms.uDF=uf;
+  m.onBeforeCompile=sh=>{f(sh);sh.uniforms.uDT=DNO.uT;sh.uniforms.uDS=DNO.uS;sh.uniforms.uDW=uw;sh.uniforms.uDF=uf;if(kind!=='g'){sh.uniforms.uDP=DNO.uP;sh.vertexShader=sh.vertexShader.replace('uniform vec4 uPal[128];','uniform highp sampler2D uDP;').replace('uPal[int(pm+.5)]','texture2D(uDP,vec2((pm+.5)/256.,.5))')}
     sh.vertexShader='uniform float uDT,uDF;uniform vec4 uDW;varying vec3 vOP,vON;varying float vOS;\n'+sh.vertexShader.replace('#include <begin_vertex>',kind==='g'?'#include <begin_vertex>\nvOP=(modelMatrix*vec4(position,1.)).xyz;vON=normal;vOS=1.;':`#include <begin_vertex>
 {float sz=length(instanceMatrix[0].xyz)*.25,kd=floor(vRme.y*255.+.5);vec3 p=position*4.;vOS=sz;vOP=p*(1.5*pow(sz,.42));vON=normal;
 if(kd==4.){float a=uDT*1.7+instanceMatrix[3].x*.35+instanceMatrix[3].z*.27,u=max(0.,p.y+.6);transformed.x+=sin(a+p.z*2.)*.0045*u*u;transformed.z+=cos(a*.8+p.x*2.)*.003*u*u;}
 ${w?`{float w=smoothstep(uDW.y,uDW.y-(uDW.x-uDW.y)*.7,p.y)*step(.04,abs(p.x));float ph=uDT*uDF+(p.x>0.?0.:3.1416)+(uDW.z>-3.&&p.z<uDW.z?3.1416:0.),a=sin(ph)*uDW.w,l=(uDW.x-p.y)*w;transformed.z+=sin(a)*l*.25;transformed.y+=((1.-cos(a))*l+max(0.,cos(ph))*.16*(uDW.x+1.)*w*w)*.25;}`:''}}`);
-    const F=sh.fragmentShader;sh.fragmentShader='uniform float uDT;uniform sampler2D uDS;varying vec3 vOP,vON;varying float vOS;\nfloat dH=0.;\n'+(kind==='g'?`float dh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+    const F=sh.fragmentShader;sh.fragmentShader='uniform float uDT;uniform sampler2D uDS;varying vec3 vOP,vON;varying float vOS;\nfloat dH=0.,dG=0.;\n'+(kind==='g'?`float dh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i),dh(i+vec2(1.,0.)),f.x),mix(dh(i+vec2(0.,1.)),dh(i+vec2(1.,1.)),f.x),f.y);}
 `:'')+F.replace('#include <color_fragment>',kind==='g'?`#include <color_fragment>
-float kd=floor(vRme.y*255.+.5),dG=0.;vec2 gw=vOP.xz;
-if(kd>12.){float a=dn(gw*.16+uDT*vec2(.10,.06))+dn(gw*.37-uDT*vec2(.13,.09))*.5;dH=a*.55;diffuseColor.rgb*=.8+.3*a;}
+float kd=floor(vRme.y*255.+.5);vec2 gw=vOP.xz;const float a0=5.3;
+if(kd<9.5){vec2 q=gw*.3+uDT*vec2(.05,.11);float a=dn(q)*.6+dn(gw*.85-uDT*vec2(.05,-.12)+a0)*.4,k=smoothstep(.40,.60,a);dH=k*.35;diffuseColor.rgb=mix(vec3(.9,.16,.01),diffuseColor.rgb,k);dG=(1.-k)*(.62+.45*smoothstep(.40,.26,a));}
+else if(kd>12.){float a=dn(gw*.16+uDT*vec2(.10,.06))+dn(gw*.37-uDT*vec2(.13,.09))*.5;dH=a*.55;diffuseColor.rgb*=.8+.3*a;}
 else{float px=length(fwidth(gw)),f1=1.-smoothstep(.05,.35,px),f2=1.-smoothstep(.5,2.2,px);vec3 a=texture2D(uDS,gw*.23).rgb,b=texture2D(uDS,gw.yx*.061+.37).rgb;float gr=smoothstep(.0,.03,diffuseColor.g-diffuseColor.r);
 float s=mix(a.b,dn(vec2(gw.x*7.,gw.y*2.6))*.6+a.g*.4,gr*f1);dH=(s*.16+b.b*.22)*f2;diffuseColor.rgb*=mix(1.,.62+.62*s,.75*f2)*(.74+.5*b.b);
 if(vRme.z>.02){float r=abs(dn(gw*.33+3.1)-.5)+abs(dn(gw*.71)-.5)*.35;dG=vRme.z*(1.-smoothstep(.012,.075,r+(1.-vRme.z)*.05));}}`:`#include <color_fragment>
@@ -2248,8 +2249,10 @@ diffuseColor.rgb*=mix(1.,.45+.85*v,.8*min(z,1.));dH=v*z*.034*pow(vOS,.58);}`)
 {vec3 q=-vViewPosition,sx=dFdx(q),sy=dFdy(q),rA=cross(sy,normal),rB=cross(normal,sx);float d=dot(sx,rA);vec3 g=sign(d)*(clamp(dFdx(dH),-.6,.6)*rA+clamp(dFdy(dH),-.6,.6)*rB);normal=normalize(abs(d)*normal-g);}`);
     if(kind==='g')sh.fragmentShader=sh.fragmentShader.replace('totalEmissiveRadiance+=diffuseColor.rgb*vRme.z*.9;','totalEmissiveRadiance+=vec3(1.9,.34,.03)*dG*(.8+.2*sin(uDT*1.3+vOP.x*.2));')};DNO.L.push(m);return m}
 function dinoMats(){return DNO.m||(DNO.m={p:dinoMat('p'),g:dinoMat('g')})}
-function dinoWalk(w){const m=dinoMat('p',w),A=dinoMats().p;m.userData.pal.value.set(A.userData.pal.value);m.envMapIntensity=A.envMapIntensity;return m}
-function dnOpen(S){const D=dinoMats();S.mat=PALOK?D.p:CM.n;palSet(D.p,S.kit.mats);palSet(D.g,S.kit.gmats);if(!DNO.uS.value){const t=DNO.uS.value=new THREE.DataTexture(new Uint8Array([150,150,150,255]),1,1,THREE.RGBAFormat);t.needsUpdate=true}
+const DWM={};function dinoWalk(w){if(!DPAL)return CM.n;const k=w.join();if(!DWM[k])DWM[k]=dinoMat('p',w);DWM[k].envMapIntensity=dinoMats().p.envMapIntensity;return DWM[k]}
+// all sizes of a model share one instance set: the same numbers, drawn together
+function dnPart(S,g,cast,mt,cols,w){const r=S.kit.geoms[g],k=(r.y!=null?r.y:g)+(cast?'c':'')+(w?w.join():''),M=S.dp||(S.dp={});return M[k]||(M[k]={parts:[{geo:subGeo(g)}],cols,mat:mt})}
+function dnOpen(S){const D=dinoMats();S.mat=DPAL?D.p:CM.n;if(DPAL){const A=new Float32Array(1024),q={value:A};palSet({userData:{pal:q}},S.kit.mats);if(DNO.uP.value)DNO.uP.value.dispose();const t=DNO.uP.value=new THREE.DataTexture(A,256,1,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true}palSet(D.g,S.kit.gmats);if(!DNO.uS.value){const t=DNO.uS.value=new THREE.DataTexture(new Uint8Array([150,150,150,255]),1,1,THREE.RGBAFormat);t.needsUpdate=true}
   new THREE.TextureLoader().load(S.base+'surface.webp?v='+S.v,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());DNO.uS.value=t})}
 // Toybox Town's floor (tools/toy_floor.py): the metal channel says what a colour is made of (1 foam, 2 wood, 3 wool, 4 paper, 5 crayon), and each gets a fine
 // grain of its own, worked out from the place on the floor. It fades out before it would be finer than the screen can show, so it never glitters
@@ -3740,13 +3743,13 @@ function subGeo(i){if(SUB.g[i])return SUB.g[i];const r=SUB.kit.geoms[i];if(r.y!=
 // the same for Candy Kingdom: place and material number share one buffer, the normal has its own. T: the table, needed only where the
 // graphics chip has no room for it (then every vertex gets its colours after all)
 function ckGeo(b,o,v,n,T){const g=new THREE.BufferGeometry(),ib=new THREE.InterleavedBuffer(new Int16Array(b,o,v*4),4);g.setAttribute('position',new THREE.InterleavedBufferAttribute(ib,3,0,true));
-  g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,o+v*8,v*4),4,true));if(PALOK)g.setAttribute('pm',new THREE.InterleavedBufferAttribute(ib,1,3,false));
+  g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(b,o+v*8,v*4),4,true));if(PALOK&&(DPAL||T.length<=128))g.setAttribute('pm',new THREE.InterleavedBufferAttribute(ib,1,3,false));
   else{const [C,E]=ckPaint(ib.array,T);g.setAttribute('color',new THREE.BufferAttribute(C,3,true));g.setAttribute('rme',new THREE.BufferAttribute(E,3,true))}
   g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,o+v*12,n),1));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.75);g.userData.keep=true;return g}
 function ckPaint(A,T){const n=A.length/4,C=new Uint16Array(n*3),E=new Uint8Array(n*3);for(let i=0;i<n;i++){const m=T[A[i*4+3]];for(let k=0;k<3;k++){C[i*3+k]=Math.round(m[k]*65535);E[i*3+k]=Math.round(m[k+3]*255)}}return [C,E]}
 // one template per model (and one for its lower-detail version), in the shape the instance sets expect
 function subTpl(id){if(SUB.tp[id])return SUB.tp[id];const a=SUB.kit.assets[id],r=SUB.kit.geoms[a.g],cols=(a.pal||[]).map(h=>'#'+h.toLowerCase());if(!cols.length)cols.push('#d9d4c7');cols.push('#e4e7ee');
-  const mt=a.wk?dinoWalk(a.wk):SUB.mat,t={id,a,n:{parts:[{geo:subGeo(a.g)}],cols,mat:mt},f:a.l>=0?{parts:[{geo:subGeo(a.l)}],cols,mat:mt}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};
+  const mt=a.wk?dinoWalk(a.wk):SUB.mat,dn=lookOf(SUB.m)==='dino',cs=dn&&a.dim[1]>1.5,t={id,a,n:dn?dnPart(SUB,a.g,cs,mt,cols,a.wk):{parts:[{geo:subGeo(a.g)}],cols,mat:mt},f:a.l>=0?dn?dnPart(SUB,a.l,cs,mt,cols,a.wk):{parts:[{geo:subGeo(a.l)}],cols,mat:mt}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};
   // a toy with a part that turns: its body, and each turning part on its own (a.ss: the part, the axis, the point it turns around, how fast)
   if(a.sb!=null){const q=i=>{const g=SUB.kit.geoms[i];return {t:{parts:[{geo:subGeo(i)}],cols,mat:SUB.mat},l:lmat(g.c[0],g.c[1],g.c[2],0,g.s)}};t.bd=q(a.sb);t.sp=a.ss.map(e=>Object.assign(q(e[0]),{ax:e[1],p:[e[2],e[3],e[4]],v:e[5],m:M16()}));t.st=-1}return SUB.tp[id]=t}
 // where the turning parts of a model are now: the same for every one of its kind, worked out once a picture and only when one is in view
@@ -3783,13 +3786,27 @@ const TOY={t:0};
 function tyMove(L){TOY.t=0;const P=p=>{const q=[];for(let i=0;i<p.length;i+=2)q.push([p[i],p[i+1]]);return mkPoly(q,true)},go=(id,path,sp,tn,wk)=>{const o=subObj(subTpl(id),{id,x:0,y:wk?0:.06,z:0,yaw:0,k:1,role:0,key:9000+movers.length,dis:''},{path,pt:-tn,tn,sp,dir:1,lane:0,drive2:true,toy:true,wk:!!wk});pathPos(o);return o};
   const T=P(L.train.p);let a=0;for(const id of L.train.ids){const d=subTpl(id).a.dim[2]/2;a+=d;go(id,T,L.train.sp,a);a+=d+.35}for(const w of L.walk0)go(w.id,P(w.p.flat()),w.sp,0,1)}
 // Dino Island's walkers go their rounds (TOY.t, as the wind-up toys): w.n of them, w.gap metres one behind the other
-function dnMove(L){TOY.t=0;for(const w of L.walk0){const p=mkPoly(w.p.map(q=>q.slice()),true),a=subTpl(w.id).a;for(let i=0;i<w.n;i++){const o=subObj(subTpl(w.id),{id:w.id,x:0,y:0,z:0,yaw:0,k:1-.06*((i*3)%4),role:0,key:9000+movers.length,dis:''},{path:p,pt:0,tn:i*w.gap,sp:w.sp,dir:1,lane:w.n>2?(i%2?1:-1)*a.c[0]*.9:0,drive2:true,toy:true,wk:true,wf:a.wk[4],wm:.022});pathPos(o)}}}
+function dnMove(L){TOY.t=0;for(const w of L.walk0){const p=mkPoly(w.p.map(q=>q.slice()),true),a=subTpl(w.id).a;for(let i=0;i<w.n;i++){const o=subObj(subTpl(w.id),{id:w.id,x:0,y:0,z:0,yaw:0,k:a.wk?1-.06*((i*3)%4):1,role:0,key:9000+movers.length,dis:''},{path:p,pt:0,tn:i*w.gap,sp:w.sp,dir:1,lane:w.n>2?(i%2?1:-1)*a.c[0]*.9:0,drive2:true,toy:true,wk:true,wf:a.wk?a.wk[4]:17,wm:a.wk?.022:.012});pathPos(o)}}}
+// what goes on above Dino Island (only to look at): every half minute the volcano roars and throws glowing rocks, once more when it is smashed, and pterosaurs circle it
+const DNS={L:null,N:46,M:new THREE.Matrix4(),t:0};
+function dnSky(L){const g=new THREE.IcosahedronGeometry(1,0),m=new THREE.MeshBasicMaterial({color:lin('#ff7a1e').clone().multiplyScalar(1.7),fog:true}),b=new THREE.InstancedMesh(g,m,DNS.N);b.frustumCulled=false;b.visible=false;world.add(b);bGeo.push(g);
+  DNS.L=L;DNS.b=b;DNS.P=new Float32Array(DNS.N*8);DNS.on=0;DNS.nx=NOW+9;DNS.v=objs.find(o=>o.ta&&o.ta.id==='volcano');DNS.y=null;const a=SUB.kit.assets.ptera2||SUB.kit.assets.ptera1;if(!a||SUB.mat!==dinoMats().p)return;
+  const r=SUB.kit.geoms[a.g],y=DNS.y=new THREE.InstancedMesh(subGeo(a.g),SUB.mat,9);DNS.lm=new THREE.Matrix4().fromArray(lmat(r.c[0],r.c[1],r.c[2],0,r.s));y.frustumCulled=false;world.add(y)}
+function dnBoom(big){const L=DNS.L,p=L.peak,P=DNS.P;DNS.on=NOW;DNS.big=big;DNS.b.visible=true;for(let i=0;i<DNS.N;i++){const a=Math.random()*TAU,w=8+Math.random()*(big?34:22),j=i*8;P[j]=p[0];P[j+1]=big?p[3]*.5:p[3];P[j+2]=p[1];P[j+3]=Math.cos(a)*w;P[j+4]=30+Math.random()*34;P[j+5]=Math.sin(a)*w;P[j+6]=1.2+Math.random()*2.6;P[j+7]=(i%3)*.5+Math.random()*.4}
+  const h=player;if(state!=='play'||!h)return;const d=Math.hypot(h.x-p[0],h.z-p[1]),v=clamp(1.15-d/520,.25,1);sfx('sky',{v:v*.8,r:.6});sfx('rubble',{v:v*.7,r:.65,at:.5});if(d<260)shake=Math.min(1.1,shake+.8*(1-d/320))}
+function dnSkyStep(){const L=SUBM;if(DNS.L!==L||!DNS.b.parent||DNS.b.parent!==world)dnSky(L);const v=DNS.v,up=v&&v.alive&&!v.gone;if(DNS.up&&!up)dnBoom(true);DNS.up=up;if(up&&NOW>DNS.nx){DNS.nx=NOW+26+Math.random()*12;dnBoom(false)}
+  const M=DNS.M,e=M.elements;if(DNS.b.visible){let n=0;const P=DNS.P,t0=NOW-DNS.on;for(let i=0;i<DNS.N;i++){const j=i*8,t=t0-P[j+7],y=P[j+1]+P[j+4]*t-11*t*t,s=t<0||y<0?0:P[j+6];if(s||t<0)n++;e.fill(0);e[0]=e[5]=e[10]=s;e[12]=P[j]+P[j+3]*t;e[13]=y;e[14]=P[j+2]+P[j+5]*t;e[15]=1;DNS.b.setMatrixAt(i,M)}DNS.b.instanceMatrix.needsUpdate=true;if(!n)DNS.b.visible=false}
+  const y=DNS.y;if(y){const p=L.peak;for(let i=0;i<9;i++){const f=i%3===2,R=p[2]*(f?2.6:1.15)+i*9,w=(i%2?1:-1)*(f?.075:.11),a=NOW*w+i*2.3,s=(f?.75:1.05)+.1*(i%4),x=p[0]+Math.cos(a)*R,z=p[1]+Math.sin(a)*R*.86,h=(f?34:p[3]*.72)+i*4+Math.sin(NOW*.5+i)*4,q=Math.atan2(-Math.sin(a)*Math.sign(w),Math.cos(a)*.86*Math.sign(w)),c=Math.cos(q)*s,d=Math.sin(q)*s,b=-.35*Math.sign(w)+.08*Math.sin(NOW*1.3+i),cb=Math.cos(b),sb=Math.sin(b);
+    e[0]=c*cb;e[1]=s*sb;e[2]=-d*cb;e[3]=0;e[4]=-c*sb;e[5]=s*cb;e[6]=d*sb;e[7]=0;e[8]=d;e[9]=0;e[10]=c;e[11]=0;e[12]=x;e[13]=h;e[14]=z;e[15]=1;M.multiply(DNS.lm);y.setMatrixAt(i,M)}y.instanceMatrix.needsUpdate=true}}
 // Dino Island from above: the sea, the beach, the jungle, the swamp, the trails, trees as dots, rocks, and the volcano with its glow
 function dnMini(L){const N=288,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),E=B+12,k=N/(2*E),Q=u=>(u+E)*k,K=SUB.kit.assets,sh=()=>{x.beginPath();L.shore.forEach((p,i)=>i?x.lineTo(Q(p[0]),Q(p[1])):x.moveTo(Q(p[0]),Q(p[1])));x.closePath()},ci=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(Q(a),Q(b),r,0,TAU);x.fill()};x.lineJoin=x.lineCap='round';
-  x.fillStyle='#174a58';x.fillRect(0,0,N,N);for(const [f,w] of[['#24707a',22],['#e0cf9c',9]]){sh();x.strokeStyle=f;x.lineWidth=w;x.stroke()}x.fillStyle='#4e7a35';x.fill();x.strokeStyle='#c9b27c';x.lineWidth=9;x.save();sh();x.clip();x.stroke();x.restore();if(L.swamp)ci(L.swamp[0],L.swamp[1],L.swamp[2]*k*.8,'#3a4a38');
-  for(const r of L.roads){x.beginPath();for(let i=0;i<r.p.length;i+=2)i?x.lineTo(Q(r.p[i]),Q(r.p[i+1])):x.moveTo(Q(r.p[i]),Q(r.p[i+1]));x.strokeStyle='#c8a872';x.lineWidth=Math.max(3.5,r.w*2*k*.8);x.stroke()}
-  for(const r of L.R){const a=K[r.id];if(!a.c||a.sp<5||r.id==='volcano')continue;const v=a.cat==='Vegetation';ci(r.x,r.z,Math.max(1.6,a.dim[0]*r.k*k*(v?.34:.4)),v?a.sp>8?'#24501f':'#356b2a':a.cat==='Animals'?'#ffb347':'#6d666c')}
-  for(const r of L.R)if(r.id==='volcano'){const w=K[r.id].c[0]*k;ci(r.x,r.z,w*1.12,'#3a3236');ci(r.x,r.z,w*.62,'#5a4a4c');ci(r.x,r.z,w*.3,'#ff6a1c');ci(r.x,r.z,w*.15,'#ffd24a')}miniBase=c}
+  const ln=(P,c,w)=>{x.beginPath();for(let i=0;i<P.length;i+=2)i?x.lineTo(Q(P[i]),Q(P[i+1])):x.moveTo(Q(P[i]),Q(P[i+1]));x.strokeStyle=c;x.lineWidth=w;x.stroke()},pk=L.peak;
+  x.fillStyle='#174a58';x.fillRect(0,0,N,N);for(const [f,w] of[['#24707a',22],['#e0cf9c',9]]){sh();x.strokeStyle=f;x.lineWidth=w;x.stroke()}x.save();sh();x.clip();x.fillStyle='#4e7a35';x.fillRect(0,0,N,N);
+  for(const [a,b,r,f] of L.areas){const g=x.createRadialGradient(Q(a),Q(b),r*k*.55,Q(a),Q(b),r*k*1.12);g.addColorStop(0,f);g.addColorStop(1,f+'00');x.fillStyle=g;x.fillRect(0,0,N,N)}ci(pk[0],pk[1],(pk[2]+38)*k,'#3a3236');
+  for(const P of L.rivers)ln(P,'#3aa0b4',6);for(const P of L.lava)ln(P,'#ff6a1c',4);sh();x.strokeStyle='#d9c48c';x.lineWidth=17;x.stroke();x.restore();
+  for(const r of L.roads)ln(r.p,'#c8a872',Math.max(2.4,r.w*2*k*.8));
+  for(const r of L.R){const a=K[r.id];if(!a.c||a.sp<7||r.id==='volcano')continue;const v=a.cat==='Vegetation',d=a.dim[0]*r.k*k;if(a.sp>9&&a.cat==='Landmarks'){const y=r.id.startsWith('mount2')?'#eef3fa':r.id.startsWith('smallvol')||r.id==='mount3'?'#ff7a2a':'#a79a8c';ci(r.x,r.z,d*.42,'#4a4244');ci(r.x,r.z,d*.3,'#6d6264');ci(r.x,r.z,d*.14,y)}else ci(r.x,r.z,clamp(d*(v?.34:.4),1.3,4.5),v?a.sp>8?'#24501f':'#356b2a':a.cat==='Animals'?'#ffb347':'#6d666c')}
+  {const w=pk[2]*k,[a,b]=pk;ci(a,b,w,'#2c2428');ci(a,b,w*.74,'#4a3a3e');ci(a,b,w*.46,'#6a5254');ci(a,b,w*.27,'#ff6a1c');ci(a,b,w*.14,'#ffd24a')}miniBase=c}
 // room for someone to stroll: nothing standing within r of the spot
 function ckFree(x,z,r){let ok=true;gEach(x,z,r+1,o=>{if(!ok||o.h<.25)return;const dx=x-o.x,dz=z-o.z,u=Math.abs(dx*o.cc-dz*o.cs),v=Math.abs(dx*o.cs+dz*o.cc);if(u<o.hx+r+.3&&v<o.hz+r+.3)ok=false});return ok}
 // the minimaps: water, the island, its blocks and its streets
@@ -4255,9 +4272,9 @@ const mdlList=()=>{try{const L=JSON.parse(localStorage.getItem(MDLK)||'[]');retu
 const MDLT=TESTB&&/[?&]newworld(=|&|$)/.test(location.search)?/[?&]newworld=off/.test(location.search)?-1:1:0;if(MDLT<0)mdlKeep(mdlList().filter(e=>e&&e.id!=='demo'));
 for(const e of mdlList()){const D=mdlClean(e);if(D)try{mapAdd(D)}catch(x){console.warn('world',e.id,x)}}
 
-// the test copy only: the test area of Dino Island (maps/dinotest), open from the start, straight from the website; Solo only so far
+// the test copy only: Dino Island (maps/dinotest), open from the start, straight from the website; Solo only so far
 const DNT=TESTB;
-if(DNT)try{mapAdd({id:'dino',net:1,rev:1,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:400000,bld:30,score:20000,objs:800,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
+if(DNT)try{mapAdd({id:'dino',net:1,rev:2,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:550000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
   T:Object.assign({},MAPS.candy.T,{skyTop:'#2b2f55',skyHor:'#d98a5c',sun:'#ffd2a6',sunI:2.3,hemiS:'#a9b4dc',hemiG:'#4a4030',hemiI:.42,envI:.34,expo:.98,bloom:.24,water:'#1d5560',cloud:'#8d7480',candy:false})});MAPS.dino.ic='i-m-tropical';MTHUMB.dino=DLM.dino.base+'thumb.webp'}catch(x){console.warn('dino',x)}
 
 function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
@@ -6270,7 +6287,7 @@ function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;NOW=T;PEDU.uPT.
   for(const h of heads)for(const o of h.q){if(o.pend){o.wob=Math.sin(T*70)*.05;o.ax=o.az=1.05;o.ay=.95;o.dirty=true}}
   if(!NET.g)cbPendStep();cbTelFrame(dt);miniStep(dt);abFxFrame(dt,T);
   for(const d of RG){if(d.l<=0)continue;d.l-=dt;if(d.l<=0){d.m.visible=false;continue}const p=1-d.l/d.L;d.m.scale.setScalar(d.r*(.25+p*.95));d.m.material.opacity=.85*(1-p)}
-  if(waterTex)waterTex.offset.y=-T*.04;WU.uT.value=T%600;DNO.uT.value=T%600;if(ZV.on)zoneDraw(T);
+  if(waterTex)waterTex.offset.y=-T*.04;WU.uT.value=T%600;DNO.uT.value=T%600;if(SUBM&&SUBM.peak)dnSkyStep();if(ZV.on)zoneDraw(T);
   if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
   if(NET.M)netFrame(dt)}
 function ocWater(x,z){return !SUBM&&CITY&&(ocAt(x,z)&O_WATER)&&!(ocAt(x,z)&O_ROAD)}
@@ -7534,6 +7551,45 @@ const ISB=(()=>{const V3=THREE.Vector3,TA=Math.PI*2;let G=null,MAT={},GEOS=[];
     for(let i=0;i<14;i++){const a=rnd()*TA,d=.4+rnd()*1.7;ball(.12,TC[i%6],.1+Math.cos(a)*d,.2,.75+Math.sin(a)*d*.8,{m:glos},2)}
     return {top:new V3(-.3,4.4,-2.2)}},
 
+  dino(rnd){base('#d9bb7e','#a07850','#5d5058','#2d2532',{ph:1.7});
+    // jungle on a beach
+    const jl=(rr,h,c,y)=>{const g=new THREE.CylinderGeometry(rr,rr*1.02,h,60,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=jr(a)*(1+.05*Math.sin(4*a+2)+.03*Math.sin(9*a));p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}mesh(g,c,0,y,0)};
+    jl(4.25,.16,'#4f8f3c',.08);jl(3.5,.1,'#5fa446',.17);const Y=.2,G0=G;G=grp(0,0,0,Y);
+    // the volcano: ribs of rock, a glowing mouth, lava running down and over the edge, smoke
+    {const g=grp(-.75,-1.75,.3),H=4.5,N=30,M=9,ge=new THREE.CylinderGeometry(1,1,1,N,M,true),p=ge.attributes.position,col=[],A=L('#6b5358'),C=L('#3a2c33'),D=L('#5d7a3c'),q=new THREE.Color(),rad=(t,a)=>.62+2.35*Math.pow(1-t,1.75)+(.05+.3*(1-t))*Math.pow(1-Math.abs(Math.sin(a*4.5+t*1.1)),2);
+      for(let i=0;i<p.count;i++){const t=p.getY(i)+.5,a=Math.atan2(p.getZ(i),p.getX(i)),k=rad(t,a);p.setXYZ(i,Math.cos(a)*k,t*H*(1+(t>.99?.05*Math.sin(a*3):0)),Math.sin(a)*k);q.copy(A).lerp(C,clamp(t*1.25-.2,0,1));if(t<.12)q.lerp(D,.75);col.push(q.r,q.g,q.b)}
+      ge.setAttribute('color',new THREE.Float32BufferAttribute(col,3));mesh(ge,'vc',0,0,0,{p:g,m:{side:2,roughness:.95}});cyl(.62,.62,.05,'#ffb02e',0,H-.35,0,{p:g,ns:1,m:glow('#ff8a1c',2)},18);
+      for(const [a,lo,w] of[[1.0,.0,.36],[2.1,.3,.22],[.1,.4,.2],[1.6,.5,.15]])for(const [f,c,u] of[[1,'#ff4a10',.05],[.5,'#ffb52e',.085]]){const n=24,V=[],I=[];for(let j=0;j<=n;j++){const v=j/n,t=.985-(.985-lo)*v,b=a+.17*Math.sin(v*8+a)*v,h=w*f*(.75+.35*Math.sin(v*11+a*3)+.35*v)*(lo>0&&v>.8?Math.sqrt(Math.max(0,(1-v)*5)):1);
+        for(const e of[-1,0,1]){const k0=rad(t,b)+.04+u,x=Math.cos(b)*k0,z=Math.sin(b)*k0,cx=x-Math.sin(b)*h*e,cz=z+Math.cos(b)*h*e,b2=Math.atan2(cz,cx),k=Math.max(rad(t,b2)+.03+u*(e?.6:1.3),0);V.push(Math.cos(b2)*k,t*H,Math.sin(b2)*k)}if(j)for(const i of[0,1]){const o=j*3+i;I.push(o,o-3,o+1,o+1,o-3,o-2)}}
+        const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(V,3));q.setIndex(I);q.computeVertexNormals();mesh(q,c,0,0,0,{p:g,ns:1,m:Object.assign(glow(c,f<1?1.1:1),{side:2,flatShading:false})})}
+      for(const [x,y,z,k,c] of[[0,.15,0,.5,'#ff7a2a'],[.12,.62,.05,.6,'#8a4a3c'],[-.18,1.15,-.05,.72,'#6a5a60'],[.4,1.5,.05,.62,'#7d7078'],[.1,1.95,0,.78,'#8e838c'],[.75,2.2,-.05,.62,'#a39aa4']])ball(k,c,x,H+y,z,{p:g,ns:1,m:c==='#ff7a2a'?glow('#ff5a14',1.4):null},1)}
+    for(const [f,c,y] of[[1,'#ff4a10',.02],[.5,'#ffb52e',.05]])for(let j=0;j<22;j++){const t=j/21,x=.55+t*1.47+.2*Math.sin(t*7),z=.7+t*3.0;cyl((.36+.05*Math.sin(j))*f,(.4+.05*Math.sin(j))*f,.05,c,x,y,z,{ns:1,m:glow(c,1)},14)}
+    {const a=Math.atan2(3.75,2.02),e=edge(a)*.985;for(const [w,h,c,o] of[[.78,2.7,'#ff4a10',0],[.36,2.1,'#ffb52e',.1]])mesh(new THREE.CylinderGeometry(w/2,w*.16,h,10),c,Math.cos(a)*(e+o),.02-h/2,Math.sin(a)*(e+o),{ry:-a+Math.PI/2,s:[1,1,.42],ns:1,m:glow(c,1)})}
+    // a waterfall from the rocks at the back
+    {const g=grp(2.75,-1.95,-.5);for(const [x,z,r,h] of[[-.5,-.05,.5,1.6],[.55,-.1,.48,1.75],[0,-.3,.62,1.7],[-.95,.15,.32,.8],[.95,.2,.3,.95]]){cyl(r*.85,r*1.12,h,x?'#776a5e':'#6a5d52',x,0,z,{p:g},7);cyl(r*.9,r*.92,.16,'#5fa446',x,h,z,{p:g},7)}box(.42,1.72,.12,'#a9e4f2',.05,.05,.42,{p:g,ns:1,m:shiny});mesh(new THREE.CylinderGeometry(.72,.75,.06,16),'#4fb6cf',.05,.04,.85,{p:g,ns:1,m:shiny});for(let i=0;i<4;i++)ball(.13,'#ffffff',-.2+i*.17,.1,.58,{p:g,ns:1},0);spark(2.7,.4,-1.0)}
+    // tall jungle
+    const jt=(x,z,s,c,c2)=>{cyl(.1*s,.2*s,1.7*s,'#6e4a30',x,0,z,0,7);for(const [a,b,h,k] of[[0,0,1.95,.62],[.42,.1,1.7,.44],[-.4,-.12,1.75,.46],[.05,.42,1.62,.42]])ball(k*s,b>0?c2:c,x+a*s,h*s,z+b*s,{s:[1.2,.72,1.2]},1)};
+    jt(-3.35,.2,.95,'#2f7a38','#48a047');jt(-3.1,-1.3,1.1,'#2a6e3a','#3f9443');jt(3.4,.05,.85,'#3a8a3a','#58ac48');jt(1.55,-3.2,1.05,'#2f7a38','#48a047');jt(-2.5,-3.0,.9,'#3a8a3a','#58ac48');jt(-3.4,1.7,.72,'#3a8a3a','#58ac48');
+    palm(-2.7,3.0,1.05,1,-1.3);palm(3.75,.85,.95,1.1,.5);palm(-1.75,3.5,.8,.8,2.4);palm(1.0,3.75,.75,.8,1.7);
+    for(const [x,z,s] of[[-2.5,1.0,1.1],[-.3,.75,1],[2.4,.55,1.1],[-3.2,2.5,.9],[1.0,3.85,.9],[-.9,3.8,.8],[2.95,-.55,1.1]])for(let k=0;k<6;k++){const a=k/6*TA;mesh(new THREE.ConeGeometry(.09*s,.5*s,4),k%2?'#5cb04a':'#3f9443',x+Math.cos(a)*.2*s,.14*s,z+Math.sin(a)*.2*s,{ry:-a,rz:-1.05,s:[1,1,.5]})}
+    const sk={flatShading:false,roughness:.6},eye=(g,x,y,z,k)=>{for(const u of[-1,1]){ball(k,'#ffd23f',u*x,y,z,{p:g,ns:1,m:sk},2);ball(k*.55,'#1a1210',u*(x+k*.55),y,z+k*.35,{p:g,ns:1,m:sk},1)}};
+    // a long-neck looking over the trees
+    {const g=grp(1.72,-.55,.55),c='#5f8a86',b='#b9c7a0';ball(.62,c,0,1.02,0,{p:g,m:sk,s:[.9,.85,1.35]},3);ball(.5,b,0,.88,.02,{p:g,m:sk,s:[.9,.8,1.4]},2);for(const x of[-.3,.3])for(const z of[-.48,.45])cyl(.14,.17,.85,c,x,0,z,{p:g,m:sk},9);
+      for(let i=0;i<9;i++){const t=i/8;ball(.33-.17*t,c,0,1.25+1.75*t,.62+.62*Math.sin(t*1.7),{p:g,m:sk},2);ball(.3-.27*t,c,0,1.0-.65*t+.25*t*t,-.65-1.25*t,{p:g,m:sk},2)}ball(.24,c,0,3.1,1.38,{p:g,m:sk,s:[.85,.8,1.5]},2);eye(g,.17,3.2,1.42,.055)}
+    // the king of the island, roaring
+    {const g=grp(-1.0,2.05,1.0),c='#a8622f',d='#6b3a1e',b='#e6cc96';g.scale.setScalar(1.12);ball(.55,c,0,1.15,-.05,{p:g,m:sk,s:[.82,.95,1.3]},3);ball(.42,b,0,1.05,.12,{p:g,m:sk,s:[.8,.95,1.2]},2);for(let i=0;i<8;i++){const t=i/7;ball(.4-.35*t,c,0,1.12+.18*t*t,-.6-1.35*t,{p:g,m:sk},2)}
+      for(const s of[-1,1]){ball(.27,c,s*.36,.85,-.12,{p:g,m:sk,s:[.75,1.25,1]},2);cyl(.11,.13,.55,c,s*.38,.08,-.12,{p:g,m:sk},8);box(.26,.12,.5,d,s*.38,0,.04,{p:g});for(let k=-1;k<2;k++)mesh(new THREE.ConeGeometry(.045,.14,5),'#f6ead0',s*.38+k*.085,.05,.34,{p:g,rx:1.5});cyl(.05,.06,.3,c,s*.32,1.0,.55,{p:g,rx:.9,m:sk},6)}
+      ball(.36,c,0,1.62,.5,{p:g,m:sk},2);const h=new THREE.Group();h.position.set(0,1.95,.72);h.rotation.x=-.12;g.add(h);box(.58,.36,.62,c,0,-.02,0,{p:h});box(.46,.24,.5,c,0,-.02,.5,{p:h});box(.44,.12,.95,d,0,-.34,.28,{p:h,rx:.32});box(.34,.03,.8,'#c4404a',0,-.2,.3,{p:h,rx:.32,ns:1});
+      for(const s of[-1,1])for(let k=0;k<4;k++){mesh(new THREE.ConeGeometry(.04,.14,4),'#fff6e4',s*.18,-.08,.3+k*.14,{p:h,rx:Math.PI});box(.14,.09,.2,d,s*.2,.3,.05,{p:h})}eye(h,.27,.2,.18,.075);for(let k=0;k<6;k++)mesh(new THREE.ConeGeometry(.07,.2,4),d,0,1.72-.02*k*k*.9+(k<2?.12:0),.12-k*.26,{p:g})}
+    // the explorers' jeep and a nest of eggs
+    {const g=grp(2.75,1.75,-.5),c='#e0a42c';box(1.0,.26,.56,c,0,.2,0,{p:g});box(.34,.16,.5,c,.34,.44,0,{p:g});box(.05,.26,.5,'#bfe6f0',.14,.46,0,{p:g,rz:.2,m:shiny});box(.18,.2,.46,'#3c3230',-.12,.42,0,{p:g});for(const x of[-.44,.1])for(const z of[-.24,.24])box(.04,.45,.04,'#3c3230',x,.42,z,{p:g});box(.62,.04,.56,'#3c3230',-.17,.86,0,{p:g});
+      for(const x of[-.32,.32])for(const z of[-.3,.3])mesh(new THREE.CylinderGeometry(.18,.18,.14,12),'#2b2622',x,.18,z,{p:g,rx:Math.PI/2});for(const z of[-.17,.17])ball(.06,'#fff3b0',.52,.36,z,{p:g,ns:1,m:glow('#ffe066',1.2)},1)}
+    {const g=grp(-2.35,2.05);mesh(new THREE.TorusGeometry(.36,.13,6,14),'#8a6238',0,.08,0,{p:g,rx:Math.PI/2});for(const [x,z,c] of[[-.12,.05,'#f2e6c4'],[.14,.1,'#bfe0c8'],[.02,-.14,'#f2c9a0']])ball(.16,c,x,.22,z,{p:g,m:sk,s:[.85,1.15,.85]},2)}
+    for(const [x,z,s] of[[3.0,-3.0,.45],[-.1,3.0,.22],[2.1,3.25,.26],[-3.75,-.55,.35]])mesh(new THREE.DodecahedronGeometry(s,0),'#7d7268',x,s*.45,z);
+    // two pterosaurs around the smoke
+    for(const [x,y,z,a,k] of[[1.0,5.0,-.9,.5,1],[-2.9,4.2,-1.3,-.6,.8]]){const g=grp(x,z,a,y);ball(.15*k,'#b5633a',0,0,0,{p:g,s:[.8,.7,2]},1);mesh(new THREE.ConeGeometry(.07*k,.5*k,5),'#e8b04a',0,.05,.45*k,{p:g,rx:1.57});for(const s of[-1,1])box(.85*k,.03,.32*k,'#8a4a30',s*.5*k,.08,0,{p:g,rz:s*.28})}
+    G=G0;return {top:new V3(-.75,5.2,-1.75)}},
+
   tropical(rnd){base('#12c4d4','#e3b062','#d99a55','#8a5a35',{ph:1.1,topM:shiny});
     // a sandy island in a turquoise lagoon, a white foam line where they meet
     const sk=a=>1+.08*Math.sin(2*a+.6)+.05*Math.sin(5*a+1.9),shape=(g,cx,cz)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=sk(Math.atan2(z,x));p.setX(i,x*k);p.setZ(i,z*k)}return g};
@@ -7649,7 +7705,7 @@ const ISB=(()=>{const V3=THREE.Vector3,TA=Math.PI*2;let G=null,MAT={},GEOS=[];
     finally{renderer.setScissorTest(false);renderer.toneMapping=tmS;renderer.toneMappingExposure=teS;if(sun.shadow.map)sun.shadow.map.dispose();for(const g of GEOS)g.dispose();for(const k in MAT)MAT[k].dispose();G=null;GEOS=[];MAT={};resize()}
     return url}
   return {make}})();
-function isleMake(m){if(!ISLE[m]){const u=ISB.make(m)||(DLM[m]?mapThumb(m):null);if(u)ISLE[m]=u}return ISLE[m]}
+function isleMake(m){if(!ISLE[m]){const u=ISB.make(m)||(DLM[m]&&m!=='dino'?mapThumb(m):null);if(u)ISLE[m]=u}return ISLE[m]}
 /* ---- world map: the islands float up the sky along a winding path, Suburban City at the bottom; tap one for its preview ---- */
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 // island pictures are drawn when first needed, one per frame
