@@ -3,7 +3,19 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (31 December 2026: build 2026-12-30c, released to the live game)
+## Where things stand (31 December 2026: build 2026-12-31a, released to the live game)
+
+Way back to 2026-12-30c on main: `git checkout ac187f8 -- index.html`. The owner: "I need to add more [abilities] and you need to be certain level to unlock but … after level 20 you can unlock everything it's just coins", then "Yes build all eight".
+
+- **Eight abilities bought with coins** (`ABIL`, the ones with `p`): Ghost (level 3, 1,000), Rocket Dash (5, 2,000), Freeze (8, 3,000), Tornado (10, 4,500), Bowling Ball (13, 6,000), Mini Me's (15, 8,000), Mega Drop (18, 10,000),
+  Giant Mode (20, 15,000). Level first, then coins, once and for good (`save.abo`, `abOpen`, `abCan`, `abBuy`). The first six stay free for everyone; no save loses anything.
+- **How they work:** the block "the abilities bought with coins" (from `rsTo` to `miniStep`); movement and sweeping in `update()`. Ghost never ends inside a wall (up to 2.5 s longer, then the nearest free place). Mega Drop is a jump
+  (`h.jmp` with `dr`): steered in the air, a second press comes down early. Giant Mode changes the size only: score, growth and the Smash Power panel (`baseR`) go by the real one. Freeze stops the clock in Solo only.
+- **Rivals** use six of them (`BOTAB`, whatever the player's level), not Freeze or Giant Mode: those would only annoy. **Parties:** the host decides as before; new events 19 (frozen) and 20 (Mega Drop landed).
+- **Locker:** price or level on each card, a question before coins are spent, "New" marks and a line on the level-up screen when a level puts one on sale (`abLevelSync`). The private code for everything includes them.
+- No new sound files: the ability sounds at other speeds (`ABS`). Tests: `abpow.js`, `ptab.js`, `ablktest.js`, `abbal.js` (worth of each one in whole matches). 27 matches: free and bought ones earn about the same (Super Smash 1.12 of the mean, Magnet 1.08, the bought ones .86 to 1.02); Mini Me's were at 1.22 and got a second less and a longer wait.
+
+## Before that (31 December 2026: build 2026-12-30c, released to the live game)
 
 - **Locker: a tab Abilities** (between Characters and Trails): the two slots on top, every ability below; a tap puts it in the chosen slot. The two round buttons on the home screen open it at their own slot; the separate screen
   for abilities is gone. Same six abilities, same rules, choices kept. `node tests/ablktest.js`.

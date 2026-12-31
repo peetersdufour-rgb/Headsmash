@@ -59,7 +59,10 @@ path in `sync.sh`, `runall.sh`, `runlane.sh` and the `SH=` screenshot folder in 
 | wkoff.js | The same in WebKit, the engine of the iPhone's browsers: saves itself, server stopped, starts again and plays a Solo round |
 | hostoff.js | The published page (address as argument) like a player: opens, waits until it is saved, the network is cut, opens again and plays a Solo round |
 | nwtest.js | `pop`: a world completed in the middle of a Solo round: the pop-up with the next world, Keep Smashing (the round goes on, the results offer the next world), Play Next World (the round is paid, the next one starts), a pause at that moment, the last world. `spots [world]`: twelve rounds in each world start at twelve different places, on open ground, with small things beside you |
-| ablktest.js | the Abilities tab of the Locker with real taps: slots, swapping, saved after a reload, used in the match |
+| ablktest.js | the Abilities tab of the Locker with real taps: slots, swapping, levels and prices, buying once, New marks, saved after a reload, used in the match |
+| abpow.js | the eight abilities bought with coins: what each does, stopped halfway, all pairs, rivals using them; `a`, `b`, `c` are parts to run side by side |
+| abbal.js | whole matches of equal rivals with random pairs: the score of those who carried each ability against the mean. `node abbal.js <matches> <skill> <city\|candy>`, slow |
+| ptab.js | the same eight in a party of two: used by the guest and by the host, seen on the other screen (party server on 8787) |
 | scrtest.js | `box`: a page that opens in a small box and gets the whole screen later; `app`: iPhone apps that are told too little height; `desk`: an iPhone app opened as if by a computer; `droid`: an Android browser goes full screen with the first tap; `wheel`: with Reduce Motion the wheel still turns. `PAGE=<old index.html>` shows the faults of an older version |
 | gztest.js | The city's models load from the small gzip file on every phone: unpacked by the browser, or by the page's own reader where it has none (iPhones before iOS 16.4), and from the big file if the small one is missing; the same bytes in all three cases |
 | hostcheck2.js | The published page in a browser (address and a local three.js as arguments): the start plays to its end, Locker and Shop open, no page errors, no missing files |
