@@ -256,6 +256,7 @@ for j in range(n_):
 for x,z in((214,192),(330,190)):
     a=math.atan2(z-cz,x-cx);rows.append(('gate',round(cx+math.cos(a)*60,2),round(cz+math.sin(a)*60,2),round(math.atan2(math.cos(a),math.sin(a)),3),1.));HASH.setdefault((int(x//16),int(z//16)),[]).append((x,z,3.))
 # ---- people were here: a lost plane, boats and docks, bridges where the ways cross the water
+near('meteor',-352,-140,0,1.2,.4,.5,1);near('spring1',-20,-292,0,1.,.4,.5,1);near('spring2',196,-176,0,1.,.4,.5,1);near('lavapool2',90,130,0,1.,.4,.5,1)
 near('plane',-60,214,.7,1.1,.3,.6,1);near('wreck',120,-190,2.,1.,.2,.5,1);near('wreck',-200,120,.5,1.,.2,.5,1);near('balloon',360,-200,0,1.,.5,1,1)
 for a in(.42,1.2,2.2,2.9,-.5):r=float(Rc(a))-3;rows.append(('dock',round(math.cos(a)*(r+3),2),round(math.sin(a)*(r+3),2),round(math.atan2(math.cos(a),math.sin(a)),3),1.2));near('boat',math.cos(a+.03)*(r-6),math.sin(a+.03)*(r-6),None,1.,.2,.3,1)
 for P in TRAIL:
@@ -263,7 +264,7 @@ for P in TRAIL:
         m=(a+b)/2
         if river(*m)<1.6+np.hypot(*(b-a))/2 and all(math.hypot(m[0]-r[1],m[1]-r[2])>30 for r in rows if r[0]=='bridge'):d=(b-a)/np.hypot(*(b-a));rows.append(('bridge',round(float(m[0]),2),round(float(m[1]),2),round(math.atan2(d[0],d[1]),3),1.35))
 # ---- everything else by area: so many things of a tier on a hectare, shared out among what lives there
-HA=[0,58,80,54,18,13,12.5,5.8,3.7,2.3,.95,0];REP=[0,99,99,60,26,18,14,9,6,5,3,0];DEN=dict(J=1.,D=.82,S=1.05,N=.86,L=.95,F=1.05,B=.9,R=1.25,C=1.35,T=1.1)
+HA=[0,58,80,54,18,13,15,7.2,4.6,2.7,1.,0];REP=[0,99,99,60,26,18,14,9,6,5,3,0];DEN=dict(J=1.,D=.82,S=1.05,N=.86,L=.95,F=1.05,B=.9,R=1.25,C=1.35,T=1.1)
 CEL={k:np.argwhere(AR==k) for k in 'JDSNLFBRCT'};MISS={}
 def spot(c,w):
     """a place in an area; w: how much it is drawn to the ways, where everyone starts small"""
@@ -274,9 +275,9 @@ def spot(c,w):
 KS={5:(.86,1.16),6:(.88,1.15),7:(.9,1.14),8:(.92,1.12),9:(.93,1.1),10:(.95,1.08)}
 for t in(10,9,8,7,6,5,4,3,2,1):
     for c in CEL:
-        L=[(i,REG[WHO[i]][c]*(1.6 if a['cat']=='Vegetation' and t<4 or a['cat']=='Vegetation' and t>5 else 1.)) for i,a in kit.items() if a['sp']==t and not i.endswith('_w') and c in REG[WHO[i]] and i!='flower_']
+        L=[(i,REG[WHO[i]][c]*(1.6 if a['cat']=='Vegetation' and t<4 or a['cat']=='Vegetation' and t>5 else 1.)*(1.7 if a['cat']=='Vegetation' and t>5 and c=='J' else 1.)) for i,a in kit.items() if a['sp']==t and not i.endswith('_w') and c in REG[WHO[i]] and i!='flower_']
         if not L:continue
-        N=len(CEL[c])/1e4*HA[t]*DEN[c];W=sum(w for _,w in L);cap=REP[t]*max(1,len(CEL[c])/9e4)**.5;an=lambda i:kit[i]['cat']=='Animals';Q=[]
+        N=len(CEL[c])/1e4*HA[t]*DEN[c];W=sum(w for _,w in L);cap=REP[t]*max(1,len(CEL[c])/9e4)**.5 if c!='C' or t<4 else 3;an=lambda i:kit[i]['cat']=='Animals';Q=[]
         for i,w in L:Q+=[i]*int(min(cap*w,N*w/W)+R.random())
         R.shuffle(Q);way={1:.4,2:.5,3:1.2}.get(t,3.);gap={1:.08,2:.12,3:.3,4:.5,5:.7,6:.9,7:1.4,8:1.8,9:2.4,10:3}[t];sea={'B':3}.get(c,8);w=.72 if t<4 else .3 if t<7 else 0;miss=0
         if t<4:   # small things in patches of one to three kinds, a third on their own

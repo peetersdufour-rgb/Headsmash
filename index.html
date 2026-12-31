@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-31e';
+const BUILD='2026-12-31f';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -4274,7 +4274,7 @@ for(const e of mdlList()){const D=mdlClean(e);if(D)try{mapAdd(D)}catch(x){consol
 
 // the test copy only: Dino Island (maps/dinotest), open from the start, straight from the website; Solo only so far
 const DNT=TESTB;
-if(DNT)try{mapAdd({id:'dino',net:1,rev:1,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:400000,bld:30,score:20000,objs:800,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
+if(DNT)try{mapAdd({id:'dino',net:1,rev:2,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:550000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
   T:Object.assign({},MAPS.candy.T,{skyTop:'#2b2f55',skyHor:'#d98a5c',sun:'#ffd2a6',sunI:2.3,hemiS:'#a9b4dc',hemiG:'#4a4030',hemiI:.42,envI:.34,expo:.98,bloom:.24,water:'#1d5560',cloud:'#8d7480',candy:false})});MAPS.dino.ic='i-m-tropical';MTHUMB.dino=DLM.dino.base+'thumb.webp'}catch(x){console.warn('dino',x)}
 
 function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
