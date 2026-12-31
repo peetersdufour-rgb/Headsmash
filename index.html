@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-31c';
+const BUILD='2026-12-31d';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -8613,7 +8613,7 @@ const OFFT=[...document.querySelectorAll('script[src],link[rel=icon],link[rel=ap
 function offList(){const A=[...OFFT],B=[],pack=(L,m,ks)=>{const S=SUBS[m],b=S.base,q='?v='+S.v,c=m==='city';for(const f of ['kit.json','kit.bin.gz',...(c?FARF:[])])L.push(b+f+q);for(const k of ks){L.push(b+k+'.json'+q);if(!c)L.push(b+k+'.bin.gz'+q)}
     const d=new URL(c?'assets/fx/debris.':'assets/'+m+'/fx.',document.baseURI).href;L.push(d+'json'+q,d+'bin'+q)},aud=(L,n)=>{const f=new URL(AUD.dir+(MUSF[n]||n),document.baseURI).href;L.push(f+'.json'+AUD.q,f+'.mp3'+AUD.q)},ch=(L,id,k)=>L.push(CHDIR+id+k+'.bin.gz'+CHQ);
   for(const f of['cards.json','cards.bin','heads.webp','room_locker.webp','room_shop.webp'])A.push(UIB+f+UIQ);for(const n of['sfx','smash','jingles','cues','intro','lobby'])aud(A,n);
-  const W=PACKS[save.map]&&!DLM[save.map]?save.map:'city',lk=lookOf(save.map),me=figId(save.skin);pack(A,W,['solo']);if(lk!=='city')aud(A,lk);if(W!=='city')pack(B,'city',['solo']);for(const id of new Set(['robot',me]))ch(A,id,'.f');
+  const W=PACKS[save.map]&&!DLM[save.map]?save.map:'city',lk=lookOf(save.map),me=figId(save.skin);pack(A,W,['solo']);if(lk!=='city'&&lk!=='dino')aud(A,lk);if(W!=='city')pack(B,'city',['solo']);for(const id of new Set(['robot',me]))ch(A,id,'.f');
   for(const m in PACKS)if(!DLM[m])pack(B,m,['solo','classic','royale']);aud(B,'candy');aud(B,'toys');for(const k of['.l','.f'])for(const c of CHARS)ch(B,c.id,k);
   const a=new Set(A);return [[...a],[...new Set(B)].filter(u=>!a.has(u))]}
 const offSay=st=>{OFF.st=st;if(!$('settings').classList.contains('hide'))offUI()};
