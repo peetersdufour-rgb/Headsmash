@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2026-12-31f';
+const BUILD='2027-01-01a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3757,10 +3757,12 @@ function spinT(t){if(t.st===NOW)return;t.st=NOW;for(const s of t.sp){const a=NOW
 function subCat(a){const c=a.cat,d=a.db,h=a.c?a.c[2]:0;if(c==='Landmarks')return'lmk';if(c==='Vehicles'||d==='vehicle')return'car';
   if(d==='building'||(c==='Farm'&&h>=4&&d!=='vegetation'))return'bld';if(d==='stone')return'stone';if(c==='Vegetation'||d==='vegetation')return'tree';return'small'}
 // in Toybox Town things give way earlier than their tier says, and are worth more than others of that size (vn), so you grow faster
+// on Dino Island earlier still (DNEED, by tier): what looks smaller than you can be smashed; and leafy plants never stand in the way (soft)
+const DNEED=[.45,.56,.78,1.08,1.45,1.9,2.35,3.2,4.5,6.1,7.6];
 const TOYE=.72;let TOYL=20;   // TOYL: a toy keeps its full model up to this many times its size away
 function subObj(t,r,mv){const a=t.a,c=a.c,k=r.k,hx=c[0]*k,hz=c[1]*k,h=c[2]*k,cast=h>1.2,near=t.bd?mkPart(tset(t.bd.t,cast),t.bd.l):mkPart(tset(t.n,cast),t.lm),ex={y:r.y,sk:r.key,dis:r.dis,cat:t.cat==='lmk'?'bld':t.cat,ta:t};
   if(t.cat==='bld'){ex.bld=true;ex.need=needB(hx*2,hz*2,h);if(a.nk)ex.need=Math.max(3.3,ex.need*a.nk);if(a.ov){ex.vx=a.ov[0]*k;ex.vz=a.ov[1]*k}if(a.rd)ex.rd=1}else if(t.cat==='lmk'){ex.bld=true;ex.lmk=true;ex.need=clamp(needB(hx*2,hz*2,h)*1.5,6,12)}
-  if(a.sp){ex.need=spNeed(a.sp);if(SUBM.tl&&a.sp>2){ex.vn=ex.need*.87;ex.need*=TOYE}}   // a model in a pack can name its Smash Power tier instead
+  if(a.sp){ex.need=spNeed(a.sp);if(SUBM.wild){if(a.sp>1)ex.vn=ex.need*(a.sp>2?.87:1);ex.need=DNEED[a.sp-1]||ex.need;if(a.so)ex.soft=true}else if(SUBM.tl&&a.sp>2){ex.vn=ex.need*.87;ex.need*=TOYE}}   // a model in a pack can name its Smash Power tier instead
   if(t.bd)ex.sn=t;else if(t.f){const far=mkPart(tset(t.f,SUBM.tl?h>4:cast),t.lm);far.wm=near.wm;ex.lod=[far]}
   const o=addObj(t.bd?[near,...t.sp.map(s=>mkPart(tset(s.t,cast),s.m))]:[near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,mv?Object.assign(ex,mv):ex,r.yaw,k,r.yaw);if(SUB.zbin||SUBM.tl)farSet(o,t,Math.max(h,hx*2,hz*2),near);return o}   // s: the size its smash counts as, where the pack names it
 // how far a thing of the city is drawn goes by how big it stands on the screen (sz: its longest side): the far model takes over at about 30 to 40 points
@@ -4274,7 +4276,7 @@ for(const e of mdlList()){const D=mdlClean(e);if(D)try{mapAdd(D)}catch(x){consol
 
 // the test copy only: Dino Island (maps/dinotest), open from the start, straight from the website; Solo only so far
 const DNT=TESTB;
-if(DNT)try{mapAdd({id:'dino',net:1,rev:2,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:550000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
+if(DNT)try{mapAdd({id:'dino',net:1,rev:3,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:380000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
   T:Object.assign({},MAPS.candy.T,{skyTop:'#2b2f55',skyHor:'#d98a5c',sun:'#ffd2a6',sunI:2.3,hemiS:'#a9b4dc',hemiG:'#4a4030',hemiI:.42,envI:.34,expo:.98,bloom:.24,water:'#1d5560',cloud:'#8d7480',candy:false})});MAPS.dino.ic='i-m-tropical';MTHUMB.dino=DLM.dino.base+'thumb.webp'}catch(x){console.warn('dino',x)}
 
 function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
@@ -5808,7 +5810,7 @@ function boxD(o,x,z){const dx=x-o.x,dz=z-o.z,lx=dx*o.cc-dz*o.cs,lz=dx*o.cs+dz*o.
 // breaks what is within R and small enough (need up to lim), at most max things; returns how many
 function abSweep(h,x,z,R,lim,max){let n=0;gEach(x,z,R,o=>{if(n>=max||!o.alive||o.need>lim||o.die>=0||o.gone||boxD(o,x,z)>=R)return;o.alive=false;n++;breakObj(o,h,true)});return n}
 // room to stand: nothing it cannot break, on the map and on land; and the nearest such place (rings of growing size), else where it came from
-function roomAt(h,x,z,lim){const r=h.rs*.95;if(Math.abs(x)>B-r||Math.abs(z)>B-r||!subLand(x,z))return false;let ok=true;gEach(x,z,r,o=>{if(ok&&o.alive&&o.need>lim&&boxD(o,x,z)<r)ok=false});return ok}
+function roomAt(h,x,z,lim){const r=h.rs*.95;if(Math.abs(x)>B-r||Math.abs(z)>B-r||!subLand(x,z))return false;let ok=true;gEach(x,z,r,o=>{if(ok&&o.alive&&o.need>lim&&!o.soft&&boxD(o,x,z)<r)ok=false});return ok}
 function roomNear(h,x,z,lim,x0,z0){if(roomAt(h,x,z,lim))return [x,z];const st=Math.max(.8,h.rs*.6);for(let k=1;k<=24;k++)for(let i=0;i<14;i++){const a=(i+k*.5)/14*TAU,q=st*k,X=x+Math.cos(a)*q,Z=z+Math.sin(a)*q;if(roomAt(h,X,Z,lim))return [X,Z]}return [x0,z0]}
 // where somebody wants to go: a stick for people, the walking target for rivals
 function wishDir(h){let x=0,z=0,a=0;if(h.bot){const tx=h.avT>0?h.wx:h.tx,tz=h.avT>0?h.wz:h.tz,l=Math.hypot(tx-h.x,tz-h.z);if(l>1){x=(tx-h.x)/l;z=(tz-h.z)/l;a=1}}else if(h.net){x=h.nin[0];z=h.nin[1];a=h.nin[2]}else if(h===player&&state==='play'){inputDir(IN);x=IN[0];z=IN[1];a=IN[2]}return [x,z,a]}
@@ -5848,7 +5850,7 @@ function miniStep(dt){for(let i=MINL.length-1;i>=0;i--){const m=MINL[i],h=m.h,on
     else if(on&&m.wait<=0){if(!m.t||!m.t.alive||m.t.pend||m.tt<=0||far>abR(ABIL.minis.R,h.rs)*1.5){m.t=null;if(far<abR(ABIL.minis.R,h.rs)*1.5)miniSeek(m);if(!m.t)m.wait=.3}
       const o=m.t;if(o){tx=o.x;tz=o.z;near=0;if(boxD(o,m.x,m.z)<r*1.2+.35){o.alive=false;breakObj(o,h,true);m.t=null;m.hit=.26;m.wait=.2}}}
     const dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz),s=d>near&&m.hit<=0?(9+h.rs*1.7)*Math.min(1,d/(r+.5)):0,k=Math.min(1,dt*10);m.vx+=(d?dx/d*s:0)*k-m.vx*k;m.vz+=(d?dz/d*s:0)*k-m.vz*k;m.x+=m.vx*dt;m.z+=m.vz*dt;
-    if(far>40+h.rs*8){m.x=h.x;m.z=h.z}gEach(m.x,m.z,r+.5,o=>{if(!o.alive||o.need<=h.rs)return;const ex=m.x-o.x,ez=m.z-o.z,lx=ex*o.cc-ez*o.cs,lz=ex*o.cs+ez*o.cc,qx=clamp(lx,-o.hx,o.hx),qz=clamp(lz,-o.hz,o.hz),nx=lx-qx,nz=lz-qz,q=Math.hypot(nx,nz);if(q>=r||q<1e-4)return;const px=nx/q*(r-q),pz=nz/q*(r-q);m.x+=px*o.cc+pz*o.cs;m.z+=-px*o.cs+pz*o.cc});
+    if(far>40+h.rs*8){m.x=h.x;m.z=h.z}gEach(m.x,m.z,r+.5,o=>{if(!o.alive||o.soft||o.need<=h.rs)return;const ex=m.x-o.x,ez=m.z-o.z,lx=ex*o.cc-ez*o.cs,lz=ex*o.cs+ez*o.cc,qx=clamp(lx,-o.hx,o.hx),qz=clamp(lz,-o.hz,o.hz),nx=lx-qx,nz=lz-qz,q=Math.hypot(nx,nz);if(q>=r||q<1e-4)return;const px=nx/q*(r-q),pz=nz/q*(r-q);m.x+=px*o.cc+pz*o.cs;m.z+=-px*o.cs+pz*o.cc});
     // the small body: a quick run, and a headbutt for every hit
     const v=Math.hypot(m.vx,m.vz),c=m.c,q=Math.min(1,v/4);if(v>.5)m.f=lerpA(m.f,Math.atan2(m.vx,m.vz),Math.min(1,dt*12));m.w+=dt*(6+v*1.4/Math.max(.5,r));const sw=Math.sin(m.w)*.9*q,b=m.hit>0?Math.sin((1-m.hit/.26)*PI):0;
     c.legL.rotation.x=sw;c.legR.rotation.x=-sw;c.armL.rotation.x=-sw-1.2*b;c.armR.rotation.x=sw-1.2*b;c.headP.rotation.x=1.1*b;c.body.rotation.x=.15*q+.35*b;c.body.position.y=Math.abs(Math.cos(m.w))*.1*q;const e=r*m.k;c.inner.scale.set(e,e*(1+.12*b),e);calmArms(c);
@@ -6070,7 +6072,7 @@ function pickRegion(b,ti,s,P){const R=2+Math.round(4*P.roam*(.5+.5*s)),c0=dci(b.
     const sc=v/(1+Math.hypot(dcx(c)-b.x,dcz(c)-b.z)/(CELL*2.5))/(1+n*.8);if(sc>bs){bs=sc;best=c}}
   return best>=0&&best!==c0&&bs>loc*1.25?best:-1}
 // look ahead for walls it cannot break; if the way is shut, pick the nearest open heading and follow it briefly
-function blockers(b,R){const bl=[],lim=b.rs;gEach(b.x,b.z,R,o=>{if(o.alive&&o.need>lim&&o.mk===undefined)bl.push(o)});return bl}
+function blockers(b,R){const bl=[],lim=b.rs;gEach(b.x,b.z,R,o=>{if(o.alive&&o.need>lim&&!o.soft&&o.mk===undefined)bl.push(o)});return bl}
 function openDir(b,a,L,bl){const r=b.rs*.9,st=Math.max(.9,r*.7),sx=Math.sin(a),sz=Math.cos(a);for(let t=st;t<=L+.01;t+=st){const px=b.x+sx*t,pz=b.z+sz*t;
   if(Math.abs(px)>B-1||Math.abs(pz)>B-1)return false;for(const o of bl){if(Math.abs(px-o.x)>o.br+r||Math.abs(pz-o.z)>o.br+r)continue;
     const ex=px-o.x,ez=pz-o.z,lx=ex*o.cc-ez*o.cs,lz=ex*o.cs+ez*o.cc,qx=lx-clamp(lx,-o.hx,o.hx),qz=lz-clamp(lz,-o.hz,o.hz);if(qx*qx+qz*qz<r*r)return false}}return true}
@@ -6262,7 +6264,7 @@ function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;NOW=T;PEDU.uPT.
     for(let si=0;si<nS;si++){h.x=clamp(h.x+h.vx*dt/nS,-B,B);h.z=clamp(h.z+h.vz*dt/nS,-B,B);if(rd)abSweep(h,h.x,h.z,r*ABIL.dash.w,r,14);else if(bl)abSweep(h,h.x,h.z,r*ABIL.ball.w,r*ABIL.ball.pw,14);
     gEach(h.x,h.z,swR+1,o=>{if(!o.alive)return;const tiny=!stunned&&o.need<=r*.35,rr=tiny?swR:r;if(Math.abs(o.x-h.x)>o.br+rr||Math.abs(o.z-h.z)>o.br+rr)return;
       const ddx=h.x-o.x,ddz=h.z-o.z,lx=ddx*o.cc-ddz*o.cs,lz=ddx*o.cs+ddz*o.cc,qx=clamp(lx,-o.hx,o.hx),qz=clamp(lz,-o.hz,o.hz),nlx=lx-qx,nlz=lz-qz,d=Math.hypot(nlx,nlz);if(d>=rr)return;
-      if(!stunned&&o.need<=r){if(tiny&&r>=CRUM.r&&!h.pup)crumble(o,h);else contact(o,h);return}if(tiny||h.at.ghost>0)return;
+      if(!stunned&&o.need<=r){if(tiny&&r>=CRUM.r&&!h.pup)crumble(o,h);else contact(o,h);return}if(tiny||o.soft||h.at.ghost>0)return;
       let px,pz;if(d<1e-4){const ex=o.hx-Math.abs(lx),ez=o.hz-Math.abs(lz);if(ex<ez){px=(Math.sign(lx)||1)*(ex+r);pz=0}else{px=0;pz=(Math.sign(lz)||1)*(ez+r)}}else{px=nlx/d*(r-d);pz=nlz/d*(r-d)}
       h.x+=px*o.cc+pz*o.cs;h.z+=-px*o.cs+pz*o.cc})}
     if(rd)dashWall(h,ox0,oz0,dt);
@@ -6488,15 +6490,16 @@ function camZoom(P,dt){if(CAMZ.h!==P||CAMZ.rc<=0){CAMZ.h=P;CAMZ.rc=P.rs;CAMZ.cx=
     if(c){CAMZ.offT=NOW+2.5;CAMZ.lv=c>1?.12:.07}}
   CAMZ.cx+=((NOW<CAMZ.offT?CAMZ.lv:0)-CAMZ.cx)*Math.min(1,dt*.7);
   return CAMZ.zf=Math.min(CAMZ.max,1+CAMZ.k*u*u*(3-2*u)+CAMZ.cx)}
+let LBD=[150,40,320,46,54,-24];   // the lobby on Dino Island: where the camera stands and looks (the whole volcano over the jungle)
 function updateCamera(dt,T){const P=camHead(),io=BRI.on&&state==='play'&&P===player;
   if(io){briCam();const D=camPos.distanceTo(camLook);scene.fog.near=D+130;scene.fog.far=D+430;CAMZ.h=null}
   else if(P&&state!=='menu'){const r=P.rs,cz=state==='end'&&P.celZ&&!P.out,zf=cz?1:camZoom(P,dt)*(1+.5*(CAMZ.dz=(CAMZ.dz||0)+((P.jmp&&P.jmp.dr&&P.jmp.t<P.jmp.d-.3?1:0)-(CAMZ.dz||0))*Math.min(1,dt*4))),rl=cz?r:CAMZ.rc,ch=cz?1.3+r*3.4:(2.6+rl*8.2)*zf,cd=cz?3.4+r*4.6:(6.2+rl*6.6)*zf;tmp.set(P.x+LAB.fx,ch,P.z+cd+LAB.fz);camPos.lerp(tmp,Math.min(1,dt*(cz?2.6:4)));camLook.lerp(tmp.set(P.x+LAB.fx,cz?r*1.05+.2:rl*1.3+.4+(P.jmp&&P.jmp.dr?P.jy*.3:0),cz?P.z:P.z+LAB.fz-1.2-rl-(TUT.on&&state==='play'?1.8:0)),Math.min(1,dt*(cz?3:6)));
     const D=Math.hypot(ch,cd);scene.fog.near=D+130;scene.fog.far=D+430}
   else{// lobby: over the avenue of Suburban City, or the chocolate boulevard of Candy Kingdom, a slow glide back and forth, open sky between the towers;
     // in any other world a circle around the square
-    const av=!!SUBM,ck=MAPID!=='city',a=T*.05+lobA,b=a+(-.02)*T+.7-lobA,R=31+Math.sin(T*.07)*1.5;if(av&&ck)tmp.set(.4+Math.sin(a*.8)*2.4,14+Math.cos(a)*4,88+Math.cos(a)*11);else if(av)tmp.set(Math.sin(a*.8)*3.6,16.5+Math.cos(a)*5,99+Math.cos(a)*14);else tmp.set(Math.sin(b)*R,15.5+Math.sin(T*.11)*.8,Math.cos(b)*R);
-    const k=camPos.distanceToSquared(tmp)>900?1:Math.min(1,dt*1.6);camPos.lerp(tmp,k);if(av)tmp.set(Math.sin(a*.8)*-2.4,8.6+Math.cos(a)*.7,12);else tmp.set(Math.sin(b-.75)*-20,9,Math.cos(b-.75)*-20);camLook.lerp(tmp,k);
-    scene.fog.near=230;scene.fog.far=620;setShadow((camPos.x+camLook.x)/2,(camPos.z+camLook.z)/2,90)}
+    const av=!!SUBM,ck=MAPID!=='city',a=T*.05+lobA,b=a+(-.02)*T+.7-lobA,R=31+Math.sin(T*.07)*1.5;if(av&&SUBM.wild)tmp.set(LBD[0]+Math.sin(a*.8)*5,LBD[1]+Math.cos(a)*2.5,LBD[2]+Math.cos(a)*9);else if(av&&ck)tmp.set(.4+Math.sin(a*.8)*2.4,14+Math.cos(a)*4,88+Math.cos(a)*11);else if(av)tmp.set(Math.sin(a*.8)*3.6,16.5+Math.cos(a)*5,99+Math.cos(a)*14);else tmp.set(Math.sin(b)*R,15.5+Math.sin(T*.11)*.8,Math.cos(b)*R);
+    const k=camPos.distanceToSquared(tmp)>900?1:Math.min(1,dt*1.6);camPos.lerp(tmp,k);if(av&&SUBM.wild)tmp.set(LBD[3],LBD[4],LBD[5]);else if(av)tmp.set(Math.sin(a*.8)*-2.4,8.6+Math.cos(a)*.7,12);else tmp.set(Math.sin(b-.75)*-20,9,Math.cos(b-.75)*-20);camLook.lerp(tmp,k);
+    if(av&&SUBM.wild){scene.fog.near=330;scene.fog.far=900;setShadow(camPos.x,camPos.z-70,110)}else{scene.fog.near=230;scene.fog.far=620;setShadow((camPos.x+camLook.x)/2,(camPos.z+camLook.z)/2,90)}}
   // the near limit moves out with the camera: the depth buffer then keeps street paint and plazas apart from high up as well
   const cD=camPos.distanceTo(camLook);shake=Math.max(0,shake-dt*3*Math.max(1,cD/40));punch=Math.max(0,punch-dt*25);camera.fov=55+punch+fovB;PU.uS.value=renderer.domElement.height/(2*Math.tan(camera.fov*PI/360));camera.far=scene.fog.far+40;camera.near=P&&state!=='menu'?clamp(cD*.045,.5,6):.5;camera.updateProjectionMatrix();sky.scale.setScalar(camera.far*.9/950);applyLOD(P&&state!=='menu'?P.rs:12);
   camera.position.copy(camPos);if(shake>0){const w=T*39;camera.position.x+=(Math.sin(w)*.62+Math.sin(w*1.71+1.3)*.38)*shake*.7;camera.position.y+=(Math.sin(w*1.29+2.1)*.62+Math.sin(w*2.23+.4)*.38)*shake*.5}camera.lookAt(camLook);
