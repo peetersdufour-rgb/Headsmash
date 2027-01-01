@@ -3,7 +3,14 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (31 December 2026: build 2026-12-31f, on the test copy; the live game is 2026-12-31b)
+## Where things stand (1 January 2027: build 2027-01-01a, on the test copy; the live game is 2026-12-31b)
+
+- The owner after the first try of the big island: the home screen's background "looks weird", "too much stuff I can't break … I can't walk anywhere because it blocks me in", and "do you think this map is too realistic?" (Candy Kingdom and Toybox Town look less good next to it; what to do about it is open).
+- **Nobody is boxed in:** low leafy plants are soft (`so` in the pack, `o.soft`): too small to smash them, you walk through. Things give way earlier (`DNEED`). The layout has more than twice as many of the smallest things, fewer middle-sized ones and wider gaps (`HA`, `gap`, `way` in pack.py). A plain test player is size 2 after 10 s and never stuck.
+- **Home screen:** its own camera (`LBD`): the whole volcano over the jungle; before, it stood at Candy Kingdom's place, against the mountain's side.
+- **Bar** 380,000 instead of 550,000 (a plain player scores 61,000 to 67,000 a round, in Toybox Town 56,000 to 73,000 with a bar of 340,000). 17,225 things now.
+
+## Before that (31 December 2026: build 2026-12-31f, on the test copy)
 
 - **Dino Island (map 4), the full island**, on the normal test link. The owner: "way way bigger", "change the world icon it's still a picture", "add more variety too like jeeps and other things". The biggest world so far (about 980 x 860 m):
   227 different models in 443 kinds with their sizes, 13,808 things, 63 walkers (two jeeps drive), ten areas (jungle, flower valley, swamp, desert, snow, lava land, beach, camp, temple, river land).

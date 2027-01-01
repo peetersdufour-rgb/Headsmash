@@ -264,7 +264,8 @@ for P in TRAIL:
         m=(a+b)/2
         if river(*m)<1.6+np.hypot(*(b-a))/2 and all(math.hypot(m[0]-r[1],m[1]-r[2])>30 for r in rows if r[0]=='bridge'):d=(b-a)/np.hypot(*(b-a));rows.append(('bridge',round(float(m[0]),2),round(float(m[1]),2),round(math.atan2(d[0],d[1]),3),1.35))
 # ---- everything else by area: so many things of a tier on a hectare, shared out among what lives there
-HA=[0,58,80,54,18,13,15,7.2,4.6,2.7,1.,0];REP=[0,99,99,60,26,18,14,9,6,5,3,0];DEN=dict(J=1.,D=.82,S=1.05,N=.86,L=.95,F=1.05,B=.9,R=1.25,C=1.35,T=1.1)
+HA=[0,118,96,46,12.5,9.5,11.5,6.4,4.4,2.7,1.,0];REP=[0,99,99,60,26,18,14,9,6,5,3,0];# tier 1 and 2 are what everybody starts on: plenty of it; from tier 4 there is always a way through between two things
+DEN=dict(J=1.,D=.82,S=1.05,N=.86,L=.95,F=1.05,B=.9,R=1.25,C=1.35,T=1.1)
 CEL={k:np.argwhere(AR==k) for k in 'JDSNLFBRCT'};MISS={}
 def spot(c,w):
     """a place in an area; w: how much it is drawn to the ways, where everyone starts small"""
@@ -279,7 +280,7 @@ for t in(10,9,8,7,6,5,4,3,2,1):
         if not L:continue
         N=len(CEL[c])/1e4*HA[t]*DEN[c];W=sum(w for _,w in L);cap=REP[t]*max(1,len(CEL[c])/9e4)**.5 if c!='C' or t<4 else 3;an=lambda i:kit[i]['cat']=='Animals';Q=[]
         for i,w in L:Q+=[i]*int(min(cap*w,N*w/W)+R.random())
-        R.shuffle(Q);way={1:.4,2:.5,3:1.2}.get(t,3.);gap={1:.08,2:.12,3:.3,4:.5,5:.7,6:.9,7:1.4,8:1.8,9:2.4,10:3}[t];sea={'B':3}.get(c,8);w=.72 if t<4 else .3 if t<7 else 0;miss=0
+        R.shuffle(Q);way={1:.3,2:.5,3:1.8}.get(t,4.2);gap={1:.08,2:.15,3:.55,4:1.5,5:1.9,6:2.3,7:2.7,8:3.,9:3.3,10:3.6}[t];sea={'B':3}.get(c,8);w=.72 if t<4 else .3 if t<7 else 0;miss=0
         if t<4:   # small things in patches of one to three kinds, a third on their own
             Q.sort(key=lambda i:(R.random()<.35,WHO[i]));k_=0
             while k_<len(Q):
@@ -300,11 +301,14 @@ for t in(10,9,8,7,6,5,4,3,2,1):
                     if an(i) and t>4 and R.random()<.6:   # its young stay close
                         S_=SIZ[WHO[i]];j=S_.index(i)
                         for y in S_[max(0,j-1):j]*R.randint(1,2):
-                            y_=rows[-1][3];b=R.uniform(0,math.tau);d=rad[i]+rad[y]+1.;[0 for q in range(6) if put(y,x+math.cos(b+q)*d,z+math.sin(b+q)*d,y_+R.uniform(-.5,.5),R.uniform(.85,1.05),.4,way,sea) and (_ for _ in ()).throw(StopIteration)] if 0 else put(y,x+math.cos(b)*d,z+math.sin(b)*d,y_+R.uniform(-.5,.5),R.uniform(.85,1.05),.4,way,sea)
+                            y_=rows[-1][3];b=R.uniform(0,math.tau);d=rad[i]+rad[y]+1.;[0 for q in range(6) if put(y,x+math.cos(b+q)*d,z+math.sin(b+q)*d,y_+R.uniform(-.5,.5),R.uniform(.85,1.05),1.3,way,sea) and (_ for _ in ()).throw(StopIteration)] if 0 else put(y,x+math.cos(b)*d,z+math.sin(b)*d,y_+R.uniform(-.5,.5),R.uniform(.85,1.05),1.3,way,sea)
                     break
             else:miss+=1
         MISS[t]=MISS.get(t,0)+miss
 print('no room:',MISS)
+HARD={'stump','log','shroom','coral','coral2'}   # the other low plants are soft: whoever cannot smash them yet walks through them
+for i,a in kit.items():
+    if WHO.get(i) in KITS[2][3] and WHO[i] not in HARD:a['so']=1
 use={r[0] for r in rows}|{i for i,*_ in walk};off=[i for i in kit if i not in use];print('not on the map:',off)
 ids=sorted({r[0] for r in rows});DI=['Dino Island'];flat=[]
 for n,(i,x,z,yaw,k) in enumerate(sorted(rows,key=lambda r:(-kit[r[0]]['sp'],r[0],r[2],r[1]))):flat+=[ids.index(i),x,0,z,yaw,k,0,n+1,0]
