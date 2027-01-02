@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
 <link rel="icon" type="image/png" href="icon-192.png?v=5">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'],W=localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world');if(W==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else if(W==='toybox'){PRE.d='toybox';PRE.v='1.0.0';F.push('solo.bin.gz')}else if(!W||W==='city')F.push('far.json','far.bin.gz');else F=[];for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
+<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'],W=localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world');if(W==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else if(W==='toybox'){PRE.d='toybox';PRE.v='1.1.0';F.push('solo.bin.gz')}else if(!W||W==='city')F.push('far.json','far.bin.gz');else F=[];for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
 <link rel="preload" href="lib/fonts/lilita.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="lib/fonts/nunito.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>/* the letters: Lilita One and Nunito (SIL Open Font License, lib/fonts) */
@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2027-01-01b';
+const BUILD='2027-01-02a';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3637,7 +3637,7 @@ function resetWorld(){TOY.t=0;dying=[];goneL=[];growing=[];FADE.length=0;MAGL.le
    Sugartrail Valley, Crownwheel and Sherbet Sprint in the kingdom. The other worlds keep the procedural town. Models keep their authored
    paint and are drawn through the same per-template instance sets as everything else. A pack is about 30 MB once unpacked, so only the
    one on screen is kept: on the way to the other world its files are fetched first, then the old pack goes, then the new one is unpacked. */
-const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.4.0'],toybox:['toybox','1.0.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
+const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.4.0'],toybox:['toybox','1.1.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
 // DLM: the worlds that came later over the internet (see "worlds from the internet"). lookOf: whose material, pieces and sounds a world uses
 const DLM={},LKB={candy:'candy',toys:'toybox',dino:'candy'},lookOf=m=>DLM[m]?DLM[m].look:m==='toybox'?'toys':m==='candy'?'candy':'city';
 const subNew=m=>({m,v:PACKS[m][1],base:DLM[m]?DLM[m].base:new URL('assets/'+PACKS[m][0]+'/',document.baseURI).href,kit:null,raw:null,bin:null,zraw:null,zbin:null,kp:null,op:null,lay:{},lp:{},g:[],tp:{},mat:CM.n,err:''});

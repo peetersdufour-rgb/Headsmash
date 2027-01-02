@@ -3,6 +3,10 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
+## 2027-01-02a (test copy): better toys in Toybox Town, first six
+
+The owner found the small toys badly made. New models for the baseball glove, football, bowling set, pocket console, walkie-talkie and quad drone (`tools/toys`, see its README). Maps, tiers and the other 201 models are unchanged; the six are a little slimmer than before, so they block slightly less. Next, if the owner likes them: the other crude small toys (magnifier, harmonica, yo-yo, animals, dice ...). Dino Island (2027-01-01b) is still on the test copy only.
+
 ## Where things stand (1 January 2027: build 2027-01-01b, on the test copy; the live game is 2026-12-31b)
 
 - The owner after the first try of the big island: the home screen's background "looks weird", "too much stuff I can't break … I can't walk anywhere because it blocks me in", and "do you think this map is too realistic?" (Candy Kingdom and Toybox Town look less good next to it; what to do about it is open).
