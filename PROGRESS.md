@@ -3,6 +3,15 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
+## 2027-01-02d (test copy): Dino Island, giants to smash and a smoother picture
+
+The owner: "a little laggy and there isn't anything to break that are really big and satisfying".
+
+- **Giants:** 128 things of 26 to 130 m (before, the tallest to smash was a 51 m tree): `TIT` in pack.py gives existing models a second size with their own name, height and size needed (`nd`), so nothing more to download. Two kinds walk (T. rex, Brachiosaurus; `TIW`). They are placed first. Each breaks into 110 to 220 pieces (`fbRange`). Walking giants between camera and player turn see-through too (`occUpdate`).
+- **Smoother:** the ground's noise comes from a small picture instead of being computed (`uDN`), the models' surface is read once instead of three times, far models have a plain material (`dinoMat('f')`), low things cast no shadow and plants are drawn less far when you are big (`applyLOD`, `packObj`), things switch to their light model by size (`o.ld2`), and there are 13,500 things instead of 17,700.
+- On Auto graphics the island is drawn at most twice as fine as the screen's points (`prTop`), before 2.25 to 2.5.
+- Measured in the software renderer, a frame costs 44 percent less when small, 22 percent less at size 6, 6 percent less at full size (before the finer-drawing limit, which saves about a fifth of the pixels on top). Not measured on a phone. Plain player: 77,000 to 94,000 a round, never stuck, so the bar stays.
+
 ## 2027-01-02c (test copy): Dino Island, nobody gets stuck, more big things, a volcano that stays
 
 The owner got wedged between a mountain and a tree, missed big things to break, and the volcano was too big and broke.

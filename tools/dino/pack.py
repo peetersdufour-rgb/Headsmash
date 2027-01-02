@@ -102,6 +102,19 @@ for (cat,db),call,(fx,fz),q in KITS:
             if c.isdigit():REG[n][last]=int(c)
             else:REG[n][c]=1;last=c
         if n in WKT:model(n+'_w',n,w,WKT[n],cat,db,fx,fz,wk=WK[n])
+# ---- the giants: what is left to smash for somebody who is big. The same models, as tall as the towers of the other worlds (no more to download).
+# model: name, height in metres, the size that is needed, areas and how many there
+TIT=dict(trex=('Titan Rex',40,6.4,'J4D2'),spino=('Titan Spinosaurus',34,6.,'S2D1'),allo=('Titan Allosaurus',30,5.2,'J2D1'),brach=('Titan Brachiosaurus',82,8.6,'J4F1'),longneck=('Titan Long-Neck',62,7.6,'J4'),diplo=('Titan Diplodocus',32,6.2,'D1S1'),
+ trike=('Titan Triceratops',26,5.,'D1J2F1'),stego=('Titan Stegosaurus',30,5.4,'J2D1'),mammoth=('Titan Mammoth',36,5.8,'N3'),theri=('Titan Therizinosaurus',44,6.2,'J2F1'),alberto=('Titan Snow Tyrant',32,5.6,'N2'),carno=('Titan Carnotaurus',34,5.6,'L2'),
+ redwood=('World Redwood',118,9.8,'J8N3'),jungle=('Sky Jungle Giant',64,6.8,'J9'),fig=('Elder Fig',50,6.4,'J5T1'),baobab=('Sky Baobab',56,7.,'D5'),araucaria=('Sky Monkey Tree',74,7.6,'J6D2'),snowpine=('Sky Pine',70,7.2,'N8'),pine=('Mighty Sky Pine',82,8.,'N4'),swampcyp=('Sky Swamp Giant',62,6.8,'S6'),
+ bigshroom=('Sky Mushroom',48,5.6,'J4S2'),bigshroom2=('Glowing Sky Mushroom',52,6.,'F4S2'),spire=('Sky Spire',96,9.2,'J4'),spire2=('Red Sky Spire',92,9.,'D3'),rarch=('Giant Arch',44,6.6,'D1'),crystal=('Crystal Tower',62,7.,'L5'),crys_b=('Ice Crystal Tower',58,6.8,'N4'),crys_g=('Jade Tower',54,6.4,'J3T1'),
+ basalt=('Basalt Tower',48,6.6,'L4'),lavarock2=('Lava Rock Tower',40,5.6,'L2'),obelisk=('Sky Obelisk',78,8.2,'T3'),idol=('Titan Idol',56,7.2,'T2J2'),head=('Titan Stone Head',38,6.2,'T1J2'),egg=('Titan Egg',28,4.8,'J2F2'),skull=('Titan Skull',26,5.,'D1L1'),totem=('Sky Totem',58,6.8,'T1J2'),pyramid=('Great Lost Temple',60,9.6,'J1'))
+TIW=dict(trex=(44,6.6,7.5),brach=(70,8.,5.5));TN=[]   # two kinds that walk: height, size needed, metres a second
+for (cat,db),call,(fx,fz),q in KITS:
+    for n in q:
+        if n in TIT:
+            w,h,nd,_=TIT[n];model(n+'X',n,w,10 if nd<8 else 11,cat,db,fx,fz,h=h);kit[n+'X']['nd']=nd;TN.append(n+'X')
+            if n in TIW:h,nd,v=TIW[n];model(n+'X_w',n,w,10,cat,db,fx,fz,h=h,wk=WK[n][:3]+(v,));kit[n+'X_w']['nd']=nd
 sec=E.save('kit.bin.gz');assert len(TAB)<=256,len(TAB)
 table=lambda T:[[round(c/65535,6) for c in k[:3]]+[round(c/255,4) for c in k[3:]] for k in T]
 # ================================================================ the ground
@@ -224,7 +237,7 @@ def near(i,x,z,yaw=None,k=1.,gap=.5,s=.6,way=1.,**q):
     print('   no room for',i,x,z);return False
 put('volcano',*VO,-1.35,1.,must=1)
 # the walkers keep to their rounds: nothing stands on them
-WALK=[('trex',[(-176,150),(-120,170),(-60,160),(-34,196),(-70,250),(-150,240),(-196,214)],2,34),('trex',[(180,-40),(240,-60),(330,-70),(372,-30),(356,40),(290,84),(226,96),(188,40)],1,0),('brach',[(190,240),(196,320),(120,356),(100,250),(130,214)],2,46),('brach',[(-250,-150),(-190,-190),(-200,-110),(-256,-90)],2,40),
+WALK=[('trex',[(-176,150),(-120,170),(-60,160),(-34,196),(-70,250),(-150,240),(-196,214)],2,34),('trexX',[(180,-40),(240,-60),(330,-70),(372,-30),(356,40),(290,84),(226,96),(188,40)],1,0),('brach',[(190,240),(196,320),(120,356),(100,250),(130,214)],2,46),('brachX',[(-262,-150),(-190,-200),(-170,-130),(-200,-90),(-266,-80)],1,0),
  ('trike',[(20,240),(100,230),(150,270),(110,330),(30,340),(-10,290)],4,15),('stego',[(-360,-30),(-300,-20),(-260,-70),(-310,-120),(-380,-90)],3,17),('para',[(40,190),(130,180),(150,230),(60,226)],3,14),('galli',[(-380,-130),(-280,-160),(-220,-90),(-240,-20),(-340,10),(-400,-50)],6,9),
  ('mammoth',[(-140,-350),(-40,-300),(70,-340),(20,-390),(-90,-392)],4,17),('elk',[(110,-330),(180,-280),(210,-310),(150,-352)],3,10),('carno',[(-130,20),(-170,-20),(-168,-90),(-124,-130),(-190,-60),(-186,20)],2,30),('allo',[(300,-220),(380,-160),(340,-40),(226,-90),(222,-190)],2,30),
  ('ankylo',[(-120,-180),(-60,-210),(0,-200),(-30,-240),(-100,-240)],2,18),('theri',[(20,150),(90,160),(80,190),(10,180)],2,18),('compy',[(214,150),(300,140),(330,220),(280,276),(220,262)],6,3.4),('compy',[(250,-90),(330,-90),(340,-170),(260,-176)],6,3.4),('runner',[(330,130),(390,150),(380,200),(340,240)],4,6),
@@ -269,7 +282,7 @@ for P in TRAIL:
         m=(a+b)/2
         if river(*m)<1.6+np.hypot(*(b-a))/2 and all(math.hypot(m[0]-r[1],m[1]-r[2])>30 for r in rows if r[0]=='bridge'):d=(b-a)/np.hypot(*(b-a));rows.append(('bridge',round(float(m[0]),2),round(float(m[1]),2),round(math.atan2(d[0],d[1]),3),1.35))
 # ---- everything else by area: so many things of a tier on a hectare, shared out among what lives there
-HA=[0,118,96,46,12.5,12,15.5,11.,8.2,5.2,2.3,0];REP=[0,99,99,60,26,20,17,13,10,8,5,0];# tier 1 and 2 are what everybody starts on: plenty of it; from tier 4 there is always a way through between two things
+HA=[0,100,80,38,11,9.5,11.5,8.5,6.8,4.4,1.8,0];REP=[0,99,99,60,26,20,17,13,10,8,5,0];# tier 1 and 2 are what everybody starts on: plenty of it; from tier 4 there is always a way through between two things
 DEN=dict(J=1.,D=.82,S=1.05,N=.86,L=.95,F=1.05,B=.9,R=1.25,C=1.35,T=1.1)
 CEL={k:np.argwhere(AR==k) for k in 'JDSNLFBRCT'};MISS={}
 def spot(c,w):
@@ -278,10 +291,20 @@ def spot(c,w):
         q=CEL[c][R.randrange(len(CEL[c]))];x,z=q[1]-EX+R.random()-.5,q[0]-EX+R.random()-.5
         if R.random()<1-w+w*math.exp(-max(0,trail(x,z)-5)/20):break
     return x,z
+# the giants first: they need the most room, some way from the paths so that nobody small starts at their feet
+miss=[]
+for i in sorted(TN,key=lambda i:-rad[i]):
+    for c,m in re.findall(r'([A-Z])(\d+)',TIT[i[:-1]][3]):
+        for _ in range(int(m)):
+            for t in range(900):
+                x,z=spot(c,0)
+                if put(i,x,z,fr_() if kit[i]['cat']=='Animals' else None,R.uniform(.9,1.1),7 if t<500 else 4,5,10):break
+            else:miss.append(i+c)
+print('giants:',sum(r[0] in TN for r in rows),'no room for',miss)
 KS={5:(.86,1.16),6:(.88,1.15),7:(.9,1.14),8:(.92,1.12),9:(.93,1.1),10:(.95,1.08)}
 for t in(10,9,8,7,6,5,4,3,2,1):
     for c in CEL:
-        L=[(i,REG[WHO[i]][c]*(1.6 if a['cat']=='Vegetation' and t<4 or a['cat']=='Vegetation' and t>5 else 1.)*(1.7 if a['cat']=='Vegetation' and t>5 and c=='J' else 1.)) for i,a in kit.items() if a['sp']==t and not i.endswith('_w') and c in REG[WHO[i]] and i!='flower_']
+        L=[(i,REG[WHO[i]][c]*(1.6 if a['cat']=='Vegetation' and t<4 or a['cat']=='Vegetation' and t>5 else 1.)*(1.7 if a['cat']=='Vegetation' and t>5 and c=='J' else 1.)) for i,a in kit.items() if a['sp']==t and not i.endswith('_w') and i not in TN and c in REG[WHO[i]] and i!='flower_']
         if not L:continue
         N=len(CEL[c])/1e4*HA[t]*DEN[c];W=sum(w for _,w in L);cap=REP[t]*max(1,len(CEL[c])/9e4)**.5 if c!='C' or t<4 else 3;an=lambda i:kit[i]['cat']=='Animals';Q=[]
         for i,w in L:Q+=[i]*int(min(cap*w,N*w/W)+R.random())

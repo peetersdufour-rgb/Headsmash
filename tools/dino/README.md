@@ -10,7 +10,7 @@ Ten models made to agree on the look, plus fern, rock and grass for the scene. T
 
 - The 227 models: `wild.py`, `things.py` and the other model files. `python3 light.py <out> near|far [ids]` builds the light versions (`HI`: models that get more triangles; run the ids in four parallel parts).
 - `MAP=map.png python3 pack.py <folder with near/ and far/> <folder of skins.py> <out>` lays the island out and writes the pack (15 s); copy the result to `maps/dinotest/` and raise `rev` in the game's `mapAdd` for `dino`.
-  `KITS` says what each model is, its Smash Power tiers and its areas; `HA`, `REP`, `DEN` how much of each tier; mountains, camp, temple, plane, docks and bridges are placed by hand; `ribbon` makes rivers and lava streams.
+  `KITS` says what each model is, its Smash Power tiers and its areas; `HA`, `REP`, `DEN` how much of each tier; `TIT`/`TIW` the giants (the same models, 26 to 120 m tall) and the ones that walk; mountains, camp, temple, plane, docks and bridges are placed by hand; `ribbon` makes rivers and lava streams.
 - In the game (`index.html`): look `dino`. `dinoMat` (what a colour is made of stands in the metal channel; surfaces from `surface.webp`), `DPAL` (256 colours in a picture), `dnPart` (all sizes of a model are drawn together), `dnMove` (walkers), `dnMini` (minimap), `DNS`/`dnSkyStep` (eruption, pterosaurs), `ISB.dino` (the 3D world icon).
 - Part of the test copy (`DNT`, the owner: "just stick to the same test site"): open from the start, chosen once at the first start. Never on the live address; not in Multiplayer (`mpLive`: only a Solo layout).
 - Test: `PART=1..3 node tests/dinotest.js` (needs the local site under /test/ with maps/).
