@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
 <link rel="icon" type="image/png" href="icon-192.png?v=5">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'],W=localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world');if(W==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else if(W==='toybox'){PRE.d='toybox';PRE.v='1.1.0';F.push('solo.bin.gz')}else if(!W||W==='city')F.push('far.json','far.bin.gz');else F=[];for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
+<script>/* the files of the player's world start loading before anything else (picked up by subGet; the folder and version are those in PACKS) */window.PRE={d:'suburban',v:'2.1.0b'};try{let F=['kit.bin.gz','kit.json','solo.json'],W=localStorage.getItem((/\/test(\/|$)/.test(location.pathname)?'hs-test:':'')+'headsmash-world');if(W==='candy'){PRE.d='candy';PRE.v='1.4.0';F.push('solo.bin.gz')}else if(W==='toybox'){PRE.d='toybox';PRE.v='1.2.0';F.push('solo.bin.gz')}else if(!W||W==='city')F.push('far.json','far.bin.gz');else F=[];for(const f of F)(PRE[f]=fetch('assets/'+PRE.d+'/'+f+'?v='+PRE.v)).catch(()=>{})}catch(e){}</script>
 <title>Head Smash</title>
 <link rel="preload" href="lib/fonts/lilita.woff2?v=1" as="font" type="font/woff2" crossorigin><link rel="preload" href="lib/fonts/nunito.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <style>/* the letters: Lilita One and Nunito (SIL Open Font License, lib/fonts) */
@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2027-01-02a';
+const BUILD='2027-01-02b';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -3637,7 +3637,7 @@ function resetWorld(){TOY.t=0;dying=[];goneL=[];growing=[];FADE.length=0;MAGL.le
    Sugartrail Valley, Crownwheel and Sherbet Sprint in the kingdom. The other worlds keep the procedural town. Models keep their authored
    paint and are drawn through the same per-template instance sets as everything else. A pack is about 30 MB once unpacked, so only the
    one on screen is kept: on the way to the other world its files are fetched first, then the old pack goes, then the new one is unpacked. */
-const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.4.0'],toybox:['toybox','1.1.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
+const SUBV='2.1.0b',PACKS={city:['suburban',SUBV],candy:['candy','1.4.0'],toybox:['toybox','1.2.0']};   // the folder in assets/ and the version of its files (change it whenever they change)
 // DLM: the worlds that came later over the internet (see "worlds from the internet"). lookOf: whose material, pieces and sounds a world uses
 const DLM={},LKB={candy:'candy',toys:'toybox',dino:'candy'},lookOf=m=>DLM[m]?DLM[m].look:m==='toybox'?'toys':m==='candy'?'candy':'city';
 const subNew=m=>({m,v:PACKS[m][1],base:DLM[m]?DLM[m].base:new URL('assets/'+PACKS[m][0]+'/',document.baseURI).href,kit:null,raw:null,bin:null,zraw:null,zbin:null,kp:null,op:null,lay:{},lp:{},g:[],tp:{},mat:CM.n,err:''});
@@ -3769,7 +3769,7 @@ function subObj(t,r,mv){const a=t.a,c=a.c,k=r.k,hx=c[0]*k,hz=c[1]*k,h=c[2]*k,cas
   const o=addObj(t.bd?[near,...t.sp.map(s=>mkPart(tset(s.t,cast),s.m))]:[near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,mv?Object.assign(ex,mv):ex,r.yaw,k,r.yaw);if(SUB.zbin||SUBM.tl)farSet(o,t,Math.max(h,hx*2,hz*2),near);return o}   // s: the size its smash counts as, where the pack names it
 // how far a thing of the city is drawn goes by how big it stands on the screen (sz: its longest side): the far model takes over at about 30 to 40 points
 // of a phone's screen, and nothing goes away before it is about 4 points tall or lost in the haze. So the city is whole however big the player is
-function farSet(o,t,sz,near,at){o.cd=clamp(sz*(SUBM.tl?115:200),60,900);if(SUBM.tl){const q=Math.max(46,sz*TOYL);o.ld2=q*q}if(!t.z)return;const z=mkPart(tset(t.z,o.h>3.5),t.lm);z.wm=near.wm;o.far=[z];at=at||Math.max(40,sz*(o.bld?25:20));o.fd2=at*at}
+function farSet(o,t,sz,near,at){o.cd=clamp(sz*(SUBM.tl?115:200),60,900);if(SUBM.tl){const q=Math.max(36,sz*TOYL);o.ld2=q*q}if(!t.z)return;const z=mkPart(tset(t.z,o.h>3.5),t.lm);z.wm=near.wm;o.far=[z];at=at||Math.max(40,sz*(o.bld?25:20));o.fd2=at*at}
 // roads, bridges, quay walls and the scenery around the island: culled and given a lower detail like the rest, but never hit or eaten
 function subDeco(t,r){const d=t.a.dim,k=r.k,h=d[1]*k,road=r.role===1&&h<1,cast=!road&&h>3&&t.a.id!=='hs_nat_11',p=mkPart(tset(t.n,cast),t.lm);
   const o={x:r.x,y:r.y,z:r.z,rot:r.yaw,k,ax:1,ay:1,az:1,wob:0,fa:1,parts:[p],h:Math.max(.3,h),br:Math.hypot(d[0],d[2])*k/2,cd:road||t.a.sz!=='small'?900:160,dirty:true,alive:false,gone:false,deco:true};

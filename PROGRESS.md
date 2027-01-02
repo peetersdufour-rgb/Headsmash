@@ -3,6 +3,10 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
+## 2027-01-02b (test copy): 80 remade toys in Toybox Town
+
+All the crude small toys (tiers 1 to 3, and the roller skate) have new models: 50 in `tools/toys/toys2.py`, 24 in `toys3.py`, besides the first six. Maps, tiers and the big toys are unchanged. Toys switch to their lighter version from 36 m (before 46) to keep the triangle count down. Every one of them was smashed in the real game.
+
 ## 2027-01-02a (test copy): better toys in Toybox Town, first six
 
 The owner found the small toys badly made. New models for the baseball glove, football, bowling set, pocket console, walkie-talkie and quad drone (`tools/toys`, see its README). Maps, tiers and the other 201 models are unchanged; the six are a little slimmer than before, so they block slightly less. Next, if the owner likes them: the other crude small toys (magnifier, harmonica, yo-yo, animals, dice ...). Dino Island (2027-01-01b) is still on the test copy only.

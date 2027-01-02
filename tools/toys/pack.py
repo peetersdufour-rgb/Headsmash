@@ -32,11 +32,11 @@ def build(f,most,lo=.15,small=0):
         kit.Q=Q;L=f();big=max(np.ptp(np.concatenate([p.V for p in L]),axis=0));L=[p for p in L if np.ptp(p.V,axis=0).max()>big*small];n=sum(len(p.V) for p in L)//3
         if n<=most or Q<lo:return L,n,Q
         Q*=.9
-G=[list(g) for g in J['geoms']];MORE=dict(tt_duck_03=3000);MOST={1:800,2:1100,3:2300,4:3200,5:3600,6:4200};dead=set();t0=time.time();old={i:dict(J['assets'][i]) for i in TOYS}
+G=[list(g) for g in J['geoms']];FREE={'tt_sprout_03','tt_cap_02','tt_paint_01'};MORE=dict(tt_duck_03=3000,tt_chalk_02=260);MOST={1:800,2:1400,3:2300,4:3200,5:3600,6:4200};dead=set();t0=time.time();old={i:dict(J['assets'][i]) for i in TOYS}
 for i,f in TOYS.items():
     a=J['assets'][i];t=a['sp'];b=json.loads(json.dumps(a)).get('was') or dict(d=a['dim'],c=a['c'][:3]);L,n,q=build(f,MORE.get(i,MOST[min(t,6)]));F,nf,qf=build(f,max(150,int(MOST[min(t,6)]*.25)),.1,.09);V=np.concatenate([p.V for p in L]);lo,hi=V.min(0),V.max(0);d=hi-lo
-    # as big as the old one allows: on its footprint, at most a seventh taller
-    s=min(b['d'][0]*1.04/d[0],b['d'][2]*1.04/d[2],b['d'][1]*1.15/d[1]) if d[0]/d[2]<1.6*b['d'][0]/b['d'][2] else min(b['d'][0]*1.04/d[0],b['d'][1]*1.15/d[1]);mv=-np.array([(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])*s
+    # as big as the old one allows: on its footprint, at most a seventh taller (the smallest a quarter)
+    w,hh=(1.28,1.25) if t<3 and i!='tt_chalk_02' else (1.04,1.15);s=min(b['d'][0]*w/d[0],b['d'][2]*w/d[2],b['d'][1]*hh/d[1]) if d[0]/d[2]<1.6*b['d'][0]/b['d'][2] and i not in FREE else min(b['d'][0]*w/d[0],b['d'][1]*hh/d[1]);mv=-np.array([(lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2])*s
     def fit(L):
         r=[p.at(mv,None,s) for p in L]
         for p in r:

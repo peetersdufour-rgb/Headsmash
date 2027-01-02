@@ -98,3 +98,5 @@ def drone():
     return o
 OWN={'#96561f','#c98a45','#5e3212','#8f3f1c'}   # colours that must be exactly these
 TOYS=dict(tt_duck_03=glove,tt_duck_02=football,tt_cups_01=bowling,tt_steps_01=console,tt_buttons_03=walkie,tt_piano_02=drone)
+import toys2;TOYS.update(toys2.TOYS)
+import toys3;TOYS.update(toys3.TOYS)

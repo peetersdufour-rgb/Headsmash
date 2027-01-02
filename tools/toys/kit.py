@@ -47,7 +47,7 @@ def rbox(w,h,d,r,col,q=3,**k):
             v,n=grid(P,M);V.append(v);N.append(n)
     return Part(np.concatenate(V),np.concatenate(N),col,**k)
 def rrect(w,h,r,q=4):
-    o=[];q=nq(q,1)
+    o=[];q=nq(q,2)
     for cx,cy,a in((1,1,0),(-1,1,1),(-1,-1,2),(1,-1,3)):o+=[(cx*(w/2-r)+r*math.cos((a+i/q)*pi/2),cy*(h/2-r)+r*math.sin((a+i/q)*pi/2)) for i in range(q+1)]
     return o
 def disc(r,n=20):
