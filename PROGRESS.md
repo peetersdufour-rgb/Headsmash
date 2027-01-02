@@ -3,6 +3,15 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
+## 2027-01-02c (test copy): Dino Island, nobody gets stuck, more big things, a volcano that stays
+
+The owner got wedged between a mountain and a tree, missed big things to break, and the volcano was too big and broke.
+
+- **Stuck:** mountains are round for the collision (`o.cir`; before, an invisible square). Who runs into something too big slides around it, who is wedged between two things squeezes through and breaks what is only a little too big (`wildHit`, `wildFree`; only in the wild world). Holding the stick in one direction from 25 spots at six sizes: longest stop 1 s, before up to 9 s.
+- **More big things:** tiers 7 to 10 went from 804 to 1,389, with wider gaps between the biggest (`HA`, `gap` in pack.py). Plain player 80,000 to 97,000 a round (before 61,000 to 67,000), so the bar is 530,000 (before 380,000).
+- **Volcano:** 118 m tall (before 165) and never falls. From tier 9 on, running into it makes it erupt (`dnWake`, every 18 s at most): 1,500 points and up to 20 glowing rocks that fall on the biggest things near you; what they break is yours. Below tier 9 a short message says so.
+- **Mountains no longer vanish when you stand next to them:** the pack has their real outline (`pr`), and only what is behind it counts as hidden (`prHide`).
+
 ## 2027-01-02b (test copy): 80 remade toys in Toybox Town
 
 All the crude small toys (tiers 1 to 3, and the roller skate) have new models: 50 in `tools/toys/toys2.py`, 24 in `toys3.py`, besides the first six. Maps, tiers and the big toys are unchanged. Toys switch to their lighter version from 36 m (before 46) to keep the triangle count down. Every one of them was smashed in the real game.

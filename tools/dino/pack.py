@@ -1,6 +1,6 @@
 """python3 pack.py <folder with near/ and far/ from light.py> <folder of skins.py> <out>: the pack of the Dino Island test area, in the form the game loads
 (kit.json, kit.bin.gz, solo.json, solo.bin.gz as tools/toy_pack.py writes them, and surface.webp). A colour's metal channel holds what it is made of (KIND)."""
-import sys,os,json,math,random;import numpy as np
+import sys,os,json,math,random,re;import numpy as np
 from scipy.cluster.vq import kmeans2
 from scipy.ndimage import gaussian_filter,map_coordinates
 from PIL import Image
@@ -82,6 +82,11 @@ def model(i,n,name,t,cat,db,fx,fz,h=None,wk=None):
     hx,hz=max(-lo[0],hi[0])*k*fx,max(-lo[2],hi[2])*k*fz
     a=kit[i]=dict(g=ids[0],l=ids[1] if len(ids)>1 else -1,n=name,cat=cat,sz='large' if ti>6 else 'medium' if ti>3 else 'small',db=db,sp=ti,pal=col,tri=geoms[own[0]][1]//3,dim=[round(float(x*k),3) for x in dm],c=[round(hx,3),round(hz,3),round(float(h),3),'box'])
     if cat!='Animals' and ti<11:a['rd']=1
+    if re.match('mount|volcano|smallvol',n):   # mountains are round: how wide they are at 0, 1/12, 2/12 ... of their height (median over all sides), for the collision and for what hides the player
+        P=M[n,'near'][0]-np.array([0,lo[1],0]);ang=((np.arctan2(P[:,2],P[:,0])/math.tau+.5)*36).astype(int)%36;rr_=np.hypot(P[:,0],P[:,2]);yy=P[:,1]/H;pr=[]
+        for j in range(13):
+            w=yy>=j/12-.001;pr.append(round(float(np.median([rr_[w&(ang==q)].max() if (w&(ang==q)).any() else 0 for q in range(36)]))*k,2))
+        a['pr']=pr;a['c'][0]=a['c'][1]=round(float(np.interp(.08,np.arange(13)/12,pr)),2);print('   ',i,pr,a['c'][0])
     if fx<.7 or ti>8:a['ov']=[round(float(max(-lo[0],hi[0])*k),2),round(float(max(-lo[2],hi[2])*k),2)]
     if wk:hp,fr,zc,sp=wk;A=.42 if zc<-5 else .34;a['wk']=[round((hp-ce[1])/hs,4),round((fr-ce[1])/hs,4),round((zc-ce[2])/hs,4),A,round(sp/(A*hp*k),3)];a['ws']=sp
     WHO[i]=n
@@ -91,7 +96,7 @@ for (cat,db),call,(fx,fz),q in KITS:
         for j,t in enumerate(ts):
             i=n if len(ts)==1 else n+str(j+1);assert i not in kit,i;p=CALL[call].get(len(ts),['']*len(ts))[j];w=NAMES[n]
             if p.strip() and p.strip() in w:p={'Giant ':'Mighty ','Big ':'Huge ','Tall ':'Grand '}.get(p,'')
-            model(i,n,p+w,t,cat,db,fx,fz,h=165 if n=='volcano' else None);SIZ[n].append(i)
+            model(i,n,p+w,t,cat,db,fx,fz,h=118 if n=='volcano' else None);SIZ[n].append(i)
         REG[n]={}
         for c in reg:
             if c.isdigit():REG[n][last]=int(c)
@@ -231,7 +236,7 @@ kit['jeep2']['ws']=5.2
 # ---- the big ones, most of them one of a kind
 for i,x,z in(('mount22',-40,-392),('mount21',-150,-384),('mount22',80,-398),('mount21',-250,-318),('mount2',176,-384),('mount1',330,-262),('mount42',-426,-10),('mount41',-300,-150),('mount3',-206,-40),('mount1',420,-180),('mount2',-60,330),
  ('smallvol2',-168,204),('smallvol1',206,70),('smallvol22',-250,-226),('smallvol21',330,20),('fall2',126,-292),('fall1',-250,250)):
-    near(i,x,z,0 if i[:4]=='fall' else None,R.uniform(.94,1.08),1,1.6,.5,wet=i[:4]=='fall')
+    near(i,x,z,0 if i[:4]=='fall' else None,R.uniform(.94,1.08),9,1.6,.5,wet=i[:4]=='fall')   # room between two mountains even for the biggest
 near('pyramid',TEMP[0]+6,TEMP[1]-30,0,1.,.5,.4,1)
 # ---- the temple: a way between pillars to the gate, heads and idols, fire bowls, broken walls around it
 tx,tz=TEMP[:2]
@@ -264,7 +269,7 @@ for P in TRAIL:
         m=(a+b)/2
         if river(*m)<1.6+np.hypot(*(b-a))/2 and all(math.hypot(m[0]-r[1],m[1]-r[2])>30 for r in rows if r[0]=='bridge'):d=(b-a)/np.hypot(*(b-a));rows.append(('bridge',round(float(m[0]),2),round(float(m[1]),2),round(math.atan2(d[0],d[1]),3),1.35))
 # ---- everything else by area: so many things of a tier on a hectare, shared out among what lives there
-HA=[0,118,96,46,12.5,9.5,11.5,6.4,4.4,2.7,1.,0];REP=[0,99,99,60,26,18,14,9,6,5,3,0];# tier 1 and 2 are what everybody starts on: plenty of it; from tier 4 there is always a way through between two things
+HA=[0,118,96,46,12.5,12,15.5,11.,8.2,5.2,2.3,0];REP=[0,99,99,60,26,20,17,13,10,8,5,0];# tier 1 and 2 are what everybody starts on: plenty of it; from tier 4 there is always a way through between two things
 DEN=dict(J=1.,D=.82,S=1.05,N=.86,L=.95,F=1.05,B=.9,R=1.25,C=1.35,T=1.1)
 CEL={k:np.argwhere(AR==k) for k in 'JDSNLFBRCT'};MISS={}
 def spot(c,w):
@@ -280,7 +285,7 @@ for t in(10,9,8,7,6,5,4,3,2,1):
         if not L:continue
         N=len(CEL[c])/1e4*HA[t]*DEN[c];W=sum(w for _,w in L);cap=REP[t]*max(1,len(CEL[c])/9e4)**.5 if c!='C' or t<4 else 3;an=lambda i:kit[i]['cat']=='Animals';Q=[]
         for i,w in L:Q+=[i]*int(min(cap*w,N*w/W)+R.random())
-        R.shuffle(Q);way={1:.3,2:.5,3:1.8}.get(t,4.2);gap={1:.08,2:.15,3:.55,4:1.5,5:1.9,6:2.3,7:2.7,8:3.,9:3.3,10:3.6}[t];sea={'B':3}.get(c,8);w=.72 if t<4 else .3 if t<7 else 0;miss=0
+        R.shuffle(Q);way={1:.3,2:.5,3:1.8}.get(t,4.2);gap={1:.08,2:.15,3:.55,4:1.6,5:2.,6:2.5,7:3.2,8:4.6,9:6.5,10:8.5}[t];sea={'B':3}.get(c,8);w=.72 if t<4 else .3 if t<7 else 0;miss=0
         if t<4:   # small things in patches of one to three kinds, a third on their own
             Q.sort(key=lambda i:(R.random()<.35,WHO[i]));k_=0
             while k_<len(Q):

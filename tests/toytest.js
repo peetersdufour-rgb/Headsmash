@@ -28,7 +28,7 @@ if(PART.includes('a')){const p=await page({});
   // at full size nothing is too big, and it gives way as soon as the bar says MAX; small toys are in the picture from far away
   T(await p.E("Math.max(...objs.map(o=>o.need))<RMAX*.99"),'at MAX everything can be broken: the hardest needs '+await p.E("Math.max(...objs.map(o=>o.need)).toFixed(2)")+' of 12');
   T(await p.E("(()=>{player.rs=12;player.gp=1e7;const L=objs.filter(o=>o.need>8&&o.alive);let n=0;for(const o of L){player.x=o.x;player.z=o.z+o.hz+8;player.vx=player.vz=0;for(let i=0;i<40&&o.alive;i++){joy.on=true;joy.dx=0;joy.dy=-40;update(1/30,T+=1/30)}if(!o.alive)n++}joy.on=false;return L.length>0&&n===L.length})()"),'a player at full size smashes every one of the biggest towers by running into it');
-  T(await p.E("objs.every(o=>o.cd>=60&&(o.sn||!o.lod||o.ld2>=46*46))"),'toys are drawn from far and keep their full model up close');
+  T(await p.E("objs.every(o=>o.cd>=60&&(o.sn||!o.lod||o.ld2>=36*36))"),'toys are drawn from far and keep their full model up close');
   await p.E('timeLeft=.05');T(await p.W("state==='end'"),'the round ends');T(await p.E("save.wbar.toybox===LASTR.sc||save.wbar.toybox>0"),'its bar fills: '+await p.E('save.wbar.toybox'));T(!p.errs.length,'no page errors '+p.errs.slice(0,3));await p.context().close()}
 if(PART.includes('b')){
   let p=await page({map:'candy',maps:['city','candy'],wbar:{city:45000,candy:159000}});T(await p.E("MAPK==='candy:solo'&&!pgMapOpen('toybox')"),'before Candy Kingdom\'s bar is full it is closed');await p.E('playSolo()');await p.W("state==='play'");await p.E('player.score=2000');T(await p.W('SOLOB.got&&(endGame(),1)',15000)&&(await p.E('save.maps.join()'))==='city,candy,toybox','the full bar opens Toybox Town');
