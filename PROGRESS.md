@@ -6,6 +6,8 @@ Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 ## 2027-01-02f: released to the live game: 80 remade toys in Toybox Town, no walking sounds
 - The owner: "put the toybox town in and then push to main", "remove the walking sound effects". Dino Island is in the code but shows only on the test copy (`DNT`).
 - The player's footsteps (added in 27a) are gone: `footStep`, `gndKind` and their sounds in `SFXD`. The clips stay in `audio/smash.mp3`, so nobody has to download it again. `tests/sndtest.js` checks that walking is silent.
+- **Tests on this build:** all suites pass but `introtest` parts 1 and 2 (film and tap in the flight): on this slow machine without a graphics chip they fail the same way, or earlier, on the live version 2026-12-31b, whose film code is the same. Several suites got longer limits or checks that do not depend on speed. Drawing Toybox Town costs somewhat more than before (180 to 655 thousand triangles where it was 137 to 507, at four places). Not tested: a real iPhone.
+- Way back: `git checkout b256bcd -- index.html assets/toybox` on main (2026-12-31b).
 
 ## 2027-01-02e: Dino Island: big things break into hundreds of pieces, every animal strolls and roars (test copy only)
 - **Pieces** (`fbRange`, `frBuild(...,fine)`, `frCaps`): on Dino Island the number goes by size: 380 chunks over 45 m, 300 over 24 m, 210, 130, 70, 30; before, everything stopped at 48 blocks per body. The cut faces are worked out block by block, so no flat slab hangs between two legs. Every chunk sheds 2 or 3 crumbs: a Titan Rex is about 1,580 flying parts (20,000 triangles). Cutting: 33 ms in the middle, 0.2 s at most, in the worker. The other worlds' cuts are the same as before, number for number.

@@ -20,7 +20,7 @@ if(PART[0]==='a'){const W={a:'city',a2:'candy',a3:'toybox'}[PART];let p=await op
   ok(z<62e6,'under 62 MB');ok(!F.some(u=>/\/kit\.bin\?/.test(u)),'the big spare copy of the city is not saved');
   // everything in the folders is either saved or known to be left out
   const S=new Set(F.map(u=>u.replace(U,'').split('?')[0])),all=[];const walk=d=>{for(const f of fs.readdirSync(path.join(REPO,d),{withFileTypes:true}))f.isDirectory()?walk(d+'/'+f.name):all.push(d+'/'+f.name)};walk('assets');walk('audio');walk('lib');
-  const miss=all.filter(f=>!S.has(f)&&!/kit\.bin$|CREDITS|README|audio\/(city|sweet)\./.test(f));ok(!miss.length,'no file of the game is missing in the store '+miss.slice(0,6));
+  const miss=all.filter(f=>!S.has(f)&&!/kit\.bin$|CREDITS|README|audio\/(city|sweet|wild)\./.test(f));ok(!miss.length,'no file of the game is missing in the store '+miss.slice(0,6));
   await p.E("$('gearBtn').click();0");await p.waitForTimeout(700);await p.evaluate(()=>document.getElementById('offSec').scrollIntoView({block:'center'}));await p.screenshot({path:'shots/off_set.png'});ok(/Ready/.test(await p.E("$('offT').textContent")),'Settings: '+await p.E("$('offT').textContent"));
   const c0=await p.E('save.coins');await p.close();await down();log=[];ok(await fetch(U).then(()=>0,()=>1),'the server is really gone');
   p=await open();ok(true,'the game starts without a server');await p.waitForTimeout(1200);await p.screenshot({path:'shots/off_lobby.png'});const c1=await p.E('save.coins');ok(c1===c0&&c1>=50000,'the save is there ('+c1+' coins)');
