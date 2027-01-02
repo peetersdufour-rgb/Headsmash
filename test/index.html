@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2027-01-02b';
+const BUILD='2027-01-02c';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -2335,7 +2335,8 @@ function renderObjs(){if(!ISL.length)return;camera.updateMatrixWorld();PSM.multi
     if(s.fim){const f=s.fim;f.count=s.fn;if(s.fn){upd(f.instanceMatrix,s.fn*16);if(s.fca)upd(f.instanceColor,s.fn*3);if(s.fsa)upd(f.geometry.attributes.bsty,s.fn*4);upd(f.geometry.attributes.ialpha,s.fn)}}}}
 /* ---- camera obstruction: fade whatever stands between the camera and the player ---- */
 const FADE=[];let occT=0;const occTo=o=>SUBM&&SUBM.wild?o.cat==='tree'?.05:.1:o.hx>8?.14:.22;   // how much of a building in the way stays; a very wide one veils half the picture, so it goes fainter
-function occTest(o,ax,ay,az,bx,by,bz,m){if(o.gone||o.h<1.6||o.br<.7&&o.h<3)return false;const c=o.cc,s=o.cs,hx=o.vx||o.hx,hz=o.vz||o.hz;let x0=(ax-o.x)*c-(az-o.z)*s,z0=(ax-o.x)*s+(az-o.z)*c,x1=(bx-o.x)*c-(bz-o.z)*s,z1=(bx-o.x)*s+(bz-o.z)*c;
+function prHide(o,ax,ay,az,bx,by,bz){const P=o.pr,n=P.length-1;for(let i=0;i<16;i++){const u=i/16,y=(ay+(by-ay)*u)/o.h*n;if(y>=n)continue;const j=Math.max(0,y)|0,w=P[j]+(P[Math.min(n,j+1)]-P[j])*(Math.max(0,y)-j);if(Math.hypot(ax+(bx-ax)*u-o.x,az+(bz-az)*u-o.z)<w*.97)return true}return false}   // a mountain hides what is behind its real outline, not behind the box around it
+function occTest(o,ax,ay,az,bx,by,bz,m){if(o.gone||o.h<1.6||o.br<.7&&o.h<3)return false;if(o.pr)return prHide(o,ax,ay,az,bx,by,bz);const c=o.cc,s=o.cs,hx=o.vx||o.hx,hz=o.vz||o.hz;let x0=(ax-o.x)*c-(az-o.z)*s,z0=(ax-o.x)*s+(az-o.z)*c,x1=(bx-o.x)*c-(bz-o.z)*s,z1=(bx-o.x)*s+(bz-o.z)*c;
   let t0=0,t1=.96;const sl=(p0,p1,lo,hi)=>{const d=p1-p0;if(Math.abs(d)<1e-6)return p0>=lo&&p0<=hi;let a=(lo-p0)/d,b=(hi-p0)/d;if(a>b){const t=a;a=b;b=t}t0=Math.max(t0,a);t1=Math.min(t1,b);return t0<=t1};
   return sl(x0,x1,-hx-m,hx+m)&&sl(z0,z1,-hz-m,hz+m)&&sl(ay,by,0,o.h)}
 function rivFade(h,a){if(a>=.995){if(h.faded){h.g.traverse(m=>{if(m.isMesh&&m.userData.om){m.material=m.userData.om;m.userData.om=null}});h.faded=false}return}
@@ -3764,7 +3765,7 @@ const DNEED=[.45,.56,.78,1.08,1.45,1.9,2.35,3.2,4.5,6.1,7.6];
 const TOYE=.72;let TOYL=20;   // TOYL: a toy keeps its full model up to this many times its size away
 function subObj(t,r,mv){const a=t.a,c=a.c,k=r.k,hx=c[0]*k,hz=c[1]*k,h=c[2]*k,cast=h>1.2,near=t.bd?mkPart(tset(t.bd.t,cast),t.bd.l):mkPart(tset(t.n,cast),t.lm),ex={y:r.y,sk:r.key,dis:r.dis,cat:t.cat==='lmk'?'bld':t.cat,ta:t};
   if(t.cat==='bld'){ex.bld=true;ex.need=needB(hx*2,hz*2,h);if(a.nk)ex.need=Math.max(3.3,ex.need*a.nk);if(a.ov){ex.vx=a.ov[0]*k;ex.vz=a.ov[1]*k}if(a.rd)ex.rd=1}else if(t.cat==='lmk'){ex.bld=true;ex.lmk=true;ex.need=clamp(needB(hx*2,hz*2,h)*1.5,6,12)}
-  if(a.sp){ex.need=spNeed(a.sp);if(SUBM.wild){if(a.sp>1)ex.vn=ex.need*(a.sp>2?.87:1);ex.need=DNEED[a.sp-1]||ex.need;if(a.so)ex.soft=true}else if(SUBM.tl&&a.sp>2){ex.vn=ex.need*.87;ex.need*=TOYE}}   // a model in a pack can name its Smash Power tier instead
+  if(a.sp){ex.need=spNeed(a.sp);if(SUBM.wild){if(a.sp>1)ex.vn=ex.need*(a.sp>2?.87:1);ex.need=DNEED[a.sp-1]||ex.need;if(a.so)ex.soft=true;if(/^(mount|volcano|smallvol)/.test(a.id||t.id||r.id)){ex.cir=(hx+hz)/2;ex.pr=a.pr&&a.pr.map(v=>v*k)}if(r.id==='volcano'){ex.vn=DNEED[10];ex.need=1e6;ex.volc=true}}else if(SUBM.tl&&a.sp>2){ex.vn=ex.need*.87;ex.need*=TOYE}}   // a model in a pack can name its Smash Power tier instead
   if(t.bd)ex.sn=t;else if(t.f){const far=mkPart(tset(t.f,SUBM.tl?h>4:cast),t.lm);far.wm=near.wm;ex.lod=[far]}
   const o=addObj(t.bd?[near,...t.sp.map(s=>mkPart(tset(s.t,cast),s.m))]:[near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,mv?Object.assign(ex,mv):ex,r.yaw,k,r.yaw);if(SUB.zbin||SUBM.tl)farSet(o,t,Math.max(h,hx*2,hz*2),near);return o}   // s: the size its smash counts as, where the pack names it
 // how far a thing of the city is drawn goes by how big it stands on the screen (sz: its longest side): the far model takes over at about 30 to 40 points
@@ -3793,13 +3794,17 @@ function tyMove(L){TOY.t=0;const P=p=>{const q=[];for(let i=0;i<p.length;i+=2)q.
 function dnMove(L){TOY.t=0;for(const w of L.walk0){const p=mkPoly(w.p.map(q=>q.slice()),true),a=subTpl(w.id).a;for(let i=0;i<w.n;i++){const o=subObj(subTpl(w.id),{id:w.id,x:0,y:0,z:0,yaw:0,k:a.wk?1-.06*((i*3)%4):1,role:0,key:9000+movers.length,dis:''},{path:p,pt:0,tn:i*w.gap,sp:w.sp,dir:1,lane:w.n>2?(i%2?1:-1)*a.c[0]*.9:0,drive2:true,toy:true,wk:true,wf:a.wk?a.wk[4]:17,wm:a.wk?.022:.012});pathPos(o)}}}
 // what goes on above Dino Island (only to look at): every half minute the volcano roars and throws glowing rocks, once more when it is smashed, and pterosaurs circle it
 const DNS={L:null,N:46,M:new THREE.Matrix4(),t:0};
-function dnSky(L){const g=new THREE.IcosahedronGeometry(1,0),m=new THREE.MeshBasicMaterial({color:lin('#ff7a1e').clone().multiplyScalar(1.7),fog:true}),b=new THREE.InstancedMesh(g,m,DNS.N);b.frustumCulled=false;b.visible=false;world.add(b);bGeo.push(g);
+function dnSky(L){const g=new THREE.IcosahedronGeometry(1,1),m=new THREE.MeshBasicMaterial({vertexColors:true,fog:true}),b=new THREE.InstancedMesh(g,m,DNS.N);b.frustumCulled=false;b.visible=false;world.add(b);bGeo.push(g);
+  {const p=g.attributes.position,C=new Float32Array(p.count*3),H=(x,y,z,k)=>Math.abs(Math.sin(x*k+y*k*1.7+z*k*2.3)*971.3)%1,A=lin('#1c110e'),B=lin('#4a2a1c'),G=lin('#ff7a14');for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),s=.78+.38*H(x,y,z,7.1),h=H(x,y,z,3.3),f=H(i/3|0,1,2,1.3),c=h>.8?G.clone().multiplyScalar(1.5):A.clone().lerp(B,.25+.5*f+.25*y);p.setXYZ(i,x*s,y*s*.9,z*s);C.set([c.r,c.g,c.b],i*3)}g.setAttribute('color',new THREE.BufferAttribute(C,3))}   // dark crust with glowing cracks
   DNS.L=L;DNS.b=b;DNS.P=new Float32Array(DNS.N*8);DNS.on=0;DNS.nx=NOW+9;DNS.v=objs.find(o=>o.ta&&o.ta.id==='volcano');DNS.y=null;const a=SUB.kit.assets.ptera2||SUB.kit.assets.ptera1;if(!a||SUB.mat!==dinoMats().p)return;
   const r=SUB.kit.geoms[a.g],y=DNS.y=new THREE.InstancedMesh(subGeo(a.g),SUB.mat,9);DNS.lm=new THREE.Matrix4().fromArray(lmat(r.c[0],r.c[1],r.c[2],0,r.s));y.frustumCulled=false;world.add(y)}
-function dnBoom(big){const L=DNS.L,p=L.peak,P=DNS.P;DNS.on=NOW;DNS.big=big;DNS.b.visible=true;for(let i=0;i<DNS.N;i++){const a=Math.random()*TAU,w=8+Math.random()*(big?34:22),j=i*8;P[j]=p[0];P[j+1]=big?p[3]*.5:p[3];P[j+2]=p[1];P[j+3]=Math.cos(a)*w;P[j+4]=30+Math.random()*34;P[j+5]=Math.sin(a)*w;P[j+6]=1.2+Math.random()*2.6;P[j+7]=(i%3)*.5+Math.random()*.4}
+function dnBoom(big,h0){const L=DNS.L,p=L.peak,P=DNS.P;DNS.on=NOW;DNS.big=big;DNS.b.visible=true;for(let i=0;i<DNS.N;i++){const a=Math.random()*TAU,w=8+Math.random()*(big?34:22),j=i*8;P[j]=p[0];P[j+1]=big?p[3]*.5:p[3];P[j+2]=p[1];P[j+3]=Math.cos(a)*w;P[j+4]=30+Math.random()*34;P[j+5]=Math.sin(a)*w;P[j+6]=1.2+Math.random()*2.6;P[j+7]=(i%3)*.5+Math.random()*.4}
+  DNS.hit=[];if(h0){const C=[];gEach(h0.x,h0.z,120,o=>{if(o.alive&&!o.gone&&!o.volc&&o.need>=.7&&o.need<=h0.rs*1.15&&Math.hypot(o.x-h0.x,o.z-h0.z)<120)C.push(o)});C.sort((a,b)=>b.val-a.val);const Q=[];for(const o of C)if(Q.length<20&&Q.every(q=>Math.hypot(q.x-o.x,q.z-o.z)>9))Q.push(o);
+    Q.forEach((o,i)=>{const j=i*8,vy=34+Math.random()*16,y0=p[3]*.96,t=(vy+Math.sqrt(vy*vy+44*y0))/22;P[j+1]=y0;P[j+3]=(o.x-p[0])/t;P[j+4]=vy;P[j+5]=(o.z-p[1])/t;P[j+6]=2.2+Math.random()*2;P[j+7]=.15+i*.14;DNS.hit.push([NOW+P[j+7]+t,o.x,o.z,h0])})}
   const h=player;if(state!=='play'||!h)return;const d=Math.hypot(h.x-p[0],h.z-p[1]),v=clamp(1.15-d/520,.25,1);sfx('sky',{v:v*.8,r:.6});sfx('rubble',{v:v*.7,r:.65,at:.5});if(d<260)shake=Math.min(1.1,shake+.8*(1-d/320))}
 function dnSkyStep(){const L=SUBM;if(DNS.L!==L||!DNS.b.parent||DNS.b.parent!==world)dnSky(L);const v=DNS.v,up=v&&v.alive&&!v.gone;if(DNS.up&&!up)dnBoom(true);DNS.up=up;if(up&&NOW>DNS.nx){DNS.nx=NOW+26+Math.random()*12;dnBoom(false)}
-  const M=DNS.M,e=M.elements;if(DNS.b.visible){let n=0;const P=DNS.P,t0=NOW-DNS.on;for(let i=0;i<DNS.N;i++){const j=i*8,t=t0-P[j+7],y=P[j+1]+P[j+4]*t-11*t*t,s=t<0||y<0?0:P[j+6];if(s||t<0)n++;e.fill(0);e[0]=e[5]=e[10]=s;e[12]=P[j]+P[j+3]*t;e[13]=y;e[14]=P[j+2]+P[j+5]*t;e[15]=1;DNS.b.setMatrixAt(i,M)}DNS.b.instanceMatrix.needsUpdate=true;if(!n)DNS.b.visible=false}
+  if(DNS.hit&&DNS.hit.length)for(let i=DNS.hit.length-1;i>=0;i--){const q=DNS.hit[i];if(NOW<q[0])continue;DNS.hit.splice(i,1);if(state!=='play'||q[3].out)continue;abSweep(q[3],q[1],q[2],5.5,q[3].rs*1.15,16);const d=Math.hypot(q[1]-player.x,q[2]-player.z);sfx('rubble',{v:clamp(.9-d/160,.15,.8),r:.8});shake=Math.min(1.4,shake+clamp(.5-d/200,0,.5))}
+  const M=DNS.M,e=M.elements;if(DNS.b.visible){let n=0;const P=DNS.P,t0=NOW-DNS.on;for(let i=0;i<DNS.N;i++){const j=i*8,t=t0-P[j+7],y=P[j+1]+P[j+4]*t-11*t*t,qc=camera.position,s=t<0||y<0?0:P[j+6]*clamp(Math.hypot(P[j]+P[j+3]*t-qc.x,y-qc.y,P[j+2]+P[j+5]*t-qc.z)/45-.1,.12,1);if(s||t<0)n++;{const a=t*3+i,b=t*2.2+i*2,ca=Math.cos(a)*s,sa=Math.sin(a)*s,cb=Math.cos(b),sb=Math.sin(b);e[0]=ca;e[1]=sa*cb;e[2]=sa*sb;e[3]=0;e[4]=-sa;e[5]=ca*cb;e[6]=ca*sb;e[7]=0;e[8]=0;e[9]=-sb*s;e[10]=cb*s;e[11]=0}e[12]=P[j]+P[j+3]*t;e[13]=y;e[14]=P[j+2]+P[j+5]*t;e[15]=1;DNS.b.setMatrixAt(i,M)}DNS.b.instanceMatrix.needsUpdate=true;if(!n)DNS.b.visible=false}
   const y=DNS.y;if(y){const p=L.peak;for(let i=0;i<9;i++){const f=i%3===2,R=p[2]*(f?2.6:1.15)+i*9,w=(i%2?1:-1)*(f?.075:.11),a=NOW*w+i*2.3,s=(f?.75:1.05)+.1*(i%4),x=p[0]+Math.cos(a)*R,z=p[1]+Math.sin(a)*R*.86,h=(f?34:p[3]*.72)+i*4+Math.sin(NOW*.5+i)*4,q=Math.atan2(-Math.sin(a)*Math.sign(w),Math.cos(a)*.86*Math.sign(w)),c=Math.cos(q)*s,d=Math.sin(q)*s,b=-.35*Math.sign(w)+.08*Math.sin(NOW*1.3+i),cb=Math.cos(b),sb=Math.sin(b);
     e[0]=c*cb;e[1]=s*sb;e[2]=-d*cb;e[3]=0;e[4]=-c*sb;e[5]=s*cb;e[6]=d*sb;e[7]=0;e[8]=d;e[9]=0;e[10]=c;e[11]=0;e[12]=x;e[13]=h;e[14]=z;e[15]=1;M.multiply(DNS.lm);y.setMatrixAt(i,M)}y.instanceMatrix.needsUpdate=true}}
 // Dino Island from above: the sea, the beach, the jungle, the swamp, the trails, trees as dots, rocks, and the volcano with its glow
@@ -4278,7 +4283,7 @@ for(const e of mdlList()){const D=mdlClean(e);if(D)try{mapAdd(D)}catch(x){consol
 
 // the test copy only: Dino Island (maps/dinotest), open from the start, straight from the website; Solo only so far
 const DNT=TESTB;
-if(DNT)try{mapAdd({id:'dino',net:1,rev:3,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:380000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
+if(DNT)try{mapAdd({id:'dino',net:1,rev:4,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:530000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
   T:Object.assign({},MAPS.candy.T,{skyTop:'#2b2f55',skyHor:'#d98a5c',sun:'#ffd2a6',sunI:2.3,hemiS:'#a9b4dc',hemiG:'#4a4030',hemiI:.42,envI:.34,expo:.98,bloom:.24,water:'#1d5560',cloud:'#8d7480',candy:false})});MAPS.dino.ic='i-m-tropical';MTHUMB.dino=DLM.dino.base+'thumb.webp'}catch(x){console.warn('dino',x)}
 
 function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
@@ -5808,7 +5813,7 @@ function magDrop(h){if(!h.mq||!h.mq.length)return;for(const o of h.mq){magHome(o
 // baseR: the size without it, for the Smash Power panel
 const rsTo=h=>RofH(h.gp)*(abIn(h,'giant')?ABIL.giant.k:1),baseR=h=>Math.min(h.rs,RofH(h.gp));
 // how far a thing's box is from a point
-function boxD(o,x,z){const dx=x-o.x,dz=z-o.z,lx=dx*o.cc-dz*o.cs,lz=dx*o.cs+dz*o.cc;return Math.hypot(lx-clamp(lx,-o.hx,o.hx),lz-clamp(lz,-o.hz,o.hz))}
+function boxD(o,x,z){if(o.cir)return Math.max(0,Math.hypot(x-o.x,z-o.z)-o.cir);const dx=x-o.x,dz=z-o.z,lx=dx*o.cc-dz*o.cs,lz=dx*o.cs+dz*o.cc;return Math.hypot(lx-clamp(lx,-o.hx,o.hx),lz-clamp(lz,-o.hz,o.hz))}
 // breaks what is within R and small enough (need up to lim), at most max things; returns how many
 function abSweep(h,x,z,R,lim,max){let n=0;gEach(x,z,R,o=>{if(n>=max||!o.alive||o.need>lim||o.die>=0||o.gone||boxD(o,x,z)>=R)return;o.alive=false;n++;breakObj(o,h,true)});return n}
 // room to stand: nothing it cannot break, on the map and on land; and the nearest such place (rings of growing size), else where it came from
@@ -6242,6 +6247,14 @@ function moveMover(o,dt,T){if(o.ped){pedMove(o,dt);return}
   if(o.walk){o.tt-=dt;if(o.tt<=0){o.tt=rnd(1,3);const a=rnd(0,TAU),s=Math.random()<.25?0:rnd(.8,1.8)*o.sp;o.vx=Math.cos(a)*s;o.vz=Math.sin(a)*s}
     if(player){const d=Math.hypot(o.x-player.x,o.z-player.z);if(d<player.rs+3&&d>.01){o.vx=(o.x-player.x)/d*3.4*o.sp;o.vz=(o.z-player.z)/d*3.4*o.sp;o.tt=.4}}
     o.x=clamp(o.x+o.vx*dt,o.box[0],o.box[1]);o.z=clamp(o.z+o.vz*dt,o.box[2],o.box[3]);const mv=o.vx||o.vz;o.y=mv?Math.abs(Math.sin(T*12+o.x))*.08:0;if(mv)o.rot=Math.atan2(o.vx,o.vz);o.dirty=true}}
+// Dino Island: nobody gets stuck. Whoever runs into something too big slides around it; whoever is wedged between two things squeezes through (what is only a little too big breaks)
+function wildHit(h,o){if(h.wo&&h.wo!==o&&NOW-h.wot<.2)h.w2=NOW;h.wo=o;h.wot=NOW}
+function wildFree(h,dx,dz,amt,sp,dt){if(h.sqz>0)h.sqz-=dt;if(amt<.35||h.stun>0||h.cel||!h.wo||NOW-h.wot>.25){h.wt=0;h.wn=0;h.wx=h.x;h.wz=h.z;return}
+  const o=h.wo,nx=h.x-o.x,nz=h.z-o.z,l=Math.hypot(nx,nz)||1;if(!(h.sqz>0)&&(nx*dx+nz*dz)/l<-.3&&NOW-(h.w2||-9)>.3){const s=(nx*dz-nz*dx)>=0?1:-1,v=sp*.6*dt*s;h.x+=-nz/l*v;h.z+=nx/l*v}   // around it, on the side that is nearer to where you want to go
+  h.wt+=dt;if(h.wt<.3)return;const st=Math.hypot(h.x-h.wx,h.z-h.wz)<sp*h.wt*.22;h.wt=0;h.wx=h.x;h.wz=h.z;h.wn=st?h.wn+1:0;if(h.wn>=(NOW-(h.w2||-9)<.4?1:3)){h.wn=0;h.sqz=.7}}
+// the volcano never falls: whoever is big enough (tier 9) and runs into it wakes it. It throws glowing rocks at the biggest things around, and what they hit is theirs
+function dnWake(h){const V=DNS.v;if(!V||state!=='play'||h!==player||!MODE.solo||NET.g||NET.h||TUT.on)return;if(h.rs<DNEED[8]){if(NOW>(DNS.say||0)){DNS.say=NOW+6;toast('Reach Tier 9 to wake the volcano')}return}
+  if(NOW<(DNS.rdy||0)||DNS.L!==SUBM)return;DNS.rdy=NOW+18;DNS.nx=NOW+34;dnBoom(true,h);const gv=1500*(h.at.double>0?ABIL.double.mul:1);h.score+=gv;h.gp+=900;pop('ERUPTION!','+'+gv,h.x,h.rs*2.4+3,h.z);shake=Math.min(2,shake+1.2);buzz(60)}
 const IN=[0,0,0];
 function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;NOW=T;PEDU.uPT.value=T;pedThreats();if(state==='play')denStep((objs.length>>5)+1);
   if(BRI.on)briStep(dt);
@@ -6266,10 +6279,12 @@ function update(dt,T){DBR.fb=Math.round(DBR.fb0*dxQ());CRUM.fx=0;NOW=T;PEDU.uPT.
     for(let si=0;si<nS;si++){h.x=clamp(h.x+h.vx*dt/nS,-B,B);h.z=clamp(h.z+h.vz*dt/nS,-B,B);if(rd)abSweep(h,h.x,h.z,r*ABIL.dash.w,r,14);else if(bl)abSweep(h,h.x,h.z,r*ABIL.ball.w,r*ABIL.ball.pw,14);
     gEach(h.x,h.z,swR+1,o=>{if(!o.alive)return;const tiny=!stunned&&o.need<=r*.35,rr=tiny?swR:r;if(Math.abs(o.x-h.x)>o.br+rr||Math.abs(o.z-h.z)>o.br+rr)return;
       const ddx=h.x-o.x,ddz=h.z-o.z,lx=ddx*o.cc-ddz*o.cs,lz=ddx*o.cs+ddz*o.cc,qx=clamp(lx,-o.hx,o.hx),qz=clamp(lz,-o.hz,o.hz),nlx=lx-qx,nlz=lz-qz,d=Math.hypot(nlx,nlz);if(d>=rr)return;
-      if(!stunned&&o.need<=r){if(tiny&&r>=CRUM.r&&!h.pup)crumble(o,h);else contact(o,h);return}if(tiny||o.soft||h.at.ghost>0)return;
+      if(!stunned&&o.need<=r){if(o.cir&&Math.hypot(ddx,ddz)>o.cir+r)return;if(tiny&&r>=CRUM.r&&!h.pup)crumble(o,h);else contact(o,h);return}if(tiny||o.soft)return;
+      if(o.cir){const q=Math.hypot(ddx,ddz)||1e-3,g=o.cir+r-q;if(g<=0)return;if(o.volc)dnWake(h);if(h.at.ghost>0&&!o.volc)return;h.x+=ddx/q*g;h.z+=ddz/q*g;wildHit(h,o);return}   // mountains are round
+      if(h.at.ghost>0)return;if(SUBM&&SUBM.wild){if(h.sqz>0&&o.hx<12){h.sqz=Math.max(h.sqz,.1);if(o.need<=r*1.5&&!stunned)contact(o,h);return}wildHit(h,o)}
       let px,pz;if(d<1e-4){const ex=o.hx-Math.abs(lx),ez=o.hz-Math.abs(lz);if(ex<ez){px=(Math.sign(lx)||1)*(ex+r);pz=0}else{px=0;pz=(Math.sign(lz)||1)*(ez+r)}}else{px=nlx/d*(r-d);pz=nlz/d*(r-d)}
       h.x+=px*o.cc+pz*o.cs;h.z+=-px*o.cs+pz*o.cc})}
-    if(rd)dashWall(h,ox0,oz0,dt);
+    if(rd)dashWall(h,ox0,oz0,dt);if(SUBM&&SUBM.wild)wildFree(h,dx,dz,amt,sp,dt);
     if(SUBM&&!subLandL(SUBM,h.x,h.z)){if(subLandL(SUBM,h.x,oz0)){h.z=oz0;h.vz=0}else if(subLandL(SUBM,ox0,h.z)){h.x=ox0;h.vx=0}else{const q=subPull(h.x,h.z);h.x=q[0];h.z=q[1];h.vx=h.vz=0}}
     const v=Math.hypot(h.vx,h.vz);if(v>.6&&!stunned&&h.ak!==1&&!h.dsh)h.face=lerpA(h.face,Math.atan2(h.vx,h.vz),Math.min(1,dt*10));gy=wet?-Math.min(.6,h.rs*.18):0}
     if(h.mq.length||h.at.magnet>0)magStep(h,dt);if(h.sw)smashStep(h,dt);
@@ -6492,7 +6507,7 @@ function camZoom(P,dt){if(CAMZ.h!==P||CAMZ.rc<=0){CAMZ.h=P;CAMZ.rc=P.rs;CAMZ.cx=
     if(c){CAMZ.offT=NOW+2.5;CAMZ.lv=c>1?.12:.07}}
   CAMZ.cx+=((NOW<CAMZ.offT?CAMZ.lv:0)-CAMZ.cx)*Math.min(1,dt*.7);
   return CAMZ.zf=Math.min(CAMZ.max,1+CAMZ.k*u*u*(3-2*u)+CAMZ.cx)}
-let LBD=[150,40,320,46,54,-24];   // the lobby on Dino Island: where the camera stands and looks (the whole volcano over the jungle)
+let LBD=[110,32,224,38,44,-24];   // the lobby on Dino Island: where the camera stands and looks (the whole volcano over the jungle)
 function updateCamera(dt,T){const P=camHead(),io=BRI.on&&state==='play'&&P===player;
   if(io){briCam();const D=camPos.distanceTo(camLook);scene.fog.near=D+130;scene.fog.far=D+430;CAMZ.h=null}
   else if(P&&state!=='menu'){const r=P.rs,cz=state==='end'&&P.celZ&&!P.out,zf=cz?1:camZoom(P,dt)*(1+.5*(CAMZ.dz=(CAMZ.dz||0)+((P.jmp&&P.jmp.dr&&P.jmp.t<P.jmp.d-.3?1:0)-(CAMZ.dz||0))*Math.min(1,dt*4))),rl=cz?r:CAMZ.rc,ch=cz?1.3+r*3.4:(2.6+rl*8.2)*zf,cd=cz?3.4+r*4.6:(6.2+rl*6.6)*zf;tmp.set(P.x+LAB.fx,ch,P.z+cd+LAB.fz);camPos.lerp(tmp,Math.min(1,dt*(cz?2.6:4)));camLook.lerp(tmp.set(P.x+LAB.fx,cz?r*1.05+.2:rl*1.3+.4+(P.jmp&&P.jmp.dr?P.jy*.3:0),cz?P.z:P.z+LAB.fz-1.2-rl-(TUT.on&&state==='play'?1.8:0)),Math.min(1,dt*(cz?3:6)));
