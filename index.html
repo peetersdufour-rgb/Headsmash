@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2027-01-02d';
+const BUILD='2027-01-02e';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -2232,9 +2232,10 @@ const DNO={uN:{value:(()=>{const A=new Uint8Array(65536*4);let q=77;for(let i=0;
 function dinoMat(kind,w){const m=palMat(),f=m.onBeforeCompile,key='dn'+kind+(w?'w':'');m.side=kind==='g'?THREE.FrontSide:THREE.DoubleSide;m.extensions={derivatives:true};m.userData.dn=1;m.customProgramCacheKey=()=>key;const uw={value:new THREE.Vector4(...(w||[0,0,0,0]).slice(0,4))},uf={value:w?w[4]:0};
   m.onBeforeCompile=sh=>{f(sh);sh.uniforms.uDT=DNO.uT;sh.uniforms.uDS=DNO.uS;if(kind==='g')sh.uniforms.uDN=DNO.uN;sh.uniforms.uDW=uw;sh.uniforms.uDF=uf;if(kind!=='g'){sh.uniforms.uDP=DNO.uP;sh.vertexShader=sh.vertexShader.replace('uniform vec4 uPal[128];','uniform highp sampler2D uDP;').replace('uPal[int(pm+.5)]','texture2D(uDP,vec2((pm+.5)/256.,.5))')}
     sh.vertexShader='uniform float uDT,uDF;uniform vec4 uDW;varying vec3 vOP,vON;varying float vOS;\n'+sh.vertexShader.replace('#include <begin_vertex>',kind==='g'?'#include <begin_vertex>\nvOP=(modelMatrix*vec4(position,1.)).xyz;vON=normal;vOS=1.;':`#include <begin_vertex>
-{float sz=length(instanceMatrix[0].xyz)*.25,kd=floor(vRme.y*255.+.5);vec3 p=position*4.;vOS=sz;vOP=p*(1.5*pow(sz,.42));vON=normal;
+{float sz=length(instanceMatrix[2].xyz)*.25,kd=floor(vRme.y*255.+.5);vec3 p=position*4.;vOS=sz;${w?'float am=uDF>0.?1.:clamp((length(instanceMatrix[0].xyz)/(sz*4.)-1.)*100.,0.,1.),ro=clamp((length(instanceMatrix[1].xyz)/(sz*4.)-1.)*100.,0.,1.);':''}vOP=p*(1.5*pow(sz,.42));vON=normal;
 if(kd==4.){float a=uDT*1.7+instanceMatrix[3].x*.35+instanceMatrix[3].z*.27,u=max(0.,p.y+.6);transformed.x+=sin(a+p.z*2.)*.0045*u*u;transformed.z+=cos(a*.8+p.x*2.)*.003*u*u;}
-${w?`{float w=smoothstep(uDW.y,uDW.y-(uDW.x-uDW.y)*.7,p.y)*step(.04,abs(p.x));float ph=uDT*uDF+(p.x>0.?0.:3.1416)+(uDW.z>-3.&&p.z<uDW.z?3.1416:0.),a=sin(ph)*uDW.w,l=(uDW.x-p.y)*w;transformed.z+=sin(a)*l*.25;transformed.y+=((1.-cos(a))*l+max(0.,cos(ph))*.16*(uDW.x+1.)*w*w)*.25;}`:''}}`);
+${w?`{float w=smoothstep(uDW.y,uDW.y-(uDW.x-uDW.y)*.7,p.y)*step(.04,abs(p.x));float ph=(uDF>0.?uDT*uDF:-uDT*uDF/sqrt(sz)+sz*2000.)+(p.x>0.?0.:3.1416)+(uDW.z>-3.&&p.z<uDW.z?3.1416:0.),a=sin(ph)*uDW.w*am,l=(uDW.x-p.y)*w;transformed.z+=sin(a)*l*.25;transformed.y+=((1.-cos(a))*l+max(0.,cos(ph))*.16*am*(uDW.x+1.)*w*w)*.25;
+if(ro>0.){float u=max(0.,p.z-.2)*smoothstep(uDW.y-.2,uDW.x,p.y);transformed.y+=ro*.062*u*u;transformed.z-=ro*.026*u*u;transformed.x+=ro*sin(uDT*19.)*.006*u;}}`:''}}`);
     if(kind==='f')return;const F=sh.fragmentShader;sh.fragmentShader='uniform float uDT;uniform sampler2D uDS;varying vec3 vOP,vON;varying float vOS;\nfloat dH=0.,dG=0.;\n'+(kind==='g'?`uniform sampler2D uDN;float dn(vec2 p){vec2 i=floor(p),f=p-i;return texture2D(uDN,(i+f*f*(3.-2.*f)+.5)/256.).r;}
 `:'')+F.replace('#include <color_fragment>',kind==='g'?`#include <color_fragment>
 float kd=floor(vRme.y*255.+.5);vec2 gw=vOP.xz;const float a0=5.3;
@@ -2249,7 +2250,7 @@ diffuseColor.rgb*=mix(1.,.45+.85*v,.8*min(z,1.));dH=v*z*.034*pow(vOS,.58);}`)
 {vec3 q=-vViewPosition,sx=dFdx(q),sy=dFdy(q),rA=cross(sy,normal),rB=cross(normal,sx);float d=dot(sx,rA);vec3 g=sign(d)*(clamp(dFdx(dH),-.6,.6)*rA+clamp(dFdy(dH),-.6,.6)*rB);normal=normalize(abs(d)*normal-g);}`);
     if(kind==='g')sh.fragmentShader=sh.fragmentShader.replace('totalEmissiveRadiance+=diffuseColor.rgb*vRme.z*.9;','totalEmissiveRadiance+=vec3(1.9,.34,.03)*dG*(.8+.2*sin(uDT*1.3+vOP.x*.2));')};DNO.L.push(m);return m}
 function dinoMats(){return DNO.m||(DNO.m={p:dinoMat('p'),g:dinoMat('g'),f:dinoMat('f')})}
-const DWM={};function dinoWalk(w){if(!DPAL)return CM.n;const k=w.join();if(!DWM[k])DWM[k]=dinoMat('p',w);DWM[k].envMapIntensity=dinoMats().p.envMapIntensity;return DWM[k]}
+const DWM={};function dinoWalk(w,f){if(!DPAL)return CM.n;const k=(f||'p')+w.join();if(!DWM[k])DWM[k]=dinoMat(f||'p',w);DWM[k].envMapIntensity=dinoMats().p.envMapIntensity;return DWM[k]}
 // all sizes of a model share one instance set: the same numbers, drawn together
 function dnPart(S,g,cast,mt,cols,w){const r=S.kit.geoms[g],k=(r.y!=null?r.y:g)+(cast?'c':'')+(w?w.join():''),M=S.dp||(S.dp={});return M[k]||(M[k]={parts:[{geo:subGeo(g)}],cols,mat:mt})}
 function dnOpen(S){const D=dinoMats();S.mat=DPAL?D.p:CM.n;if(DPAL){const A=new Float32Array(1024),q={value:A};palSet({userData:{pal:q}},S.kit.mats);if(DNO.uP.value)DNO.uP.value.dispose();const t=DNO.uP.value=new THREE.DataTexture(A,256,1,THREE.RGBAFormat,THREE.FloatType);t.minFilter=t.magFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true}palSet(D.g,S.kit.gmats);if(!DNO.uS.value){const t=DNO.uS.value=new THREE.DataTexture(new Uint8Array([150,150,150,255]),1,1,THREE.RGBAFormat);t.needsUpdate=true}
@@ -2282,7 +2283,7 @@ function fadeMat(m){if(m.userData.fade)return m.userData.fade;const f=m.clone(),
 /* ---- static objects bucketed by grid cell for coarse culling ---- */
 let CL=[];
 function cellsBuild(){const M=new Map();CL=[];for(const o of DECO.length?objs.concat(DECO):objs){if(o.path||o.walk||o.drive||o.drive2)continue;const k=gk(Math.floor(o.x/CELL),Math.floor(o.z/CELL));let c=M.get(k);
-  if(!c){c={x:(Math.floor(o.x/CELL)+.5)*CELL,z:(Math.floor(o.z/CELL)+.5)*CELL,list:[],mh:0,mb:0,mc:0};M.set(k,c);CL.push(c)}c.list.push(o);c.mh=Math.max(c.mh,o.h);c.mb=Math.max(c.mb,o.br);c.mc=Math.max(c.mc,o.cd)}}
+  if(!c){c={x:(Math.floor(o.x/CELL)+.5)*CELL,z:(Math.floor(o.z/CELL)+.5)*CELL,list:[],mh:0,mb:0,mc:0};M.set(k,c);CL.push(c)}c.list.push(o);c.mh=Math.max(c.mh,o.h);c.mb=Math.max(c.mb,o.br+(o.an?o.an.r*2:0));c.mc=Math.max(c.mc,o.cd)}}
 // the faded twin of a set reads the model's own buffers (sh: they are handed back before the twin is disposed of, see worldClear). A map
 // model's twin is drawn in two steps after everything else: its depth (FZM), then its colours, so only the nearest surface lies over what is
 // behind it. (Drawn in one step, a house of many layers piled them up to a milky wall, and the player behind it could hardly be seen)
@@ -2294,7 +2295,7 @@ function fimOf(s){if(s.fim)return s.fim;const cap=96,geo=new THREE.BufferGeometr
 const FRU=new THREE.Frustum(),PSM=new THREE.Matrix4(),PLA=new Float32Array(24),FOREST=[],PLOD2=24*24;let LODK=1,FARD=400,SHH=0,LD2=1;   // for a giant in Toybox Town: things lower than SHH throw no shadow of their own (the soft one stays), and the full models end a little sooner (LD2)
 function packObj(o,cx,cy,cz){if(o.gone)return;const hy=o.h*.5,R=o.br+hy+2,dx=o.x-cx,dy=hy-cy,dz=o.z-cz,d2=dx*dx+dy*dy+dz*dz,cd=Math.min(FARD+R,o.cd*(SHH&&SUBM.wild&&o.h<SHH*.5?.6:LODK));
   if(d2>cd*cd)return;for(let p=0;p<24;p+=4)if(PLA[p]*o.x+PLA[p+1]*hy+PLA[p+2]*o.z+PLA[p+3]<-R)return;
-  if(o.sn){spinT(o.sn);o.dirty=true}if(o.dirty){objMat(o);o.dirty=false}const fade=o.fa<.995&&!o.ped,PA=o.far&&d2>o.fd2?o.far:o.lod&&d2>(o.ld2?o.ld2*LD2:PLOD2)?o.lod:o.parts,sh=shadowIn(o.x,(o.y||0)+hy,o.z,R);
+  if(o.an)anStep(o);if(o.sn){spinT(o.sn);o.dirty=true}if(o.dirty){objMat(o);o.dirty=false}const fade=o.fa<.995&&!o.ped,PA=o.far&&d2>o.fd2?o.far:o.lod&&d2>(o.ld2?o.ld2*LD2:PLOD2)?o.lod:o.parts,sh=shadowIn(o.x,(o.y||0)+hy,o.z,R);
   for(let q=0;q<PA.length;q++){const pt=PA[q],s=pt.s;if(sh&&o.h>=SHH)s.sh=true;
     if(fade){fimOf(s);if(s.fn>=96)continue;const n=s.fn++;s.fma.set(pt.wm,n*16);if(s.fca)s.fca.set(pt.col,n*3);if(s.fsa)s.fsa.set(pt.sty,n*4);s.faa[n]=o.fa;continue}
     const n=s.n++;s.ma.set(pt.wm,n*16);if(s.ca)s.ca.set(pt.col,n*3);if(s.sa)s.sa.set(pt.sty,n*4);if(s.s2a)s.s2a.set(pt.st2,n*4)}return d2}   // how far away it is (squared), or nothing when it is not drawn
@@ -3753,7 +3754,7 @@ function ckGeo(b,o,v,n,T){const g=new THREE.BufferGeometry(),ib=new THREE.Interl
 function ckPaint(A,T){const n=A.length/4,C=new Uint16Array(n*3),E=new Uint8Array(n*3);for(let i=0;i<n;i++){const m=T[A[i*4+3]];for(let k=0;k<3;k++){C[i*3+k]=Math.round(m[k]*65535);E[i*3+k]=Math.round(m[k+3]*255)}}return [C,E]}
 // one template per model (and one for its lower-detail version), in the shape the instance sets expect
 function subTpl(id){if(SUB.tp[id])return SUB.tp[id];const a=SUB.kit.assets[id],r=SUB.kit.geoms[a.g],cols=(a.pal||[]).map(h=>'#'+h.toLowerCase());if(!cols.length)cols.push('#d9d4c7');cols.push('#e4e7ee');
-  const mt=a.wk?dinoWalk(a.wk):SUB.mat,dn=lookOf(SUB.m)==='dino',cs=dn&&a.dim[1]>2.2,t={id,a,n:dn?dnPart(SUB,a.g,cs,mt,cols,a.wk):{parts:[{geo:subGeo(a.g)}],cols,mat:mt},f:a.l>=0?dn?dnPart(SUB,a.l,cs,a.wk||!DPAL?mt:dinoMats().f,cols,a.wk):{parts:[{geo:subGeo(a.l)}],cols,mat:mt}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};
+  const mt=a.wk?dinoWalk(a.wk):SUB.mat,dn=lookOf(SUB.m)==='dino',cs=dn&&a.dim[1]>2.2,t={id,a,n:dn?dnPart(SUB,a.g,cs,mt,cols,a.wk):{parts:[{geo:subGeo(a.g)}],cols,mat:mt},f:a.l>=0?dn?dnPart(SUB,a.l,cs,!DPAL?mt:a.wk?dinoWalk(a.wk,'f'):dinoMats().f,cols,a.wk):{parts:[{geo:subGeo(a.l)}],cols,mat:mt}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};
   // a toy with a part that turns: its body, and each turning part on its own (a.ss: the part, the axis, the point it turns around, how fast)
   if(a.sb!=null){const q=i=>{const g=SUB.kit.geoms[i];return {t:{parts:[{geo:subGeo(i)}],cols,mat:SUB.mat},l:lmat(g.c[0],g.c[1],g.c[2],0,g.s)}};t.bd=q(a.sb);t.sp=a.ss.map(e=>Object.assign(q(e[0]),{ax:e[1],p:[e[2],e[3],e[4]],v:e[5],m:M16()}));t.st=-1}return SUB.tp[id]=t}
 // where the turning parts of a model are now: the same for every one of its kind, worked out once a picture and only when one is in view
@@ -3782,7 +3783,7 @@ function subBuild(key){const L=SUB.lay[key],K=SUB.kit,rr=Math.random;SUBM=L;B=L.
     // pedestrians stroll along the pavements (about one in three stretches has someone on it)
     for(const b of L.walk)if(Math.random()<.36)person((b[0]+b[1])/2,(b[2]+b[3])/2,b);
     if(L.side)for(const [x,z,r] of L.side)if(Math.random()<.42&&subLandL(L,x,z)&&ckFree(x,z,r))person(x,z,[x-r,x+r,z-r,z+r]);
-    if(L.train)tyMove(L);else if(L.wild)dnMove(L);if(L.gnd){L.wild?dnMini(L):L.train?tyMini(L):ckMini(L);miniTow=L.wild?[]:objs.filter(o=>o.bld&&o.h>=40)}else{subMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=44)}}finally{Math.random=rr;if(SUBM.wild&&prCur>prTop())setPR(prCur)}}
+    if(L.train)tyMove(L);else if(L.wild){dnMove(L);dnLive(L)}if(L.gnd){L.wild?dnMini(L):L.train?tyMini(L):ckMini(L);miniTow=L.wild?[]:objs.filter(o=>o.bld&&o.h>=40)}else{subMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=44)}}finally{Math.random=rr;if(SUBM.wild&&prCur>prTop())setPR(prCur)}}
 // Candy Kingdom's ground: streets, plazas, lawns, the river and the hills around it, in pieces small enough to leave out when out of sight
 function ckGround(L){let o=0;L.gm=[];for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1],SUB.kit.gmats),m=new THREE.Mesh(g,L.wild?dinoMats().g:L.train?CM.pt:CM.pg),s=Math.max(r[5],r[6]);o+=r[0]*12+((r[1]*2+3)&~3);
     m.position.set(r[2],r[3],r[4]);m.scale.set(r[5],r[6],r[5]);g.boundingSphere=new THREE.Sphere(new THREE.Vector3((r[7]-r[2])/r[5],(r[8]-r[3])/r[6],(r[9]-r[4])/r[5]),r[10]/s);
@@ -3793,6 +3794,30 @@ function tyMove(L){TOY.t=0;const P=p=>{const q=[];for(let i=0;i<p.length;i+=2)q.
   const T=P(L.train.p);let a=0;for(const id of L.train.ids){const d=subTpl(id).a.dim[2]/2;a+=d;go(id,T,L.train.sp,a);a+=d+.35}for(const w of L.walk0)go(w.id,P(w.p.flat()),w.sp,0,1)}
 // Dino Island's walkers go their rounds (TOY.t, as the wind-up toys): w.n of them, w.gap metres one behind the other
 function dnMove(L){TOY.t=0;for(const w of L.walk0){const p=mkPoly(w.p.map(q=>q.slice()),true),a=subTpl(w.id).a;for(let i=0;i<w.n;i++){const o=subObj(subTpl(w.id),{id:w.id,x:0,y:0,z:0,yaw:0,k:a.wk?1-.06*((i*3)%4):1,role:0,key:9000+movers.length,dis:''},{path:p,pt:0,tn:i*w.gap,sp:w.sp,dir:1,lane:w.n>2?(i%2?1:-1)*a.c[0]*.9:0,drive2:true,toy:true,wk:true,wf:a.wk?a.wk[4]:17,wm:a.wk?.022:.012});pathPos(o)}}}
+// every animal of Dino Island strolls a little: slowly around its own spot, as wide as the room it has, with a rest now and then. It only moves while it is in the picture
+// (packObj asks for it), so the island full of animals costs next to nothing. How much its legs swing goes to the shader in the last hundredth of its width, a roar in that of its height
+function dnLive(L){const lv=(L.lava||[]).concat();for(const o of objs){const a=o.ta&&o.ta.a;if(!a||!a.an||o.path)continue;const g=a.an,hl=Math.max(o.hx,o.hz),hw=Math.min(o.hx,o.hz);let F=hl*2.4;
+    gEach(o.x,o.z,F,q=>{if(q===o||q.soft)return;const dx=o.x-q.x,dz=o.z-q.z;let d;if(q.cir)d=Math.hypot(dx,dz)-q.cir;else{const u=Math.max(0,Math.abs(dx*q.cc-dz*q.cs)-q.hx),v=Math.max(0,Math.abs(dx*q.cs+dz*q.cc)-q.hz);d=Math.hypot(u,v)}if(q.ta&&q.ta.a.an)d-=Math.max(q.hx,q.hz)*.2;if(d<F)F=d});
+    for(const P of lv)for(let i=0;i<P.length;i+=2){const d=Math.hypot(P[i]-o.x,P[i+1]-o.z)-3;if(d<F)F=d}
+    const r=clamp(Math.sqrt(Math.max(0,F*F-hl*hl))-hw*.3,hl*.22,Math.min(hl*1.3,16)),d=Math.random()<.5?1:-1,v=.94*Math.sqrt(g[1]*o.k),b=o.br;
+    o.an={x:o.x,z:o.z,r,d,v,g:g[0],a:d>0?-o.rot:PI-o.rot,m:0,mx:clamp(.34*r/v,.3,1),go:Math.random()<.7,p:Math.random()*6,t:0,w:Math.random()*9};o.br=b+r;gWide(o);o.br=b;anPut(o)}}
+function gWide(o){const r=o.br;for(let i=Math.floor((o.x-r)/CELL);i<=Math.floor((o.x+r)/CELL);i++)for(let j=Math.floor((o.z-r)/CELL);j<=Math.floor((o.z+r)/CELL);j++){const k=gk(i,j);let a=grid.get(k);if(!a)grid.set(k,a=[]);if(!a.includes(o))a.push(o)}}
+function anPut(o){const A=o.an;o.x=A.x+Math.cos(A.a)*A.r;o.z=A.z+Math.sin(A.a)*A.r;setRot(o,A.d>0?-A.a:PI-A.a)}
+function anStep(o){const A=o.an,t=TOY.t;let dt=t-A.t;A.t=t;if(dt<=0||!o.alive||o.pend||o.die>=0||o.grow>=0)return;if(dt>.1)dt=.1;if((A.p-=dt)<=0){A.go=!A.go;A.p=A.go?4+Math.random()*7:1.5+Math.random()*3.5;if(!A.go&&Math.random()<.4)anRoar(o)}
+  const q=A.go&&!o.ro?A.mx:0;if(!q&&!A.m)return;A.m+=(q-A.m)*Math.min(1,dt*3.5);if(!q&&A.m<.02)A.m=0;A.a+=A.d*A.v*A.m*dt/A.r;anPut(o);
+  if(A.g===0)o.ax=1+A.m*.01;else if(A.g===1)o.y=Math.abs(Math.sin(t*5.5+A.w))*A.m*o.h*.28;else if(A.g===3)o.wob=Math.sin(t*6+A.w)*.05*A.m}
+const ROAR=[];function anRoar(o){if(!o.ro){o.ro=NOW;ROAR.push(o)}}
+// r roar, b deep call, s snarl, h honk, c chirp, k croak: the sound and the height at which it is played as recorded
+const VOX={r:['roar',7,1],b:['bellow',9,.9],s:['snarl',2.4,.75],h:['honk',5,.8],c:['chirp',1.1,.6],k:['croak',1,.6]},VX={nx:0,cry:0};
+function dnVoice(o,v,hi){const q=VOX[o.ta.a.an[2]];if(q)sfx(q[0],{v:v*q[2],r:clamp(Math.pow(q[1]/Math.max(.4,o.h),.24),.55,1.3)*(hi||1)})}
+function dnVoices(){for(let i=ROAR.length-1;i>=0;i--){const o=ROAR[i],t=(NOW-o.ro)/2.1;if(t>=1||t<0||!o.alive||o.pend||o.die>=0||o.grow>=0){if(o.alive&&o.die<0&&o.grow<0&&!o.pend)o.ay=1;o.ro=0;ROAR[i]=ROAR[ROAR.length-1];ROAR.pop();o.dirty=true;continue}
+    o.ay=1+.01*Math.min(1,t*5,(1-t)*2.6);o.dirty=true}
+  // now and then the camera's player hears one of the animals around: mostly the bigger and nearer ones, and that one lifts its head
+  const h=camHead();if(state!=='play'||!h||h.out||NOW<VX.nx&&VX.nx<NOW+9)return;VX.nx=NOW+2.6+Math.random()*3.6;const R=24+h.rs*11,C=[];
+  const see=o=>{if(!o.alive||o.gone||o.pend||o.die>=0||o.ro||!o.ta||!o.ta.a.an||!o.ta.a.an[2])return;const d=Math.hypot(o.x-h.x,o.z-h.z)-o.br*.5;if(d<R)C.push([o,Math.pow(Math.max(.5,o.h)/Math.max(1,h.rs),.7)*(1-d/R)*Math.random(),d])};
+  gEach(h.x,h.z,R,see);let b=null;for(const c of C)if(!b||c[1]>b[1])b=c;if(!b)return;anRoar(b[0]);dnVoice(b[0],clamp(1.05-b[2]/R,.2,1)*clamp(.45+.5*Math.pow(b[0].h/Math.max(1,h.rs*2.4),.5),.4,1))}
+// a big one cries out when it is smashed
+function dnCry(o,d){if(o.h<4||NOW<VX.cry&&VX.cry<NOW+9)return;VX.cry=NOW+1.6;dnVoice(o,clamp(.85-d/160,.2,.8),1.12)}
 // what goes on above Dino Island (only to look at): every half minute the volcano roars and throws glowing rocks, once more when it is smashed, and pterosaurs circle it
 const DNS={L:null,N:46,M:new THREE.Matrix4(),t:0};
 function dnSky(L){const g=new THREE.IcosahedronGeometry(1,1),m=new THREE.MeshBasicMaterial({vertexColors:true,fog:true}),b=new THREE.InstancedMesh(g,m,DNS.N);b.frustumCulled=false;b.visible=false;world.add(b);bGeo.push(g);
@@ -3803,7 +3828,7 @@ function dnBoom(big,h0){const L=DNS.L,p=L.peak,P=DNS.P;DNS.on=NOW;DNS.big=big;DN
   DNS.hit=[];if(h0){const C=[];gEach(h0.x,h0.z,120,o=>{if(o.alive&&!o.gone&&!o.volc&&o.need>=.7&&o.need<=h0.rs*1.15&&Math.hypot(o.x-h0.x,o.z-h0.z)<120)C.push(o)});C.sort((a,b)=>b.val-a.val);const Q=[];for(const o of C)if(Q.length<20&&Q.every(q=>Math.hypot(q.x-o.x,q.z-o.z)>9))Q.push(o);
     Q.forEach((o,i)=>{const j=i*8,vy=34+Math.random()*16,y0=p[3]*.96,t=(vy+Math.sqrt(vy*vy+44*y0))/22;P[j+1]=y0;P[j+3]=(o.x-p[0])/t;P[j+4]=vy;P[j+5]=(o.z-p[1])/t;P[j+6]=2.2+Math.random()*2;P[j+7]=.15+i*.14;DNS.hit.push([NOW+P[j+7]+t,o.x,o.z,h0])})}
   const h=player;if(state!=='play'||!h)return;const d=Math.hypot(h.x-p[0],h.z-p[1]),v=clamp(1.15-d/520,.25,1);sfx('sky',{v:v*.8,r:.6});sfx('rubble',{v:v*.7,r:.65,at:.5});if(d<260)shake=Math.min(1.1,shake+.8*(1-d/320))}
-function dnSkyStep(){const L=SUBM;if(DNS.L!==L||!DNS.b.parent||DNS.b.parent!==world)dnSky(L);const v=DNS.v,up=v&&v.alive&&!v.gone;if(DNS.up&&!up)dnBoom(true);DNS.up=up;if(up&&NOW>DNS.nx){DNS.nx=NOW+26+Math.random()*12;dnBoom(false)}
+function dnSkyStep(){const L=SUBM;dnVoices();if(DNS.L!==L||!DNS.b.parent||DNS.b.parent!==world)dnSky(L);const v=DNS.v,up=v&&v.alive&&!v.gone;if(DNS.up&&!up)dnBoom(true);DNS.up=up;if(up&&NOW>DNS.nx){DNS.nx=NOW+26+Math.random()*12;dnBoom(false)}
   if(DNS.hit&&DNS.hit.length)for(let i=DNS.hit.length-1;i>=0;i--){const q=DNS.hit[i];if(NOW<q[0])continue;DNS.hit.splice(i,1);if(state!=='play'||q[3].out)continue;abSweep(q[3],q[1],q[2],5.5,q[3].rs*1.15,16);const d=Math.hypot(q[1]-player.x,q[2]-player.z);sfx('rubble',{v:clamp(.9-d/160,.15,.8),r:.8});shake=Math.min(1.4,shake+clamp(.5-d/200,0,.5))}
   const M=DNS.M,e=M.elements;if(DNS.b.visible){let n=0;const P=DNS.P,t0=NOW-DNS.on;for(let i=0;i<DNS.N;i++){const j=i*8,t=t0-P[j+7],y=P[j+1]+P[j+4]*t-11*t*t,qc=camera.position,s=t<0||y<0?0:P[j+6]*clamp(Math.hypot(P[j]+P[j+3]*t-qc.x,y-qc.y,P[j+2]+P[j+5]*t-qc.z)/45-.1,.12,1);if(s||t<0)n++;{const a=t*3+i,b=t*2.2+i*2,ca=Math.cos(a)*s,sa=Math.sin(a)*s,cb=Math.cos(b),sb=Math.sin(b);e[0]=ca;e[1]=sa*cb;e[2]=sa*sb;e[3]=0;e[4]=-sa;e[5]=ca*cb;e[6]=ca*sb;e[7]=0;e[8]=0;e[9]=-sb*s;e[10]=cb*s;e[11]=0}e[12]=P[j]+P[j+3]*t;e[13]=y;e[14]=P[j+2]+P[j+5]*t;e[15]=1;DNS.b.setMatrixAt(i,M)}DNS.b.instanceMatrix.needsUpdate=true;if(!n)DNS.b.visible=false}
   const y=DNS.y;if(y){const p=L.peak;for(let i=0;i<9;i++){const f=i%3===2,R=p[2]*(f?2.6:1.15)+i*9,w=(i%2?1:-1)*(f?.075:.11),a=NOW*w+i*2.3,s=(f?.75:1.05)+.1*(i%4),x=p[0]+Math.cos(a)*R,z=p[1]+Math.sin(a)*R*.86,h=(f?34:p[3]*.72)+i*4+Math.sin(NOW*.5+i)*4,q=Math.atan2(-Math.sin(a)*Math.sign(w),Math.cos(a)*.86*Math.sign(w)),c=Math.cos(q)*s,d=Math.sin(q)*s,b=-.35*Math.sign(w)+.08*Math.sin(NOW*1.3+i),cb=Math.cos(b),sb=Math.sin(b);
@@ -4284,7 +4309,7 @@ for(const e of mdlList()){const D=mdlClean(e);if(D)try{mapAdd(D)}catch(x){consol
 
 // the test copy only: Dino Island (maps/dinotest), open from the start, straight from the website; Solo only so far
 const DNT=TESTB;
-if(DNT)try{mapAdd({id:'dino',net:1,rev:5,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:530000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
+if(DNT)try{mapAdd({id:'dino',net:1,rev:6,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:530000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
   T:Object.assign({},MAPS.candy.T,{skyTop:'#2b2f55',skyHor:'#d98a5c',sun:'#ffd2a6',sunI:2.3,hemiS:'#a9b4dc',hemiG:'#4a4030',hemiI:.42,envI:.34,expo:.98,bloom:.24,water:'#1d5560',cloud:'#8d7480',candy:false})});MAPS.dino.ic='i-m-tropical';MTHUMB.dino=DLM.dino.base+'thumb.webp'}catch(x){console.warn('dino',x)}
 
 function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
@@ -4744,7 +4769,8 @@ function buzz(ms){if(save.hapt!==false&&navigator.vibrate)try{navigator.vibrate(
    near the target. Worked out once per model, the first time it is needed (about 1-5 ms), then kept. */
 // P,N,C,E,I: the model's positions (16-bit), normals (8-bit), colours (16-bit), roughness/metal/glow (8-bit) and triangles;
 // ox,oy,oz,sc: from those positions to metres; target: about how many pieces; rng: random numbers
-function frBuild(P,N,C,E,I,ox,oy,oz,sc,target,rng){
+function frBuild(P,N,C,E,I,ox,oy,oz,sc,target,rng,fine){
+  const AX=fine?18:8,TOT=fine?6000:48;
   const nv=P.length/3,nt=I.length/3,q=sc/32767;
   // weld equal positions (stored as integers, so equal is exact), then join touching triangles: one set per closed piece
   const W=new Int32Array(nv),M=new Map();let nw=0;
@@ -4765,11 +4791,18 @@ function frBuild(P,N,C,E,I,ox,oy,oz,sc,target,rng){
     if(x0<X0)X0=x0;if(y0<Y0)Y0=y0;if(z0<Z0)Z0=z0;if(x1>X1)X1=x1;if(y1>Y1)Y1=y1;if(z1>Z1)Z1=z1}
   const S=Math.max(X1-X0,Y1-Y0,Z1-Z0,.1);
   // the piece size that gives about the target: big pieces are cut into blocks of about that size, small ones join in cells of it
-  const cuts=(e,ps)=>e>ps*1.35?Math.min(8,Math.round(e/ps)):1;
+  const cuts=(e,ps)=>e>ps*1.35?Math.min(AX,Math.round(e/ps)):1;
   const count=ps=>{let n=0;const cell=new Set(),g=ps*.9;for(const k of K){const m=Math.max(k.ex[0],k.ex[1],k.ex[2]);
     if(m<ps*.5)cell.add(Math.floor((k.b[0]+k.b[3])/2/g)*1e6+Math.floor((k.b[1]+k.b[4])/2/g)*1e3+Math.floor((k.b[2]+k.b[5])/2/g));
-    else if(m>ps*1.35)n+=Math.min(48,cuts(k.ex[0],ps)*cuts(k.ex[1],ps)*cuts(k.ex[2],ps));else n++}return n+cell.size};
-  let lo=S/90,hi=S*1.5;for(let it=0;it<24;it++){const m=Math.sqrt(lo*hi);if(count(m)>target)lo=m;else hi=m}
+    else if(m>ps*1.35)n+=Math.min(TOT,cuts(k.ex[0],ps)*cuts(k.ex[1],ps)*cuts(k.ex[2],ps));else n++}return n+cell.size};
+  // fine: only the blocks its skin passes through count; told from points spread over the skin
+  let SP=null;if(fine){SP=[];let ar=0;const A=new Float32Array(nt),at=(v,k)=>(k===0?ox:k===1?oy:oz)+P[v*3+k]*q;
+    for(let t=0;t<nt;t++){const a=I[t*3],b=I[t*3+1],c=I[t*3+2],ux=at(b,0)-at(a,0),uy=at(b,1)-at(a,1),uz=at(b,2)-at(a,2),wx=at(c,0)-at(a,0),wy=at(c,1)-at(a,1),wz=at(c,2)-at(a,2);ar+=A[t]=Math.hypot(uy*wz-uz*wy,uz*wx-ux*wz,ux*wy-uy*wx)}
+    for(const k of K){const L=[];for(let i=k.s;i<k.e;i++){const t=ord[i],n=Math.min(400,1+Math.round(A[t]/ar*7000)),a=I[t*3],b=I[t*3+1],c=I[t*3+2];for(let j=0;j<n;j++){let u=(j+.5)/n,w=(j*.618034+.31)%1;if(u+w>1){u=1-u;w=1-w}for(let e=0;e<3;e++)L.push(at(a,e)+(at(b,e)-at(a,e))*u+(at(c,e)-at(a,e))*w)}}SP.push(L)}}
+  const countF=ps=>{let n=0;const cell=new Set(),g=ps*.9;K.forEach((k,x)=>{const m=Math.max(k.ex[0],k.ex[1],k.ex[2]);
+    if(m<ps*.5){cell.add(Math.floor((k.b[0]+k.b[3])/2/g)*1e6+Math.floor((k.b[1]+k.b[4])/2/g)*1e3+Math.floor((k.b[2]+k.b[5])/2/g));return}if(m<=ps*1.35){n++;return}
+    const c=[0,1,2].map(a=>cuts(k.ex[a],ps)),H=new Set(),L=SP[x];for(let i=0;i<L.length;i+=3){let h=0;for(let a=0;a<3;a++)h=h*32+Math.min(c[a]-1,Math.floor((L[i+a]-k.b[a])/Math.max(1e-6,k.ex[a])*c[a]));H.add(h)}n+=H.size});return n+cell.size};
+  let lo=S/90,hi=S*1.5;for(let it=0;it<(fine?12:24);it++){const m=Math.sqrt(lo*hi);if((fine?countF:count)(m)>target)lo=m;else hi=m}
   const ps=Math.sqrt(lo*hi);
   // output: 12 numbers a vertex while building (position, normal, colour, roughness/metal/glow), three indices a triangle
   const V=[],T=[],F=[];let nvo=0;
@@ -4784,15 +4817,15 @@ function frBuild(P,N,C,E,I,ox,oy,oz,sc,target,rng){
   for(let c=0;c<nc;c++){const k=K[c],m=Math.max(k.ex[0],k.ex[1],k.ex[2]);
     if(m<ps*.5){const key=Math.floor(((k.b[0]+k.b[3])/2+gx)/g)*1e6+Math.floor(((k.b[1]+k.b[4])/2+gy)/g)*1e3+Math.floor(((k.b[2]+k.b[5])/2+gz)/g);let L=small.get(key);if(!L)small.set(key,L=[]);L.push(c);continue}
     if(m<=ps*1.35){for(let i=k.s;i<k.e;i++){const t=ord[i];T.push(vtx(I[t*3]),vtx(I[t*3+1]),vtx(I[t*3+2]))}end();continue}
-    frSplit(k,ps,ord,triOf,poly,end,rng)}
+    frSplit(k,ps,ord,triOf,poly,end,rng,fine)}
   for(const L of small.values()){for(const c of L){const k=K[c];for(let i=k.s;i<k.e;i++){const t=ord[i];T.push(vtx(I[t*3]),vtx(I[t*3+1]),vtx(I[t*3+2]))}}end()}
   return {V,T,F,ps,S,parts:nc}}
 // a big piece cut into blocks: its triangles are clipped to each block, and each cut is closed with the piece's cross-section there
-function frSplit(k,ps,ord,triOf,poly,end,rng){
-  const B=[];for(let a=0;a<3;a++){const n=k.ex[a]>ps*1.35?Math.min(8,Math.round(k.ex[a]/ps)):1,lo=k.b[a],hi=k.b[a+3],w=(hi-lo)/n,b=[lo];
+function frSplit(k,ps,ord,triOf,poly,end,rng,fine){
+  const AX=fine?18:8,TOT=fine?6000:48,B=[];for(let a=0;a<3;a++){const n=k.ex[a]>ps*1.35?Math.min(AX,Math.round(k.ex[a]/ps)):1,lo=k.b[a],hi=k.b[a+3],w=(hi-lo)/n,b=[lo];
     for(let i=1;i<n;i++)b.push(lo+w*(i+(rng()-.5)*.5));b.push(hi);B.push(b)}
-  // never more than 48 blocks: the longest axes keep their cuts
-  while((B[0].length-1)*(B[1].length-1)*(B[2].length-1)>48){let a=0;for(let i=1;i<3;i++)if(B[i].length<B[a].length)a=i;let m=-1;for(let i=0;i<3;i++)if(B[i].length>2&&(m<0||B[i].length>B[m].length))m=i;
+  // never more than 48 blocks (6000, nearly all of them empty, for the big things of Dino Island): the longest axes keep their cuts
+  while((B[0].length-1)*(B[1].length-1)*(B[2].length-1)>TOT){let a=0;for(let i=1;i<3;i++)if(B[i].length<B[a].length)a=i;let m=-1;for(let i=0;i<3;i++)if(B[i].length>2&&(m<0||B[i].length>B[m].length))m=i;
     const b=B[m],lo=b[0],hi=b[b.length-1],n=b.length-2;B[m]=[lo];for(let i=1;i<n;i++)B[m].push(lo+(hi-lo)*i/n);B[m].push(hi)}
   const nx=B[0].length-1,ny=B[1].length-1,nz=B[2].length-1,cells=new Array(nx*ny*nz);for(let i=0;i<cells.length;i++)cells[i]=[];
   const ci=(i,j,l)=>(i*ny+j)*nz+l,cut=(p,a,lo,hi)=>{if(lo!==null)p=frClip(p,a,lo,1);if(p.length>=36&&hi!==null)p=frClip(p,a,hi,-1);return p};
@@ -4802,7 +4835,8 @@ function frSplit(k,ps,ord,triOf,poly,end,rng){
       const I3=[ix,iy,iz];for(let a=0;a<3&&p.length>=36;a++){const b=B[a],n=b.length-1;if(n<2)continue;const j=I3[a];p=cut(p,a,j>0?b[j]:null,j<n-1?b[j+1]:null)}
       if(p.length>=36)cells[ci(ix,iy,iz)].push(p)}}
   // the cut faces: a darker shade of the piece, rough
-  const cc=[k.col[0]*.78,k.col[1]*.78,k.col[2]*.78];
+  const dk=fine?.55:.78,cc=[k.col[0]*dk,k.col[1]*dk,k.col[2]*dk];
+  if(fine)frCaps(k,ord,triOf,B,cells,ci,cc);else
   for(let a=0;a<3;a++){const b=B[a],n=b.length-1;if(n<2)continue;const u=(a+1)%3,w=(a+2)%3;
     for(let j=1;j<n;j++){const h=frSection(k,ord,triOf,a,b[j]);if(!h)continue;
       for(let i1=0;i1<B[u].length-1;i1++)for(let i2=0;i2<B[w].length-1;i2++){let p=[];for(const [x,y] of h){const v=[0,0,0];v[a]=b[j];v[u]=x;v[w]=y;p.push(v[0],v[1],v[2],0,0,0,cc[0],cc[1],cc[2],.92,k.rme[1],0)}
@@ -4811,11 +4845,28 @@ function frSplit(k,ps,ord,triOf,poly,end,rng){
         for(let v=0;v<up.length;v+=12){up[v+3+a]=1;dn[v+3+a]=-1}
         const I3=[0,0,0];I3[u]=i1;I3[w]=i2;I3[a]=j-1;cells[ci(I3[0],I3[1],I3[2])].push(up);I3[a]=j;cells[ci(I3[0],I3[1],I3[2])].push(dn)}}}
   for(const c of cells){if(!c.length)continue;for(const p of c)poly(p);end()}}
+// the cut faces of a body that is not about convex (a dinosaur: legs, neck, tail): worked out block by block, from the skin that crosses each side of it and
+// from which of its corners lie inside the body. So nothing flat is left hanging between two legs
+function frCaps(k,ord,triOf,B,cells,ci,cc){const has=cells.map(c=>c.length>0);
+  for(let a=0;a<3;a++){const b=B[a],n=b.length-1;if(n<2)continue;const u=(a+1)%3,w=(a+2)%3,bu=B[u],bw=B[w],nu=bu.length-1,nw=bw.length-1;
+    const S=b.map(()=>[]);for(let i=k.s;i<k.e;i++){const p=triOf(ord[i]),z0=Math.min(p[a],p[12+a],p[24+a]),z1=Math.max(p[a],p[12+a],p[24+a]);
+      for(let j=1;j<n;j++){const v=b[j];if(z0>=v||z1<v)continue;const q=[];for(let e=0;e<3;e++){const A=e*12,Z=((e+1)%3)*12,da=p[A+a]-v,db=p[Z+a]-v;if((da<0)!==(db<0)){const t=da/(da-db);q.push(p[A+u]+(p[Z+u]-p[A+u])*t,p[A+w]+(p[Z+w]-p[A+w])*t)}}if(q.length===4)S[j].push(q)}}
+    for(let j=1;j<n;j++){const G=S[j];if(!G.length)continue;const In=[];
+      for(let y=0;y<=nw;y++){const Y=bw[y]+1e-5,X=[];for(const g of G)if((g[1]<Y)!==(g[3]<Y))X.push(g[0]+(g[2]-g[0])*(Y-g[1])/(g[3]-g[1]));for(let x=0;x<=nu;x++){let c=0;for(const h of X)if(h>bu[x])c++;In.push(c&1)}}
+      const Bn=[],ix=(b,x)=>{let i=0;while(i<b.length-2&&x>b[i+1])i++;return i};for(const g of G){const a0=ix(bu,Math.min(g[0],g[2])),a1=ix(bu,Math.max(g[0],g[2])),b0=ix(bw,Math.min(g[1],g[3])),b1=ix(bw,Math.max(g[1],g[3]));for(let y=b0;y<=b1;y++)for(let x=a0;x<=a1;x++)(Bn[y*nu+x]||(Bn[y*nu+x]=[])).push(g)}
+      for(let i1=0;i1<nu;i1++)for(let i2=0;i2<nw;i2++){const I3=[0,0,0],D=Bn[i2*nu+i1];I3[u]=i1;I3[w]=i2;I3[a]=j-1;const c0=ci(I3[0],I3[1],I3[2]);I3[a]=j;const c1=ci(I3[0],I3[1],I3[2]);if(!has[c0]&&!has[c1])continue;
+        const x0=bu[i1],x1=bu[i1+1],y0=bw[i2],y1=bw[i2+1],P=[];
+        if(D)for(const g of D){let t0=0,t1=1;const dx=g[2]-g[0],dy=g[3]-g[1];let ok=true;for(const [p,q] of [[-dx,g[0]-x0],[dx,x1-g[0]],[-dy,g[1]-y0],[dy,y1-g[1]]]){if(p===0){if(q<0){ok=false;break}}else{const r=q/p;if(p<0){if(r>t0)t0=r}else if(r<t1)t1=r}if(t0>t1){ok=false;break}}
+          if(ok)P.push([g[0]+dx*t0,g[1]+dy*t0],[g[0]+dx*t1,g[1]+dy*t1])}
+        const W=nu+1;if(In[i2*W+i1])P.push([x0,y0]);if(In[i2*W+i1+1])P.push([x1,y0]);if(In[(i2+1)*W+i1])P.push([x0,y1]);if(In[(i2+1)*W+i1+1])P.push([x1,y1]);
+        if(P.length<3)continue;const H=frHull(P);if(!H)continue;const m=H.length,mk=(s,o)=>{const p=[];for(let i=0;i<m;i++){const h=H[s>0?i:m-1-i],v=[0,0,0],N=[0,0,0];v[a]=b[j];v[u]=h[0];v[w]=h[1];N[a]=s;p.push(v[0],v[1],v[2],N[0],N[1],N[2],cc[0],cc[1],cc[2],.92,k.rme[1],0)}cells[o].push(p)};
+        if(has[c0])mk(1,c0);if(has[c1])mk(-1,c1)}}}}
 // the shape of a piece where a plane cuts it (the outline of the cut points, as the pieces are about convex), anticlockwise seen
 // from the plane's positive side; null if the plane misses it
 function frSection(k,ord,triOf,a,v){const u=(a+1)%3,w=(a+2)%3,pts=[];
   for(let i=k.s;i<k.e;i++){const p=triOf(ord[i]);for(let e=0;e<3;e++){const A=e*12,Bq=((e+1)%3)*12,da=p[A+a]-v,db=p[Bq+a]-v;if((da<0)!==(db<0)){const t=da/(da-db);pts.push([p[A+u]+(p[Bq+u]-p[A+u])*t,p[A+w]+(p[Bq+w]-p[A+w])*t])}}}
-  if(pts.length<3)return null;pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a2,b2)=>(a2[0]-o[0])*(b2[1]-o[1])-(a2[1]-o[1])*(b2[0]-o[0]),L=[],U=[];
+  return pts.length<3?null:frHull(pts)}
+function frHull(pts){pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a2,b2)=>(a2[0]-o[0])*(b2[1]-o[1])-(a2[1]-o[1])*(b2[0]-o[0]),L=[],U=[];
   for(const p of pts){while(L.length>=2&&cr(L[L.length-2],L[L.length-1],p)<=1e-12)L.pop();L.push(p)}
   for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(U.length>=2&&cr(U[U.length-2],U[U.length-1],p)<=1e-12)U.pop();U.push(p)}
   L.pop();U.pop();const h=L.concat(U);return h.length>=3?h:null}
@@ -4869,7 +4920,8 @@ function fbMats(){if(FB.mat)return;const m=VCM(.74,0);
   FB.mat=m;FB.dep=d}
 // about how many pieces, by kind and size (the owner's targets, nearby): props 10-20, trees 25-50, cars 30-60, houses 50-150,
 // shops 80-250, downtown 150-400, landmarks 200-400; times the lab's Pieces slider
-function fbRange(a){const d=a.dim,c=a.cat,db=a.db;if(a.nd)return [110,220];   // the giants of Dino Island
+function fbRange(a){const d=a.dim,c=a.cat,db=a.db;if(lookOf(SUB.m)==='dino'){const z=Math.max(d[0],d[1],d[2]);   // Dino Island: the bigger it stands, the more it is in pieces
+    return z>45?[380,380]:z>24?[300,300]:z>12?[210,210]:z>6?[130,130]:z>3?[70,70]:z>1.5?[30,30]:[14,14]}
   return c==='Vehicles'||db==='vehicle'?[30,60]:c==='Vegetation'||db==='vegetation'?(d[1]>3?[25,50]:[10,20]):c==='Residential'?[50,150]:c==='Commercial'?[80,250]:
     c==='Downtown'?[150,400]:c==='Landmarks'?[200,400]:c==='Animals'?(d[1]>4?[60,150]:[20,40]):c==='Farm'&&d[1]>4?[50,150]:[10,20]}
 // the same for the generated worlds' things, by kind: houses 50-100, shops 80-150, towers 150-250 (skyscrapers 200-400)
@@ -4889,20 +4941,27 @@ function fbModel(o){const c=o.fbm;if(c!==undefined&&(!c||c.cnt===FB.cnt))return 
 // what the worker is sent: the model's geometry (copies), where it sits, how many pieces
 function fbJob(m){if(m.a){const r=SUB.kit.geoms[m.a.g],s=subGeo(m.a.g),A=s.attributes;
     if(SUB.kit.fmt===2){const v=r.v,Q=A.position.data.array,M=A.normal.array,P=new Int16Array(v*3),N=new Int8Array(v*3),[C,E]=ckPaint(Q,SUB.kit.mats);
-      for(let i=0;i<v;i++)for(let k=0;k<3;k++){P[i*3+k]=Q[i*4+k];N[i*3+k]=M[i*4+k]}return {key:m.key,P,N,C,E,I:s.index.array.slice(),o:r.c.slice(),s:r.s,tg:m.tg,lo:m.lo,hi:m.hi,sd:m.sd}}
+      for(let i=0;i<v;i++)for(let k=0;k<3;k++){P[i*3+k]=Q[i*4+k];N[i*3+k]=M[i*4+k]}return {key:m.key,P,N,C,E,I:s.index.array.slice(),o:r.c.slice(),s:r.s,tg:m.tg,lo:m.lo,hi:m.hi,sd:m.sd,fine:lookOf(SUB.m)==='dino'}}
     return {key:m.key,P:A.position.array.slice(),N:A.normal.array.slice(),C:A.color.array.slice(),E:A.rme.array.slice(),I:s.index.array.slice(),o:r.c.slice(),s:r.s,tg:m.tg,lo:m.lo,hi:m.hi,sd:m.sd}}
   const d=fbSrcProc(m.o);if(!d)return null;m.tg=d.tg=fbTgt(d.V,m.R);d.key=m.key;d.lo=m.lo;d.hi=m.hi;d.sd=m.sd;return d}
 // cut and pack (in the worker, or here without one): the same cut every time for a model (its own seed); a cut that lands outside
 // its range is made once more, aimed to land inside
-function fbCut(d){const cut=(t,s)=>frBuild(d.P,d.N,d.C,d.E,d.I,d.o[0],d.o[1],d.o[2],d.s,t,pgRng(d.sd+s));let f=cut(d.tg,0);const n0=f.F.length;
+function fbCut(d){const cut=(t,s)=>frBuild(d.P,d.N,d.C,d.E,d.I,d.o[0],d.o[1],d.o[2],d.s,t,pgRng(d.sd+s),d.fine);let f=cut(d.tg,0);const n0=f.F.length;
+  if(d.fine){   // every piece sheds crumbs: little four-sided chips in its own colours, hidden inside it until it flies
+    if(d.tg>=70){const R=pgRng(d.sd+7),V=f.V,T=f.T,F=f.F,m=F.length,per=d.tg>=200?3:2;for(let i=0;i<m;i++){const p=F[i],nv=p.v1-p.v0,w=Math.min(f.ps,Math.max(p.h[0],p.h[1],p.h[2])*2);
+      for(let c=0;c<per;c++){const r=w*(.1+.17*R()*R()+.05*c*R()),x=p.c[0]+(R()-.5)*p.h[0],y=Math.max(r,p.c[1]+(R()-.5)*p.h[1]),z=p.c[2]+(R()-.5)*p.h[2],q=(p.v0+Math.floor(R()*nv))*12,g=.72+.5*R(),a=R()*6.28,Q=[[0,1,0]],v0=V.length/12,t0=T.length/3;
+        for(let k=0;k<3;k++){const b=a+k*2.094+(R()-.5)*.9,l=.7+.5*R();Q.push([Math.cos(b)*l,-.35-.3*R(),Math.sin(b)*l])}
+        for(const [A,B,C] of [[0,2,1],[0,3,2],[0,1,3],[1,2,3]]){const a1=Q[A],b1=Q[B],c1=Q[C],ux=b1[0]-a1[0],uy=b1[1]-a1[1],uz=b1[2]-a1[2],wx=c1[0]-a1[0],wy=c1[1]-a1[1],wz=c1[2]-a1[2];let nx=uy*wz-uz*wy,ny=uz*wx-ux*wz,nz=ux*wy-uy*wx;const l=Math.hypot(nx,ny,nz)||1,n=V.length/12;
+          for(const e of [a1,b1,c1])V.push(x+e[0]*r,y+e[1]*r,z+e[2]*r,nx/l,ny/l,nz/l,V[q+6]*g,V[q+7]*g,V[q+8]*g,.9,0,V[q+11]);T.push(n,n+1,n+2)}
+        F.push({v0,v1:V.length/12,t0,t1:T.length/3,c:[x,y,z],h:[r,r,r],sd:R()})}}}}else
   if(n0>d.hi||n0<d.lo)f=cut(Math.max(4,Math.round(d.tg*d.tg/n0*(n0>d.hi?.97:1.03))),1);
-  const V=f.V,n=V.length/12,u=x=>x<0?0:x>1?1:x,pos=new Float32Array(n*3),nrm=new Int8Array(n*3),col=new Uint16Array(n*3),rme=new Uint8Array(n*3),fa=new Float32Array(n*4),fb=new Float32Array(n*2);
-  for(let v=0;v<n;v++){const j=v*12,o=v*3;for(let i=0;i<3;i++){pos[o+i]=V[j+i];nrm[o+i]=Math.round(Math.max(-1,Math.min(1,V[j+3+i]))*127);col[o+i]=Math.round(u(V[j+6+i])*65535);rme[o+i]=Math.round(u(V[j+9+i])*255)}}
+  const V=f.V,n=V.length/12,u=x=>x<0?0:x>1?1:x,pos=new Float32Array(n*3),nrm=new Int8Array(n*3),col=new Uint16Array(n*3),cm=d.fine?52000:65535,rme=new Uint8Array(n*3),fa=new Float32Array(n*4),fb=new Float32Array(n*2);
+  for(let v=0;v<n;v++){const j=v*12,o=v*3;for(let i=0;i<3;i++){pos[o+i]=V[j+i];nrm[o+i]=Math.round(Math.max(-1,Math.min(1,V[j+3+i]))*127);col[o+i]=Math.round(u(V[j+6+i])*cm);rme[o+i]=Math.round(u(V[j+9+i])*255)}}
   for(const p of f.F){const h=p.h.slice().sort((x,y)=>x-y),rest=h[0]+(h[1]-h[0])*.3,sz=h[2]*2;for(let v=p.v0;v<p.v1;v++){const o=v*4;fa[o]=p.c[0];fa[o+1]=p.c[1];fa[o+2]=p.c[2];fa[o+3]=p.sd;fb[v*2]=rest;fb[v*2+1]=sz}}
   return {pos,nrm,col,rme,fa,fb,idx:n<65536?new Uint16Array(f.T):new Uint32Array(f.T),n:f.F.length,parts:f.parts,tri:f.T.length/3}}
 // the worker: the cutting code above, sent as its own script; false where none can start (the cutting then runs here, a model a frame)
 function fbWk(){if(FB.W!==null)return FB.W;FB.W=false;
-  try{const src='"use strict";const pgRng='+pgRng+';\n'+[frBuild,frSplit,frSection,frClip,fbCut].join('\n')+
+  try{const src='"use strict";const pgRng='+pgRng+';\n'+[frBuild,frSplit,frCaps,frSection,frHull,frClip,fbCut].join('\n')+
       '\nonmessage=e=>{const d=e.data;try{const t0=performance.now(),r=fbCut(d);r.key=d.key;r.ms=performance.now()-t0;postMessage(r,[r.pos.buffer,r.nrm.buffer,r.col.buffer,r.rme.buffer,r.fa.buffer,r.fb.buffer,r.idx.buffer])}catch(x){postMessage({key:d.key,err:String(x)})}}';
     const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));w.onmessage=e=>{FB.run=Math.max(0,FB.run-1);fbDone(e.data)};
     w.onerror=e=>{if(e&&e.preventDefault)e.preventDefault();fbWkFail()};FB.W=w}catch(e){FB.W=false}return FB.W}
@@ -5102,6 +5161,7 @@ function dxSmash(o,h,batch,ax,az){
   const C=camLook,dist=Math.hypot(o.x-C.x,o.z-C.z),D=Math.max(8,camPos.distanceTo(C)),tier=dist<D*.5+18?0:dist<D+35?1:dist<D*1.8+60?2:3,K=dxKind(o);
   // the thing itself bursts into its own pieces: now, or in a few frames once its model is cut (it stands till then); otherwise
   // (far off, or out of sight) it just goes. Never squashed, sunk or broken into a few chunks (people still go flat).
+  if(tier<2&&o.ta&&o.ta.a&&o.ta.a.an)dnCry(o,dist);
   let mode=0;if(FB.on&&K!=='ppl'){const b=fbBurst(o,ax,az,h,tier);if(b)mode=3;if(o.die===0&&!o.gone&&!o.dk){if(b===2)o.dk='fbw';else{o.dk='ch';o.ax=o.ay=o.az=.001;o.dirty=true}}}
   if(batch==='c'){if(CRUM.fx>=CRUM.fxMax)return;CRUM.fx++}
   if(tier>2)return;
@@ -5209,7 +5269,7 @@ function audDec(b){return new Promise((ok,no)=>{try{const p=(AUD.ac||audOff()).d
 function audDrop(n){delete AUD.spr[n];delete AUD.ld[n]}
 // a world with breaking sounds of its own brings them in when it opens, and lets them go when another world opens; its theme is fetched ahead
 const audWK=()=>{const k=lookOf(SUB.m);return k==='city'||k==='dino'?'':k};
-function audWorld(){const w=audWK();for(const n of['candy','toys'])if(n===w)audLoad(n);else audDrop(n);if(AUD.ac&&save.mus!==false)setTimeout(()=>audRaw(mapMus()),3000)}
+function audWorld(){const w=audWK();lookOf(SUB.m)==='dino'?audLoad('wild'):audDrop('wild');for(const n of['candy','toys'])if(n===w)audLoad(n);else audDrop(n);if(AUD.ac&&save.mus!==false)setTimeout(()=>audRaw(mapMus()),3000)}
 // every sprite starts with a click at a known moment: where the decoder put it tells its start delay
 // (decoders differ: Chrome trims the MP3 encoder delay, WebKit leaves about 25 ms). Only the marker's own slot is searched, before the first clip
 function sprOff(buf,mark){const d=buf.getChannelData(0),n=Math.min(d.length,buf.sampleRate*(mark+.08)|0);let mi=0,mv=0;for(let i=0;i<n;i++){const v=d[i]<0?-d[i]:d[i];if(v>mv){mv=v;mi=i}}
@@ -5239,6 +5299,8 @@ const SFXD={
   // footsteps, by the ground (audio/smash.mp3)
   s_hard:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_grass:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_sugar:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_choc:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_foam:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},
   s_wood:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_wool:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},s_paper:{v:.7,p:1,m:2,n:4,rr:.06,f:'smash'},stepb:{v:.8,p:1,m:2,n:2,rr:.06,f:'smash'},
+  // the animals of Dino Island (audio/wild.mp3)
+  roar:{v:.8,p:3,m:2,n:3,rr:.06,f:'wild'},bellow:{v:.75,p:3,m:2,n:2,rr:.06,f:'wild'},snarl:{v:.7,p:2,m:2,n:2,rr:.07,f:'wild'},honk:{v:.7,p:2,m:2,n:2,rr:.07,f:'wild'},chirp:{v:.6,p:1,m:2,n:3,rr:.06,f:'wild'},croak:{v:.6,p:1,m:2,n:2,rr:.08,f:'wild'},
   // the match and the menus
   wind:{v:.4,p:3,m:2},bonk:{v:.65,p:3,m:2,rr:.06},whiff:{v:.5,p:2,m:2,rr:.06},dodge:{v:.42,p:2,m:2,rr:.08},perfect:{v:.55,p:4,m:1},counter:{v:.8,p:4,m:1},
   squash:{v:.8,p:4,m:2,rr:.05},stars:{v:.35,p:2,m:1},recover:{v:.4,p:2,m:1},boing:{v:.5,p:2,m:2,rr:.08},warn:{v:.5,p:4,m:1},elim:{v:.65,p:4,m:2},lifelost:{v:.65,p:5,m:1},grow:{v:.5,p:3,m:1},
@@ -8691,7 +8753,7 @@ function offList(){const A=[...OFFT],B=[],pack=(L,m,ks)=>{const S=SUBS[m],b=S.ba
     const d=new URL(c?'assets/fx/debris.':'assets/'+m+'/fx.',document.baseURI).href;L.push(d+'json'+q,d+'bin'+q)},aud=(L,n)=>{const f=new URL(AUD.dir+(MUSF[n]||n),document.baseURI).href;L.push(f+'.json'+AUD.q,f+'.mp3'+AUD.q)},ch=(L,id,k)=>L.push(CHDIR+id+k+'.bin.gz'+CHQ);
   for(const f of['cards.json','cards.bin','heads.webp','room_locker.webp','room_shop.webp'])A.push(UIB+f+UIQ);for(const n of['sfx','smash','jingles','cues','intro','lobby'])aud(A,n);
   const W=PACKS[save.map]&&!DLM[save.map]?save.map:'city',lk=lookOf(save.map),me=figId(save.skin);pack(A,W,['solo']);if(lk!=='city'&&lk!=='dino')aud(A,lk);if(W!=='city')pack(B,'city',['solo']);for(const id of new Set(['robot',me]))ch(A,id,'.f');
-  for(const m in PACKS)if(!DLM[m])pack(B,m,['solo','classic','royale']);aud(B,'candy');aud(B,'toys');for(const k of['.l','.f'])for(const c of CHARS)ch(B,c.id,k);
+  for(const m in PACKS)if(!DLM[m])pack(B,m,['solo','classic','royale']);aud(B,'candy');aud(B,'toys');if(DNT)aud(B,'wild');for(const k of['.l','.f'])for(const c of CHARS)ch(B,c.id,k);
   const a=new Set(A);return [[...a],[...new Set(B)].filter(u=>!a.has(u))]}
 const offSay=st=>{OFF.st=st;if(!$('settings').classList.contains('hide'))offUI()};
 function offUI(){$('offSec').hidden=!OFF.ok;tglSet('offBtn',offOn());$('offT').textContent=!offOn()?'Off. The game needs the internet to start':OFF.st==='ready'?'Ready! The whole game works without internet':OFF.st==='full'?'Not enough free space on this device':

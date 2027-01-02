@@ -3,6 +3,12 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
+## 2027-01-02e: Dino Island: big things break into hundreds of pieces, every animal strolls and roars (test copy only)
+- **Pieces** (`fbRange`, `frBuild(...,fine)`, `frCaps`): on Dino Island the number goes by size: 380 chunks over 45 m, 300 over 24 m, 210, 130, 70, 30; before, everything stopped at 48 blocks per body. The cut faces are worked out block by block, so no flat slab hangs between two legs. Every chunk sheds 2 or 3 crumbs: a Titan Rex is about 1,580 flying parts (20,000 triangles). Cutting: 33 ms in the middle, 0.2 s at most, in the worker. The other worlds' cuts are the same as before, number for number.
+- **Strolling** (`dnLive`, `anStep`, `LG` in `tools/dino/pack.py`): all 2,887 standing animals walk slowly around their own spot, as wide as the room they have, with rests; legs swing in the shader, small ones hop, creep or waddle. They move only while they are in the picture. Collision turns with them.
+- **Roars** (`dnVoices`, `audio/wild.mp3`, `tools/sounds/wild.py`): roar, deep call, snarl, honk, chirp, croak, from CC0 recordings; one every 3 to 6 seconds from an animal near you, deeper for bigger ones, quieter when far; it lifts its head. Big ones cry out when smashed.
+- Tests: `PART=4` of `tests/dinotest.js`.
+
 ## 2027-01-02d (test copy): Dino Island, giants to smash and a smoother picture
 
 The owner: "a little laggy and there isn't anything to break that are really big and satisfying".

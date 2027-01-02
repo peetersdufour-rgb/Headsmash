@@ -41,6 +41,14 @@ CALL=dict(a={2:['Young ',''],3:['Baby ','Young ','']},p={2:['','Tall '],3:['Smal
 # the ones that walk: hip height, height from where the leg is free, where the front legs begin (-9: two legs), metres a second. ;: as many as a second model of the same size
 WK=dict(trex=(3.3,2.3,-9,3.6),runner=(1.72,1.25,-9,4.8),trike=(1.75,.95,-.4,2.3),carno=(3.,2.1,-9,3.6),allo=(2.9,2.,-9,3.4),para=(3.,2.1,-9,2.6),galli=(3.4,2.4,-9,5.4),compy=(2.5,1.75,-9,3.6),stego=(1.9,1.,-.1,2.),brach=(3.6,2.1,0,2.4),longneck=(0,0,0,2.4),mammoth=(2.3,1.3,-.1,2.3),elk=(1.9,1.1,-.1,3.2),ankylo=(1.2,.6,-.1,1.8),theri=(3.2,2.2,-9,2.4))
 WKT=dict(trex=8,runner=4.4,trike=7.2,carno=7.7,allo=8,para=7.8,galli=5.5,compy=2.3,stego=8,brach=10.4,mammoth=8,elk=6.2,ankylo=6.8,theri=8.6)
+# every animal that stands about strolls a little too: how high its hips are, from where a leg is free, where the front legs begin (-9: two legs), its voice
+# (r roar, b deep call, s snarl, h honk, c chirp, k croak) and how it goes: 0 on its legs, 1 it hops, 2 it creeps, 3 it waddles
+two=lambda b,v:(1.55*b,1.08*b,-9,v,0);four=lambda b,z,v:(1.7*b,.95*b,z,v,0);no=lambda v,g:(0,0,0,v,g)
+LG=dict(trex=(3.3,2.3,-9,'r',0),carno=(3.,2.1,-9,'r',0),allo=(2.9,2.,-9,'r',0),alberto=two(2.15,'r'),bary=two(1.6,'r'),spino=two(1.6,'r'),cerato=two(1.7,'r'),dilo=two(1.75,'s'),runner=(1.72,1.25,-9,'s',0),compy=(2.5,1.75,-9,'s',0),
+ galli=(3.4,2.4,-9,'h',0),ovi=two(1.75,'h'),theri=(3.2,2.2,-9,'b',0),para=(3.,2.1,-9,'h',0),cory=two(1.72,'h'),igua=two(1.58,'h'),pachy=two(1.64,'h'),psitta=two(1.31,'h'),terror=two(1.2,'s'),flam=two(1.3,'c'),dodo=two(.39,'c'),
+ brach=(3.6,2.1,0,'b',0),longneck=(3.5,2.05,.2,'b',0),diplo=four(2.02,.15,'b'),amarg=four(1.84,.15,'b'),plateo=four(1.58,.17,'b'),trike=(1.75,.95,-.4,'h',0),chasmo=four(.95,-.1,'h'),proto=four(.95,-.1,'h'),styra=four(.95,-.1,'h'),stego=(1.9,1.,-.1,'h',0),kentro=four(1.05,0,'h'),
+ ankylo=(1.2,.6,-.1,'h',0),mammoth=(2.3,1.3,-.1,'b',0),rhino=(1.5,.8,0,'b',0),elk=(1.9,1.1,-.1,'h',0),sloth=(1.5,.7,.15,'b',0),boar=(1.05,.58,0,'s',0),capy=(.68,.36,0,'s',0),panther=(1.5,.85,0,'s',0),sabre=(1.5,.85,0,'r',0),dimet=(1.2,.6,0,'s',0),croc=(.7,.34,-.2,'s',0),
+ turtle=(1.15,.55,0,'b',0),iguana=(.55,.26,0,'s',0),gecko=(.3,.14,0,'',0),ptera=no('s',3),quetz=no('s',3),parrot=no('c',1),parrot2=no('c',1),toucan=no('c',1),frog=no('k',1),frog2=no('k',1),frog3=no('k',1),crab=no('',3),crab2=no('',3),scorp=no('',2),beetle=no('',2),snail=no('',2),snake=no('',2),seaturt=no('',2),drag=no('',2))
 PAINT={n for (c,d),_,_,q in KITS if d in('vehicle','metal') for n in q}|{'cooler','table','chair','lantern','tower','cabin','gate'};MOD=sorted({n for _,_,_,q in KITS for n in q});M={}
 for d in('near','far'):
     for n in MOD:
@@ -89,6 +97,11 @@ def model(i,n,name,t,cat,db,fx,fz,h=None,wk=None):
         a['pr']=pr;a['c'][0]=a['c'][1]=round(float(np.interp(.08,np.arange(13)/12,pr)),2);print('   ',i,pr,a['c'][0])
     if fx<.7 or ti>8:a['ov']=[round(float(max(-lo[0],hi[0])*k),2),round(float(max(-lo[2],hi[2])*k),2)]
     if wk:hp,fr,zc,sp=wk;A=.42 if zc<-5 else .34;a['wk']=[round((hp-ce[1])/hs,4),round((fr-ce[1])/hs,4),round((zc-ce[2])/hs,4),A,round(sp/(A*hp*k),3)];a['ws']=sp
+    elif cat=='Animals':
+        hp,fr,zc,vo,go=LG[n];A=.42 if zc<-5 else .34
+        if go:hp,fr,zc,A=ce[1]-3*hs,ce[1]-4*hs,ce[2]-9*hs,0
+        a['wk']=[round((hp-ce[1])/hs,4),round((fr-ce[1])/hs,4),round((zc-ce[2])/hs,4),A,-round(.94/(A*math.sqrt(hp/hs)),3) if A else -1];a['an']=[go,round(hp*k,3) if A else round(float(h)*(.1 if go==2 else .35),3),vo]
+    if cat=='Animals' and wk:a['an']=[0,0,LG[n][3]]
     WHO[i]=n
 for (cat,db),call,(fx,fz),q in KITS:
     for n,(ts,reg) in q.items():

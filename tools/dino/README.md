@@ -14,3 +14,5 @@ Ten models made to agree on the look, plus fern, rock and grass for the scene. T
 - In the game (`index.html`): look `dino`. `dinoMat` (what a colour is made of stands in the metal channel; surfaces from `surface.webp`), `DPAL` (256 colours in a picture), `dnPart` (all sizes of a model are drawn together), `dnMove` (walkers), `dnMini` (minimap), `DNS`/`dnSkyStep` (eruption, pterosaurs), `ISB.dino` (the 3D world icon).
 - Part of the test copy (`DNT`, the owner: "just stick to the same test site"): open from the start, chosen once at the first start. Never on the live address; not in Multiplayer (`mpLive`: only a Solo layout).
 - Test: `PART=1..3 node tests/dinotest.js` (needs the local site under /test/ with maps/).
+
+`LG` in `pack.py` gives every animal that stands about its hips, its free leg, where its front legs begin, its voice and how it goes (on legs, hopping, creeping, waddling); the game makes it stroll around its spot (`dnLive`).
