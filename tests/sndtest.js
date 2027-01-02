@@ -1,5 +1,5 @@
-// The sounds of every item and the footsteps. For each world: every breakable thing on its Solo map has a sound that exists and is loaded; each kind is
-// really played when such a thing is smashed; the steps follow the ground; and what one smash plays stays within bounds.   node sndtest.js [city|candy|toybox]
+// The sounds of every item, and walking without one. For each world: every breakable thing on its Solo map has a sound that exists and is loaded; each kind is
+// really played when such a thing is smashed; walking is silent; and what one smash plays stays within bounds.   node sndtest.js [city|candy|toybox]
 const {chromium}=require('playwright');const only=process.argv[2];let fails=0;const T=(ok,m)=>{console.log((ok?'PASS ':'FAIL ')+m);if(!ok)fails++};
 (async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
 for(const w of only?[only]:['city','candy','toybox']){console.log('== '+w);const c=await b.newContext({viewport:{width:390,height:700}}),p=await c.newPage(),errs=[],E=s=>p.evaluate(s=>__ev(s),s),W=(s,ms)=>p.waitForFunction(s=>__ev(s),s,{timeout:ms||60000});p.on('pageerror',e=>errs.push(String(e)));
@@ -13,10 +13,8 @@ for(const w of only?[only]:['city','candy','toybox']){console.log('== '+w);const
   // smash one of each kind and listen
   const P=JSON.parse(await E(`(()=>{paused=true;const L=[],f=sfx;sfx=(k,o)=>{const v=f(k,o);L.push([k,!!v,o&&o.v,o&&o.r]);return v};window.__L=L;const seen={},out=[];for(const o of objs){if(!o.alive||!o.ta||!o.ta.a)continue;const k=smKind(o)+(o.s<4.5?'':o.s<9?' M':o.s<16?' L':' X');if(seen[k])continue;seen[k]=1;L.length=0;for(const v of AUD.vo.slice())vStop(v,AUD.ac.currentTime);AUD.vo.length=0;const h=player;if(h.bk)h.bk.fill(0);smAdd(h,o);smMix(h,1,1);out.push([k,o.ta.a.n,L.map(e=>e[0]+(e[1]?'':'(!)')+' '+e[2].toFixed(2)+'x'+e[3].toFixed(2)).join(', '),L.length&&L.every(e=>e[1])&&L.length<=5])}sfx=f;return JSON.stringify(out)})()`));
   for(const q of P)console.log('    '+q[0].padEnd(12)+q[1].padEnd(34)+q[2]);T(P.length>4&&P.every(q=>q[3]),P.length+' kinds smashed, each heard, five sounds at most');
-  // footsteps: the ground at the start, and on a walk over the island
-  const G=JSON.parse(await E(`(()=>{const R={};let ms=0,mx=0;for(let i=0;i<900;i++){const x=(Math.random()*2-1)*B*.95,z=(Math.random()*2-1)*B*.7;if(!subLand(x,z))continue;const t=performance.now(),k=gndKind(x,z);const d=performance.now()-t;ms+=d;mx=Math.max(mx,d);R[k]=(R[k]||0)+1}return JSON.stringify({R,ms:+(ms/900).toFixed(3),mx:+mx.toFixed(1)})})()`));
-  T(Object.keys(G.R).length>1&&Object.keys(G.R).every(k=>['hard','grass','sugar','choc','foam','wood','wool','paper'].includes(k)),'the ground: '+JSON.stringify(G.R)+', '+G.ms+' ms to look up, at most '+G.mx);
-  for(const [rs,lo,hi] of[[.6,3.2,6.8],[4,2.6,5.2],[11,1.6,3.2]]){const n=JSON.parse(await E(`(()=>{const L=[],f=sfx,g=AUD.ac;let ck=100;const now=AUD.ac;AUD.ac={get currentTime(){return ck},state:'running'};sfx=(k,o)=>{L.push(k);return null};player.rs=${rs};player.vx=8+${rs}*.6;player.vz=0;player.slam=-1;player.stun=0;player.jy=0;FOOT.t=-9;for(let i=0;i<300;i++){ck+=1/60;animChar(player,1/60,ck)}player.vx=.2;const q=L.length;for(let i=0;i<120;i++){ck+=1/60;animChar(player,1/60,ck)}const st=L.length-q;AUD.ac=g;sfx=f;return JSON.stringify({s:L.filter(k=>k.startsWith('s_')).length/5,b:L.filter(k=>k==='stepb').length/5,st})})()`));
-    T(n.s>=lo&&n.s<=hi&&(rs>1.8)===(n.b>0)&&n.st===0,'size '+rs+': '+n.s.toFixed(1)+' steps a second, '+n.b.toFixed(1)+' heavy ones, none when standing')}
+  // walking makes no sound (the owner had the footsteps removed)
+  for(const rs of[.6,4,11]){const n=JSON.parse(await E(`(()=>{const L=[],f=sfx;sfx=(k,o)=>{L.push(k);return null};player.rs=${rs};player.vx=8+${rs}*.6;player.vz=0;player.slam=-1;player.stun=0;player.jy=0;const w=player.walk;for(let i=0;i<300;i++)animChar(player,1/60,100+i/60);sfx=f;return JSON.stringify({L,w:player.walk-w})})()`));
+    T(!n.L.length&&n.w>6,'size '+rs+': walking is silent '+n.L.join())}
   T(!errs.length,'no errors '+errs.slice(0,3).join(' | '));await c.close()}
 console.log(fails?fails+' FAILED':'ALL PASS');await b.close()})().catch(e=>{console.log('ERR',String(e).slice(0,700));process.exit(1)});

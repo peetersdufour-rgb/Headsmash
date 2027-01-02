@@ -3,6 +3,10 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
+## 2027-01-02f: released to the live game: 80 remade toys in Toybox Town, no walking sounds
+- The owner: "put the toybox town in and then push to main", "remove the walking sound effects". Dino Island is in the code but shows only on the test copy (`DNT`).
+- The player's footsteps (added in 27a) are gone: `footStep`, `gndKind` and their sounds in `SFXD`. The clips stay in `audio/smash.mp3`, so nobody has to download it again. `tests/sndtest.js` checks that walking is silent.
+
 ## 2027-01-02e: Dino Island: big things break into hundreds of pieces, every animal strolls and roars (test copy only)
 - **Pieces** (`fbRange`, `frBuild(...,fine)`, `frCaps`): on Dino Island the number goes by size: 380 chunks over 45 m, 300 over 24 m, 210, 130, 70, 30; before, everything stopped at 48 blocks per body. The cut faces are worked out block by block, so no flat slab hangs between two legs. Every chunk sheds 2 or 3 crumbs: a Titan Rex is about 1,580 flying parts (20,000 triangles). Cutting: 33 ms in the middle, 0.2 s at most, in the worker. The other worlds' cuts are the same as before, number for number.
 - **Strolling** (`dnLive`, `anStep`, `LG` in `tools/dino/pack.py`): all 2,887 standing animals walk slowly around their own spot, as wide as the room they have, with rests; legs swing in the shader, small ones hop, creep or waddle. They move only while they are in the picture. Collision turns with them.
