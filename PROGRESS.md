@@ -3,7 +3,62 @@
 Working branch: `claude/friendly-pasteur-lbx5zw`. The live game is GitHub Pages, which serves `main`.
 Restore point before the overhaul: commit `8f36247` (see CHECKPOINT.md).
 
-## Where things stand (31 December 2026: build 2026-12-31b, released to the live game)
+## 2027-01-02f: released to the live game: 80 remade toys in Toybox Town, no walking sounds
+- The owner: "put the toybox town in and then push to main", "remove the walking sound effects". Dino Island is in the code but shows only on the test copy (`DNT`).
+- The player's footsteps (added in 27a) are gone: `footStep`, `gndKind` and their sounds in `SFXD`. The clips stay in `audio/smash.mp3`, so nobody has to download it again. `tests/sndtest.js` checks that walking is silent.
+- **Tests on this build:** all suites pass but `introtest` parts 1 and 2 (film and tap in the flight): on this slow machine without a graphics chip they fail the same way, or earlier, on the live version 2026-12-31b, whose film code is the same. Several suites got longer limits or checks that do not depend on speed. Drawing Toybox Town costs somewhat more than before (180 to 655 thousand triangles where it was 137 to 507, at four places). Not tested: a real iPhone.
+- Way back: `git checkout b256bcd -- index.html assets/toybox` on main (2026-12-31b).
+
+## 2027-01-02e: Dino Island: big things break into hundreds of pieces, every animal strolls and roars (test copy only)
+- **Pieces** (`fbRange`, `frBuild(...,fine)`, `frCaps`): on Dino Island the number goes by size: 380 chunks over 45 m, 300 over 24 m, 210, 130, 70, 30; before, everything stopped at 48 blocks per body. The cut faces are worked out block by block, so no flat slab hangs between two legs. Every chunk sheds 2 or 3 crumbs: a Titan Rex is about 1,580 flying parts (20,000 triangles). Cutting: 33 ms in the middle, 0.2 s at most, in the worker. The other worlds' cuts are the same as before, number for number.
+- **Strolling** (`dnLive`, `anStep`, `LG` in `tools/dino/pack.py`): all 2,887 standing animals walk slowly around their own spot, as wide as the room they have, with rests; legs swing in the shader, small ones hop, creep or waddle. They move only while they are in the picture. Collision turns with them.
+- **Roars** (`dnVoices`, `audio/wild.mp3`, `tools/sounds/wild.py`): roar, deep call, snarl, honk, chirp, croak, from CC0 recordings; one every 3 to 6 seconds from an animal near you, deeper for bigger ones, quieter when far; it lifts its head. Big ones cry out when smashed.
+- Tests: `PART=4` of `tests/dinotest.js`.
+
+## 2027-01-02d (test copy): Dino Island, giants to smash and a smoother picture
+
+The owner: "a little laggy and there isn't anything to break that are really big and satisfying".
+
+- **Giants:** 128 things of 26 to 130 m (before, the tallest to smash was a 51 m tree): `TIT` in pack.py gives existing models a second size with their own name, height and size needed (`nd`), so nothing more to download. Two kinds walk (T. rex, Brachiosaurus; `TIW`). They are placed first. Each breaks into 110 to 220 pieces (`fbRange`). Walking giants between camera and player turn see-through too (`occUpdate`).
+- **Smoother:** the ground's noise comes from a small picture instead of being computed (`uDN`), the models' surface is read once instead of three times, far models have a plain material (`dinoMat('f')`), low things cast no shadow and plants are drawn less far when you are big (`applyLOD`, `packObj`), things switch to their light model by size (`o.ld2`), and there are 13,500 things instead of 17,700.
+- On Auto graphics the island is drawn at most twice as fine as the screen's points (`prTop`), before 2.25 to 2.5.
+- Measured in the software renderer, a frame costs 44 percent less when small, 22 percent less at size 6, 6 percent less at full size (before the finer-drawing limit, which saves about a fifth of the pixels on top). Not measured on a phone. Plain player: 77,000 to 94,000 a round, never stuck, so the bar stays.
+
+## 2027-01-02c (test copy): Dino Island, nobody gets stuck, more big things, a volcano that stays
+
+The owner got wedged between a mountain and a tree, missed big things to break, and the volcano was too big and broke.
+
+- **Stuck:** mountains are round for the collision (`o.cir`; before, an invisible square). Who runs into something too big slides around it, who is wedged between two things squeezes through and breaks what is only a little too big (`wildHit`, `wildFree`; only in the wild world). Holding the stick in one direction from 25 spots at six sizes: longest stop 1 s, before up to 9 s.
+- **More big things:** tiers 7 to 10 went from 804 to 1,389, with wider gaps between the biggest (`HA`, `gap` in pack.py). Plain player 80,000 to 97,000 a round (before 61,000 to 67,000), so the bar is 530,000 (before 380,000).
+- **Volcano:** 118 m tall (before 165) and never falls. From tier 9 on, running into it makes it erupt (`dnWake`, every 18 s at most): 1,500 points and up to 20 glowing rocks that fall on the biggest things near you; what they break is yours. Below tier 9 a short message says so.
+- **Mountains no longer vanish when you stand next to them:** the pack has their real outline (`pr`), and only what is behind it counts as hidden (`prHide`).
+
+## 2027-01-02b (test copy): 80 remade toys in Toybox Town
+
+All the crude small toys (tiers 1 to 3, and the roller skate) have new models: 50 in `tools/toys/toys2.py`, 24 in `toys3.py`, besides the first six. Maps, tiers and the big toys are unchanged. Toys switch to their lighter version from 36 m (before 46) to keep the triangle count down. Every one of them was smashed in the real game.
+
+## 2027-01-02a (test copy): better toys in Toybox Town, first six
+
+The owner found the small toys badly made. New models for the baseball glove, football, bowling set, pocket console, walkie-talkie and quad drone (`tools/toys`, see its README). Maps, tiers and the other 201 models are unchanged; the six are a little slimmer than before, so they block slightly less. Next, if the owner likes them: the other crude small toys (magnifier, harmonica, yo-yo, animals, dice ...). Dino Island (2027-01-01b) is still on the test copy only.
+
+## Where things stand (1 January 2027: build 2027-01-01b, on the test copy; the live game is 2026-12-31b)
+
+- The owner after the first try of the big island: the home screen's background "looks weird", "too much stuff I can't break … I can't walk anywhere because it blocks me in", and "do you think this map is too realistic?" (Candy Kingdom and Toybox Town look less good next to it; what to do about it is open).
+- **Nobody is boxed in:** low leafy plants are soft (`so` in the pack, `o.soft`): too small to smash them, you walk through. Things give way earlier (`DNEED`). The layout has more than twice as many of the smallest things, fewer middle-sized ones and wider gaps (`HA`, `gap`, `way` in pack.py). A plain test player is size 2 after 10 s and never stuck.
+- **Home screen:** its own camera (`LBD`): the whole volcano over the jungle; before, it stood at Candy Kingdom's place, against the mountain's side.
+- **Clear view:** no tree or beast between the camera and a newcomer (`viewFree`), things in the way go almost invisible (`occTo`).
+- **Bar** 380,000 instead of 550,000 (a plain player scores 61,000 to 67,000 a round, in Toybox Town 56,000 to 73,000 with a bar of 340,000). 17,225 things now.
+
+## Before that (31 December 2026: build 2026-12-31f, on the test copy)
+
+- **Dino Island (map 4), the full island**, on the normal test link. The owner: "way way bigger", "change the world icon it's still a picture", "add more variety too like jeeps and other things". The biggest world so far (about 980 x 860 m):
+  227 different models in 443 kinds with their sizes, 13,808 things, 63 walkers (two jeeps drive), ten areas (jungle, flower valley, swamp, desert, snow, lava land, beach, camp, temple, river land).
+- **New in the game:** a real 3D world icon (`ISB.dino`), lava streams and rivers, the volcano erupts every half minute (`dnSkyStep`) and can be smashed at the largest size, pterosaurs in the sky (only to look at), its own minimap with the areas (`dnMini`).
+- **Numbers:** bar 550,000 from simulated rounds (best rival 37,000 to 43,500 points a round); a step .2 to .6 ms, 61 to 217 draw calls, up to 535,000 triangles; pack 6.5 MB in memory, 2.6 MB to download.
+- Nothing changes for players: on the live address none of it is there. How it is made: `tools/dino/README.md`.
+- Not there yet: own sounds and loose pieces (the city's for now), Multiplayer layouts (Classic, Battle Royale). Not tried: a real iPhone.
+
+## Before that (31 December 2026: build 2026-12-31b, released to the live game)
 
 Way back to 2026-12-31a on main: `git checkout e18998f -- index.html`. The owner is getting ready for the App Store and Google Play and asked for new maps without a store update: "build the map downloader", and "under the
 multiplayer screen remove the thing that says against ai opponents".

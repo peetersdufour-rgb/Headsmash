@@ -20,3 +20,5 @@ How one is put together: the hit, the thing giving way, a low push that grows wi
 many versions there are, how loud it is on a phone's speaker, how long, and how much deeper than a phone can play it may be. Which sound a smash plays is decided in the game (`SMP`, `smMix`).
 
 `audio/sfx.mp3` holds only the match and menu sounds now (synthesised, as before).
+
+`wild.py` builds the voices of Dino Island's animals (`audio/wild.mp3/.json`, 14 clips) from roars, birds and a frog of the same package. The file is loaded only with the island.
