@@ -1940,7 +1940,7 @@ body.intro #hud,body.intro #mini,body.intro #abBar,body.intro #tags,body.intro #
 <script>
 {
 const $=id=>document.getElementById(id);
-const BUILD='2027-01-02c';
+const BUILD='2027-01-02d';
 // the test copy (the same game under /test/ on this site) keeps its own saves, started from a copy of the live game's saves, so
 // trying it never changes real progress. Without storage at all (blocked by the browser) the game still runs, just without saving
 const TESTB=/\/test(\/|$)/.test(location.pathname);
@@ -2032,7 +2032,8 @@ const CLD={src:cloudIM.instanceMatrix.array.slice(),n:cloudIM.count};
 const DPR=Math.max(1,(window.devicePixelRatio||1)/((window.deskFit&&deskFit()||{k:1}).k));
 const GQ={auto:{n:'Auto',lo:1.5,hi:2.5,sh:2048},high:{n:'High',lo:2.25,hi:3,sh:2048},med:{n:'Medium',lo:1.5,hi:2,sh:2048},low:{n:'Low',lo:1,hi:1.5,sh:1024}},GQK=['auto','high','med','low'];
 let gqK='auto',prCur=0,prLo=1,prHi=1,prBad=99,prBadT=0,ftE=1/60,cpuE=.004,ftT=0;
-function setPR(p){p=clamp(Math.round(p*4)/4,prLo,prHi);if(p===prCur)return;prCur=p;renderer.setPixelRatio(p);renderer.setSize(app.clientWidth,app.clientHeight,false)}
+const prTop=()=>gqK==='auto'&&SUBM&&SUBM.wild?Math.max(prLo,Math.min(prHi,2)):prHi;   // on Auto, Dino Island is drawn a little less fine: its ground and skins cost the most per pixel
+function setPR(p){p=clamp(Math.round(p*4)/4,prLo,prTop());if(p===prCur)return;prCur=p;renderer.setPixelRatio(p);renderer.setSize(app.clientWidth,app.clientHeight,false)}
 function gqApply(k){gqK=GQ[k]?k:'auto';const q=GQ[gqK];prHi=Math.min(DPR,q.hi);prLo=Math.min(prHi,q.lo);prBad=99;ftT=0;ftE=1/60;prCur=0;
   setPR(gqK==='auto'?(save.prA||Math.min(2.25,prHi)):prHi);
   if(sun.shadow.mapSize.x!==q.sh){sun.shadow.mapSize.set(q.sh,q.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}shW=shH=0}}
@@ -2052,7 +2053,7 @@ function capStep(rdt,drew){const F=FCAP;F.t+=rdt;if(!(rdt>0&&rdt<.5)){F.n=F.k=F.
 function adaptRes(rdt,cpu){ftE+=(rdt-ftE)*.06;cpuE+=(cpu-cpuE)*.06;ftT+=rdt;prBadT+=rdt;if(window.__noAdapt||ftT<1.5)return;const C=FCAP.on,keep=()=>{if(gqK==='auto'&&!C){save.prA=prCur;persist()}};
   if(!C&&cpuE<ftE*.7&&FCAP.n>8&&FCAP.t-FCAP.at>=FCAP.wait)return;   // first find out whose limit it is
   if(ftE>(C?1/26:1/54)&&cpuE<ftE*.7&&prCur>prLo){prBad=prCur;prBadT=0;setPR(prCur-.25);ftT=0;keep();return}
-  if(ftE<(C?1/29:1/58.5)&&ftT>5&&prCur<prHi&&(prCur+.25<prBad||prBadT>45)){setPR(prCur+.25);ftT=0;keep()}}
+  if(ftE<(C?1/29:1/58.5)&&ftT>5&&prCur<prTop()&&(prCur+.25<prBad||prBadT>45)){setPR(prCur+.25);ftT=0;keep()}}
 function renderFrame(t){FINT.value=performance.now()/1000%3600;sky.position.copy(camera.position);renderer.setRenderTarget(null);if(LOB.on)lobbyRender();else renderer.render(scene,camera)}
 
 /* ================= materials, geometry, baking ================= */
@@ -2227,15 +2228,14 @@ CM.p=PALOK?palMat():CM.n;CM.pg=PALOK?palMat():CM.n;
 // Dino Island's paint (tools/dino): the metal channel says what a colour is made of (1 skin, 2 bark, 3 rock, 4 leaf, 5 horn, 6 wet, 7 eye, 8 lava, 10 ground, 13 sea).
 // Skin, bark and rock get their scales, furrows and cracks from one small picture (surface.webp: red, green, blue the height of each) laid on from three
 // sides, leaves sway, and the walkers' legs swing (w: hip height, height from where the leg is free, where the front legs begin, how far, how fast)
-const DNO={uT:{value:0},uS:{value:null},uP:{value:null},L:[],m:null},DPAL=PALOK&&renderer.capabilities.isWebGL2;   // uP: the models' colours, up to 256 of them, too many for a table in the shader: a picture of one row (without WebGL 2: vertex by vertex)
+const DNO={uN:{value:(()=>{const A=new Uint8Array(65536*4);let q=77;for(let i=0;i<A.length;i++){q=(q*16807)%2147483647;A[i]=q>>8&255}const t=new THREE.DataTexture(A,256,256,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=t.magFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;return t})()},uT:{value:0},uS:{value:null},uP:{value:null},L:[],m:null},DPAL=PALOK&&renderer.capabilities.isWebGL2;   // uP: the models' colours, up to 256 of them, too many for a table in the shader: a picture of one row (without WebGL 2: vertex by vertex)
 function dinoMat(kind,w){const m=palMat(),f=m.onBeforeCompile,key='dn'+kind+(w?'w':'');m.side=kind==='g'?THREE.FrontSide:THREE.DoubleSide;m.extensions={derivatives:true};m.userData.dn=1;m.customProgramCacheKey=()=>key;const uw={value:new THREE.Vector4(...(w||[0,0,0,0]).slice(0,4))},uf={value:w?w[4]:0};
-  m.onBeforeCompile=sh=>{f(sh);sh.uniforms.uDT=DNO.uT;sh.uniforms.uDS=DNO.uS;sh.uniforms.uDW=uw;sh.uniforms.uDF=uf;if(kind!=='g'){sh.uniforms.uDP=DNO.uP;sh.vertexShader=sh.vertexShader.replace('uniform vec4 uPal[128];','uniform highp sampler2D uDP;').replace('uPal[int(pm+.5)]','texture2D(uDP,vec2((pm+.5)/256.,.5))')}
+  m.onBeforeCompile=sh=>{f(sh);sh.uniforms.uDT=DNO.uT;sh.uniforms.uDS=DNO.uS;if(kind==='g')sh.uniforms.uDN=DNO.uN;sh.uniforms.uDW=uw;sh.uniforms.uDF=uf;if(kind!=='g'){sh.uniforms.uDP=DNO.uP;sh.vertexShader=sh.vertexShader.replace('uniform vec4 uPal[128];','uniform highp sampler2D uDP;').replace('uPal[int(pm+.5)]','texture2D(uDP,vec2((pm+.5)/256.,.5))')}
     sh.vertexShader='uniform float uDT,uDF;uniform vec4 uDW;varying vec3 vOP,vON;varying float vOS;\n'+sh.vertexShader.replace('#include <begin_vertex>',kind==='g'?'#include <begin_vertex>\nvOP=(modelMatrix*vec4(position,1.)).xyz;vON=normal;vOS=1.;':`#include <begin_vertex>
 {float sz=length(instanceMatrix[0].xyz)*.25,kd=floor(vRme.y*255.+.5);vec3 p=position*4.;vOS=sz;vOP=p*(1.5*pow(sz,.42));vON=normal;
 if(kd==4.){float a=uDT*1.7+instanceMatrix[3].x*.35+instanceMatrix[3].z*.27,u=max(0.,p.y+.6);transformed.x+=sin(a+p.z*2.)*.0045*u*u;transformed.z+=cos(a*.8+p.x*2.)*.003*u*u;}
 ${w?`{float w=smoothstep(uDW.y,uDW.y-(uDW.x-uDW.y)*.7,p.y)*step(.04,abs(p.x));float ph=uDT*uDF+(p.x>0.?0.:3.1416)+(uDW.z>-3.&&p.z<uDW.z?3.1416:0.),a=sin(ph)*uDW.w,l=(uDW.x-p.y)*w;transformed.z+=sin(a)*l*.25;transformed.y+=((1.-cos(a))*l+max(0.,cos(ph))*.16*(uDW.x+1.)*w*w)*.25;}`:''}}`);
-    const F=sh.fragmentShader;sh.fragmentShader='uniform float uDT;uniform sampler2D uDS;varying vec3 vOP,vON;varying float vOS;\nfloat dH=0.,dG=0.;\n'+(kind==='g'?`float dh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-float dn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dh(i),dh(i+vec2(1.,0.)),f.x),mix(dh(i+vec2(0.,1.)),dh(i+vec2(1.,1.)),f.x),f.y);}
+    if(kind==='f')return;const F=sh.fragmentShader;sh.fragmentShader='uniform float uDT;uniform sampler2D uDS;varying vec3 vOP,vON;varying float vOS;\nfloat dH=0.,dG=0.;\n'+(kind==='g'?`uniform sampler2D uDN;float dn(vec2 p){vec2 i=floor(p),f=p-i;return texture2D(uDN,(i+f*f*(3.-2.*f)+.5)/256.).r;}
 `:'')+F.replace('#include <color_fragment>',kind==='g'?`#include <color_fragment>
 float kd=floor(vRme.y*255.+.5);vec2 gw=vOP.xz;const float a0=5.3;
 if(kd<9.5){vec2 q=gw*.3+uDT*vec2(.05,.11);float a=dn(q)*.6+dn(gw*.85-uDT*vec2(.05,-.12)+a0)*.4,k=smoothstep(.40,.60,a);dH=k*.35;diffuseColor.rgb=mix(vec3(.9,.16,.01),diffuseColor.rgb,k);dG=(1.-k)*(.62+.45*smoothstep(.40,.26,a));}
@@ -2243,12 +2243,12 @@ else if(kd>12.){float a=dn(gw*.16+uDT*vec2(.10,.06))+dn(gw*.37-uDT*vec2(.13,.09)
 else{float px=length(fwidth(gw)),f1=1.-smoothstep(.05,.35,px),f2=1.-smoothstep(.5,2.2,px);vec3 a=texture2D(uDS,gw*.23).rgb,b=texture2D(uDS,gw.yx*.061+.37).rgb;float gr=smoothstep(.0,.03,diffuseColor.g-diffuseColor.r);
 float s=mix(a.b,dn(vec2(gw.x*7.,gw.y*2.6))*.6+a.g*.4,gr*f1);dH=(s*.16+b.b*.22)*f2;diffuseColor.rgb*=mix(1.,.62+.62*s,.75*f2)*(.74+.5*b.b);
 if(vRme.z>.02){float r=abs(dn(gw*.33+3.1)-.5)+abs(dn(gw*.71)-.5)*.35;dG=vRme.z*(1.-smoothstep(.012,.075,r+(1.-vRme.z)*.05));}}`:`#include <color_fragment>
-float kd=floor(vRme.y*255.+.5);if(kd<5.5&&kd!=4.){vec3 w=pow(abs(normalize(vON)),vec3(4.));w/=w.x+w.y+w.z;vec3 h=texture2D(uDS,vOP.zy).rgb*w.x+texture2D(uDS,vOP.xz).rgb*w.y+texture2D(uDS,vOP.xy).rgb*w.z;float v=kd<1.5?h.r:kd<2.5||kd>3.5?h.g:h.b,z=kd<1.5?1.:kd<2.5?1.3:kd<3.5?1.2:.45;
+float kd=floor(vRme.y*255.+.5);if(kd<5.5&&kd!=4.){vec3 w=abs(vON),h=texture2D(uDS,w.x>w.y&&w.x>w.z?vOP.zy:w.y>w.z?vOP.xz:vOP.xy).rgb;float v=kd<1.5?h.r:kd<2.5||kd>3.5?h.g:h.b,z=kd<1.5?1.:kd<2.5?1.3:kd<3.5?1.2:.45;
 diffuseColor.rgb*=mix(1.,.45+.85*v,.8*min(z,1.));dH=v*z*.034*pow(vOS,.58);}`)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 q=-vViewPosition,sx=dFdx(q),sy=dFdy(q),rA=cross(sy,normal),rB=cross(normal,sx);float d=dot(sx,rA);vec3 g=sign(d)*(clamp(dFdx(dH),-.6,.6)*rA+clamp(dFdy(dH),-.6,.6)*rB);normal=normalize(abs(d)*normal-g);}`);
     if(kind==='g')sh.fragmentShader=sh.fragmentShader.replace('totalEmissiveRadiance+=diffuseColor.rgb*vRme.z*.9;','totalEmissiveRadiance+=vec3(1.9,.34,.03)*dG*(.8+.2*sin(uDT*1.3+vOP.x*.2));')};DNO.L.push(m);return m}
-function dinoMats(){return DNO.m||(DNO.m={p:dinoMat('p'),g:dinoMat('g')})}
+function dinoMats(){return DNO.m||(DNO.m={p:dinoMat('p'),g:dinoMat('g'),f:dinoMat('f')})}
 const DWM={};function dinoWalk(w){if(!DPAL)return CM.n;const k=w.join();if(!DWM[k])DWM[k]=dinoMat('p',w);DWM[k].envMapIntensity=dinoMats().p.envMapIntensity;return DWM[k]}
 // all sizes of a model share one instance set: the same numbers, drawn together
 function dnPart(S,g,cast,mt,cols,w){const r=S.kit.geoms[g],k=(r.y!=null?r.y:g)+(cast?'c':'')+(w?w.join():''),M=S.dp||(S.dp={});return M[k]||(M[k]={parts:[{geo:subGeo(g)}],cols,mat:mt})}
@@ -2292,7 +2292,7 @@ function fimOf(s){if(s.fim)return s.fim;const cap=96,geo=new THREE.BufferGeometr
   s.fim=im;s.fma=im.instanceMatrix.array;s.fca=s.col?im.instanceColor.array:null;s.fsa=s.sty?geo.attributes.bsty.array:null;s.faa=geo.attributes.ialpha.array;world.add(im);bGeo.push(geo);
   if(s.mat===CM.n||s.mat===CM.p||s.mat.userData.dn){const z=s.fz=new THREE.InstancedMesh(geo,FZM,cap);z.instanceMatrix=im.instanceMatrix;z.frustumCulled=false;z.count=0;z.renderOrder=8;im.renderOrder=9;world.add(z)}return im}
 const FRU=new THREE.Frustum(),PSM=new THREE.Matrix4(),PLA=new Float32Array(24),FOREST=[],PLOD2=24*24;let LODK=1,FARD=400,SHH=0,LD2=1;   // for a giant in Toybox Town: things lower than SHH throw no shadow of their own (the soft one stays), and the full models end a little sooner (LD2)
-function packObj(o,cx,cy,cz){if(o.gone)return;const hy=o.h*.5,R=o.br+hy+2,dx=o.x-cx,dy=hy-cy,dz=o.z-cz,d2=dx*dx+dy*dy+dz*dz,cd=Math.min(FARD+R,o.cd*LODK);
+function packObj(o,cx,cy,cz){if(o.gone)return;const hy=o.h*.5,R=o.br+hy+2,dx=o.x-cx,dy=hy-cy,dz=o.z-cz,d2=dx*dx+dy*dy+dz*dz,cd=Math.min(FARD+R,o.cd*(SHH&&SUBM.wild&&o.h<SHH*.5?.6:LODK));
   if(d2>cd*cd)return;for(let p=0;p<24;p+=4)if(PLA[p]*o.x+PLA[p+1]*hy+PLA[p+2]*o.z+PLA[p+3]<-R)return;
   if(o.sn){spinT(o.sn);o.dirty=true}if(o.dirty){objMat(o);o.dirty=false}const fade=o.fa<.995&&!o.ped,PA=o.far&&d2>o.fd2?o.far:o.lod&&d2>(o.ld2?o.ld2*LD2:PLOD2)?o.lod:o.parts,sh=shadowIn(o.x,(o.y||0)+hy,o.z,R);
   for(let q=0;q<PA.length;q++){const pt=PA[q],s=pt.s;if(sh&&o.h>=SHH)s.sh=true;
@@ -2352,7 +2352,8 @@ function occUpdate(dt){if(player&&state==='play'&&!player.out){const C=camera.po
       const tg=h.occT>NOW?.3:gh?.75:1;h.fa=h.fa==null?1:h.fa+(tg-h.fa)*Math.min(1,dt*8);if(tg===1&&h.fa>.99)h.fa=1;if(h.fa<1||h.faded)rivFade(h,h.fa)}}
   else for(const h of heads)if(h.faded){h.fa=1;rivFade(h,1)}
   if(player&&state==='play'&&(occT-=dt)<=0){occT=.1;const ax=camera.position.x,ay=camera.position.y,az=camera.position.z,bx=player.x,by=player.rs*1.2,bz=player.z,L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/14));
-    for(let i=0;i<=n;i++){const u=i/n,x=ax+(bx-ax)*u,z=az+(bz-az)*u;const m=.5+player.rs*.35;gEach(x,z,9+m,o=>{if(o.occT>NOW+.15)return;if(occTest(o,ax,ay,az,bx,by,bz,m)||occTest(o,ax,ay,az,bx,.2,bz,m)){o.occT=NOW+.3;if(!o.inF){o.inF=true;FADE.push(o)}}})}}
+    for(let i=0;i<=n;i++){const u=i/n,x=ax+(bx-ax)*u,z=az+(bz-az)*u;const m=.5+player.rs*.35;gEach(x,z,9+m,o=>{if(o.occT>NOW+.15)return;if(occTest(o,ax,ay,az,bx,by,bz,m)||occTest(o,ax,ay,az,bx,.2,bz,m)){o.occT=NOW+.3;if(!o.inF){o.inF=true;FADE.push(o)}}})}
+    if(SUBM&&SUBM.wild)for(const o of movers)if(o.alive&&o.h>8&&!(o.occT>NOW+.15)&&(occTest(o,ax,ay,az,bx,by,bz,.5+player.rs*.35)||occTest(o,ax,ay,az,bx,.2,bz,.5+player.rs*.35))){o.occT=NOW+.3;if(!o.inF){o.inF=true;FADE.push(o)}}}   // the walking giants are not in the grid
   for(let i=FADE.length-1;i>=0;i--){const o=FADE[i],tg=o.occT>NOW?occTo(o):1;
     o.fa+=(tg-o.fa)*Math.min(1,dt*7);if(tg===1&&o.fa>.99){o.fa=1;o.inF=false;FADE[i]=FADE[FADE.length-1];FADE.pop()}}}
 
@@ -3752,7 +3753,7 @@ function ckGeo(b,o,v,n,T){const g=new THREE.BufferGeometry(),ib=new THREE.Interl
 function ckPaint(A,T){const n=A.length/4,C=new Uint16Array(n*3),E=new Uint8Array(n*3);for(let i=0;i<n;i++){const m=T[A[i*4+3]];for(let k=0;k<3;k++){C[i*3+k]=Math.round(m[k]*65535);E[i*3+k]=Math.round(m[k+3]*255)}}return [C,E]}
 // one template per model (and one for its lower-detail version), in the shape the instance sets expect
 function subTpl(id){if(SUB.tp[id])return SUB.tp[id];const a=SUB.kit.assets[id],r=SUB.kit.geoms[a.g],cols=(a.pal||[]).map(h=>'#'+h.toLowerCase());if(!cols.length)cols.push('#d9d4c7');cols.push('#e4e7ee');
-  const mt=a.wk?dinoWalk(a.wk):SUB.mat,dn=lookOf(SUB.m)==='dino',cs=dn&&a.dim[1]>1.5,t={id,a,n:dn?dnPart(SUB,a.g,cs,mt,cols,a.wk):{parts:[{geo:subGeo(a.g)}],cols,mat:mt},f:a.l>=0?dn?dnPart(SUB,a.l,cs,mt,cols,a.wk):{parts:[{geo:subGeo(a.l)}],cols,mat:mt}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};
+  const mt=a.wk?dinoWalk(a.wk):SUB.mat,dn=lookOf(SUB.m)==='dino',cs=dn&&a.dim[1]>2.2,t={id,a,n:dn?dnPart(SUB,a.g,cs,mt,cols,a.wk):{parts:[{geo:subGeo(a.g)}],cols,mat:mt},f:a.l>=0?dn?dnPart(SUB,a.l,cs,a.wk||!DPAL?mt:dinoMats().f,cols,a.wk):{parts:[{geo:subGeo(a.l)}],cols,mat:mt}:null,z:a.z&&SUB.zbin?{parts:[{geo:subGeo(a.z)}],cols,mat:SUB.mat}:null,lm:lmat(r.c[0],r.c[1],r.c[2],0,r.s),cols,cat:subCat(a)};
   // a toy with a part that turns: its body, and each turning part on its own (a.ss: the part, the axis, the point it turns around, how fast)
   if(a.sb!=null){const q=i=>{const g=SUB.kit.geoms[i];return {t:{parts:[{geo:subGeo(i)}],cols,mat:SUB.mat},l:lmat(g.c[0],g.c[1],g.c[2],0,g.s)}};t.bd=q(a.sb);t.sp=a.ss.map(e=>Object.assign(q(e[0]),{ax:e[1],p:[e[2],e[3],e[4]],v:e[5],m:M16()}));t.st=-1}return SUB.tp[id]=t}
 // where the turning parts of a model are now: the same for every one of its kind, worked out once a picture and only when one is in view
@@ -3765,9 +3766,9 @@ const DNEED=[.45,.56,.78,1.08,1.45,1.9,2.35,3.2,4.5,6.1,7.6];
 const TOYE=.72;let TOYL=20;   // TOYL: a toy keeps its full model up to this many times its size away
 function subObj(t,r,mv){const a=t.a,c=a.c,k=r.k,hx=c[0]*k,hz=c[1]*k,h=c[2]*k,cast=h>1.2,near=t.bd?mkPart(tset(t.bd.t,cast),t.bd.l):mkPart(tset(t.n,cast),t.lm),ex={y:r.y,sk:r.key,dis:r.dis,cat:t.cat==='lmk'?'bld':t.cat,ta:t};
   if(t.cat==='bld'){ex.bld=true;ex.need=needB(hx*2,hz*2,h);if(a.nk)ex.need=Math.max(3.3,ex.need*a.nk);if(a.ov){ex.vx=a.ov[0]*k;ex.vz=a.ov[1]*k}if(a.rd)ex.rd=1}else if(t.cat==='lmk'){ex.bld=true;ex.lmk=true;ex.need=clamp(needB(hx*2,hz*2,h)*1.5,6,12)}
-  if(a.sp){ex.need=spNeed(a.sp);if(SUBM.wild){if(a.sp>1)ex.vn=ex.need*(a.sp>2?.87:1);ex.need=DNEED[a.sp-1]||ex.need;if(a.so)ex.soft=true;if(/^(mount|volcano|smallvol)/.test(a.id||t.id||r.id)){ex.cir=(hx+hz)/2;ex.pr=a.pr&&a.pr.map(v=>v*k)}if(r.id==='volcano'){ex.vn=DNEED[10];ex.need=1e6;ex.volc=true}}else if(SUBM.tl&&a.sp>2){ex.vn=ex.need*.87;ex.need*=TOYE}}   // a model in a pack can name its Smash Power tier instead
+  if(a.sp){ex.need=spNeed(a.sp);if(SUBM.wild){if(a.sp>1)ex.vn=ex.need*(a.sp>2?.87:1);ex.need=DNEED[a.sp-1]||ex.need;if(a.so)ex.soft=true;if(a.nd)ex.vn=ex.need=a.nd;if(/^(mount|volcano|smallvol)/.test(a.id||t.id||r.id)){ex.cir=(hx+hz)/2;ex.pr=a.pr&&a.pr.map(v=>v*k)}if(r.id==='volcano'){ex.vn=DNEED[10];ex.need=1e6;ex.volc=true}}else if(SUBM.tl&&a.sp>2){ex.vn=ex.need*.87;ex.need*=TOYE}}   // a model in a pack can name its Smash Power tier instead
   if(t.bd)ex.sn=t;else if(t.f){const far=mkPart(tset(t.f,SUBM.tl?h>4:cast),t.lm);far.wm=near.wm;ex.lod=[far]}
-  const o=addObj(t.bd?[near,...t.sp.map(s=>mkPart(tset(s.t,cast),s.m))]:[near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,mv?Object.assign(ex,mv):ex,r.yaw,k,r.yaw);if(SUB.zbin||SUBM.tl)farSet(o,t,Math.max(h,hx*2,hz*2),near);return o}   // s: the size its smash counts as, where the pack names it
+  const o=addObj(t.bd?[near,...t.sp.map(s=>mkPart(tset(s.t,cast),s.m))]:[near],r.x,r.z,hx,hz,h,t.cols,a.s?a.s*k:null,mv?Object.assign(ex,mv):ex,r.yaw,k,r.yaw);if(SUB.zbin||SUBM.tl)farSet(o,t,Math.max(h,hx*2,hz*2),near);else if(SUBM.wild){const z=Math.max(a.dim[0],a.dim[1],a.dim[2])*k,q=clamp(z*1.3,14,150);o.ld2=q*q;o.cd=clamp(z*(z<2.5?75:110),60,900)}return o}   // s: the size its smash counts as, where the pack names it
 // how far a thing of the city is drawn goes by how big it stands on the screen (sz: its longest side): the far model takes over at about 30 to 40 points
 // of a phone's screen, and nothing goes away before it is about 4 points tall or lost in the haze. So the city is whole however big the player is
 function farSet(o,t,sz,near,at){o.cd=clamp(sz*(SUBM.tl?115:200),60,900);if(SUBM.tl){const q=Math.max(36,sz*TOYL);o.ld2=q*q}if(!t.z)return;const z=mkPart(tset(t.z,o.h>3.5),t.lm);z.wm=near.wm;o.far=[z];at=at||Math.max(40,sz*(o.bld?25:20));o.fd2=at*at}
@@ -3781,7 +3782,7 @@ function subBuild(key){const L=SUB.lay[key],K=SUB.kit,rr=Math.random;SUBM=L;B=L.
     // pedestrians stroll along the pavements (about one in three stretches has someone on it)
     for(const b of L.walk)if(Math.random()<.36)person((b[0]+b[1])/2,(b[2]+b[3])/2,b);
     if(L.side)for(const [x,z,r] of L.side)if(Math.random()<.42&&subLandL(L,x,z)&&ckFree(x,z,r))person(x,z,[x-r,x+r,z-r,z+r]);
-    if(L.train)tyMove(L);else if(L.wild)dnMove(L);if(L.gnd){L.wild?dnMini(L):L.train?tyMini(L):ckMini(L);miniTow=L.wild?[]:objs.filter(o=>o.bld&&o.h>=40)}else{subMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=44)}}finally{Math.random=rr}}
+    if(L.train)tyMove(L);else if(L.wild)dnMove(L);if(L.gnd){L.wild?dnMini(L):L.train?tyMini(L):ckMini(L);miniTow=L.wild?[]:objs.filter(o=>o.bld&&o.h>=40)}else{subMini(L);miniTow=objs.filter(o=>o.bld&&o.h>=44)}}finally{Math.random=rr;if(SUBM.wild&&prCur>prTop())setPR(prCur)}}
 // Candy Kingdom's ground: streets, plazas, lawns, the river and the hills around it, in pieces small enough to leave out when out of sight
 function ckGround(L){let o=0;L.gm=[];for(const r of L.gnd){const g=ckGeo(L.gb,o,r[0],r[1],SUB.kit.gmats),m=new THREE.Mesh(g,L.wild?dinoMats().g:L.train?CM.pt:CM.pg),s=Math.max(r[5],r[6]);o+=r[0]*12+((r[1]*2+3)&~3);
     m.position.set(r[2],r[3],r[4]);m.scale.set(r[5],r[6],r[5]);g.boundingSphere=new THREE.Sphere(new THREE.Vector3((r[7]-r[2])/r[5],(r[8]-r[3])/r[6],(r[9]-r[4])/r[5]),r[10]/s);
@@ -4283,7 +4284,7 @@ for(const e of mdlList()){const D=mdlClean(e);if(D)try{mapAdd(D)}catch(x){consol
 
 // the test copy only: Dino Island (maps/dinotest), open from the start, straight from the website; Solo only so far
 const DNT=TESTB;
-if(DNT)try{mapAdd({id:'dino',net:1,rev:4,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:530000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
+if(DNT)try{mapAdd({id:'dino',net:1,rev:5,no:9,look:'dino',n:'Dino Island',files:{},base:new URL('dinotest/',MAPSRV).href,bar:530000,bld:40,score:30000,objs:1000,rw:[100,150,200,400],title:'Dino Tamer',load:'Waking up the dinosaurs',ic:'',
   T:Object.assign({},MAPS.candy.T,{skyTop:'#2b2f55',skyHor:'#d98a5c',sun:'#ffd2a6',sunI:2.3,hemiS:'#a9b4dc',hemiG:'#4a4030',hemiI:.42,envI:.34,expo:.98,bloom:.24,water:'#1d5560',cloud:'#8d7480',candy:false})});MAPS.dino.ic='i-m-tropical';MTHUMB.dino=DLM.dino.base+'thumb.webp'}catch(x){console.warn('dino',x)}
 
 function pgWorldRewards(s){let got=false;for(const m in WRW){const T=PRG.bar[m],b=s.wbar[m]|0;if(!T)continue;for(const [p,r] of WRW[m]){const k=m+p;if(s.wrw[k]||b<T*p)continue;s.wrw[k]=1;got=true;const src=MAPS[m].n+' '+Math.round(p*100)+'%',g=pgGive(r,src);if(!g.id)s.rv.push({t:g.t,n:g.n,src})}}return got}
@@ -4868,7 +4869,7 @@ function fbMats(){if(FB.mat)return;const m=VCM(.74,0);
   FB.mat=m;FB.dep=d}
 // about how many pieces, by kind and size (the owner's targets, nearby): props 10-20, trees 25-50, cars 30-60, houses 50-150,
 // shops 80-250, downtown 150-400, landmarks 200-400; times the lab's Pieces slider
-function fbRange(a){const d=a.dim,c=a.cat,db=a.db;
+function fbRange(a){const d=a.dim,c=a.cat,db=a.db;if(a.nd)return [110,220];   // the giants of Dino Island
   return c==='Vehicles'||db==='vehicle'?[30,60]:c==='Vegetation'||db==='vegetation'?(d[1]>3?[25,50]:[10,20]):c==='Residential'?[50,150]:c==='Commercial'?[80,250]:
     c==='Downtown'?[150,400]:c==='Landmarks'?[200,400]:c==='Animals'?(d[1]>4?[60,150]:[20,40]):c==='Farm'&&d[1]>4?[50,150]:[10,20]}
 // the same for the generated worlds' things, by kind: houses 50-100, shops 80-150, towers 150-250 (skyscrapers 200-400)
@@ -6522,7 +6523,7 @@ function updateCamera(dt,T){const P=camHead(),io=BRI.on&&state==='play'&&P===pla
   camera.position.copy(camPos);if(shake>0){const w=T*39;camera.position.x+=(Math.sin(w)*.62+Math.sin(w*1.71+1.3)*.38)*shake*.7;camera.position.y+=(Math.sin(w*1.29+2.1)*.62+Math.sin(w*2.23+.4)*.38)*shake*.5}camera.lookAt(camLook);
   if(io)setShadowView(Math.min(420,camPos.distanceTo(camLook)*1.25),12);else if(P&&state!=='menu')setShadowView((70+P.rs*14)*CAMZ.zf,6+P.rs*2.5)}
 let ovW=1,ovH=1;function project(x,y,z){tmp.set(x,y,z).project(camera);return tmp.z>1?null:[(tmp.x*.5+.5)*ovW,(-tmp.y*.5+.5)*ovH]}
-function applyLOD(r){const ty=SUBM&&SUBM.tl&&r>3;SHH=ty?Math.min(3.5,r*.4):0;LD2=ty?Math.max(.42,1.2-r*.09):1;LODK=SUBM&&(SUB.zbin||SUBM.tl)?1:r>8?.8:r>4?.9:1;DBR.fb0=r>8?200:r>4?230:260}
+function applyLOD(r){const ty=SUBM&&(SUBM.tl||SUBM.wild)&&r>3;SHH=ty?Math.min(3.5,r*.4):0;LD2=ty?Math.max(.42,1.2-r*.09):1;LODK=SUBM&&(SUB.zbin||SUBM.tl)?1:r>8?.8:r>4?.9:1;DBR.fb0=r>8?200:r>4?230:260}
 let hudT=0;const mctx=$('mini').getContext('2d');
 // the big towers are marked for as long as they stand, so a giant sees where the next ones are
 function miniTowers(Q,k){for(let n=0;n<2;n++){mctx.fillStyle=n?MAPID==='city'?'#2f62e6':'#7a2fc4':'#ffffff';for(const o of miniTow){if(o.gone||o.die>=0)continue;const w=Math.max(4.6,o.hx*2*k)+(n?0:2.4);mctx.fillRect(Q(o.x)-w/2,Q(o.z)-w/2,w,w)}}}
